@@ -2,18 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Email-Check OHNE toLowerCase() (Firestore Rules unterstützt das nicht).
-    // Wir vergleichen gegen alle plausiblen Case-Varianten.
-    // Da das Projekt nur 2 Admin-Emails hat, ist der Aufwand vertretbar.
+    // Case-insensitive admin check: Rules strings have lower() (not toLowerCase()).
     function isAdminEmail(email) {
-      return email == 'exinia@fraustrohbach.de'
-          || email == 'Exinia@fraustrohbach.de'
-          || email == 'EXINIA@fraustrohbach.de'
-          || email == 'eXiNiA@fRaUsTrOhBaCh.de'
-          || email == 'katadvaya@fraustrohbach.de'
-          || email == 'Katadvaya@fraustrohbach.de'
-          || email == 'KATADVAYA@fraustrohbach.de'
-          || email == 'kAtAdVaYa@FrAuStRoHbAcH.de';
+      return email.lower() in ['exinia@fraustrohbach.de', 'katadvaya@fraustrohbach.de'];
     }
 
     function isAdmin() {

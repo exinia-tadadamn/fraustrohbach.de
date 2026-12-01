@@ -1,15 +1,9 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // Case-insensitive admin check: Rules strings have lower() (not toLowerCase()).
     function isAdminEmail(email) {
-      return email == 'exinia@fraustrohbach.de'
-          || email == 'Exinia@fraustrohbach.de'
-          || email == 'EXINIA@fraustrohbach.de'
-          || email == 'eXiNiA@fRaUsTrOhBaCh.de'
-          || email == 'katadvaya@fraustrohbach.de'
-          || email == 'Katadvaya@fraustrohbach.de'
-          || email == 'KATADVAYA@fraustrohbach.de'
-          || email == 'kAtAdVaYa@FrAuStRoHbAcH.de';
+      return email.lower() in ['exinia@fraustrohbach.de', 'katadvaya@fraustrohbach.de'];
     }
     function isAdmin() {
       return request.auth != null
