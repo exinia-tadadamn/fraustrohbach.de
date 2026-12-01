@@ -34,6 +34,7 @@ let currentSecondFactor = null;
 let currentUser = null;
 let currentPostId = null;
 let allPosts = [];
+let archiveOnlyCount = 0; // posts only in blog-data.json (not yet in Firestore)
 let allTags = new Set();
 let activeTag = null;
 let searchQuery = '';
@@ -264,6 +265,10 @@ function renderHeroButtons() {
             <button onclick="openComposer()" class="inline-flex items-center gap-2 border border-slate-700 bg-slate-900/50 text-white px-8 py-4 uppercase tracking-widest text-sm hover:border-neon-cyan hover:bg-neon-cyan/10 transition-all duration-300">
                 <i class="ph ph-broadcast text-xl"></i> New Transmission
             </button>
+            ${archiveOnlyCount ? `
+            <button onclick="importArchivePosts()" class="inline-flex items-center gap-2 border border-neon-cyan bg-neon-cyan/10 text-neon-cyan px-8 py-4 uppercase tracking-widest text-sm hover:bg-neon-cyan/20 transition-all duration-300">
+                <i class="ph ph-database text-xl"></i> Import archive (${archiveOnlyCount})
+            </button>` : ''}
         `;
     } else {
         container.innerHTML = '';
@@ -559,10 +564,48 @@ async function loadPosts() {
         console.warn('Could not load blog-data.json', e);
     }
     const seen = new Set(dbPosts.map(p => p.id));
-    allPosts = dbPosts.concat(jsonPosts.filter(p => !seen.has(p.id)));
+    const archiveOnly = jsonPosts.filter(p => !seen.has(p.id)).map(p => ({ ...p, _archiveOnly: true }));
+    archiveOnlyCount = archiveOnly.length;
+    allPosts = dbPosts.concat(archiveOnly);
     extractTags();
     renderTags();
     renderPosts();
+    renderHeroButtons();
+}
+
+// One-time import (admin): copy the posts that only exist in blog-data.json
+// into Firestore, keeping their IDs (TX-001 …) and order below the newer posts.
+// Safe to run again: posts already in Firestore are skipped.
+async function importArchivePosts() {
+    if (!isAdmin()) return;
+    const pending = allPosts.filter(p => p._archiveOnly);
+    if (!pending.length) { alert('All archive posts are already in the database.'); return; }
+    if (!confirm(`Copy ${pending.length} archive post(s) from blog-data.json into the database? Nothing is deleted; afterwards they can be edited, hidden, archived and reordered like new posts.`)) return;
+    const dbOrders = allPosts.filter(p => !p._archiveOnly && typeof p.order === 'number').map(p => p.order);
+    const top = dbOrders.length ? Math.min(...dbOrders) : 0;
+    try {
+        const batch = db.batch();
+        pending.forEach((p, i) => {
+            const { _archiveOnly, ...post } = p;
+            batch.set(db.collection('blogPosts').doc(post.id), {
+                ...post,
+                tags: post.tags || [],
+                content: post.content || [],
+                isPublic: post.isPublic !== false,
+                isArchived: post.isArchived === true,
+                scheduledAt: post.scheduledAt || null,
+                viewCount: post.viewCount || 0,
+                order: top - (i + 1),
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        });
+        await batch.commit();
+        showAuthMessage(`${pending.length} archive post(s) imported.`, 'success');
+        await loadPosts();
+    } catch (e) {
+        alert('Import failed: ' + e.message);
+    }
 }
 
 function extractTags() {
