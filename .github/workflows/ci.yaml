@@ -5,6 +5,12 @@ on:
     branches:
       - main # Der Branch, bei dem deployed werden soll
 
+# Keyless login to Google Cloud (Workload Identity Federation): GitHub's OIDC
+# token is exchanged for the github-deploy service account. No JSON key needed.
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -25,12 +31,11 @@ jobs:
       - name: Install Functions Dependencies
         run: npm ci --prefix functions
 
-      # The service-account JSON in GCP_SA_KEY (raw or base64) is turned into
-      # Application Default Credentials that the Firebase CLI picks up.
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          workload_identity_provider: projects/371207772629/locations/global/workloadIdentityPools/github/providers/fraustrohbach
+          service_account: github-deploy@website-7c871.iam.gserviceaccount.com
 
       # Functions first: the new rules and site code rely on resolveCallsign /
       # checkCallsign. If this step fails, nothing else is deployed.

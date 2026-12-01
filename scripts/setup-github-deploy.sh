@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# One-time setup (run in Google Cloud Shell) so GitHub Actions can deploy
+# without a service-account key (Workload Identity Federation).
+set -euo pipefail
+PROJECT_ID=website-7c871
+PROJECT_NUMBER=371207772629
+REPO=exinia-tadadamn/fraustrohbach.de
+SA=github-deploy@${PROJECT_ID}.iam.gserviceaccount.com
+COMPUTE_SA=${PROJECT_NUMBER}-compute@developer.gserviceaccount.com
+
+gcloud config set project "$PROJECT_ID"
+gcloud services enable iamcredentials.googleapis.com sts.googleapis.com iam.googleapis.com \
+  cloudfunctions.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
+  run.googleapis.com eventarc.googleapis.com firebaserules.googleapis.com
+
+# Deploy service account and its roles
+gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || \
+  gcloud iam service-accounts create github-deploy --display-name="GitHub deploy"
+for ROLE in roles/firebase.admin roles/cloudfunctions.admin roles/serviceusage.serviceUsageConsumer; do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="$ROLE" --condition=None >/dev/null
+done
+gcloud iam service-accounts add-iam-policy-binding "$COMPUTE_SA" \
+  --member="serviceAccount:$SA" --role="roles/iam.serviceAccountUser" >/dev/null
+
+# GitHub OIDC → Google (only this repository, only the main branch)
+gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
+  gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
+gcloud iam workload-identity-pools providers describe fraustrohbach --location=global --workload-identity-pool=github >/dev/null 2>&1 || \
+  gcloud iam workload-identity-pools providers create-oidc fraustrohbach --location=global \
+    --workload-identity-pool=github --display-name="fraustrohbach.de" \
+    --issuer-uri="https://token.actions.githubusercontent.com" \
+    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
+    --attribute-condition="assertion.repository=='${REPO}' && assertion.ref=='refs/heads/main'"
+gcloud iam service-accounts add-iam-policy-binding "$SA" --role="roles/iam.workloadIdentityUser" \
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/${REPO}" >/dev/null
+
+echo "Done. GitHub Actions on ${REPO}@main can now deploy as ${SA}."
