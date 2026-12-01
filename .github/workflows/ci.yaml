@@ -25,20 +25,17 @@ jobs:
       - name: Install Functions Dependencies
         run: npm ci --prefix functions
 
+      # The service-account JSON in GCP_SA_KEY (raw or base64) is turned into
+      # Application Default Credentials that the Firebase CLI picks up.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
       # Functions first: the new rules and site code rely on resolveCallsign /
       # checkCallsign. If this step fails, nothing else is deployed.
       - name: Deploy Functions
-        uses: w9jds/firebase-action@master
-        with:
-          args: deploy --only functions --force
-        env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          PROJECT_ID: website-7c871
+        run: npx --yes firebase-tools@14.27.0 deploy --only functions --force --non-interactive --project website-7c871
 
       - name: Deploy Rules and Hosting
-        uses: w9jds/firebase-action@master
-        with:
-          args: deploy --only firestore:rules,storage,hosting
-        env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          PROJECT_ID: website-7c871
+        run: npx --yes firebase-tools@14.27.0 deploy --only firestore:rules,storage,hosting --non-interactive --project website-7c871
