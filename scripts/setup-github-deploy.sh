@@ -17,7 +17,7 @@ gcloud services enable iamcredentials.googleapis.com sts.googleapis.com iam.goog
 # Deploy service account and its roles
 gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || \
   gcloud iam service-accounts create github-deploy --display-name="GitHub deploy"
-for ROLE in roles/firebase.admin roles/cloudfunctions.admin roles/serviceusage.serviceUsageConsumer; do
+for ROLE in roles/firebase.admin roles/cloudfunctions.admin roles/run.admin roles/serviceusage.serviceUsageConsumer; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="$ROLE" --condition=None >/dev/null
 done
 gcloud iam service-accounts add-iam-policy-binding "$COMPUTE_SA" \
