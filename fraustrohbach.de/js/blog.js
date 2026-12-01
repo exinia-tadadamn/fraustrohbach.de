@@ -530,43 +530,39 @@ if (mobileBtn && mobileMenu) {
 }
 
 // ─── BLOG POSTS ───
+// Posts live in two places: Firestore (everything written with the composer)
+// and blog-data.json (the original archive). Show both: Firestore posts first
+// (newest by `order`), then the archive posts that are not in Firestore.
 async function loadPosts() {
-    // Try Firestore first
+    let dbPosts = [];
+    let jsonPosts = [];
     try {
         const snapshot = await db.collection('blogPosts').orderBy('order', 'desc').get();
-        if (!snapshot.empty) {
-            allPosts = snapshot.docs.map(doc => {
-                const data = doc.data();
-                return {
-                    id: doc.id,
-                    ...data,
-                    date: data.date?.toDate ? data.date.toDate().toISOString() : (data.date || ''),
-                    scheduledAt: data.scheduledAt?.toDate ? data.scheduledAt.toDate().toISOString() : (data.scheduledAt || null)
-                };
-            });
-            extractTags();
-            renderTags();
-            renderPosts();
-            return;
-        }
+        dbPosts = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                date: data.date?.toDate ? data.date.toDate().toISOString() : (data.date || ''),
+                scheduledAt: data.scheduledAt?.toDate ? data.scheduledAt.toDate().toISOString() : (data.scheduledAt || null)
+            };
+        });
     } catch (e) {
-        console.warn('Firestore load failed, falling back to JSON', e);
+        console.warn('Firestore load failed, showing the JSON archive only', e);
     }
-
-    // Fallback to JSON
     try {
         const res = await fetch('blog-data.json?t=' + Date.now());
         if (!res.ok) throw new Error('Failed to load');
         const data = await res.json();
-        allPosts = data.posts || [];
-        extractTags();
-        renderTags();
-        renderPosts();
+        jsonPosts = data.posts || [];
     } catch (e) {
         console.warn('Could not load blog-data.json', e);
-        allPosts = [];
-        renderPosts();
     }
+    const seen = new Set(dbPosts.map(p => p.id));
+    allPosts = dbPosts.concat(jsonPosts.filter(p => !seen.has(p.id)));
+    extractTags();
+    renderTags();
+    renderPosts();
 }
 
 function extractTags() {
