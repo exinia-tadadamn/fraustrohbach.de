@@ -11,7 +11,8 @@ COMPUTE_SA=${PROJECT_NUMBER}-compute@developer.gserviceaccount.com
 gcloud config set project "$PROJECT_ID"
 gcloud services enable iamcredentials.googleapis.com sts.googleapis.com iam.googleapis.com \
   cloudfunctions.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
-  run.googleapis.com eventarc.googleapis.com firebaserules.googleapis.com
+  run.googleapis.com eventarc.googleapis.com firebaserules.googleapis.com \
+  cloudbilling.googleapis.com pubsub.googleapis.com
 
 # Deploy service account and its roles
 gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || \
