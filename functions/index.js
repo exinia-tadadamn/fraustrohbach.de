@@ -2,8 +2,7 @@
  * Firebase Cloud Functions
  *
  * The Instagram scraper was removed to comply with platform Terms of Service
- * and eliminate legal/account-ban risks. If you need Instagram content in blog
- * posts, copy the image URL and caption manually into the compose form.
+ * and eliminate legal/account-ban risks (its unused placeholder is gone too).
  *
  * Sign-in and second factor (used by the website and the Gegenwartsplaner):
  *  - `nicknames/{callsign}` only stores `{ uid }` and is readable only by its
@@ -21,7 +20,6 @@
  */
 
 const crypto = require('crypto');
-const functions = require('firebase-functions');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
 const {
@@ -213,14 +211,6 @@ function matchTotp(secret, code, lastStep) {
 }
 
 // ─── LEGACY / CALLSIGN ───
-
-// Placeholder: returns a graceful error if anything still calls the old endpoint.
-exports.scrapeInstagram = functions.https.onCall(() => {
-  throw new functions.https.HttpsError(
-    'unimplemented',
-    'Instagram auto-import has been disabled. Please paste image URLs and captions manually.'
-  );
-});
 
 /** resolveCallsign({ callsign, password }) → { email } — kept for older pages. */
 exports.resolveCallsign = onCall(async (request) => {
