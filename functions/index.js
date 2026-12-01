@@ -55,6 +55,10 @@ const PASSKEY_ORIGINS = [
 const IS_EMULATOR = process.env.FUNCTIONS_EMULATOR === 'true';
 if (IS_EMULATOR) PASSKEY_ORIGINS.push('http://localhost:5173', 'http://localhost:5000');
 
+// Callable from the website: anyone may invoke (each function checks password,
+// sign-in or ownership itself). Set explicitly so every deploy re-applies it.
+const PUBLIC = { invoker: 'public' };
+
 const RP_NAME = 'EXINIA.';
 const TICKET_TTL_MS = 5 * 60 * 1000;
 const MAX_TOTP_ATTEMPTS = 5;
@@ -213,7 +217,7 @@ function matchTotp(secret, code, lastStep) {
 // ─── LEGACY / CALLSIGN ───
 
 /** resolveCallsign({ callsign, password }) → { email } — kept for older pages. */
-exports.resolveCallsign = onCall(async (request) => {
+exports.resolveCallsign = onCall(PUBLIC, async (request) => {
   const data = request.data || {};
   const callsign = normalizeCallsign(data.callsign);
   const password = String(data.password || '');
@@ -224,7 +228,7 @@ exports.resolveCallsign = onCall(async (request) => {
 });
 
 /** checkCallsign({ callsign }) → { available } — nothing else is returned. */
-exports.checkCallsign = onCall(async (request) => {
+exports.checkCallsign = onCall(PUBLIC, async (request) => {
   const callsign = normalizeCallsign((request.data || {}).callsign);
   if (OPERATOR_ALIASES[callsign]) return { available: false };
   const snap = await db.collection('nicknames').doc(callsign).get();
@@ -240,7 +244,7 @@ exports.checkCallsign = onCall(async (request) => {
  *  → { email, ticket, methods, passkeyOptions? } finish with finishSignIn
  * The email is only returned once the password has been verified.
  */
-exports.beginSignIn = onCall(async (request) => {
+exports.beginSignIn = onCall(PUBLIC, async (request) => {
   const data = request.data || {};
   const password = String(data.password || '');
   if (!password || password.length > 256) throw denied();
@@ -273,7 +277,7 @@ exports.beginSignIn = onCall(async (request) => {
 });
 
 /** finishSignIn({ ticket, passkey? | totp? }) → { token } (custom token with secondFactor claim) */
-exports.finishSignIn = onCall(async (request) => {
+exports.finishSignIn = onCall(PUBLIC, async (request) => {
   const data = request.data || {};
   const { ref, ticket } = await readTicket(data.ticket, 'signin');
   const uid = ticket.uid;
@@ -326,7 +330,7 @@ exports.finishSignIn = onCall(async (request) => {
 
 // ─── MANAGE FACTORS (profile → "Set up second factor") ───
 
-exports.mfaStatus = onCall(async (request) => {
+exports.mfaStatus = onCall(PUBLIC, async (request) => {
   const uid = requireAuth(request);
   const factors = await factorsOf(uid);
   const keys = await db.collection('passkeys').where('uid', '==', uid).get();
@@ -341,7 +345,7 @@ exports.mfaStatus = onCall(async (request) => {
   };
 });
 
-exports.passkeyRegisterStart = onCall(async (request) => {
+exports.passkeyRegisterStart = onCall(PUBLIC, async (request) => {
   const { uid } = await requireStrongSession(request);
   const { rpID } = passkeyContext(request);
   const user = await admin.auth().getUser(uid);
@@ -361,7 +365,7 @@ exports.passkeyRegisterStart = onCall(async (request) => {
   return { ticket, options };
 });
 
-exports.passkeyRegisterFinish = onCall(async (request) => {
+exports.passkeyRegisterFinish = onCall(PUBLIC, async (request) => {
   const { uid, factors } = await requireStrongSession(request);
   const data = request.data || {};
   const { ref, ticket } = await readTicket(data.ticket, 'passkey-register');
@@ -395,7 +399,7 @@ exports.passkeyRegisterFinish = onCall(async (request) => {
   return { token: await signInToken(uid, 'passkey') };
 });
 
-exports.passkeyRemove = onCall(async (request) => {
+exports.passkeyRemove = onCall(PUBLIC, async (request) => {
   const { uid, factors } = await requireStrongSession(request);
   const id = String((request.data || {}).id || '');
   const snap = id && id.length < 1024 ? await db.collection('passkeys').doc(id).get() : null;
@@ -406,7 +410,7 @@ exports.passkeyRemove = onCall(async (request) => {
   return { ok: true };
 });
 
-exports.totpEnrollStart = onCall(async (request) => {
+exports.totpEnrollStart = onCall(PUBLIC, async (request) => {
   const { uid } = await requireStrongSession(request);
   const user = await admin.auth().getUser(uid);
   const secret = base32Encode(crypto.randomBytes(20));
@@ -415,7 +419,7 @@ exports.totpEnrollStart = onCall(async (request) => {
   return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=EXINIA&algorithm=SHA1&digits=6&period=30` };
 });
 
-exports.totpEnrollFinish = onCall(async (request) => {
+exports.totpEnrollFinish = onCall(PUBLIC, async (request) => {
   const { uid, factors } = await requireStrongSession(request);
   const ref = db.collection('mfaSecrets').doc(uid);
   const s = (await ref.get()).data() || {};
@@ -427,7 +431,7 @@ exports.totpEnrollFinish = onCall(async (request) => {
   return { token: await signInToken(uid, 'totp') };
 });
 
-exports.totpDisable = onCall(async (request) => {
+exports.totpDisable = onCall(PUBLIC, async (request) => {
   const { uid, factors } = await requireStrongSession(request);
   await db.collection('mfaSecrets').doc(uid).delete();
   await writeFactors(uid, { ...factors, totp: false });
