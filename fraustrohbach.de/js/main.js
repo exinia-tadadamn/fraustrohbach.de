@@ -14,24 +14,56 @@ const db = firebase.firestore();
 const functions = firebase.functions();
 const storage = firebase.storage();
 
+// Local testing against the Firebase emulators: open on localhost with ?emulator
+(function () {
+    try {
+        if (new URLSearchParams(location.search).has('emulator')) sessionStorage.setItem('gp_emulator', '1');
+        if (['localhost', '127.0.0.1'].includes(location.hostname) && sessionStorage.getItem('gp_emulator') === '1') {
+            auth.useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
+            db.useEmulator('127.0.0.1', 8080);
+            functions.useEmulator('127.0.0.1', 5001);
+        }
+    } catch (_) { /* ignore */ }
+})();
+
+// Sign-in with second factor (passkey / authenticator app), see js/exinia-auth.js
+ExiniaAuth.init({ auth, functions });
+let currentSecondFactor = null;
+
 // ─── STATE ───
 let currentUser = null;
 let galleryImages = [];
 let galleryLoaded = false;
 
 // ─── AUTH LISTENER ───
-auth.onAuthStateChanged(async (user) => {
+auth.onIdTokenChanged(async (user) => {
     currentUser = user;
+    currentSecondFactor = user ? await ExiniaAuth.secondFactor().catch(() => null) : null;
+    render2faStatus();
     renderNavAuth();
     renderMobileAuth();
 });
 
 // ─── ADMIN AUTH ───
-function isAdmin() {
+// Admin rights need a sign-in with a second factor (enforced by the rules too).
+function isAdminEmail() {
     const user = auth.currentUser;
     if (!user || !user.email) return false;
     const email = user.email.toLowerCase();
     return email === 'exinia@fraustrohbach.de' || email === 'katadvaya@fraustrohbach.de';
+}
+
+function isAdmin() {
+    return isAdminEmail() && !!currentSecondFactor;
+}
+
+function render2faStatus() {
+    const el = document.getElementById('profile-2fa-status');
+    if (!el) return;
+    el.textContent = currentSecondFactor
+        ? 'Signed in with ' + (currentSecondFactor === 'passkey' ? 'passkey' : 'authenticator app')
+        : (isAdminEmail() ? ExiniaAuth.text('adminHint') : '');
+    el.className = 'text-xs font-mono uppercase tracking-wider ' + (currentSecondFactor ? 'text-neon-cyan' : 'text-slate-400');
 }
 
 function renderAdminUI() {

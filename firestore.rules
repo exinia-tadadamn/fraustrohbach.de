@@ -7,8 +7,23 @@ service cloud.firestore {
       return email.lower() in ['exinia@fraustrohbach.de', 'katadvaya@fraustrohbach.de'];
     }
 
+    // Signed in with a second factor (passkey or authenticator app). The claim is
+    // only ever set by the Cloud Functions after verifying that factor.
+    function hasSecondFactor() {
+      return request.auth != null
+        && request.auth.token.get('secondFactor', '') in ['passkey', 'totp'];
+    }
+
+    // Accounts that have set up a second factor must use it; others pass.
+    function secondFactorOk() {
+      return hasSecondFactor()
+        || !exists(/databases/$(database)/documents/mfa/$(request.auth.uid));
+    }
+
+    // Admin rights always require a sign-in with a second factor.
     function isAdmin() {
       return request.auth != null
+        && hasSecondFactor()
         && (
           (request.auth.token.email != null
             && isAdminEmail(request.auth.token.email))
@@ -43,7 +58,7 @@ service cloud.firestore {
     }
 
     match /userProfiles/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid && secondFactorOk();
     }
 
     // Callsign → uid. No email is stored here (login resolves it server-side via
@@ -52,21 +67,24 @@ service cloud.firestore {
     // release it. Nobody can overwrite or delete someone else's callsign.
     match /nicknames/{nick} {
       allow read: if request.auth != null && resource.data.uid == request.auth.uid;
-      allow create: if request.auth != null
+      allow create: if request.auth != null && secondFactorOk()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && (!(nick in ['exinia', 'katadvaya']) || isAdmin());
       allow update: if false;
-      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid && secondFactorOk();
     }
+
+    // Second-factor data (mfa, mfaSecrets, passkeys, mfaTickets) is only touched
+    // by the Cloud Functions; no match block means clients are always denied.
 
     // Gegenwartsplaner: every signed-in user owns exactly their own planner.
     match /planner/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid && secondFactorOk();
 
       match /nodes/{nodeId} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid;
-        allow create, update: if request.auth != null && request.auth.uid == uid
+        allow read, delete: if request.auth != null && request.auth.uid == uid && secondFactorOk();
+        allow create, update: if request.auth != null && request.auth.uid == uid && secondFactorOk()
           && request.resource.data.kind in ['list', 'task']
           // Tasks always live inside a list; the top level only holds lists.
           && (request.resource.data.kind == 'list' || request.resource.data.parentId is string)

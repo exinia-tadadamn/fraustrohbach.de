@@ -7,6 +7,7 @@ service firebase.storage {
     }
     function isAdmin() {
       return request.auth != null
+        && request.auth.token.get('secondFactor', '') in ['passkey', 'totp']
         && (
           (request.auth.token.email != null
             && isAdminEmail(request.auth.token.email))

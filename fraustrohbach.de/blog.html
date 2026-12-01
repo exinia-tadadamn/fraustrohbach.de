@@ -350,6 +350,7 @@
                     <a href="index.html#books" class="text-slate-400 hover:text-neon-cyan transition-colors">Fragments</a>
                     <a href="blog.html" class="text-neon-cyan transition-colors">Blog</a>
                     <a href="quiz.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Am I Vegan? ˚˚˚QUIZ˚˚˚</a>
+                    <a href="planer/" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-1"><i class="ph ph-list-checks"></i>Planner</a>
                     <a href="vent/index.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Vénta</a>
                     <div id="nav-auth" class="flex items-center gap-3 ml-4 pl-4 border-l border-slate-800">
                         <!-- Injected via JS -->
@@ -367,6 +368,7 @@
                 <a href="index.html#books" class="text-slate-400 hover:text-neon-cyan transition-colors">Fragments</a>
                 <a href="blog.html" class="text-neon-cyan transition-colors">Blog</a>
                 <a href="quiz.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Am I Vegan? ˚˚˚QUIZ˚˚˚</a>
+                <a href="planer/" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-2"><i class="ph ph-list-checks"></i>Gegenwartsplaner</a>
                 <a href="vent/index.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Vénta</a>
                 <div id="mobile-auth-links" class="pt-4 border-t border-slate-800 flex flex-col gap-3">
                     <!-- Injected via JS -->
@@ -717,6 +719,18 @@
                         </button>
                     </div>
 
+                    <!-- Second Factor -->
+                    <div class="border-t border-slate-800 pt-6 space-y-4">
+                        <h4 class="text-white font-display text-sm uppercase tracking-widest flex items-center gap-2">
+                            <i class="ph ph-shield-check text-neon-cyan"></i> Second Factor
+                        </h4>
+                        <p class="text-slate-400 text-sm">Passkey (Face ID, Touch ID, security key) or authenticator app.</p>
+                        <p id="profile-2fa-status" class="text-xs font-mono uppercase tracking-wider text-slate-400"></p>
+                        <button onclick="ExiniaAuth.openSecurity()" class="w-full border border-neon-cyan bg-neon-cyan/10 text-neon-cyan py-3 uppercase tracking-widest text-xs hover:bg-neon-cyan/20 transition-all">
+                            <i class="ph ph-fingerprint mr-2"></i> Set up second factor
+                        </button>
+                    </div>
+
                     <!-- Password Change -->
                     <div class="border-t border-slate-800 pt-6 space-y-5">
                         <h4 class="text-white font-display text-sm uppercase tracking-widest flex items-center gap-2">
@@ -754,6 +768,10 @@
         </div>
     </footer>
 
+    <!-- Second factor: passkeys (WebAuthn) and authenticator-app QR codes -->
+    <script src="https://unpkg.com/@simplewebauthn/browser@13.2.2/dist/bundle/index.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script src="js/exinia-auth.js"></script>
     <script src="js/blog.js"></script>
 </body>
 </html>
