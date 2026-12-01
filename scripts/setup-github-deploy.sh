@@ -28,6 +28,15 @@ if gcloud iam service-accounts describe "${PROJECT_ID}@appspot.gserviceaccount.c
     --member="serviceAccount:$SA" --role="roles/iam.serviceAccountUser" >/dev/null
 fi
 
+# The default compute service account builds and runs the functions. With an
+# org policy that skips automatic Editor grants it needs these roles explicitly.
+for ROLE in roles/cloudbuild.builds.builder roles/logging.logWriter roles/datastore.user roles/firebaseauth.admin; do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$COMPUTE_SA" --role="$ROLE" --condition=None >/dev/null
+done
+# Custom tokens for second-factor sign-in are signed by that same account.
+gcloud iam service-accounts add-iam-policy-binding "$COMPUTE_SA" \
+  --member="serviceAccount:$COMPUTE_SA" --role="roles/iam.serviceAccountTokenCreator" >/dev/null
+
 # GitHub OIDC → Google (only this repository, only the main branch)
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
