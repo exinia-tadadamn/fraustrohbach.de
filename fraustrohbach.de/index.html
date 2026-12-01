@@ -196,16 +196,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <p class="text-xl text-slate-400 mb-12 font-light max-w-2xl mx-auto leading-relaxed">
                 Welcome to my archive. Explore visual recordings, temporal fragments, and poetry captured through the lenses of a time machine.
             </p>
-<div class="flex flex-wrap justify-center gap-4">
             <a href="#lenses" class="inline-flex items-center gap-2 border border-slate-700 bg-slate-900/50 text-white px-8 py-4 uppercase tracking-widest text-sm hover:border-neon-cyan hover:bg-neon-cyan/10 transition-all duration-300">
                 <i class="ph ph-aperture text-xl"></i>
                 Initiate Sequence
             </a>
-            <a href="planer/" class="inline-flex items-center gap-2 border border-neon-cyan bg-neon-cyan/10 text-neon-cyan px-8 py-4 uppercase tracking-widest text-sm hover:bg-neon-cyan/20 transition-all duration-300">
-                <i class="ph ph-list-checks text-xl"></i>
-                Gegenwartsplaner
-            </a>
-            </div>
         </div>
     </section>
 
@@ -250,12 +244,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <p class="text-slate-400 max-w-2xl mx-auto">Moving pictures. Unedited footage directly extracted from the machine's core memory banks.</p>
             </div>
 
+            <!-- Playlists -->
             <div class="grid md:grid-cols-2 gap-12">
-                <!-- Video 1 -->
+                <!-- Playlist 1 -->
                 <div class="group">
                     <div class="aspect-video bg-slate-900 border border-slate-800 flex items-center justify-center relative overflow-hidden group-hover:border-neon-cyan/50 transition-colors">
-                        <iframe class="absolute inset-0 w-full h-full z-0" width="560" height="315" src="https://www.youtube.com/embed/videoseries?amp;start=1&amp;list=PLg0t1y50kODMnkwP_paLwRphG4Ihk8XO3" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        
+                        <iframe class="absolute inset-0 w-full h-full z-0" src="https://www.youtube.com/embed/videoseries?list=PLg0t1y50kODMnkwP_paLwRphG4Ihk8XO3" title="Transmission #01: External Database" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         <!-- Overlay simulating a viewfinder -->
                         <div class="absolute inset-0 pointer-events-none border-[8px] border-black/40 z-20"></div>
                         <div class="absolute top-4 left-4 text-xs font-mono text-neon-cyan opacity-50 z-20">REC // 89:22:10</div>
@@ -267,11 +261,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     </div>
                 </div>
 
-                <!-- Video 2 -->
+                <!-- Playlist 2 -->
                 <div class="group">
                     <div class="aspect-video bg-slate-900 border border-slate-800 flex items-center justify-center relative overflow-hidden group-hover:border-neon-cyan/50 transition-colors">
-                        <iframe class="absolute inset-0 w-full h-full z-0" width="560" height="315" src="https://www.youtube.com/embed/videoseries?amp;list=PLg0t1y50kODPhPFL0w2zcQEEFJhHMrf1F" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        
+                        <iframe class="absolute inset-0 w-full h-full z-0" src="https://www.youtube.com/embed/videoseries?list=PLg0t1y50kODPhPFL0w2zcQEEFJhHMrf1F" title="Transmission #02: Video Playlist" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         <div class="absolute inset-0 pointer-events-none border-[8px] border-black/40 z-20"></div>
                         <div class="absolute top-4 left-4 text-xs font-mono text-neon-cyan opacity-50 z-20">REC // 44:12:00</div>
                         <div class="absolute bottom-4 right-4 text-xs font-mono text-neon-cyan opacity-50 z-20">LENS C-04</div>
@@ -282,33 +275,41 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- Video 3 -->
+            <!-- Subscribe to the channel (opens YouTube's subscribe confirmation) -->
+            <div class="my-20 flex flex-col items-center text-center">
+                <div class="flex items-center gap-3 justify-center mb-6">
+                    <div class="h-px w-8 bg-neon-cyan"></div>
+                    <p class="text-xs text-neon-cyan uppercase tracking-[0.3em] font-bold">Stay tuned to the signal</p>
+                    <div class="h-px w-8 bg-neon-cyan"></div>
+                </div>
+                <a href="https://www.youtube.com/@exinia0.0?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 border border-neon-cyan bg-neon-cyan/10 text-neon-cyan px-10 py-5 uppercase tracking-widest text-sm font-semibold hover:bg-neon-cyan hover:text-black transition-all duration-300">
+                    <i class="ph ph-youtube-logo text-2xl"></i>
+                    Subscribe to the Transmissions
+                </a>
+                <p class="text-slate-500 text-xs mt-4 font-mono">youtube.com/@exinia0.0</p>
+            </div>
+
+            <!-- Videos -->
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- Video 3 -->
                 <div class="group">
                     <div class="aspect-video bg-slate-900 border border-slate-800 flex items-center justify-center relative overflow-hidden group-hover:border-neon-cyan/50 transition-colors">
-                        <iframe class="absolute inset-0 w-full h-full z-0" width="560" height="315" src="https://www.youtube.com/embed/gIzw4X4PLac" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>" title="Interview With Time Entity Creature" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        
+                        <iframe class="absolute inset-0 w-full h-full z-0" src="https://www.youtube.com/embed/YBOO_DuK6lI" title="Interview with Intertimensional Creature" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         <div class="absolute inset-0 pointer-events-none border-[8px] border-black/40 z-20"></div>
                         <div class="absolute top-4 left-4 text-xs font-mono text-neon-cyan opacity-50 z-20">REC // 07:42:12</div>
                         <div class="absolute bottom-4 right-4 text-xs font-mono text-neon-cyan opacity-50 z-20">LENS C-07</div>
                     </div>
                     <div class="mt-6">
-                        <h3 class="font-display text-2xl text-white">Transmission #03: Interview With Time Entity Creature</h3>
-
-                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">First ever contact has been established. Watch the record as it is</p>
+                        <h3 class="font-display text-2xl text-white">Transmission #03: Interview with Intertimensional Creature</h3>
+                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">Recorded with the recursive optics of my time machine. Watch the record as it is.</p>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Video 4 -->
+                <!-- Video 4 -->
                 <div class="group">
                     <div class="aspect-video bg-slate-900 border border-slate-800 flex items-center justify-center relative overflow-hidden group-hover:border-neon-cyan/50 transition-colors">
-                        <iframe class="absolute inset-0 w-full h-full z-0" iframe width="560" height="315" src="https://www.youtube.com/embed/ejqCnYFode4?amp;start=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>" title="What Does Meaning Mean?" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        
+                        <iframe class="absolute inset-0 w-full h-full z-0" src="https://www.youtube.com/embed/ejqCnYFode4?start=1" title="What Does Meaning Mean?" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         <div class="absolute inset-0 pointer-events-none border-[8px] border-black/40 z-20"></div>
                         <div class="absolute top-4 left-4 text-xs font-mono text-neon-cyan opacity-50 z-20">REC // 03:12:00</div>
                         <div class="absolute bottom-4 right-4 text-xs font-mono text-neon-cyan opacity-50 z-20">LENS C-12</div>
@@ -321,10 +322,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
         </div>
     </section>
-
-
-
-
 
     <!-- Section: Books / Logbooks -->
     <section id="books" class="py-32 relative">
@@ -339,61 +336,65 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <p class="text-slate-400 max-w-2xl mx-auto">Chronicles extracted from the temporal archives. Stories recovered from the machine's memory.</p>
             </div>
 
-            <!-- Featured Book: Dream Cover (3.1x scaled) -->
+            <!-- Featured Book: Dream -->
             <div class="mb-24 flex flex-col items-center">
                 <div class="w-[44%] max-w-md aspect-[2/3] bg-slate-900 border border-slate-800 relative group flex-shrink-0 overflow-hidden mb-8">
                     <img src="bookcoverdream.png" alt="I WAS AWOKEN BY A DREAM: It Was A Dream Of Truth And Light" class="w-full h-full object-cover" />
                     <!-- Sci-fi scanline effect on hover -->
                     <div class="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(6,182,212,0.1)_50%,transparent_100%)] bg-[length:100%_4px] opacity-0 group-hover:opacity-100 z-20 transition-opacity pointer-events-none"></div>
                 </div>
-                
-                <!-- Book Info Below Picture -->
                 <div class="text-center max-w-2xl">
                     <h3 class="text-2xl font-display font-bold text-white mb-4">I WAS AWOKEN BY A DREAM: It Was A Dream Of Truth And Light</h3>
-                    <p class="text-slate-400 mb-6 text-sm leading-relaxed">
-What does it mean to be truly alive?  </p>
-
-This poetry collection offers a deeply human invitation to honor our multifaceted identities, reminding us that genuine change in the world starts with self-love. It challenges us to break free from rigid thinking and experience life in the present moment. It is a manifesto for autonomy over one's own body, the freedom to make authentic choices and the courage to confront one's own questions. </p>
-
-Accompanying this visual journey are custom-created artworks, including stunning photographs of glowing Petri dishes that resemble spiral galaxies, and video feedback loops that visualize infinity and recursion. This book is for anyone who recognizes the poetry in science and the logic in art. It provides literary proof that the vast universe and our own fragile microcosm and macrocosm are inextricably linked. </p>
-
-#recursion #selflove #poetry #art #mathematics #science #philosophy                   
-                    </p>
-                    <div class="text-center">
-                        <a href="https://amazon.de/-/en/dp/B0H2VFGV28/" target="_blank" rel="noopener noreferrer" class="bg-white text-black px-6 py-3 font-bold uppercase tracking-widest text-xs hover:bg-neon-cyan hover:text-black transition-colors inline-block">
-                        
-                            Get on Amazon <3
-                        </a>
+                    <div class="text-slate-400 mb-6 text-sm leading-relaxed space-y-4">
+                        <p>What does it mean to be truly alive?</p>
+                        <p>This poetry collection offers a deeply human invitation to honor our multifaceted identities, reminding us that genuine change in the world starts with self-love. It challenges us to break free from rigid thinking and experience life in the present moment. It is a manifesto for autonomy over one's own body, the freedom to make authentic choices and the courage to confront one's own questions.</p>
+                        <p>Accompanying this visual journey are custom-created artworks, including stunning photographs of glowing Petri dishes that resemble spiral galaxies, and video feedback loops that visualize infinity and recursion. This book is for anyone who recognizes the poetry in science and the logic in art. It provides literary proof that the vast universe and our own fragile microcosm and macrocosm are inextricably linked.</p>
+                        <p>#recursion #selflove #poetry #art #mathematics #science #philosophy</p>
+                    </div>
+                    <a href="https://amazon.de/-/en/dp/B0H2VFGV28/" target="_blank" rel="noopener noreferrer" class="bg-white text-black px-6 py-3 font-bold uppercase tracking-widest text-xs hover:bg-neon-cyan hover:text-black transition-colors inline-block">
+                        Get on Amazon &lt;3
+                    </a>
                 </div>
             </div>
-        </div>
-            <!-- Secondary Book: Zufall Cover (2.4x scaled) -->
+
+            <!-- Latest Book: das Universum ist zu klein -->
             <div class="mb-24 flex flex-col items-center">
                 <div class="w-[42%] max-w-sm aspect-[2/3] bg-slate-900 border border-slate-800 relative group flex-shrink-0 overflow-hidden mb-8">
-                    <img src="bookcoverzufall.png" alt="Alles IST Ein Zufall In Meinem Echten Leben: Erste Sammlung von Haikus und Kurzgeschichten aus'25" class="w-full h-full object-cover" />
+                    <img src="bookcoveruniversum.jpg" alt="das Universum ist zu klein — Ksenia Strohbach" class="w-full h-full object-cover" loading="lazy" />
                     <!-- Sci-fi scanline effect on hover -->
                     <div class="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(6,182,212,0.1)_50%,transparent_100%)] bg-[length:100%_4px] opacity-0 group-hover:opacity-100 z-20 transition-opacity pointer-events-none"></div>
                 </div>
-                <!-- Book Info Below Picture -->
-                    <!-- Book Info Below Picture -->
-                <div class="text-center">
-                    <h3 class="text-2xl font-display font-bold text-white mb-4">Alles IST Ein Zufall In Meinem Echten Leben: Erste Sammlung von Haikus und Kurzgeschichten aus'25</h3>
-                    <p class="text-slate-400 mb-6 text-sm leading-relaxed">
-                            Die Neuauflage wurde im Selbstverlag im Wirtschaftsjahr 2025 veröffentlicht. </p>
-
-                            Die Ereignisse sind auf unvorhersehbare Weise miteinander verknüpft.  </p>
-
-
-                            #haiku #poetry #shortstories #selfpublishing   
-                    </p>                         
-                    <div class="text-center">
-                        <a href="https://www.amazon.de/-/en/Alles-Zufall-Meinem-Echten-Leben/dp/B0GBW35ZJ1/" target="_blank" rel="noopener noreferrer" class="bg-white text-black px-6 py-3 font-bold uppercase tracking-widest text-xs hover:bg-neon-cyan hover:text-black transition-colors inline-block">
-                        
-                            Link to Amazon
-                        </a>
+                <div class="text-center max-w-2xl" lang="de">
+                    <p class="text-neon-cyan uppercase tracking-[0.3em] text-xs mb-3">Neu · Juli 2026</p>
+                    <h3 class="text-2xl font-display font-bold text-white mb-4">das Universum ist zu klein</h3>
+                    <div class="text-slate-400 mb-6 text-sm leading-relaxed space-y-4">
+                        <p>Ein Buch über Mathe, Psychosen, Berliner Kliniken und die Frage, warum das eigene Gehirn manchmal meint, es müsse spontan die Weltformel auf eine Hörsaaltafel kritzeln.</p>
+                        <p>Stell dir vor, du studierst brav Physik. Du magst Logik, klare Strukturen und nachvollziehbare Systeme. Und dann entscheidet dein Kopf eines Tages völlig uneingeladen: „Hey, weißt du, was noch viel cooler wäre als Quantenmechanik? Wenn die Leuchtreklame am Hauptbahnhof persönlich mit dir redet und deine Gedanken als Livestream direkt ins Weltall gesendet werden!“ Genau das passiert der Autorin im Winter 2019.</p>
+                        <p>Was folgt, ist eine erstaunlich scharfe, ehrliche und mit trockenem Humor erzählte Reise durch die Absurditäten der eigenen Wahrnehmung und des Gesundheitssystems. Dieses Buch zeigt mit klarem Blick: Man kann schwerbehindert und psychisch krank sein – und gleichzeitig verdammt schlau, witzig, produktiv und voller Leben.</p>
+                        <p>#mathematik #physik #psychose #mentalhealth #memoir #humor</p>
                     </div>
+                    <a href="https://www.amazon.de/dp/B0HC8HXRBP/" target="_blank" rel="noopener noreferrer" class="bg-white text-black px-6 py-3 font-bold uppercase tracking-widest text-xs hover:bg-neon-cyan hover:text-black transition-colors inline-block">
+                        Auf Amazon ansehen
+                    </a>
                 </div>
-            </div>    
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Gegenwartsplaner -->
+    <section id="planner" class="py-24 relative border-t border-slate-800/50">
+        <div class="max-w-3xl mx-auto px-6 text-center">
+            <div class="flex items-center gap-3 justify-center mb-4">
+                <div class="h-px w-8 bg-neon-cyan"></div>
+                <p class="text-xs text-neon-cyan uppercase tracking-[0.3em] font-bold">Temporal Planning Protocol</p>
+                <div class="h-px w-8 bg-neon-cyan"></div>
+            </div>
+            <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-4 glow-text">Gegenwartsplaner</h2>
+            <p class="text-slate-400 mb-10 leading-relaxed">Plan the present: nested lists for semesters, modules and projects, tasks with deadlines and a calendar — with the same account as the blog.</p>
+            <a href="planer/" class="inline-flex items-center gap-3 border border-neon-cyan bg-neon-cyan/10 text-neon-cyan px-10 py-5 uppercase tracking-widest text-sm font-semibold hover:bg-neon-cyan hover:text-black transition-all duration-300">
+                <i class="ph ph-list-checks text-2xl"></i>
+                Open the Planner
+            </a>
         </div>
     </section>
 
