@@ -51,9 +51,34 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Callsign → uid. No email is stored here (login resolves it server-side via
+    // the resolveCallsign Cloud Function). A doc is readable only by its owner,
+    // can only be claimed if it does not exist yet, and only its owner may
+    // release it. Nobody can overwrite or delete someone else's callsign.
     match /nicknames/{nick} {
-      allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && (!(nick in ['exinia', 'katadvaya']) || isAdmin());
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // Gegenwartsplaner: every signed-in user owns exactly their own planner.
+    match /planner/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /nodes/{nodeId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.kind in ['list', 'task']
+          // Tasks always live inside a list; the top level only holds lists.
+          && (request.resource.data.kind == 'list' || request.resource.data.parentId is string)
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 300
+          && (!('notes' in request.resource.data) || request.resource.data.notes.size() <= 20000);
+      }
     }
 
     match /comments/{docId} {

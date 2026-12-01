@@ -11,6 +11,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+const functions = firebase.functions();
 const storage = firebase.storage();
 
 // ─── STATE ───
@@ -27,8 +28,6 @@ auth.onAuthStateChanged(async (user) => {
 
 // ─── ADMIN AUTH ───
 function isAdmin() {
-    if (sessionStorage.getItem('exinia_auth_session') === 'true') return true;
-    // Fallback: check Firebase user email in case sessionStorage was wiped
     const user = auth.currentUser;
     if (!user || !user.email) return false;
     const email = user.email.toLowerCase();
@@ -39,43 +38,7 @@ function renderAdminUI() {
     // No gallery admin UI in simplified version
 }
 
-// Admin login — hardcoded credentials, Firebase v10 safe
-async function handleAdminLogin(nickname, password) {
-    const lowerNick = nickname.toLowerCase();
-    if (lowerNick !== 'exinia' && lowerNick !== 'katadvaya') {
-        return { success: false, message: 'Invalid credentials.' };
-    }
-    const validPasswords = ['temporal-void-2026', 'nebula-void-2026'];
-    if (!validPasswords.includes(password)) {
-        return { success: false, message: 'Invalid credentials.' };
-    }
-    const adminEmail = lowerNick === 'exinia'
-        ? 'exinia@fraustrohbach.de'
-        : 'katadvaya@fraustrohbach.de';
-    try {
-        await auth.signInWithEmailAndPassword(adminEmail, password);
-    } catch (e) {
-        if (e.code === 'auth/invalid-credential') {
-            try {
-                await auth.createUserWithEmailAndPassword(adminEmail, password);
-                await auth.currentUser.updateProfile({ displayName: lowerNick });
-            } catch (createErr) {
-                if (createErr.code === 'auth/email-already-in-use') {
-                    return { success: false, message: 'Invalid credentials.' };
-                }
-                return { success: false, message: 'Firebase auth error: ' + createErr.message };
-            }
-        } else {
-            return { success: false, message: 'Firebase auth error: ' + e.message };
-        }
-    }
-    sessionStorage.setItem('exinia_auth_session', 'true');
-    renderAdminUI();
-    return { success: true, message: 'Operator session granted.' };
-}
-
 async function handleAdminLogout() {
-    sessionStorage.removeItem('exinia_auth_session');
     await auth.signOut();
     renderAdminUI();
     renderNavAuth();
@@ -225,22 +188,22 @@ async function saveProfileInfo() {
     if (nickname && nickname !== currentNick) {
         const nickStatus = document.getElementById('nickname-status');
         try {
-            const existing = await db.collection('nicknames').doc(nickname.toLowerCase()).get();
-            if (existing.exists && existing.data().uid !== currentUser.uid) {
-                nickStatus.textContent = 'Callsign already taken.';
-                nickStatus.className = 'text-xs font-mono mt-1 text-neon-magenta';
-                nickStatus.classList.remove('hidden');
-                return;
+            const newNickRef = db.collection('nicknames').doc(nickname.toLowerCase());
+            // A callsign doc is only readable by its owner, so a successful read means it's already ours.
+            const alreadyOwn = await newNickRef.get().then(d => d.exists).catch(() => false);
+            if (!alreadyOwn) {
+                try {
+                    await newNickRef.set({ uid: currentUser.uid });
+                } catch (claimErr) {
+                    nickStatus.textContent = 'Callsign already taken.';
+                    nickStatus.className = 'text-xs font-mono mt-1 text-neon-magenta';
+                    nickStatus.classList.remove('hidden');
+                    return;
+                }
             }
-            // Delete old nickname mapping if exists
-            if (currentNick) {
-                await db.collection('nicknames').doc(currentNick.toLowerCase()).delete();
+            if (currentNick && currentNick.toLowerCase() !== nickname.toLowerCase()) {
+                await db.collection('nicknames').doc(currentNick.toLowerCase()).delete().catch(() => {});
             }
-            // Create new mapping
-            await db.collection('nicknames').doc(nickname.toLowerCase()).set({
-                email: currentUser.email,
-                uid: currentUser.uid
-            });
             updates.nickname = nickname;
         } catch (e) {
             nickStatus.textContent = 'Nickname update failed: ' + e.message;
@@ -272,8 +235,8 @@ async function checkNicknameAvailability() {
     const nick = input.value.trim().toLowerCase();
     if (!nick) { status.classList.add('hidden'); return; }
     try {
-        const doc = await db.collection('nicknames').doc(nick).get();
-        if (doc.exists && doc.data().uid !== currentUser.uid) {
+        const res = await functions.httpsCallable('checkCallsign')({ callsign: nick });
+        if (!res.data.available) {
             status.textContent = 'Unavailable';
             status.className = 'text-xs font-mono mt-1 text-neon-magenta';
         } else {

@@ -73,21 +73,22 @@ async function handleEmailRegister() {
     if (password.length < 6) { showAuthMessage('Password must be at least 6 characters.', 'error'); return; }
 
     try {
-        const existingNick = await db.collection('nicknames').doc(nickname.toLowerCase()).get();
-        if (existingNick.exists) {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        try {
+            // Rules only allow creating a callsign that does not exist yet.
+            await db.collection('nicknames').doc(nickname.toLowerCase()).set({
+                uid: cred.user.uid
+            });
+        } catch (nickErr) {
+            await cred.user.delete().catch(() => {});
             showAuthMessage('Callsign already taken.', 'error');
             return;
         }
-        const cred = await auth.createUserWithEmailAndPassword(email, password);
         await cred.user.updateProfile({ displayName: nickname });
         await db.collection('userProfiles').doc(cred.user.uid).set({
             nickname,
             email,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        await db.collection('nicknames').doc(nickname.toLowerCase()).set({
-            email,
-            uid: cred.user.uid
         });
         showAuthMessage('Operator registered successfully.', 'success');
         document.getElementById('reg-nickname').value = '';
@@ -99,33 +100,29 @@ async function handleEmailRegister() {
 }
 
 async function handleNicknameLogin() {
-    const nickname = document.getElementById('login-nickname').value.trim();
+    const identifier = document.getElementById('login-nickname').value.trim();
     const password = document.getElementById('login-password').value;
 
-    if (!nickname || !password) {
-        showAuthMessage('Nickname and password required.', 'error');
+    if (!identifier || !password) {
+        showAuthMessage('Callsign and password required.', 'error');
         return;
     }
 
-    // Admin hardcoded fallback — intercept exinia / katadvaya before nicknames lookup
-    const lowerNick = nickname.toLowerCase();
-    if (lowerNick === 'exinia' || lowerNick === 'katadvaya') {
-        return handleAdminLogin(nickname, password);
-    }
-
     try {
-        const nickDoc = await db.collection('nicknames').doc(nickname.toLowerCase()).get();
-        if (!nickDoc.exists) {
-            showAuthMessage('Callsign not found in registry.', 'error');
-            return;
+        let email = identifier;
+        if (!identifier.includes('@')) {
+            // Callsign → email is resolved server-side (Cloud Function) and only
+            // after the password has been verified, so emails are never public.
+            const resolve = functions.httpsCallable('resolveCallsign');
+            const res = await resolve({ callsign: identifier, password });
+            email = res.data.email;
         }
-        const email = nickDoc.data().email;
         await auth.signInWithEmailAndPassword(email, password);
         showAuthMessage('Authentication successful.', 'success');
         document.getElementById('login-nickname').value = '';
         document.getElementById('login-password').value = '';
     } catch (e) {
-        showAuthMessage(e.message, 'error');
+        showAuthMessage('Invalid credentials.', 'error');
     }
 }
 
@@ -182,8 +179,7 @@ async function handleAppleLogin() {
 // ─── LOGOUT ───
 async function handleLogout() {
     await auth.signOut();
-    sessionStorage.removeItem('exinia_auth_session');
-    currentPostId = null;
+        currentPostId = null;
     if (commentsUnsub) { commentsUnsub(); commentsUnsub = null; }
     renderHeroButtons();
     renderNavAuth();
@@ -220,7 +216,7 @@ function getUserDisplayName(user) {
 
 function renderNavAuth() {
     const navAuth = document.getElementById('nav-auth');
-    const isAdminSession = sessionStorage.getItem('exinia_auth_session') === 'true';
+    const isAdminSession = false;
     if (currentUser) {
         const displayName = getUserDisplayName(currentUser);
         navAuth.innerHTML = `
@@ -263,65 +259,14 @@ function renderHeroButtons() {
 }
 
 function isAdmin() {
-    if (sessionStorage.getItem('exinia_auth_session') === 'true') return true;
     const user = auth.currentUser;
     if (!user || !user.email) return false;
     const email = user.email.toLowerCase();
     return email === 'exinia@fraustrohbach.de' || email === 'katadvaya@fraustrohbach.de';
 }
 
-// Admin login — hardcoded credentials, Firebase v10 safe
-async function handleAdminLogin(nickname, password) {
-    const lowerNick = nickname.toLowerCase();
-    if (lowerNick !== 'exinia' && lowerNick !== 'katadvaya') {
-        showAuthMessage('Invalid credentials.', 'error');
-        return;
-    }
-
-    // Only these passwords are ever valid
-    const validPasswords = ['temporal-void-2026', 'nebula-void-2026'];
-    if (!validPasswords.includes(password)) {
-        showAuthMessage('Invalid credentials.', 'error');
-        return;
-    }
-
-    const adminEmail = lowerNick === 'exinia'
-        ? 'exinia@fraustrohbach.de'
-        : 'katadvaya@fraustrohbach.de';
-
-    try {
-        await auth.signInWithEmailAndPassword(adminEmail, password);
-    } catch (e) {
-        // Firebase v10+ lumps user-not-found + wrong-password into invalid-credential
-        if (e.code === 'auth/invalid-credential') {
-            // We don't know if account exists with wrong password or doesn't exist at all.
-            // Try creating it. If email-already-in-use, the password was wrong.
-            try {
-                await auth.createUserWithEmailAndPassword(adminEmail, password);
-                await auth.currentUser.updateProfile({ displayName: lowerNick });
-            } catch (createErr) {
-                if (createErr.code === 'auth/email-already-in-use') {
-                    showAuthMessage('Invalid credentials.', 'error');
-                } else {
-                    showAuthMessage('Firebase auth error: ' + createErr.message, 'error');
-                }
-                return;
-            }
-        } else {
-            showAuthMessage('Firebase auth error: ' + e.message, 'error');
-            return;
-        }
-    }
-
-    sessionStorage.setItem('exinia_auth_session', 'true');
-    renderAdminAuthUI();
-    renderHeroButtons();
-    showAuthMessage('Operator session granted.', 'success');
-}
-
 async function handleAdminLogout() {
-    sessionStorage.removeItem('exinia_auth_session');
-    await auth.signOut();
+        await auth.signOut();
     renderAdminAuthUI();
     renderHeroButtons();
 }
@@ -434,20 +379,22 @@ async function saveProfileInfo() {
     if (nickname && nickname !== currentNick) {
         const nickStatus = document.getElementById('nickname-status');
         try {
-            const existing = await db.collection('nicknames').doc(nickname.toLowerCase()).get();
-            if (existing.exists && existing.data().uid !== currentUser.uid) {
-                nickStatus.textContent = 'Callsign already taken.';
-                nickStatus.className = 'text-xs font-mono mt-1 text-neon-magenta';
-                nickStatus.classList.remove('hidden');
-                return;
+            const newNickRef = db.collection('nicknames').doc(nickname.toLowerCase());
+            // A callsign doc is only readable by its owner, so a successful read means it's already ours.
+            const alreadyOwn = await newNickRef.get().then(d => d.exists).catch(() => false);
+            if (!alreadyOwn) {
+                try {
+                    await newNickRef.set({ uid: currentUser.uid });
+                } catch (claimErr) {
+                    nickStatus.textContent = 'Callsign already taken.';
+                    nickStatus.className = 'text-xs font-mono mt-1 text-neon-magenta';
+                    nickStatus.classList.remove('hidden');
+                    return;
+                }
             }
-            if (currentNick) {
-                await db.collection('nicknames').doc(currentNick.toLowerCase()).delete();
+            if (currentNick && currentNick.toLowerCase() !== nickname.toLowerCase()) {
+                await db.collection('nicknames').doc(currentNick.toLowerCase()).delete().catch(() => {});
             }
-            await db.collection('nicknames').doc(nickname.toLowerCase()).set({
-                email: currentUser.email,
-                uid: currentUser.uid
-            });
             updates.nickname = nickname;
         } catch (e) {
             nickStatus.textContent = 'Nickname update failed: ' + e.message;
@@ -479,8 +426,8 @@ async function checkNicknameAvailability() {
     const nick = input.value.trim().toLowerCase();
     if (!nick) { status.classList.add('hidden'); return; }
     try {
-        const doc = await db.collection('nicknames').doc(nick).get();
-        if (doc.exists && doc.data().uid !== currentUser.uid) {
+        const res = await functions.httpsCallable('checkCallsign')({ callsign: nick });
+        if (!res.data.available) {
             status.textContent = 'Unavailable';
             status.className = 'text-xs font-mono mt-1 text-neon-magenta';
         } else {

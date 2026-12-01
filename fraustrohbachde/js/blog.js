@@ -70,11 +70,6 @@ async function handleEmailRegister() {
     if (password.length < 6) { showAuthMessage('Password must be at least 6 characters.', 'error'); return; }
 
     try {
-        const existingNick = await db.collection('nicknames').doc(nickname.toLowerCase()).get();
-        if (existingNick.exists) {
-            showAuthMessage('Callsign already taken.', 'error');
-            return;
-        }
         const cred = await auth.createUserWithEmailAndPassword(email, password);
         await cred.user.updateProfile({ displayName: nickname });
         await db.collection('userProfiles').doc(cred.user.uid).set({
@@ -82,10 +77,16 @@ async function handleEmailRegister() {
             email,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        await db.collection('nicknames').doc(nickname.toLowerCase()).set({
-            email,
-            uid: cred.user.uid
-        });
+        try {
+            // Rules only allow creating a callsign that does not exist yet.
+            await db.collection('nicknames').doc(nickname.toLowerCase()).set({
+                uid: cred.user.uid
+            });
+        } catch (nickErr) {
+            await cred.user.delete().catch(() => {});
+            showAuthMessage('Callsign already taken.', 'error');
+            return;
+        }
         showAuthMessage('Operator registered successfully.', 'success');
         document.getElementById('reg-nickname').value = '';
         document.getElementById('reg-email').value = '';
@@ -96,32 +97,29 @@ async function handleEmailRegister() {
 }
 
 async function handleNicknameLogin() {
-    const nickname = document.getElementById('login-nickname').value.trim();
+    const identifier = document.getElementById('login-nickname').value.trim();
     const password = document.getElementById('login-password').value;
 
-    if (!nickname || !password) {
-        showAuthMessage('Nickname and password required.', 'error');
+    if (!identifier || !password) {
+        showAuthMessage('Callsign and password required.', 'error');
         return;
     }
 
-    // Admin hardcoded fallback — intercept exinia before nicknames lookup
-    if (nickname.toLowerCase() === 'exinia') {
-        return handleAdminLogin(nickname, password);
-    }
-
     try {
-        const nickDoc = await db.collection('nicknames').doc(nickname.toLowerCase()).get();
-        if (!nickDoc.exists) {
-            showAuthMessage('Callsign not found in registry.', 'error');
-            return;
+        let email = identifier;
+        if (!identifier.includes('@')) {
+            // Callsign → email is resolved server-side (Cloud Function) and only
+            // after the password has been verified, so emails are never public.
+            const resolve = functions.httpsCallable('resolveCallsign');
+            const res = await resolve({ callsign: identifier, password });
+            email = res.data.email;
         }
-        const email = nickDoc.data().email;
         await auth.signInWithEmailAndPassword(email, password);
         showAuthMessage('Authentication successful.', 'success');
         document.getElementById('login-nickname').value = '';
         document.getElementById('login-password').value = '';
     } catch (e) {
-        showAuthMessage(e.message, 'error');
+        showAuthMessage('Invalid credentials.', 'error');
     }
 }
 
@@ -178,8 +176,7 @@ async function handleAppleLogin() {
 // ─── LOGOUT ───
 async function handleLogout() {
     await auth.signOut();
-    sessionStorage.removeItem('exinia_auth_session');
-    currentPostId = null;
+        currentPostId = null;
     if (commentsUnsub) { commentsUnsub(); commentsUnsub = null; }
     renderHeroButtons();
     renderNavAuth();
@@ -216,7 +213,7 @@ function getUserDisplayName(user) {
 
 function renderNavAuth() {
     const navAuth = document.getElementById('nav-auth');
-    const isAdminSession = sessionStorage.getItem('exinia_auth_session') === 'true';
+    const isAdminSession = false;
     if (currentUser) {
         navAuth.innerHTML = `
             <span class="text-neon-cyan font-mono text-xs hidden lg:inline">${getUserDisplayName(currentUser)}</span>
@@ -255,56 +252,11 @@ function renderHeroButtons() {
 }
 
 function isAdmin() {
-    return sessionStorage.getItem('exinia_auth_session') === 'true';
-}
-
-// Admin login — hardcoded credentials, Firebase v10 safe
-async function handleAdminLogin(nickname, password) {
-    if (nickname !== 'exinia') {
-        showAuthMessage('Invalid credentials.', 'error');
-        return;
-    }
-
-    // Only these passwords are ever valid
-    const validPasswords = ['temporal-void-2026', 'nebula-void-2026'];
-    if (!validPasswords.includes(password)) {
-        showAuthMessage('Invalid credentials.', 'error');
-        return;
-    }
-
-    try {
-        await auth.signInWithEmailAndPassword('exinia@fraustrohbach.de', password);
-    } catch (e) {
-        // Firebase v10+ lumps user-not-found + wrong-password into invalid-credential
-        if (e.code === 'auth/invalid-credential') {
-            // We don't know if account exists with wrong password or doesn't exist at all.
-            // Try creating it. If email-already-in-use, the password was wrong.
-            try {
-                await auth.createUserWithEmailAndPassword('exinia@fraustrohbach.de', password);
-                await auth.currentUser.updateProfile({ displayName: 'exinia' });
-            } catch (createErr) {
-                if (createErr.code === 'auth/email-already-in-use') {
-                    showAuthMessage('Invalid credentials.', 'error');
-                } else {
-                    showAuthMessage('Firebase auth error: ' + createErr.message, 'error');
-                }
-                return;
-            }
-        } else {
-            showAuthMessage('Firebase auth error: ' + e.message, 'error');
-            return;
-        }
-    }
-
-    sessionStorage.setItem('exinia_auth_session', 'true');
-    renderAdminAuthUI();
-    renderHeroButtons();
-    showAuthMessage('Operator session granted.', 'success');
+    return false;
 }
 
 async function handleAdminLogout() {
-    sessionStorage.removeItem('exinia_auth_session');
-    await auth.signOut();
+        await auth.signOut();
     renderAdminAuthUI();
     renderHeroButtons();
 }
