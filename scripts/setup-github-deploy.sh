@@ -21,6 +21,11 @@ for ROLE in roles/firebase.admin roles/cloudfunctions.admin roles/serviceusage.s
 done
 gcloud iam service-accounts add-iam-policy-binding "$COMPUTE_SA" \
   --member="serviceAccount:$SA" --role="roles/iam.serviceAccountUser" >/dev/null
+# The Firebase CLI also checks actAs on the App Engine default service account.
+if gcloud iam service-accounts describe "${PROJECT_ID}@appspot.gserviceaccount.com" >/dev/null 2>&1; then
+  gcloud iam service-accounts add-iam-policy-binding "${PROJECT_ID}@appspot.gserviceaccount.com" \
+    --member="serviceAccount:$SA" --role="roles/iam.serviceAccountUser" >/dev/null
+fi
 
 # GitHub OIDC → Google (only this repository, only the main branch)
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
