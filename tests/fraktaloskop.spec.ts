@@ -61,7 +61,7 @@ test.describe('Fraktaloskop', () => {
     await page.click('[data-tab="whole"]');
     await page.fill('[data-k="name"]', 'Linktest');
     await page.locator('[data-k="name"]').blur();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(800);
     const url = page.url();
     expect(url).toContain('#r=');
     const p2 = await context.newPage();
@@ -119,6 +119,46 @@ test.describe('Fraktaloskop', () => {
       page.click('[data-vact="render"]'),
     ]);
     expect(dl.suggestedFilename()).toMatch(/^fraktaloskop-.*-1280x720-30fps\.(mp4|webm)$/);
+  });
+
+  test('Teilen-Link enthält auch die Video-Momente', async ({ page, browser }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await expect.poll(() => page.url(), { timeout: 5000 }).toMatch(/[#&]a=/);
+    const ctx2 = await browser.newContext();
+    const p2 = await ctx2.newPage();
+    await stubAuth(p2, true);
+    await p2.goto(page.url());
+    await p2.click('#tab-video');
+    await expect(p2.locator('[data-vact="del"]')).toHaveCount(2);
+    await ctx2.close();
+  });
+
+  // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
+  //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
+  //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fraktaloskop.spec.ts
+  test('Galerie: speichern, öffnen, löschen (Emulator)', async ({ page, request }) => {
+    test.skip(!process.env.FRAKTALOSKOP_EMULATOR, 'nur mit laufenden Firebase-Emulatoren');
+    const email = `t${Date.now()}@example.com`;
+    await request.post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake', { data: { email, password: 'geheim123', returnSecureToken: true } });
+    page.on('dialog', (d) => d.accept());
+    await page.goto(URL + '?emulator');
+    await page.evaluate(([e]) => (window as any).firebase.auth().signInWithEmailAndPassword(e, 'geheim123'), [email]);
+    await expect(page.locator('#btn-save')).toBeVisible();
+    await page.click('#btn-save');
+    await page.fill('#save-name', 'Galerietest');
+    await page.click('[data-save="new"]');
+    await expect(page.locator('#toast')).toBeVisible();
+    await page.click('[data-tab="start"]');
+    await expect(page.locator('[data-gact="open"]')).toHaveCount(1);
+    await expect(page.locator('[data-gact="open"]').first()).toContainText(/Galerietest/i);
+    await page.locator('[data-gact="open"]').first().click();
+    await page.locator('[data-gact="delete"]').first().click();
+    await expect(page.locator('[data-gact="open"]')).toHaveCount(0);
   });
 
   test('Eintrag im More-Menü der Startseite', async ({ page }) => {
