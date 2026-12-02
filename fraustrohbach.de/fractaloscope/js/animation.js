@@ -1,4 +1,4 @@
-// Fraktaloskop — Animation: zwischen „Momenten“ überblenden
+// Fractaloscope — Animation: zwischen „Momenten“ überblenden
 // Kombinierbar: Verwandlung (Rahmen/Bausteine), Zoom-Reise (Ansicht), Farbfluss (Verlauf wandert).
 (function (root) {
     'use strict';

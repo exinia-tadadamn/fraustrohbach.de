@@ -118,7 +118,7 @@ test.describe('Fractaloscope', () => {
       page.waitForEvent('download', { timeout: 170_000 }),
       page.click('[data-vact="render"]'),
     ]);
-    expect(dl.suggestedFilename()).toMatch(/^fraktaloskop-.*-1280x720-30fps\.(mp4|webm)$/);
+    expect(dl.suggestedFilename()).toMatch(/^fractaloscope-.*-1280x720-30fps\.(mp4|webm)$/);
   });
 
   test('Teilen-Link enthält auch die Video-Momente', async ({ page, browser }) => {
@@ -140,7 +140,7 @@ test.describe('Fractaloscope', () => {
 
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
-  //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fraktaloskop.spec.ts
+  //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
   test('Galerie: speichern, öffnen, löschen (Emulator)', async ({ page, request }) => {
     test.skip(!process.env.FRAKTALOSKOP_EMULATOR, 'nur mit laufenden Firebase-Emulatoren');
     const email = `t${Date.now()}@example.com`;

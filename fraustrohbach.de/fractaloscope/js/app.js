@@ -1345,7 +1345,7 @@
             const slug = (base.name || t('title')).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'fraktal';
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `fraktaloskop-${slug}-${w}x${h}-${fps}fps.${codec.container}`;
+            a.download = `fractaloscope-${slug}-${w}x${h}-${fps}fps.${codec.container}`;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 20000);
             S.video = null;
@@ -1456,7 +1456,7 @@
             invalidateGallery();
             if (S.tab === 'start') loadGallery();
         } catch (err) {
-            console.warn('Fraktaloskop: Speichern fehlgeschlagen', err);
+            console.warn('Fractaloscope: Speichern fehlgeschlagen', err);
             btns.forEach((b) => { b.disabled = false; });
             toast(err && err.message === 'limit' ? t('limitReached', { max: GALLERY_MAX }) : t('saveFailed'));
         }
