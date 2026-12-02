@@ -87,11 +87,36 @@
     }
 
     const ease = (s) => s * s * (3 - 2 * s);
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-    // anim: { moments:[recipe…], loop, smooth, cycles }  ·  T: 0..1 über das ganze Video
+    // Flüssig: Catmull-Rom-Kurve durch alle Momente (Barry–Goldman, nur mit blend gebaut).
+    // An den Momenten bleibt nichts stehen, die Bewegung läuft mit Schwung weiter.
+    function spline(p0, p1, p2, p3, t) {
+        const a1 = blend(p0, p1, t + 1), a2 = blend(p1, p2, t), a3 = blend(p2, p3, t - 1);
+        const b1 = blend(a1, a2, (t + 1) / 2), b2 = blend(a2, a3, t / 2);
+        const r = blend(b1, b2, t);
+        // Überschwinger dürfen nichts kaputt machen
+        for (const f of r.frames) { f.weight = Math.max(0, f.weight); f.color = clamp(f.color, 0, 1); }
+        if (!r.frames.some((f) => f.weight > 1e-6)) r.frames.forEach((f) => { f.weight = 1; });
+        const L = r.look;
+        L.brightness = Math.max(0.05, L.brightness); L.contrast = Math.max(0.1, L.contrast);
+        r.colorSpeed = clamp(r.colorSpeed, 0, 1);
+        r.view.zoom = Math.max(1e-9, r.view.zoom);
+        r.symmetry = blendSymmetry(p1.symmetry, p2.symmetry, t);
+        return r;
+    }
+
+    // anim: { moments:[recipe…], loop, pace:'flow'|'ease'|'even', bounce, duration, cycles }  ·  T: 0..1 über das ganze Video
+    // ease = an jedem Moment kurz anhalten, even = gleichmäßig (mit Knick), flow = flüssig hindurch
+    function paceOf(anim) {
+        if (anim.pace === 'flow' || anim.pace === 'ease' || anim.pace === 'even') return anim.pace;
+        return anim.smooth === false ? 'even' : 'ease';
+    }
     function sample(anim, current, T) {
-        const ms = anim.moments && anim.moments.length ? anim.moments.slice() : [current];
-        if (anim.loop && ms.length > 1) ms.push(ms[0]);
+        const base = anim.moments && anim.moments.length ? anim.moments.slice() : [current];
+        const pace = paceOf(anim);
+        const loop = !!anim.loop && base.length > 1;
+        const ms = loop ? base.concat([base[0]]) : base;
         let r;
         if (ms.length === 1) r = JSON.parse(JSON.stringify(ms[0]));
         else {
@@ -99,8 +124,29 @@
             const x = Math.min(segs - 1e-9, Math.max(0, T * segs));
             const i = Math.floor(x);
             let s = x - i;
-            if (anim.smooth !== false) s = ease(s);
-            r = blend(ms[i], ms[i + 1], s);
+            if (pace === 'flow' && ms.length > 2) {
+                const n = base.length;
+                const at = (k) => (loop ? base[((k % n) + n) % n] : ms[clamp(k, 0, segs)]);
+                // Ohne Schleife: sanft los- und ausrollen, dazwischen ohne Halt
+                const easeIn = (u) => u * u * (2 - u);
+                if (!loop && i === 0) s = easeIn(s);
+                else if (!loop && i === segs - 1) s = 1 - easeIn(1 - s);
+                r = spline(at(i - 1), at(i), at(i + 1), at(i + 2), s);
+            } else {
+                if (pace === 'ease' || (pace === 'flow' && !loop)) s = ease(s);
+                r = blend(ms[i], ms[i + 1], s);
+            }
+        }
+        // Zoom-Puls: an jedem Moment kurz hineinzoomen und sofort wieder hinaus
+        const amp = +anim.bounce || 0;
+        if (amp > 0 && ms.length > 1) {
+            const segs = ms.length - 1;
+            const half = Math.min(0.45 / segs, 0.3 / Math.max(1, +anim.duration || 8)); // ca. 0,3 s je Seite
+            const d = Math.abs(T * segs - Math.round(T * segs)) / segs;
+            if (d < half) {
+                const u = d / half, bump = (1 - u * u) * (1 - u * u);
+                r.view.zoom *= 1 + amp * bump;
+            }
         }
         if (anim.cycles) {
             const o = r.look.offset + anim.cycles * T;

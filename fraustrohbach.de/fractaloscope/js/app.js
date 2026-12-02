@@ -43,7 +43,8 @@
             morphHelp: 'Verwandlung: Moment setzen, Rahmen/Bausteine/Farben/Ansicht ändern, nächsten Moment setzen.',
             showMoment: 'Im Editor öffnen', updateMoment: 'Mit jetzigem Zustand ersetzen', moveUp: 'Nach vorne',
             colorFlow: 'Farbfluss', flowOff: 'aus', flowTurns: '{n} Umläufe',
-            loop: 'Schleife (endet wie es beginnt)', smooth: 'Weiche Übergänge an den Momenten',
+            loop: 'Schleife (endet wie es beginnt)', pace: 'An den Momenten', bounce: 'Zoom-Puls an den Momenten', bounceOff: 'aus', paceFlow: 'Flüssig', paceEase: 'Anhalten', paceEven: 'Gleichmäßig',
+            paceHelp: { flow: 'Gleitet ohne Halt durch alle Momente, wie eine Kamerafahrt.', ease: 'Wird an jedem Moment kurz langsamer und bleibt fast stehen.', even: 'Konstantes Tempo, die Richtung wechselt am Moment abrupt.' },
             duration: 'Dauer', fps: 'Bilder pro Sekunde', frames: '{n} Bilder',
             preview: 'Vorschau', stopPreview: 'Vorschau stoppen',
             renderVideo: 'Video berechnen', videoProgress: 'Bild {i} von {n} · noch ca. {eta}',
@@ -95,7 +96,8 @@
             morphHelp: 'Transformation: set a moment, change frames/blocks/colors/view, set the next moment.',
             showMoment: 'Open in editor', updateMoment: 'Replace with current state', moveUp: 'Move earlier',
             colorFlow: 'Color flow', flowOff: 'off', flowTurns: '{n} cycles',
-            loop: 'Loop (ends as it begins)', smooth: 'Soft transitions at moments',
+            loop: 'Loop (ends as it begins)', pace: 'At the moments', bounce: 'Zoom bounce at moments', bounceOff: 'off', paceFlow: 'Flowing', paceEase: 'Pause', paceEven: 'Even',
+            paceHelp: { flow: 'Glides through all moments without stopping, like a camera move.', ease: 'Slows down at every moment and almost stops.', even: 'Constant speed, the direction changes abruptly at each moment.' },
             duration: 'Duration', fps: 'Frames per second', frames: '{n} frames',
             preview: 'Preview', stopPreview: 'Stop preview',
             renderVideo: 'Render video', videoProgress: 'Frame {i} of {n} · about {eta} left',
@@ -1095,7 +1097,7 @@
     // ─── Video: Momente, Zoom-Reise, Farbfluss ───
     const VIDEO_FORMATS = { hd720: [1280, 720], hd: [1920, 1080], vertical: [1080, 1920], square: [1080, 1080], '4k': [3840, 2160] };
     const VIDEO_Q = { draft: 3, good: 8, best: 20 }; // Sprünge pro Pixel und Bild
-    const ANIM_DEFAULT = { moments: [], cycles: 0, duration: 8, fps: 30, smooth: true, loop: false, fmt: 'hd', q: 'good' };
+    const ANIM_DEFAULT = { moments: [], cycles: 0, duration: 8, fps: 30, pace: 'flow', bounce: 0, loop: false, fmt: 'hd', q: 'good' };
     // Animation prüfen (aus Link, Galerie oder Browser-Speicher). Momente: { recipe } oder direkt ein Rezept.
     function sanitizeAnim(a) {
         a = a && typeof a === 'object' ? a : {};
@@ -1108,8 +1110,9 @@
             cycles: Math.round(num(a.cycles, 0, -4, 4) * 2) / 2,
             duration: Math.round(num(a.duration, 8, 2, 60)),
             fps: pick(+a.fps, [24, 30, 60], 30),
-            smooth: a.smooth !== false,
+            pace: pick(a.pace, ['flow', 'ease', 'even'], 'smooth' in a ? (a.smooth === false ? 'even' : 'ease') : 'flow'),
             loop: !!a.loop,
+            bounce: Math.round(num(a.bounce, 0, 0, 1.5) * 20) / 20,
             fmt: pick(a.fmt, Object.keys(VIDEO_FORMATS), 'hd'),
             q: pick(a.q, Object.keys(VIDEO_Q), 'good'),
         };
@@ -1125,8 +1128,9 @@
         try { localStorage.setItem('fraktaloskop_anim', JSON.stringify(S.anim)); } catch (_) { /* voller Speicher: egal */ }
         updateHash();
     }
+    const bounceText = (b) => (b > 0 ? '+' + Math.round(b * 100) + ' %' : t('bounceOff'));
     function videoSize() { return VIDEO_FORMATS[S.anim.fmt] || VIDEO_FORMATS.hd; }
-    function animSpec() { return { moments: S.anim.moments.map((m) => m.recipe), loop: S.anim.loop, smooth: S.anim.smooth, cycles: S.anim.cycles }; }
+    function animSpec() { return { moments: S.anim.moments.map((m) => m.recipe), loop: S.anim.loop, pace: S.anim.pace, bounce: S.anim.bounce, duration: S.anim.duration, cycles: S.anim.cycles }; }
     // Mini-Vorschau direkt aus dem Rezept (gleich aussehend, egal wo das Rezept herkommt)
     function recipeThumb(r, w, h, spp) {
         w = w || 112; h = h || 63;
@@ -1171,7 +1175,12 @@
             <div class="pt-3 border-t border-slate-800 space-y-4">
                 ${slider('a.cycles', t('colorFlow'), A.cycles, -4, 4, 0.5, A.cycles ? t('flowTurns', { n: A.cycles }) : t('flowOff'))}
                 <label class="flex items-center justify-between gap-3 text-xs text-slate-300 cursor-pointer"><span>${t('loop')}</span><input data-k="a.loop" type="checkbox" ${A.loop ? 'checked' : ''} class="w-4 h-4 accent-cyan-500"></label>
-                <label class="flex items-center justify-between gap-3 text-xs text-slate-300 cursor-pointer"><span>${t('smooth')}</span><input data-k="a.smooth" type="checkbox" ${A.smooth ? 'checked' : ''} class="w-4 h-4 accent-cyan-500"></label>
+                <div>
+                    <div class="label-row"><span>${t('pace')}</span></div>
+                    <div class="flex gap-2">${[['flow', t('paceFlow')], ['ease', t('paceEase')], ['even', t('paceEven')]].map(([id, name]) => `<button data-vpace="${id}" ${busy ? 'disabled' : ''} class="flex-1 border ${pill(A.pace === id)} py-1.5 text-xs">${name}</button>`).join('')}</div>
+                    <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">${t('paceHelp')[A.pace]}</p>
+                </div>
+                ${slider('a.bounce', t('bounce'), A.bounce, 0, 1.5, 0.05, bounceText(A.bounce))}
                 ${slider('a.duration', t('duration'), A.duration, 2, 60, 1, A.duration + ' s')}
                 <div>
                     <div class="label-row"><span>${t('fps')}</span><output>${t('frames', { n })}</output></div>
@@ -1197,12 +1206,13 @@
     }
 
     panel.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-vact],[data-vfps],[data-vfmt],[data-vq]');
+        const b = e.target.closest('[data-vact],[data-vfps],[data-vfmt],[data-vq],[data-vpace]');
         if (!b || b.disabled || S.tab !== 'video') return;
         const A = S.anim;
         if (b.dataset.vfps) { A.fps = +b.dataset.vfps; saveAnim(); renderPanel(); return; }
         if (b.dataset.vfmt) { A.fmt = b.dataset.vfmt; saveAnim(); renderPanel(); drawOverlay(); return; }
         if (b.dataset.vq) { A.q = b.dataset.vq; saveAnim(); renderPanel(); return; }
+        if (b.dataset.vpace) { A.pace = b.dataset.vpace; saveAnim(); renderPanel(); return; }
         const i = +b.dataset.i;
         switch (b.dataset.vact) {
             case 'add': stopPreview(); A.moments.push({ recipe: clone(S.recipe), thumb: thumbNow() }); break;
@@ -1235,7 +1245,7 @@
         if (k === 'a.cycles') { A.cycles = +el.value; if (out) out.textContent = A.cycles ? t('flowTurns', { n: A.cycles }) : t('flowOff'); }
         else if (k === 'a.duration') { A.duration = +el.value; if (out) out.textContent = A.duration + ' s'; }
         else if (k === 'a.loop') A.loop = el.checked;
-        else if (k === 'a.smooth') A.smooth = el.checked;
+        else if (k === 'a.bounce') { A.bounce = +el.value; if (out) out.textContent = bounceText(A.bounce); }
         saveAnim();
     });
 

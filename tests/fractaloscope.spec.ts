@@ -138,6 +138,54 @@ test.describe('Fractaloscope', () => {
     await ctx2.close();
   });
 
+  test('Video: flüssig durch die Momente (Einstellung bleibt im Teilen-Link)', async ({ page, browser }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vpace="flow"]')).toHaveClass(/neon-cyan/);
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.click('[data-vpace="ease"]');
+    await expect(page.locator('[data-vpace="ease"]')).toHaveClass(/neon-cyan/);
+    await page.click('[data-vpace="flow"]');
+    // Zoom wächst an den Momenten weiter (kein Halt): Geschwindigkeit bei T = 0,5 deutlich > 0
+    const v = await page.evaluate(() => {
+      const A = (window as any).FractalAnim;
+      const a = JSON.parse(localStorage.getItem('fraktaloskop_anim')!);
+      const spec = { moments: a.moments.map((m: any) => m.recipe), pace: a.pace, loop: false, cycles: 0 };
+      const z = (T: number) => Math.log(A.sample(spec, null, T).view.zoom);
+      const ease = { ...spec, pace: 'ease' };
+      const ze = (T: number) => Math.log(A.sample(ease, null, T).view.zoom);
+      return { flow: (z(0.501) - z(0.499)) / 0.002, ease: (ze(0.501) - ze(0.499)) / 0.002 };
+    });
+    expect(v.flow).toBeGreaterThan(0.3);
+    expect(Math.abs(v.ease)).toBeLessThan(0.05);
+    // Zoom-Puls: am mittleren Moment kurz hinein und wieder hinaus
+    await page.locator('[data-k="a.bounce"]').evaluate((el: HTMLInputElement) => { el.value = '0.5'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    const z = await page.evaluate(() => {
+      const A = (window as any).FractalAnim;
+      const a = JSON.parse(localStorage.getItem('fraktaloskop_anim')!);
+      const spec = { moments: a.moments.map((m: any) => m.recipe), pace: 'ease', bounce: a.bounce, duration: 8, loop: false, cycles: 0 };
+      const zoom = (T: number) => A.sample(spec, null, T).view.zoom;
+      return { peak: zoom(0.5) / zoom(0.44), after: zoom(0.58) / zoom(0.56) };
+    });
+    expect(z.peak).toBeGreaterThan(1.3);
+    expect(z.after).toBeLessThan(1.05);
+    await page.click('[data-vpace="even"]');
+    await expect.poll(() => page.url(), { timeout: 5000 }).toMatch(/[#&]a=/);
+    const ctx2 = await browser.newContext();
+    const p2 = await ctx2.newPage();
+    await stubAuth(p2, true);
+    await p2.goto(page.url());
+    await p2.click('#tab-video');
+    await expect(p2.locator('[data-vpace="even"]')).toHaveClass(/neon-cyan/);
+    await expect(p2.locator('[data-k="a.bounce"]')).toHaveValue('0.5');
+    await ctx2.close();
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
