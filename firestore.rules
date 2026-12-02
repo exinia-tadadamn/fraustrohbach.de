@@ -94,7 +94,9 @@ service cloud.firestore {
           && (!('color' in request.resource.data) || request.resource.data.color == null
               || (request.resource.data.color is string && request.resource.data.color.matches('^#[0-9a-fA-F]{6}$')))
           && (!('icon' in request.resource.data) || request.resource.data.icon == null
-              || (request.resource.data.icon is string && request.resource.data.icon.size() <= 40));
+              || (request.resource.data.icon is string && request.resource.data.icon.size() <= 40))
+          && (!('subtasks' in request.resource.data)
+              || (request.resource.data.subtasks is list && request.resource.data.subtasks.size() <= 100));
       }
     }
 

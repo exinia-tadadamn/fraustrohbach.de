@@ -80,6 +80,14 @@ function inheritedColor(n) {
     return null;
 }
 
+// ─── SUBTASKS (stored on the task: subtasks: [{ id, title, done }]) ───
+function subtasksOf(n) { return Array.isArray(n && n.subtasks) ? n.subtasks.filter(x => x && typeof x.title === 'string') : []; }
+function subStats(list) {
+    const total = list.length, done = list.filter(x => x.done).length;
+    return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+function newSubId() { return Math.random().toString(36).slice(2, 10); }
+
 // ─── TREE HELPERS ───
 function childrenOf(parentId, kind) {
     const out = [];
@@ -448,6 +456,13 @@ function taskRow(n) {
                 <span class="font-mono text-xs text-neon-cyan shrink-0">${taskCode(n)}</span>
                 <span class="truncate ${n.done ? 'line-through text-slate-500' : 'text-slate-200'}">${esc(n.title)}</span>
             </span>
+            ${(() => {
+                const ss = subStats(subtasksOf(n));
+                return ss.total ? `<span class="flex items-center gap-2 shrink-0 md:w-40" title="${esc(t('subtasks'))}">
+                    <span class="flex-1 min-w-[5rem]">${progressBar(ss)}</span>
+                    <span class="font-mono text-[11px] ${ss.done === ss.total ? 'text-forest-text' : 'text-slate-400'}">${ss.done}/${ss.total}</span>
+                </span>` : '';
+            })()}
             <span class="flex flex-wrap items-center gap-x-4 gap-y-1 md:ml-auto shrink-0">
                 ${planned ? dateChip(planned, 'calendar-check', 'text-slate-400', t('planned'), hasTime(n, 'plannedAt')) : ''}
                 ${deadline ? dateChip(deadline, 'flag', dlCls, t('deadline'), hasTime(n, 'deadline')) : ''}
@@ -623,6 +638,7 @@ function renderDrawer() {
     } else {
         drawerDirty.clear();
     }
+    if (!(drawerDirty.has('subtasks') && drawerTaskId === n.id)) drawerSubtasks = subtasksOf(n).map(x => ({ ...x }));
     drawerTaskId = n.id;
     const path = pathOf(n.parentId).map(p => p.title).join(' / ');
     const fieldLabel = (forId, text) => `<label for="${forId}" class="block text-xs uppercase tracking-widest text-slate-400 mb-2 font-mono">${esc(text)}</label>`;
@@ -666,6 +682,18 @@ function renderDrawer() {
                 <span class="gp-check ${n.done ? 'is-done' : ''}">${n.done ? '<i class="ph-bold ph-check text-xs"></i>' : ''}</span>
                 <span class="uppercase tracking-widest text-xs font-semibold">${esc(n.done ? t('done') : t('markDone'))}</span>
             </button>
+            <section>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="block text-xs uppercase tracking-widest text-slate-400 font-mono">${esc(t('subtasks'))}</span>
+                    <span id="sub-count" class="font-mono text-xs text-slate-400"></span>
+                </div>
+                <div id="sub-progress" class="mb-3"></div>
+                <ul id="sub-list" class="space-y-2 mb-3"></ul>
+                <form id="sub-add" class="flex gap-2">
+                    <input name="title" maxlength="200" class="terminal-input flex-1 min-w-0 px-3 py-2 rounded text-sm" placeholder="${esc(t('subtaskPh'))}">
+                    <button type="submit" class="px-3 border border-slate-600 text-white hover:border-neon-cyan hover:bg-neon-cyan/10 text-xs uppercase tracking-widest flex items-center gap-1"><i class="ph ph-plus"></i><span class="hidden sm:inline">${esc(t('add'))}</span></button>
+                </form>
+            </section>
             <div>
                 ${fieldLabel('task-type', t('type'))}
                 <div class="relative">
@@ -688,7 +716,29 @@ function renderDrawer() {
         </div>`;
     // Keep anything typed but not yet saved (e.g. after toggling "done" or switching language).
     if (keep) Object.entries(keep).forEach(([idSel, v]) => { const el = document.getElementById(idSel); if (el) el.value = v; });
+    renderSubtasks();
     showSaveState();
+}
+
+// Subtasks are edited as a draft list and saved with the rest of the drawer.
+let drawerSubtasks = [];
+function renderSubtasks() {
+    const ul = $('#sub-list');
+    if (!ul) return;
+    const ss = subStats(drawerSubtasks);
+    $('#sub-count').textContent = ss.total ? `${ss.done}/${ss.total} · ${ss.pct}%` : '';
+    $('#sub-progress').innerHTML = ss.total ? progressBar(ss) : '';
+    ul.innerHTML = drawerSubtasks.map((x, i) => `
+        <li class="flex items-center gap-2" data-sub="${i}">
+            <button type="button" data-sub-toggle="${i}" class="gp-check ${x.done ? 'is-done' : ''}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(t('markDone'))}">${x.done ? '<i class="ph-bold ph-check text-xs"></i>' : ''}</button>
+            <input data-sub-title="${i}" maxlength="200" value="${esc(x.title)}" aria-label="${esc(t('subtasks'))}" class="flex-1 min-w-0 bg-transparent border-b border-transparent focus:border-neon-cyan focus:outline-none px-1 py-1 text-sm ${x.done ? 'line-through text-slate-500' : 'text-slate-200'}">
+            <button type="button" data-sub-up="${i}" class="p-1 text-slate-500 hover:text-neon-cyan ${i === 0 ? 'invisible' : ''}" title="${esc(t('moveUp'))}" aria-label="${esc(t('moveUp'))}"><i class="ph ph-arrow-up"></i></button>
+            <button type="button" data-sub-del="${i}" class="p-1 text-slate-500 hover:text-signal-rose" title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}"><i class="ph ph-x"></i></button>
+        </li>`).join('');
+}
+function subtasksChanged(rerender = true) {
+    if (rerender) renderSubtasks();
+    markDirty('subtasks');
 }
 
 // Re-render the drawer from a snapshot, but never over unsaved input.
@@ -757,6 +807,11 @@ async function saveDrawer() {
             if (v.trim()) patch.title = v.trim().slice(0, 300);
         } else if (f === 'notes') {
             patch.notes = (($('#task-notes') || {}).value || '').slice(0, 20000);
+        } else if (f === 'subtasks') {
+            patch.subtasks = drawerSubtasks
+                .map(x => ({ id: x.id || newSubId(), title: String(x.title || '').trim().slice(0, 200), done: !!x.done }))
+                .filter(x => x.title)
+                .slice(0, 100);
         } else if (f === 'taskType') {
             patch.taskType = ($('#task-type') || {}).value || 'NA';
         }
@@ -928,6 +983,17 @@ document.addEventListener('click', async e => {
 
     if (e.target.id === 'drawer-backdrop') { closeTaskSaving(); return; }
 
+    const subBtn = e.target.closest('[data-sub-toggle], [data-sub-del], [data-sub-up]');
+    if (subBtn) {
+        const i = +(subBtn.dataset.subToggle ?? subBtn.dataset.subDel ?? subBtn.dataset.subUp);
+        if (!drawerSubtasks[i]) return;
+        if (subBtn.dataset.subToggle !== undefined) drawerSubtasks[i].done = !drawerSubtasks[i].done;
+        else if (subBtn.dataset.subDel !== undefined) drawerSubtasks.splice(i, 1);
+        else if (i > 0) [drawerSubtasks[i - 1], drawerSubtasks[i]] = [drawerSubtasks[i], drawerSubtasks[i - 1]];
+        subtasksChanged();
+        return;
+    }
+
     const a = e.target.closest('[data-action]');
     if (!a) return;
     const id = a.dataset.id;
@@ -976,6 +1042,18 @@ document.addEventListener('click', async e => {
     }
 });
 
+document.addEventListener('submit', e => {
+    if (e.target.id !== 'sub-add') return;
+    e.preventDefault();
+    const inp = e.target.title;
+    const title = inp.value.trim();
+    if (!title) return;
+    drawerSubtasks.push({ id: newSubId(), title: title.slice(0, 200), done: false });
+    inp.value = '';
+    subtasksChanged();
+    inp.focus();
+});
+
 document.addEventListener('submit', async e => {
     const form = e.target.closest('[data-add-form]');
     if (!form) return;
@@ -995,6 +1073,12 @@ document.addEventListener('submit', async e => {
 
 // Drawer fields: every change marks the field unsaved and schedules a save.
 document.addEventListener('input', e => {
+    const sub = e.target.closest('[data-sub-title]');
+    if (sub) {
+        const x = drawerSubtasks[+sub.dataset.subTitle];
+        if (x) { x.title = sub.value; subtasksChanged(false); }
+        return;
+    }
     const el = e.target.closest('#drawer [data-field]');
     if (el) markDirty(el.dataset.field);
 });
