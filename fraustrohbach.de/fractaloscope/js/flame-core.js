@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// Fraktaloskop — Rechenkern (läuft im Hauptfenster und im Worker)
+// Fractaloscope — Rechenkern (läuft im Hauptfenster und im Worker)
 //
 // Ein Fraktal ist ein „Rezept“: mehrere Rahmen (Kopien des Bildes),
 // jeder Rahmen hat eine Lage (verschieben, drehen, strecken) und eine

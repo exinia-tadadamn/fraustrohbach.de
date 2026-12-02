@@ -1,4 +1,4 @@
-// Fraktaloskop — Paletten und Startrezepte
+// Fractaloscope — Paletten und Startrezepte
 (function (root) {
     'use strict';
 

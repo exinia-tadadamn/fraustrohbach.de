@@ -1,4 +1,4 @@
-// Fraktaloskop — Render-Worker
+// Fractaloscope — Render-Worker
 // Nachrichten:
 //   { type:'render', id, recipe, w, h, spp }   Vorschau: rechnet fortlaufend, schickt Bilder
 //   { type:'look', look, stops }               nur neu einfärben (ohne neu zu rechnen)

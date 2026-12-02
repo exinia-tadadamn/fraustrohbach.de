@@ -1,9 +1,9 @@
 /**
- * Fraktaloskop — End-to-End Tests
+ * Fractaloscope — End-to-End Tests
  */
 import { test, expect, type Page } from '@playwright/test';
 
-const URL = '/fraktaloskop/';
+const URL = '/fractaloscope/';
 
 // Anteil heller Pixel im Bild (rendert das Fraktal wirklich?)
 async function litFraction(page: Page): Promise<number> {
@@ -23,7 +23,7 @@ async function stubAuth(page: Page, signedIn: boolean) {
   }));
 }
 
-test.describe('Fraktaloskop', () => {
+test.describe('Fractaloscope', () => {
   test('lädt, zeigt Bausteine und rendert ein Fraktal', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -90,11 +90,11 @@ test.describe('Fraktaloskop', () => {
       page.waitForEvent('download', { timeout: 110_000 }),
       page.click('#exp-start'),
     ]);
-    expect(dl.suggestedFilename()).toMatch(/^fraktaloskop-.*-1920x1080\.png$/);
+    expect(dl.suggestedFilename()).toMatch(/^fractaloscope-.*-1920x1080\.png$/);
   });
 
   test('Eintrag im More-Menü der Startseite', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.locator('a[href="fraktaloskop/"]').first()).toHaveText(/Fractaloscope/);
+    await expect(page.locator('a[href="fractaloscope/"]').first()).toHaveText(/Fractaloscope/);
   });
 });

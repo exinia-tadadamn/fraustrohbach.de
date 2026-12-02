@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// Fraktaloskop — Bedienoberfläche
+// Fractaloscope — Bedienoberfläche
 // Rahmen ziehen (Kopien des Bildes), Bausteine stapeln (Verformungen),
 // Farben mischen. Export in hoher Auflösung nur für angemeldete Nutzer.
 // ═══════════════════════════════════════════════════════════════
@@ -10,7 +10,7 @@
     // ─── Sprache ───
     const I18N = {
         de: {
-            title: 'Fraktaloskop', docTitle: 'Fraktaloskop | EXINIA',
+            title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
             undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', share: 'Teilen', export: 'Export',
             close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen',
             hint: 'Ziehen: verschieben · Mausrad/zwei Finger: zoomen · Griffe am Rahmen: formen',
@@ -973,7 +973,7 @@
             const slug = (recipe.name || t('title')).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'fraktal';
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `fraktaloskop-${slug}-${w}x${h}.png`;
+            a.download = `fractaloscope-${slug}-${w}x${h}.png`;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 10000);
             afterExport();
