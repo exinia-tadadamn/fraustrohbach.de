@@ -925,7 +925,7 @@
         $('btn-export').classList.toggle('hidden', !S.user);
         $('tab-video').classList.toggle('hidden', !S.user);
         $('btn-save').classList.toggle('hidden', !S.user);
-        if (!S.user) { S.gallery = null; S.galleryId = null; closeSave(); }
+        if (!S.user) { invalidateGallery(); S.galleryId = null; closeSave(); }
         if (!S.user) { closeExport(); if (S.tab === 'video') setTab('frames'); }
         if (S.user) el.innerHTML = `<span class="hidden md:inline text-neon-cyan font-mono glow-text truncate max-w-[10rem]">${esc(S.user.displayName || t('operator'))}</span>`;
         else el.innerHTML = `<a href="../blog.html#auth-terminal" class="text-slate-400 hover:text-neon-cyan uppercase tracking-widest flex items-center gap-1" title="${t('login')}"><i class="ph ph-key text-base"></i><span class="hidden md:inline">${t('login')}</span></a>`;
@@ -935,7 +935,7 @@
         firebase.auth().onAuthStateChanged((u) => {
             const changed = (S.user && S.user.uid) !== (u && u.uid);
             S.user = u || null;
-            if (changed) { S.gallery = null; S.galleryId = null; S.isAdmin = false; }
+            if (changed) { invalidateGallery(); S.galleryId = null; S.isAdmin = false; }
             if (u && changed) checkAdmin(u);
             renderAuth();
             if (!$('export-modal').classList.contains('hidden') && !S.exporting) renderExport();
@@ -1399,15 +1399,20 @@
             ${body}</div>`;
     }
 
+    // Galerie neu laden lassen; ältere, noch laufende Ladevorgänge werden verworfen
+    function invalidateGallery() { S.galleryGen = (S.galleryGen || 0) + 1; S.gallery = null; S.galleryLoading = false; }
     async function loadGallery() {
         if (!db || !S.user) return;
+        const gen = S.galleryGen = (S.galleryGen || 0) + 1;
         S.galleryLoading = true; S.galleryError = false;
         renderPanelIf('start');
         try {
             const [snap, meta] = await Promise.all([fractalsCol().orderBy('updatedAt', 'desc').limit(S.isAdmin ? 2000 : GALLERY_MAX).get(), userDoc().get()]);
+            if (gen !== S.galleryGen) return;
             S.gallery = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
             S.galleryCount = meta.exists ? (meta.data().count || 0) : 0;
         } catch (err) {
+            if (gen !== S.galleryGen) return;
             S.galleryError = true;
         }
         S.galleryLoading = false;
@@ -1448,8 +1453,8 @@
             commit();
             closeSave();
             toast(t('saved'));
-            S.gallery = null;
-            if (S.tab === 'start') loadGallery(); else renderPanelIf('whole');
+            invalidateGallery();
+            if (S.tab === 'start') loadGallery();
         } catch (err) {
             console.warn('Fraktaloskop: Speichern fehlgeschlagen', err);
             btns.forEach((b) => { b.disabled = false; });

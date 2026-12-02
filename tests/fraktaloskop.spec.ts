@@ -152,7 +152,7 @@ test.describe('Fraktaloskop', () => {
     await page.click('#btn-save');
     await page.fill('#save-name', 'Galerietest');
     await page.click('[data-save="new"]');
-    await expect(page.locator('#toast')).toBeVisible();
+    await expect(page.locator('#toast')).toHaveText(/saved|gespeichert/i);
     await page.click('[data-tab="start"]');
     await expect(page.locator('[data-gact="open"]')).toHaveCount(1);
     await expect(page.locator('[data-gact="open"]').first()).toContainText(/Galerietest/i);
