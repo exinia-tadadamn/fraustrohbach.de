@@ -51,7 +51,7 @@
             videoFailed: 'Video fehlgeschlagen. Bitte kleineres Format oder kürzere Dauer wählen.',
             videoHint: 'Rechenzeit hängt vom Gerät ab. Full HD in „Gut“: etwa 1–2 Sekunden pro Bild.',
             save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
-            galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt',
+            galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
             saveTitle: 'In meiner Galerie speichern', saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNew: 'Als neues Fraktal speichern',
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
@@ -99,7 +99,7 @@
             videoFailed: 'Video failed. Please choose a smaller format or shorter duration.',
             videoHint: 'Render time depends on your device. Full HD at “Good”: about 1–2 seconds per frame.',
             save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
-            galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used',
+            galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
             saveTitle: 'Save to my gallery', saveWithVideo: 'Also save video moments ({n})', saveNew: 'Save as new fractal',
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
@@ -935,7 +935,8 @@
         firebase.auth().onAuthStateChanged((u) => {
             const changed = (S.user && S.user.uid) !== (u && u.uid);
             S.user = u || null;
-            if (changed) { S.gallery = null; S.galleryId = null; }
+            if (changed) { S.gallery = null; S.galleryId = null; S.isAdmin = false; }
+            if (u && changed) checkAdmin(u);
             renderAuth();
             if (!$('export-modal').classList.contains('hidden') && !S.exporting) renderExport();
             if (changed) renderPanelIf('start');
@@ -1358,6 +1359,20 @@
 
     // ─── Meine Galerie (Firestore: nur Rezepte + Mini-Vorschau, höchstens 200) ───
     const GALLERY_MAX = 200;
+    // Admins (wie in firestore.rules: Admin-E-Mail oder admin-Claim, immer mit zweitem Faktor) haben keine Grenze
+    const ADMIN_EMAILS = ['exinia@fraustrohbach.de', 'katadvaya@fraustrohbach.de'];
+    async function checkAdmin(u) {
+        try {
+            const r = await u.getIdTokenResult();
+            const c = r.claims || {};
+            const twoFactor = ['passkey', 'totp'].includes(c.secondFactor);
+            S.isAdmin = twoFactor && ((u.email && ADMIN_EMAILS.includes(u.email.toLowerCase())) || c.admin === true);
+        } catch (_) { S.isAdmin = false; }
+        renderPanelIf('start');
+        if (!$('save-modal').classList.contains('hidden')) renderSave();
+    }
+    const galleryLimit = () => (S.isAdmin ? Infinity : GALLERY_MAX);
+    const usedText = () => (S.isAdmin ? t('usedAdmin', { n: S.galleryCount }) : t('used', { n: S.galleryCount, max: GALLERY_MAX }));
     let db = null;
     try { db = firebase.firestore(); } catch (_) { db = null; }
     const userDoc = () => db.collection('fraktaloskop').doc(S.user.uid);
@@ -1380,7 +1395,7 @@
             </div>`).join('')}</div>`;
         return `<div class="space-y-2">
             <div class="flex items-baseline justify-between"><span class="text-[11px] uppercase tracking-widest text-slate-500">${t('myGallery')}</span>
-            ${S.gallery ? `<span class="text-[10px] font-mono text-slate-500">${t('used', { n: S.galleryCount, max: GALLERY_MAX })}</span>` : ''}</div>
+            ${S.gallery ? `<span class="text-[10px] font-mono text-slate-500">${usedText()}</span>` : ''}</div>
             ${body}</div>`;
     }
 
@@ -1389,7 +1404,7 @@
         S.galleryLoading = true; S.galleryError = false;
         renderPanelIf('start');
         try {
-            const [snap, meta] = await Promise.all([fractalsCol().orderBy('updatedAt', 'desc').limit(GALLERY_MAX).get(), userDoc().get()]);
+            const [snap, meta] = await Promise.all([fractalsCol().orderBy('updatedAt', 'desc').limit(S.isAdmin ? 2000 : GALLERY_MAX).get(), userDoc().get()]);
             S.gallery = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
             S.galleryCount = meta.exists ? (meta.data().count || 0) : 0;
         } catch (err) {
@@ -1423,7 +1438,7 @@
                 await db.runTransaction(async (tx) => {
                     const meta = await tx.get(userDoc());
                     const count = meta.exists ? (meta.data().count || 0) : 0;
-                    if (count >= GALLERY_MAX) throw new Error('limit');
+                    if (count >= galleryLimit()) throw new Error('limit');
                     tx.set(ref, Object.assign({ createdAt: firebase.firestore.FieldValue.serverTimestamp() }, data));
                     tx.set(userDoc(), { count: count + 1, lastId: ref.id });
                 });
@@ -1503,7 +1518,7 @@
                 <input id="save-name" type="text" maxlength="60" value="${esc(typed != null ? typed : (S.recipe.name || ''))}" placeholder="${t('namePh')}" class="w-full bg-[#020617] border border-slate-800 focus:border-neon-cyan outline-none px-3 py-2 text-sm text-white">
             </label>
             ${hasAnim ? `<label class="flex items-center gap-2 text-xs text-slate-300 mb-4 cursor-pointer"><input id="save-anim" type="checkbox" ${animChecked ? 'checked' : ''} class="accent-cyan-500"> ${t('saveWithVideo', { n: nMom })}</label>` : ''}
-            ${S.gallery ? `<p class="text-[11px] font-mono text-slate-500 mb-4">${t('used', { n: S.galleryCount, max: GALLERY_MAX })}</p>` : ''}
+            ${S.gallery ? `<p class="text-[11px] font-mono text-slate-500 mb-4">${usedText()}</p>` : ''}
             <div class="flex flex-col gap-2">
                 ${cur ? `<button data-save="over" class="border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-floppy-disk"></i>${esc(t('saveOver', { name: cur.name || t('untitled') }))}</button>` : ''}
                 <button data-save="new" class="${cur ? 'icon-btn justify-center' : 'border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2'}"><i class="ph ph-plus"></i>${t('saveNew')}</button>

@@ -101,7 +101,8 @@ service cloud.firestore {
     }
 
     // Fraktaloskop: eigene Galerie. Gespeichert werden nur Rezepte (Text) und eine
-    // Mini-Vorschau, keine großen Bilder oder Videos. Höchstens 200 Fraktale pro Nutzer.
+    // Mini-Vorschau, keine großen Bilder oder Videos. Höchstens 200 Fraktale pro Nutzer;
+    // für Admins (angemeldet mit zweitem Faktor, siehe isAdmin()) gilt keine Grenze.
     // fraktaloskop/{uid} hält den Zähler { count, lastId }; jedes Anlegen und Löschen
     // eines Fraktals muss ihn im selben Schreibvorgang um genau 1 ändern. Die Regeln
     // prüfen beide Seiten (getAfter/existsAfter), so kann der Zähler nie von der
@@ -127,7 +128,7 @@ service cloud.firestore {
       allow update: if isOwner() && counterShapeOk()
         && (
           (request.resource.data.count == resource.data.count + 1
-            && request.resource.data.count <= 200
+            && (request.resource.data.count <= 200 || isAdmin())
             && !exists(fractalPath(request.resource.data.lastId))
             && existsAfter(fractalPath(request.resource.data.lastId)))
           || (request.resource.data.count == resource.data.count - 1
