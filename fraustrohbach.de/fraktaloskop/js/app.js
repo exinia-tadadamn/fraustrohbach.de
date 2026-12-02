@@ -857,9 +857,11 @@
     // ─── Anmeldung ───
     function renderAuth() {
         const el = $('auth-area');
-        $('export-icon').className = 'ph ' + (S.user ? 'ph-download-simple' : 'ph-lock-simple');
-        if (S.user) el.innerHTML = `<span class="text-neon-cyan font-mono glow-text truncate max-w-[10rem]">${esc(S.user.displayName || t('operator'))}</span>`;
-        else el.innerHTML = `<a href="../blog.html#auth-terminal" class="text-slate-400 hover:text-neon-cyan uppercase tracking-widest flex items-center gap-1"><i class="ph ph-key text-base"></i>${t('login')}</a>`;
+        // Export-Knopf nur für angemeldete Nutzer sichtbar
+        $('btn-export').classList.toggle('hidden', !S.user);
+        if (!S.user) closeExport();
+        if (S.user) el.innerHTML = `<span class="hidden md:inline text-neon-cyan font-mono glow-text truncate max-w-[10rem]">${esc(S.user.displayName || t('operator'))}</span><i class="md:hidden ph ph-user-circle text-lg text-neon-cyan" title="${esc(S.user.displayName || t('operator'))}"></i>`;
+        else el.innerHTML = `<a href="../blog.html#auth-terminal" class="text-slate-400 hover:text-neon-cyan uppercase tracking-widest flex items-center gap-1" title="${t('login')}"><i class="ph ph-key text-base"></i><span class="hidden md:inline">${t('login')}</span></a>`;
     }
     try {
         firebase.auth().onAuthStateChanged((u) => {
@@ -875,6 +877,7 @@
     $('export-close').onclick = closeExport;
     $('export-modal').addEventListener('click', (e) => { if (e.target.id === 'export-modal') closeExport(); });
     function openExport() {
+        if (!S.user) return;
         const m = $('export-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
         renderExport();

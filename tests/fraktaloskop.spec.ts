@@ -71,18 +71,19 @@ test.describe('Fraktaloskop', () => {
     await expect(p2.locator('[data-k="name"]')).toHaveValue('Linktest');
   });
 
-  test('Export ist für Gäste gesperrt', async ({ page }) => {
+  test('Export-Knopf ist nur für angemeldete Nutzer sichtbar', async ({ page }) => {
     await stubAuth(page, false);
     await page.goto(URL);
-    await page.click('#btn-export');
-    await expect(page.locator('#export-body a[href*="auth-terminal"]')).toBeVisible();
-    await expect(page.locator('#exp-start')).toHaveCount(0);
+    await expect(page.locator('[data-frame-card]')).toBeVisible();
+    await expect(page.locator('#btn-export')).toBeHidden();
+    await expect(page.locator('#auth-area a[href*="auth-terminal"]')).toBeVisible();
   });
 
   test('Angemeldet: Export liefert eine PNG-Datei', async ({ page }) => {
     test.setTimeout(120_000);
     await stubAuth(page, true);
     await page.goto(URL);
+    await expect(page.locator('#btn-export')).toBeVisible();
     await page.click('#btn-export');
     await page.click('[data-fmt="hd"]');
     await page.click('[data-q="draft"]');
