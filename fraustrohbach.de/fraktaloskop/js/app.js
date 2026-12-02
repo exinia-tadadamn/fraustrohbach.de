@@ -1,0 +1,1008 @@
+// ═══════════════════════════════════════════════════════════════
+// Fraktaloskop — Bedienoberfläche
+// Rahmen ziehen (Kopien des Bildes), Bausteine stapeln (Verformungen),
+// Farben mischen. Export in hoher Auflösung nur für angemeldete Nutzer.
+// ═══════════════════════════════════════════════════════════════
+(function () {
+    'use strict';
+    const C = window.FlameCore, P = window.FractalPresets;
+
+    // ─── Sprache ───
+    const I18N = {
+        de: {
+            title: 'Fraktaloskop', docTitle: 'Fraktaloskop | EXINIA',
+            undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', share: 'Teilen', export: 'Export',
+            close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen',
+            hint: 'Ziehen: verschieben · Mausrad/zwei Finger: zoomen · Griffe am Rahmen: formen',
+            tabStart: 'Vorlagen', tabFrames: 'Rahmen', tabWhole: 'Gesamtbild', tabColor: 'Farbe',
+            startLead: 'Wähle einen Ausgangspunkt und verwandle ihn – oder lass dich überraschen.',
+            surpriseBig: 'Überrasch mich', emptyStart: 'Leere Leinwand',
+            framesLead: 'Jeder Rahmen ist eine verkleinerte Kopie des ganzen Bildes. Das Fraktal entsteht, weil sich die Kopien immer wieder selbst kopieren. Bausteine verformen eine Kopie.',
+            frame: 'Rahmen', addFrame: 'Rahmen hinzufügen', duplicate: 'Verdoppeln', remove: 'Entfernen', mirror: 'Spiegeln',
+            size: 'Größe', rotation: 'Drehung', stretch: 'Streckung', weight: 'Häufigkeit', frameColor: 'Farbe im Verlauf',
+            blocks: 'Bausteine', addBlock: 'Baustein', strength: 'Stärke', chooseBlock: 'Baustein wählen',
+            handlesHelp: 'Im Bild: Mitte ziehen = verschieben · Ecke = drehen & skalieren · Seitengriffe = strecken & neigen',
+            name: 'Name', namePh: 'Mein Fraktal', symmetry: 'Drehsymmetrie', symNone: 'keine', symFold: '{n}-fach',
+            mirrorSym: 'Spiegelsymmetrie', colorSpeed: 'Farbwechsel', colorSpeedHelp: 'niedrig = weiche Verläufe, hoch = jeder Rahmen behält seine Farbe',
+            view: 'Ansicht', fitBtn: 'Einpassen', zoom: 'Zoom',
+            palettes: 'Paletten', gradient: 'Farbverlauf', gradientHelp: 'Punkte ziehen, antippen zum Umfärben', addStop: 'Farbpunkt', removeStop: 'Punkt entfernen', stopColor: 'Farbe des Punkts',
+            shift: 'Verschieben', brightness: 'Helligkeit', contrast: 'Leuchten', background: 'Hintergrund',
+            exportTitle: 'Export', exportLockedTitle: 'Export für registrierte Nutzer',
+            exportLocked: 'Erschaffen, erkunden und teilen kann jede:r. Hochaufgelöste Bilder speichern können angemeldete Nutzer.',
+            login: 'Anmelden', format: 'Format', quality: 'Qualität', qDraft: 'Entwurf', qGood: 'Gut', qBest: 'Höchste',
+            transparent: 'Hintergrund transparent', frameHint: 'Der gestrichelte Rahmen im Bild zeigt den Ausschnitt.',
+            start: 'Bild berechnen', cancel: 'Abbrechen', rendering: 'Berechne … {p} %', done: 'Fertig – Download gestartet.',
+            linkCopied: 'Link kopiert', exportFailed: 'Export fehlgeschlagen (zu wenig Speicher?). Bitte kleineres Format wählen.',
+            maxFrames: 'Höchstens {n} Rahmen', operator: 'Operator',
+            fmtHd: 'Full HD', fmt4k: '4K', fmtPortrait: 'Hochformat (Shorts)', fmtSquare: 'Quadrat',
+        },
+        en: {
+            title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
+            undo: 'Undo', redo: 'Redo', surprise: 'Surprise me', share: 'Share', export: 'Export',
+            close: 'Close', toggleFrames: 'Show/hide frames', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit whole image',
+            hint: 'Drag: pan · Wheel/two fingers: zoom · Frame handles: shape',
+            tabStart: 'Templates', tabFrames: 'Frames', tabWhole: 'Whole', tabColor: 'Color',
+            startLead: 'Pick a starting point and transform it – or let yourself be surprised.',
+            surpriseBig: 'Surprise me', emptyStart: 'Empty canvas',
+            framesLead: 'Each frame is a smaller copy of the whole image. The fractal appears because the copies keep copying themselves. Blocks bend a copy.',
+            frame: 'Frame', addFrame: 'Add frame', duplicate: 'Duplicate', remove: 'Remove', mirror: 'Mirror',
+            size: 'Size', rotation: 'Rotation', stretch: 'Stretch', weight: 'Frequency', frameColor: 'Color in gradient',
+            blocks: 'Blocks', addBlock: 'Block', strength: 'Strength', chooseBlock: 'Choose a block',
+            handlesHelp: 'In the image: drag center = move · corner = rotate & scale · side handles = stretch & tilt',
+            name: 'Name', namePh: 'My fractal', symmetry: 'Rotational symmetry', symNone: 'none', symFold: '{n}-fold',
+            mirrorSym: 'Mirror symmetry', colorSpeed: 'Color change', colorSpeedHelp: 'low = soft blends, high = each frame keeps its color',
+            view: 'View', fitBtn: 'Fit', zoom: 'Zoom',
+            palettes: 'Palettes', gradient: 'Gradient', gradientHelp: 'Drag points, tap to recolor', addStop: 'Color point', removeStop: 'Remove point', stopColor: 'Point color',
+            shift: 'Shift', brightness: 'Brightness', contrast: 'Glow', background: 'Background',
+            exportTitle: 'Export', exportLockedTitle: 'Export for registered users',
+            exportLocked: 'Anyone can create, explore and share. Signed-in users can save high-resolution images.',
+            login: 'Sign in', format: 'Format', quality: 'Quality', qDraft: 'Draft', qGood: 'Good', qBest: 'Best',
+            transparent: 'Transparent background', frameHint: 'The dashed frame in the image shows the crop.',
+            start: 'Render image', cancel: 'Cancel', rendering: 'Rendering … {p} %', done: 'Done – download started.',
+            linkCopied: 'Link copied', exportFailed: 'Export failed (out of memory?). Please choose a smaller format.',
+            maxFrames: 'At most {n} frames', operator: 'Operator',
+            fmtHd: 'Full HD', fmt4k: '4K', fmtPortrait: 'Portrait (Shorts)', fmtSquare: 'Square',
+        },
+    };
+    const VAR_NAMES = {
+        de: { linear: 'Glatt', swirl: 'Wirbel', spherical: 'Umstülpen', sinusoidal: 'Welle', julia: 'Zwilling', heart: 'Herz', disc: 'Scheibe', spiral: 'Spirale', horseshoe: 'Hufeisen', polar: 'Polar', bubble: 'Blase', fisheye: 'Fischauge', fold: 'Falten', cylinder: 'Säule' },
+        en: { linear: 'Plain', swirl: 'Swirl', spherical: 'Inside-out', sinusoidal: 'Wave', julia: 'Twin', heart: 'Heart', disc: 'Disc', spiral: 'Spiral', horseshoe: 'Horseshoe', polar: 'Polar', bubble: 'Bubble', fisheye: 'Fisheye', fold: 'Fold', cylinder: 'Pillar' },
+    };
+    let lang = 'de';
+    try { lang = localStorage.getItem('fraktaloskop_lang') || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en'); } catch (_) { /* ignore */ }
+    if (!I18N[lang]) lang = 'de';
+    function t(k, vars) {
+        let s = (I18N[lang] && I18N[lang][k]) || I18N.de[k] || k;
+        if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b);
+        return s;
+    }
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // ─── Zustand ───
+    const MAX_FRAMES = 8;
+    const S = { recipe: null, sel: 0, history: [], hi: -1, user: null, showFrames: true, tab: 'frames', stopSel: 0, exporting: null, exportFmt: '4k', exportQ: 'good', exportTransparent: false, addingBlock: false };
+    const $ = (id) => document.getElementById(id);
+    const stage = $('stage'), img = $('img'), ov = $('overlay'), panel = $('panel');
+    const ictx = img.getContext('2d'), octx = ov.getContext('2d');
+    const buf = document.createElement('canvas'), bctx = buf.getContext('2d');
+
+    // ─── Rezept prüfen (auch für fremde Links) ───
+    const num = (v, d, lo, hi) => { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); };
+    function sanitize(r) {
+        r = r && typeof r === 'object' ? r : {};
+        const frames = (Array.isArray(r.frames) ? r.frames : []).slice(0, MAX_FRAMES).map((f) => {
+            const vars = {};
+            if (f && f.vars && typeof f.vars === 'object') {
+                for (const [k, w] of Object.entries(f.vars)) if (C.VAR_INDEX[k] !== undefined) vars[k] = num(w, 0, -2, 2);
+            }
+            if (!Object.keys(vars).length) vars.linear = 1;
+            return {
+                a: num(f.a, 0.5, -5, 5), b: num(f.b, 0, -5, 5), c: num(f.c, 0, -5, 5), d: num(f.d, 0.5, -5, 5),
+                e: num(f.e, 0, -20, 20), f: num(f.f, 0, -20, 20),
+                weight: num(f.weight, 1, 0.01, 10), color: num(f.color, 0, 0, 1), vars,
+            };
+        });
+        const sym = r.symmetry || {};
+        const look = r.look || {};
+        let pal = Array.isArray(look.palette) ? look.palette.slice(0, 16).filter((s) => Array.isArray(s) && /^#[0-9a-f]{6}$/i.test(s[1])).map((s) => [num(s[0], 0, 0, 1), s[1]]) : [];
+        if (pal.length < 2) pal = P.PALETTES[0].stops.map((s) => s.slice());
+        const view = r.view || {};
+        return {
+            name: typeof r.name === 'string' ? r.name.slice(0, 60) : '',
+            frames,
+            symmetry: { rotate: Math.round(num(sym.rotate, 1, 1, 12)), mirror: !!sym.mirror },
+            colorSpeed: num(r.colorSpeed, 0.5, 0.05, 1),
+            view: { cx: num(view.cx, 0, -1e3, 1e3), cy: num(view.cy, 0, -1e3, 1e3), zoom: num(view.zoom, 1, 0.01, 1e5) },
+            look: {
+                palette: pal,
+                brightness: num(look.brightness, 1.1, 0.2, 4), contrast: num(look.contrast, 2.2, 1, 6),
+                bg: /^#[0-9a-f]{6}$/i.test(look.bg || '') ? look.bg : '#020617', offset: num(look.offset, 0, 0, 1),
+            },
+        };
+    }
+
+    // ─── Teilen-Link (Rezept steckt im #-Teil der Adresse) ───
+    function encodeRecipe(r) {
+        const json = JSON.stringify(r, (k, v) => (typeof v === 'number' ? Math.round(v * 10000) / 10000 : v));
+        const bytes = new TextEncoder().encode(json);
+        let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function decodeRecipe(s) {
+        try {
+            const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+            const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+            return sanitize(JSON.parse(new TextDecoder().decode(bytes)));
+        } catch (_) { return null; }
+    }
+    function shareUrl() { return location.href.split('#')[0] + '#r=' + encodeRecipe(S.recipe); }
+
+    // ─── Verlauf (Rückgängig) ───
+    let saveTimer = null;
+    function commit() {
+        const json = JSON.stringify(S.recipe);
+        if (S.history[S.hi] === json) return;
+        S.history = S.history.slice(0, S.hi + 1);
+        S.history.push(json);
+        if (S.history.length > 100) S.history.shift();
+        S.hi = S.history.length - 1;
+        updateUndo();
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            try { history.replaceState(null, '', '#r=' + encodeRecipe(S.recipe)); } catch (_) { /* ignore */ }
+            try { localStorage.setItem('fraktaloskop_last', json); } catch (_) { /* ignore */ }
+        }, 300);
+    }
+    function restore(i) {
+        if (i < 0 || i >= S.history.length) return;
+        S.hi = i;
+        S.recipe = JSON.parse(S.history[i]);
+        S.sel = Math.min(S.sel, S.recipe.frames.length - 1);
+        updateUndo(); fullRefresh();
+        try { history.replaceState(null, '', '#r=' + encodeRecipe(S.recipe)); } catch (_) { /* ignore */ }
+    }
+    function updateUndo() { $('btn-undo').disabled = S.hi <= 0; $('btn-redo').disabled = S.hi >= S.history.length - 1; }
+
+    // ─── Rendern (Worker) ───
+    const worker = new Worker('js/flame-worker.js');
+    let renderId = 0, rafPending = false, pendingFast = false, lut = C.paletteLut(null);
+    worker.onmessage = (e) => {
+        const m = e.data;
+        if (m.type !== 'frame' || m.id !== renderId) return;
+        if (buf.width !== m.w || buf.height !== m.h) { buf.width = m.w; buf.height = m.h; }
+        bctx.putImageData(new ImageData(new Uint8ClampedArray(m.pixels), m.w, m.h), 0, 0);
+        ictx.imageSmoothingEnabled = true;
+        ictx.imageSmoothingQuality = 'high';
+        ictx.drawImage(buf, 0, 0, img.width, img.height);
+        $('progress').style.width = (m.done >= m.target ? 0 : Math.round(100 * m.done / m.target)) + '%';
+    };
+    function sendLook() {
+        const L = S.recipe.look;
+        lut = C.paletteLut(L.palette);
+        worker.postMessage({ type: 'look', look: L, stops: L.palette });
+    }
+    function requestRender(fast) {
+        pendingFast = !!fast;
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+            rafPending = false;
+            const w = stage.clientWidth, h = stage.clientHeight;
+            if (!w || !h) return;
+            const f = pendingFast ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.5);
+            renderId++;
+            worker.postMessage({ type: 'render', id: renderId, recipe: S.recipe, w: Math.max(32, Math.round(w * f)), h: Math.max(32, Math.round(h * f)), spp: pendingFast ? 5 : 40 });
+        });
+        drawOverlay();
+    }
+    function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = stage.clientWidth, h = stage.clientHeight;
+        for (const c of [img, ov]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+        octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        requestRender(false);
+    }
+
+    // ─── Welt ↔ Bildschirm ───
+    function cam() {
+        const w = stage.clientWidth, h = stage.clientHeight, v = S.recipe.view;
+        return { w, h, cx: v.cx, cy: v.cy, scale: Math.min(w, h) * v.zoom / 4 };
+    }
+    const toScreen = (k, x, y) => [k.w / 2 + (x - k.cx) * k.scale, k.h / 2 - (y - k.cy) * k.scale];
+    const toWorld = (k, sx, sy) => [k.cx + (sx - k.w / 2) / k.scale, k.cy - (sy - k.h / 2) / k.scale];
+    const fpt = (f, u, v) => [f.a * u + f.b * v + f.e, f.c * u + f.d * v + f.f];
+    // Rahmenfarbe aus dem Verlauf, aufgehellt, damit sie auf dunklem Grund sichtbar bleibt
+    function frameRgb(f) {
+        const i = Math.min(255, Math.max(0, Math.round(((f.color + S.recipe.look.offset) % 1) * 255))) * 3;
+        let r = lut[i], g = lut[i + 1], b = lut[i + 2];
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (lum < 140) { const k = (140 - lum) / 140 * 0.6; r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; }
+        return `rgb(${r | 0},${g | 0},${b | 0})`;
+    }
+
+    // ─── Rahmen-Overlay ───
+    function drawOverlay() {
+        const k = cam();
+        octx.clearRect(0, 0, k.w, k.h);
+        if (S.exportFrame) drawExportFrame(k);
+        if (!S.showFrames) return;
+        S.recipe.frames.forEach((f, i) => {
+            const sel = i === S.sel;
+            const col = frameRgb(f);
+            const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => toScreen(k, ...fpt(f, u, v)));
+            octx.save();
+            octx.beginPath();
+            pts.forEach((p, j) => (j ? octx.lineTo(p[0], p[1]) : octx.moveTo(p[0], p[1])));
+            octx.closePath();
+            octx.strokeStyle = col;
+            octx.lineWidth = sel ? 2 : 1;
+            octx.globalAlpha = sel ? 0.95 : 0.55;
+            if (!sel) octx.setLineDash([5, 5]);
+            octx.shadowColor = 'rgba(0,0,0,.9)'; octx.shadowBlur = 3;
+            octx.stroke();
+            if (sel) { octx.globalAlpha = 0.07; octx.fillStyle = col; octx.fill(); }
+            octx.restore();
+            const c = toScreen(k, f.e, f.f);
+            if (sel) {
+                const px = toScreen(k, ...fpt(f, 1, 0)), py = toScreen(k, ...fpt(f, 0, 1)), pc = toScreen(k, ...fpt(f, 1, 1));
+                octx.save();
+                octx.strokeStyle = col; octx.lineWidth = 1.5; octx.globalAlpha = 0.9;
+                octx.beginPath(); octx.moveTo(c[0], c[1]); octx.lineTo(px[0], px[1]); octx.moveTo(c[0], c[1]); octx.lineTo(py[0], py[1]); octx.stroke();
+                octx.restore();
+                handle(px, 'square', col); handle(py, 'diamond', col); handle(pc, 'ring', col); handle(c, 'dot', col, i + 1);
+            } else {
+                handle(c, 'small', col, i + 1);
+            }
+        });
+    }
+    function handle(p, kind, col, label) {
+        const [x, y] = p;
+        octx.save();
+        octx.shadowColor = 'rgba(0,0,0,.8)'; octx.shadowBlur = 4;
+        octx.fillStyle = '#020617'; octx.strokeStyle = col; octx.lineWidth = 2;
+        octx.beginPath();
+        if (kind === 'square') octx.rect(x - 6, y - 6, 12, 12);
+        else if (kind === 'diamond') { octx.moveTo(x, y - 8); octx.lineTo(x + 8, y); octx.lineTo(x, y + 8); octx.lineTo(x - 8, y); octx.closePath(); }
+        else if (kind === 'ring') { octx.arc(x, y, 8, 0, Math.PI * 2); octx.moveTo(x + 3, y); octx.arc(x, y, 3, 0, Math.PI * 2); }
+        else octx.arc(x, y, kind === 'small' ? 8 : 11, 0, Math.PI * 2);
+        octx.fill(); octx.stroke();
+        if (label) {
+            octx.shadowBlur = 0; octx.fillStyle = col; octx.font = '600 11px Inter, sans-serif';
+            octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(String(label), x, y + 0.5);
+        }
+        octx.restore();
+    }
+    function exportSize() {
+        return { hd: [1920, 1080], '4k': [3840, 2160], portrait: [2160, 3840], square: [3000, 3000] }[S.exportFmt] || [3840, 2160];
+    }
+    function drawExportFrame(k) {
+        const [ew, eh] = exportSize();
+        const A = ew / eh, short = Math.min(k.w, k.h);
+        let rw, rh;
+        if (A >= 1) { rh = short; rw = short * A; } else { rw = short; rh = short / A; }
+        octx.save();
+        octx.fillStyle = 'rgba(2,6,23,.55)';
+        octx.beginPath(); octx.rect(0, 0, k.w, k.h); octx.rect((k.w - rw) / 2, (k.h - rh) / 2, rw, rh); octx.fill('evenodd');
+        octx.setLineDash([6, 4]); octx.strokeStyle = '#06b6d4'; octx.lineWidth = 1.5;
+        octx.strokeRect((k.w - rw) / 2, (k.h - rh) / 2, rw, rh);
+        octx.restore();
+    }
+
+    // ─── Zeigen, Ziehen, Zoomen ───
+    const pointers = new Map();
+    let drag = null;
+    function hitTest(sx, sy) {
+        const k = cam();
+        const fr = S.recipe.frames;
+        const near = (p, r) => Math.hypot(p[0] - sx, p[1] - sy) <= r;
+        const R = matchMedia('(pointer: coarse)').matches ? 20 : 12;
+        if (S.showFrames && fr[S.sel]) {
+            const f = fr[S.sel];
+            if (near(toScreen(k, ...fpt(f, 1, 1)), R)) return { kind: 'corner', i: S.sel };
+            if (near(toScreen(k, ...fpt(f, 1, 0)), R)) return { kind: 'xaxis', i: S.sel };
+            if (near(toScreen(k, ...fpt(f, 0, 1)), R)) return { kind: 'yaxis', i: S.sel };
+            if (near(toScreen(k, f.e, f.f), R)) return { kind: 'move', i: S.sel };
+        }
+        if (!S.showFrames) return null;
+        for (let i = fr.length - 1; i >= 0; i--) if (i !== S.sel && near(toScreen(k, fr[i].e, fr[i].f), R)) return { kind: 'move', i };
+        const [wx, wy] = toWorld(k, sx, sy);
+        const order = [S.sel, ...fr.map((_, i) => i).filter((i) => i !== S.sel)];
+        for (const i of order) {
+            const f = fr[i]; if (!f) continue;
+            const det = f.a * f.d - f.b * f.c;
+            if (Math.abs(det) < 1e-9) continue;
+            const dx = wx - f.e, dy = wy - f.f;
+            const u = (f.d * dx - f.b * dy) / det, v = (-f.c * dx + f.a * dy) / det;
+            if (Math.abs(u) <= 1 && Math.abs(v) <= 1) return { kind: 'move', i };
+        }
+        return null;
+    }
+    function localXY(e) { const r = ov.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+
+    ov.addEventListener('pointerdown', (e) => {
+        ov.setPointerCapture(e.pointerId);
+        const [sx, sy] = localXY(e);
+        pointers.set(e.pointerId, [sx, sy]);
+        if (pointers.size === 2) {
+            const [p1, p2] = [...pointers.values()];
+            drag = { kind: 'pinch', dist: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), mid: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2], view: Object.assign({}, S.recipe.view) };
+            return;
+        }
+        const hit = hitTest(sx, sy);
+        if (hit) {
+            if (S.sel !== hit.i) { S.sel = hit.i; renderPanel(); }
+            const f = S.recipe.frames[hit.i];
+            drag = { kind: hit.kind, i: hit.i, start: [sx, sy], orig: Object.assign({}, f), moved: false };
+        } else {
+            drag = { kind: 'pan', start: [sx, sy], view: Object.assign({}, S.recipe.view), moved: false };
+        }
+        ov.classList.add('dragging');
+        drawOverlay();
+    });
+    ov.addEventListener('pointermove', (e) => {
+        const [sx, sy] = localXY(e);
+        if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [sx, sy]);
+        if (!drag) {
+            const hit = hitTest(sx, sy);
+            ov.style.cursor = !hit ? 'grab' : hit.kind === 'move' ? 'move' : 'crosshair';
+            return;
+        }
+        const k = cam();
+        if (drag.kind === 'pinch') {
+            if (pointers.size < 2) return;
+            const [p1, p2] = [...pointers.values()];
+            const dist = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+            const mid = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+            const v0 = drag.view;
+            const k0 = { w: k.w, h: k.h, cx: v0.cx, cy: v0.cy, scale: Math.min(k.w, k.h) * v0.zoom / 4 };
+            const anchor = toWorld(k0, ...drag.mid);
+            const zoom = num(v0.zoom * dist / Math.max(1, drag.dist), 1, 0.01, 1e5);
+            const sc = Math.min(k.w, k.h) * zoom / 4;
+            S.recipe.view = { zoom, cx: anchor[0] - (mid[0] - k.w / 2) / sc, cy: anchor[1] + (mid[1] - k.h / 2) / sc };
+            requestRender(true);
+            return;
+        }
+        const dxs = sx - drag.start[0], dys = sy - drag.start[1];
+        if (Math.hypot(dxs, dys) > 2) drag.moved = true;
+        if (!drag.moved) return;
+        if (drag.kind === 'pan') {
+            const v = drag.view, sc = Math.min(k.w, k.h) * v.zoom / 4;
+            S.recipe.view = { zoom: v.zoom, cx: v.cx - dxs / sc, cy: v.cy + dys / sc };
+            requestRender(true);
+            return;
+        }
+        const f = S.recipe.frames[drag.i], o = drag.orig;
+        const [wx, wy] = toWorld(k, sx, sy);
+        if (drag.kind === 'move') {
+            f.e = o.e + dxs / k.scale; f.f = o.f - dys / k.scale;
+        } else if (drag.kind === 'xaxis') {
+            f.a = wx - o.e; f.c = wy - o.f;
+        } else if (drag.kind === 'yaxis') {
+            f.b = wx - o.e; f.d = wy - o.f;
+        } else if (drag.kind === 'corner') {
+            // Drehen + gleichmäßig skalieren um die Mitte (komplexe Multiplikation)
+            const v0x = o.a + o.b, v0y = o.c + o.d;
+            const v1x = wx - o.e, v1y = wy - o.f;
+            const den = v0x * v0x + v0y * v0y || 1e-9;
+            const qr = (v1x * v0x + v1y * v0y) / den, qi = (v1y * v0x - v1x * v0y) / den;
+            f.a = qr * o.a - qi * o.c; f.c = qi * o.a + qr * o.c;
+            f.b = qr * o.b - qi * o.d; f.d = qi * o.b + qr * o.d;
+        }
+        requestRender(true);
+        syncFrameSliders();
+    });
+    function endPointer(e) {
+        pointers.delete(e.pointerId);
+        if (!drag) return;
+        if (drag.kind === 'pinch' && pointers.size > 0) { drag = null; return; }
+        const changed = drag.kind === 'pinch' || drag.moved;
+        drag = null;
+        ov.classList.remove('dragging');
+        if (changed) { commit(); requestRender(false); renderPanelIf('frames', 'whole'); }
+        else drawOverlay();
+    }
+    ov.addEventListener('pointerup', endPointer);
+    ov.addEventListener('pointercancel', endPointer);
+
+    let wheelTimer = null;
+    ov.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const [sx, sy] = localXY(e);
+        zoomAt(sx, sy, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), true);
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => { commit(); requestRender(false); renderPanelIf('whole'); }, 250);
+    }, { passive: false });
+    function zoomAt(sx, sy, factor, fast) {
+        const k = cam();
+        const [wx, wy] = toWorld(k, sx, sy);
+        const zoom = num(S.recipe.view.zoom * factor, 1, 0.01, 1e5);
+        const sc = Math.min(k.w, k.h) * zoom / 4;
+        S.recipe.view = { zoom, cx: wx - (sx - k.w / 2) / sc, cy: wy + (sy - k.h / 2) / sc };
+        requestRender(fast);
+    }
+    function fitView() {
+        const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
+        S.recipe.view = C.fitView(S.recipe, w / h);
+    }
+
+    // ─── Rahmen-Größen (anschaulich) ───
+    function frameMetrics(f) {
+        const l1 = Math.hypot(f.a, f.c), l2 = Math.hypot(f.b, f.d);
+        return { size: Math.sqrt(Math.abs(f.a * f.d - f.b * f.c)), rot: Math.atan2(f.c, f.a) * 180 / Math.PI, stretch: l2 > 1e-9 ? l1 / l2 : 1 };
+    }
+    function setSize(f, s) {
+        const cur = frameMetrics(f).size;
+        const k = cur > 1e-6 ? s / cur : 1;
+        if (cur <= 1e-6) { const m = frameMetrics(f); f.a = s; f.c = 0; f.b = 0; f.d = s; setRot(f, m.rot); return; }
+        f.a *= k; f.b *= k; f.c *= k; f.d *= k;
+    }
+    function setRot(f, deg) {
+        const d = (deg - frameMetrics(f).rot) * Math.PI / 180, co = Math.cos(d), si = Math.sin(d);
+        const a = f.a * co - f.c * si, c = f.a * si + f.c * co, b = f.b * co - f.d * si, dd = f.b * si + f.d * co;
+        f.a = a; f.c = c; f.b = b; f.d = dd;
+    }
+    function setStretch(f, st) {
+        const l1 = Math.hypot(f.a, f.c), l2 = Math.hypot(f.b, f.d);
+        if (l1 < 1e-9 || l2 < 1e-9) return;
+        const g = Math.sqrt(l1 * l2), r = Math.sqrt(st);
+        const k1 = g * r / l1, k2 = g / r / l2;
+        f.a *= k1; f.c *= k1; f.b *= k2; f.d *= k2;
+    }
+
+    // ─── Werkzeugleiste ───
+    function setTab(tab) {
+        S.tab = tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+        renderPanel();
+    }
+    function renderPanelIf(...tabs) { if (tabs.includes(S.tab)) renderPanel(); }
+    function renderPanel() {
+        const r = S.recipe;
+        if (S.tab === 'start') panel.innerHTML = startPanel();
+        else if (S.tab === 'frames') panel.innerHTML = framesPanel(r);
+        else if (S.tab === 'whole') panel.innerHTML = wholePanel(r);
+        else panel.innerHTML = colorPanel(r);
+        if (S.tab === 'start') drawTemplateThumbs();
+        if (S.tab === 'frames' && S.addingBlock) drawBlockThumbs();
+    }
+    const slider = (key, label, val, min, max, step, shown, extra) => `
+        <label class="block">
+            <div class="label-row"><span>${label}</span><output>${shown}</output></div>
+            <input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${val}" ${extra || ''}>
+        </label>`;
+    const gradCss = (stops, offset) => {
+        const s = stops.slice().sort((a, b) => a[0] - b[0]);
+        return `linear-gradient(90deg, ${s.map(([p, c]) => `${c} ${(p * 100).toFixed(1)}%`).join(', ')})`;
+    };
+
+    function startPanel() {
+        return `
+            <p class="text-xs text-slate-400 leading-relaxed">${t('startLead')}</p>
+            <button data-act="random" class="w-full border border-neon-cyan/60 text-neon-cyan bg-neon-cyan/5 hover:bg-neon-cyan/15 py-3 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-shuffle text-lg"></i>${t('surpriseBig')}</button>
+            <div class="grid grid-cols-2 gap-3">
+                ${P.TEMPLATES.map((tp) => `
+                <button data-act="template" data-id="${tp.id}" class="group text-left border border-slate-800 hover:border-neon-cyan/60 bg-[#020617] transition-colors">
+                    <canvas data-thumb="${tp.id}" width="160" height="120" class="w-full aspect-[4/3] block"></canvas>
+                    <span class="block px-2 py-1.5 text-[11px] uppercase tracking-wider text-slate-400 group-hover:text-neon-cyan">${esc(tp.name[lang])}</span>
+                </button>`).join('')}
+            </div>
+            <button data-act="empty" class="w-full icon-btn justify-center"><i class="ph ph-square-half"></i>${t('emptyStart')}</button>`;
+    }
+    const thumbCache = {};
+    function drawTemplateThumbs() {
+        const list = [...panel.querySelectorAll('canvas[data-thumb]')];
+        let i = 0;
+        const next = () => {
+            if (i >= list.length || S.tab !== 'start') return;
+            const cv = list[i++];
+            const id = cv.dataset.thumb;
+            if (!thumbCache[id]) {
+                const tp = P.TEMPLATES.find((x) => x.id === id);
+                const r = sanitize(tp.recipe());
+                r.view = C.fitView(r, 4 / 3);
+                const hist = C.createHist(160, 120);
+                C.iterate(C.newState(3), C.compile(r), C.camera(r.view, 160, 120), hist, 160 * 120 * 14);
+                thumbCache[id] = new ImageData(C.tonemap(hist, C.paletteLut(r.look.palette), r.look), 160, 120);
+            }
+            cv.getContext('2d').putImageData(thumbCache[id], 0, 0);
+            setTimeout(next, 0);
+        };
+        setTimeout(next, 0);
+    }
+
+    function framesPanel(r) {
+        const cards = r.frames.map((f, i) => {
+            const sel = i === S.sel;
+            const col = frameRgb(f);
+            const chips = Object.entries(f.vars).map(([id]) => VAR_NAMES[lang][id]).join(' · ');
+            if (!sel) {
+                return `<button data-act="select" data-i="${i}" class="w-full flex items-center gap-3 border border-slate-800 hover:border-slate-600 px-3 py-2.5 text-left">
+                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${col}"></span>
+                    <span class="text-xs uppercase tracking-wider text-slate-300">${t('frame')} ${i + 1}</span>
+                    <span class="text-[11px] text-slate-500 truncate">${esc(chips)}</span>
+                    <i class="ph ph-caret-down ml-auto text-slate-500"></i></button>`;
+            }
+            const m = frameMetrics(f);
+            const vars = Object.entries(f.vars);
+            return `<div class="border border-neon-cyan/40 bg-neon-cyan/[0.03] p-3 space-y-3 fade-in" data-frame-card>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full" style="background:${col}"></span>
+                    <span class="text-xs uppercase tracking-wider text-white">${t('frame')} ${i + 1}</span>
+                    <div class="ml-auto flex gap-1">
+                        <button data-act="flip" class="icon-btn !p-1.5" title="${t('mirror')}"><i class="ph ph-flip-horizontal"></i></button>
+                        <button data-act="dup" class="icon-btn !p-1.5" title="${t('duplicate')}" ${r.frames.length >= MAX_FRAMES ? 'disabled' : ''}><i class="ph ph-copy"></i></button>
+                        <button data-act="del" class="icon-btn !p-1.5" title="${t('remove')}" ${r.frames.length <= 1 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
+                    </div>
+                </div>
+                ${slider('f.size', t('size'), m.size.toFixed(3), 0.02, 1.2, 0.005, m.size.toFixed(2))}
+                ${slider('f.rot', t('rotation'), Math.round(m.rot), -180, 180, 1, Math.round(m.rot) + '°')}
+                ${slider('f.stretch', t('stretch'), Math.log(m.stretch).toFixed(3), -1.5, 1.5, 0.01, m.stretch.toFixed(2))}
+                ${slider('f.weight', t('weight'), f.weight, 0.05, 4, 0.05, f.weight.toFixed(2))}
+                <label class="block">
+                    <div class="label-row"><span>${t('frameColor')}</span><span class="w-3 h-3 rounded-full" style="background:${col}"></span></div>
+                    <input type="range" data-k="f.color" min="0" max="1" step="0.01" value="${f.color}" style="background:${gradCss(r.look.palette)}">
+                </label>
+                <div class="pt-2 border-t border-slate-800">
+                    <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('blocks')}</div>
+                    <div class="space-y-2.5">
+                        ${vars.map(([id, w]) => `
+                        <div class="flex items-center gap-2">
+                            <i class="ph ${C.VARIATIONS[C.VAR_INDEX[id]].icon} text-neon-cyan"></i>
+                            <span class="text-xs w-20 shrink-0">${VAR_NAMES[lang][id]}</span>
+                            <input type="range" data-k="v.${id}" min="0" max="1.5" step="0.01" value="${w}" aria-label="${t('strength')} ${VAR_NAMES[lang][id]}">
+                            <output class="text-[11px] font-mono w-8 text-right">${(+w).toFixed(2)}</output>
+                            <button data-act="rmvar" data-id="${id}" class="text-slate-500 hover:text-neon-rose" title="${t('remove')}" ${vars.length <= 1 ? 'disabled style="opacity:.3"' : ''}><i class="ph ph-x"></i></button>
+                        </div>`).join('')}
+                    </div>
+                    <button data-act="addvar" class="mt-3 chip-add w-full py-2 text-[11px] uppercase tracking-widest text-slate-400 hover:text-neon-cyan hover:border-neon-cyan/60 flex items-center justify-center gap-1.5"><i class="ph ph-plus"></i>${t('addBlock')}</button>
+                    ${S.addingBlock ? `
+                    <div class="mt-2 grid grid-cols-4 gap-1.5 fade-in" aria-label="${t('chooseBlock')}">
+                        ${C.VARIATIONS.filter((v) => !(v.id in f.vars)).map((v) => `
+                        <button data-act="pickvar" data-id="${v.id}" class="border border-slate-800 hover:border-neon-cyan/70 bg-[#020617] p-1 text-center">
+                            <canvas data-var="${v.id}" width="64" height="64" class="w-full aspect-square block"></canvas>
+                            <span class="block text-[10px] text-slate-400 mt-0.5 truncate">${VAR_NAMES[lang][v.id]}</span>
+                        </button>`).join('')}
+                    </div>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">${t('handlesHelp')}</p>
+            </div>`;
+        }).join('');
+        return `<p class="text-xs text-slate-400 leading-relaxed">${t('framesLead')}</p>
+            <div class="space-y-2">${cards}</div>
+            <button data-act="addframe" class="w-full icon-btn justify-center" ${r.frames.length >= MAX_FRAMES ? 'disabled' : ''}><i class="ph ph-plus-square"></i>${t('addFrame')}</button>`;
+    }
+    function drawBlockThumbs() {
+        panel.querySelectorAll('canvas[data-var]').forEach((cv) => {
+            const k = C.VAR_INDEX[cv.dataset.var];
+            const g = cv.getContext('2d');
+            g.fillStyle = '#020617'; g.fillRect(0, 0, 64, 64);
+            const out = [0, 0];
+            const N = 46;
+            for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+                const x = -1.5 + 3 * i / N, y = -1.5 + 3 * j / N;
+                for (const rnd of k === 4 ? [0.2, 0.8] : [0.2]) {
+                    C.applyVariation(k, x, y, rnd, out);
+                    const px = 32 + out[0] * 13, py = 32 - out[1] * 13;
+                    if (px < 0 || py < 0 || px > 64 || py > 64) continue;
+                    g.fillStyle = `hsl(${185 + 120 * i / N}, 85%, ${55 + 15 * j / N}%)`;
+                    g.fillRect(px, py, 1, 1);
+                }
+            }
+        });
+    }
+    function syncFrameSliders() {
+        if (S.tab !== 'frames') return;
+        const f = S.recipe.frames[S.sel]; if (!f) return;
+        const m = frameMetrics(f);
+        const set = (k, v, shown) => { const el = panel.querySelector(`[data-k="${k}"]`); if (el) { el.value = v; const o = el.parentElement.querySelector('output'); if (o) o.textContent = shown; } };
+        set('f.size', m.size, m.size.toFixed(2));
+        set('f.rot', Math.round(m.rot), Math.round(m.rot) + '°');
+        set('f.stretch', Math.log(m.stretch), m.stretch.toFixed(2));
+    }
+
+    function wholePanel(r) {
+        const n = r.symmetry.rotate;
+        return `
+            <label class="block">
+                <div class="label-row"><span>${t('name')}</span></div>
+                <input data-k="name" type="text" maxlength="60" value="${esc(r.name || '')}" placeholder="${t('namePh')}" class="w-full bg-[#020617] border border-slate-800 focus:border-neon-cyan outline-none px-3 py-2 text-sm text-white">
+            </label>
+            ${slider('sym.rotate', t('symmetry'), n, 1, 12, 1, n === 1 ? t('symNone') : t('symFold', { n }))}
+            <label class="flex items-center justify-between gap-3 text-xs text-slate-300 cursor-pointer">
+                <span>${t('mirrorSym')}</span>
+                <input data-k="sym.mirror" type="checkbox" ${r.symmetry.mirror ? 'checked' : ''} class="w-4 h-4 accent-cyan-500">
+            </label>
+            <div>
+                ${slider('colorSpeed', t('colorSpeed'), r.colorSpeed, 0.05, 1, 0.01, r.colorSpeed.toFixed(2))}
+                <p class="text-[11px] text-slate-500 mt-1">${t('colorSpeedHelp')}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-800 space-y-3">
+                <div class="text-[11px] uppercase tracking-widest text-slate-500">${t('view')}</div>
+                ${slider('zoom', t('zoom'), Math.log(r.view.zoom).toFixed(3), Math.log(0.05), Math.log(2000), 0.01, r.view.zoom < 10 ? r.view.zoom.toFixed(2) + '×' : Math.round(r.view.zoom) + '×')}
+                <button data-act="fit" class="icon-btn w-full justify-center"><i class="ph ph-corners-out"></i>${t('fitBtn')}</button>
+            </div>`;
+    }
+
+    function colorPanel(r) {
+        const L = r.look;
+        const stops = L.palette;
+        const sel = Math.min(S.stopSel, stops.length - 1);
+        return `
+            <div>
+                <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('palettes')}</div>
+                <div class="grid grid-cols-2 gap-2">
+                    ${P.PALETTES.map((p) => `<button data-act="palette" data-id="${p.id}" class="text-left border border-slate-800 hover:border-neon-cyan/60 p-1.5">
+                        <span class="block h-4" style="background:${gradCss(p.stops)}"></span>
+                        <span class="block text-[10px] text-slate-400 mt-1 truncate">${esc(p.name[lang])}</span></button>`).join('')}
+                </div>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+                <div class="label-row"><span>${t('gradient')}</span><span class="text-[10px] text-slate-500">${t('gradientHelp')}</span></div>
+                <div id="grad-bar" class="relative h-8 border border-slate-700 mt-1 mb-3" style="background:${gradCss(stops)}">
+                    ${stops.map(([p, c], i) => `<span class="stop-marker ${i === sel ? 'sel' : ''}" data-stop="${i}" style="left:${p * 100}%;background:${c}" role="slider" aria-valuenow="${p.toFixed(2)}" tabindex="0"></span>`).join('')}
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">${t('stopColor')}</span>
+                    <input type="color" data-k="stopcolor" value="${stops[sel][1]}">
+                    <button data-act="addstop" class="icon-btn ml-auto" ${stops.length >= 12 ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addStop')}</button>
+                    <button data-act="rmstop" class="icon-btn !px-2" title="${t('removeStop')}" ${stops.length <= 2 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
+                </div>
+            </div>
+            <div class="pt-3 border-t border-slate-800 space-y-4">
+                ${slider('look.offset', t('shift'), L.offset, 0, 1, 0.01, L.offset.toFixed(2))}
+                ${slider('look.brightness', t('brightness'), L.brightness, 0.2, 4, 0.05, L.brightness.toFixed(2))}
+                ${slider('look.contrast', t('contrast'), L.contrast, 1, 6, 0.05, L.contrast.toFixed(2))}
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400 mr-auto">${t('background')}</span>
+                    ${['#020617', '#000000', '#0f172a', '#1e1b4b', '#ffffff'].map((c) => `<button data-act="bg" data-c="${c}" class="w-6 h-6 border ${L.bg === c ? 'border-neon-cyan' : 'border-slate-700'}" style="background:${c}" aria-label="${c}"></button>`).join('')}
+                    <input type="color" data-k="look.bg" value="${L.bg}">
+                </div>
+            </div>`;
+    }
+
+    // Eingaben in der Leiste
+    panel.addEventListener('input', (e) => {
+        const el = e.target, k = el.dataset.k;
+        if (!k) return;
+        const r = S.recipe, f = r.frames[S.sel];
+        const v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+        const out = el.parentElement.querySelector('output');
+        let lookOnly = false;
+        if (k === 'f.size') { setSize(f, v); if (out) out.textContent = v.toFixed(2); }
+        else if (k === 'f.rot') { setRot(f, v); if (out) out.textContent = Math.round(v) + '°'; }
+        else if (k === 'f.stretch') { setStretch(f, Math.exp(v)); if (out) out.textContent = Math.exp(v).toFixed(2); }
+        else if (k === 'f.weight') { f.weight = v; if (out) out.textContent = v.toFixed(2); }
+        else if (k === 'f.color') { f.color = v; const dot = el.parentElement.querySelector('.rounded-full'); if (dot) dot.style.background = frameRgb(f); }
+        else if (k.startsWith('v.')) { f.vars[k.slice(2)] = v; if (out) out.textContent = v.toFixed(2); }
+        else if (k === 'name') { r.name = v.slice(0, 60); return; }
+        else if (k === 'sym.rotate') { r.symmetry.rotate = v; if (out) out.textContent = v === 1 ? t('symNone') : t('symFold', { n: v }); }
+        else if (k === 'sym.mirror') { r.symmetry.mirror = v; }
+        else if (k === 'colorSpeed') { r.colorSpeed = v; if (out) out.textContent = v.toFixed(2); }
+        else if (k === 'zoom') { r.view.zoom = Math.exp(v); if (out) out.textContent = r.view.zoom < 10 ? r.view.zoom.toFixed(2) + '×' : Math.round(r.view.zoom) + '×'; }
+        else if (k.startsWith('look.')) {
+            const key = k.slice(5);
+            r.look[key] = el.type === 'range' ? v : v;
+            if (out) out.textContent = (+v).toFixed(2);
+            lookOnly = true;
+        } else if (k === 'stopcolor') {
+            const i = Math.min(S.stopSel, r.look.palette.length - 1);
+            r.look.palette[i][1] = v;
+            const m = panel.querySelector(`[data-stop="${i}"]`); if (m) m.style.background = v;
+            $('grad-bar').style.background = gradCss(r.look.palette);
+            lookOnly = true;
+        }
+        if (lookOnly) { sendLook(); drawOverlay(); }
+        else requestRender(true);
+    });
+    panel.addEventListener('change', (e) => {
+        const k = e.target.dataset.k;
+        if (!k) return;
+        commit();
+        if (!k.startsWith('look.') && k !== 'stopcolor' && k !== 'name') requestRender(false);
+        if (k === 'look.bg') renderPanel();
+    });
+    panel.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (!b || b.disabled) return;
+        const r = S.recipe, act = b.dataset.act, f = r.frames[S.sel];
+        switch (act) {
+            case 'select': S.sel = +b.dataset.i; S.addingBlock = false; renderPanel(); drawOverlay(); return;
+            case 'flip': f.b = -f.b; f.d = -f.d; break;
+            case 'dup': {
+                const c = JSON.parse(JSON.stringify(f));
+                c.e += 0.25; c.f -= 0.25;
+                r.frames.splice(S.sel + 1, 0, c); S.sel++;
+                break;
+            }
+            case 'del': if (r.frames.length > 1) { r.frames.splice(S.sel, 1); S.sel = Math.max(0, S.sel - 1); } break;
+            case 'addframe': {
+                if (r.frames.length >= MAX_FRAMES) { toast(t('maxFrames', { n: MAX_FRAMES })); return; }
+                const ang = Math.random() * Math.PI * 2;
+                const nf = P.frame(0.45, Math.random() * 360 - 180, r.view.cx + Math.cos(ang) * 0.6, r.view.cy + Math.sin(ang) * 0.6, { color: Math.random() });
+                r.frames.push(nf); S.sel = r.frames.length - 1;
+                break;
+            }
+            case 'addvar': S.addingBlock = !S.addingBlock; renderPanel(); return;
+            case 'pickvar': {
+                const others = Object.keys(f.vars).length;
+                f.vars[b.dataset.id] = others ? 0.5 : 1;
+                S.addingBlock = false;
+                break;
+            }
+            case 'rmvar': if (Object.keys(f.vars).length > 1) delete f.vars[b.dataset.id]; break;
+            case 'fit': fitView(); break;
+            case 'random': randomize(); return;
+            case 'template': loadTemplate(b.dataset.id); return;
+            case 'empty': {
+                S.recipe = sanitize({ frames: [P.frame(0.5, 0, -0.5, 0, { color: 0 }), P.frame(0.5, 30, 0.5, 0.2, { color: 1 })], look: S.recipe.look });
+                S.sel = 0; fitView(); commit(); setTab('frames'); sendLook(); requestRender(false); return;
+            }
+            case 'palette': {
+                const p = P.PALETTES.find((x) => x.id === b.dataset.id);
+                r.look.palette = p.stops.map((s) => s.slice()); S.stopSel = 0;
+                commit(); sendLook(); renderPanel(); drawOverlay(); return;
+            }
+            case 'addstop': {
+                const st = r.look.palette.slice().sort((x, y) => x[0] - y[0]);
+                let gap = 0, at = 0.5;
+                for (let i = 0; i < st.length - 1; i++) if (st[i + 1][0] - st[i][0] > gap) { gap = st[i + 1][0] - st[i][0]; at = (st[i][0] + st[i + 1][0]) / 2; }
+                const L = C.paletteLut(r.look.palette), li = Math.round(at * 255) * 3;
+                const hex = '#' + [L[li], L[li + 1], L[li + 2]].map((x) => x.toString(16).padStart(2, '0')).join('');
+                r.look.palette.push([at, hex]); S.stopSel = r.look.palette.length - 1;
+                commit(); sendLook(); renderPanel(); return;
+            }
+            case 'rmstop': if (r.look.palette.length > 2) { r.look.palette.splice(Math.min(S.stopSel, r.look.palette.length - 1), 1); S.stopSel = 0; commit(); sendLook(); renderPanel(); drawOverlay(); } return;
+            case 'bg': r.look.bg = b.dataset.c; commit(); sendLook(); renderPanel(); return;
+            default: return;
+        }
+        commit(); renderPanel(); requestRender(false);
+    });
+
+    // Farbpunkte im Verlauf ziehen
+    panel.addEventListener('pointerdown', (e) => {
+        const m = e.target.closest('[data-stop]');
+        if (!m) return;
+        e.preventDefault();
+        const i = +m.dataset.stop;
+        S.stopSel = i;
+        panel.querySelectorAll('[data-stop]').forEach((x) => x.classList.toggle('sel', +x.dataset.stop === i));
+        const ci = panel.querySelector('[data-k="stopcolor"]'); if (ci) ci.value = S.recipe.look.palette[i][1];
+        const bar = $('grad-bar');
+        m.setPointerCapture(e.pointerId);
+        let moved = false;
+        const move = (ev) => {
+            const rc = bar.getBoundingClientRect();
+            const p = Math.min(1, Math.max(0, (ev.clientX - rc.left) / rc.width));
+            moved = true;
+            S.recipe.look.palette[i][0] = p;
+            m.style.left = (p * 100) + '%';
+            bar.style.background = gradCss(S.recipe.look.palette);
+            sendLook();
+        };
+        const up = () => {
+            m.removeEventListener('pointermove', move); m.removeEventListener('pointerup', up); m.removeEventListener('pointercancel', up);
+            if (moved) { commit(); drawOverlay(); }
+        };
+        m.addEventListener('pointermove', move); m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
+    });
+    panel.addEventListener('keydown', (e) => {
+        const m = e.target.closest && e.target.closest('[data-stop]');
+        if (!m || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+        e.preventDefault();
+        const i = +m.dataset.stop, st = S.recipe.look.palette[i];
+        st[0] = Math.min(1, Math.max(0, st[0] + (e.key === 'ArrowRight' ? 0.01 : -0.01)));
+        m.style.left = (st[0] * 100) + '%';
+        $('grad-bar').style.background = gradCss(S.recipe.look.palette);
+        sendLook(); commit();
+    });
+
+    // ─── Vorlagen & Zufall ───
+    function loadTemplate(id) {
+        const tp = P.TEMPLATES.find((x) => x.id === id) || P.TEMPLATES[0];
+        S.recipe = sanitize(tp.recipe());
+        S.recipe.name = tp.name[lang];
+        S.sel = 0; S.addingBlock = false;
+        fitView(); commit(); sendLook(); setTab('frames'); requestRender(false);
+    }
+    function randomize() {
+        const r = sanitize(P.randomRecipe(Math.random, C));
+        r.name = '';
+        S.recipe = r; S.sel = 0; S.addingBlock = false;
+        fitView(); commit(); sendLook(); renderPanel(); requestRender(false);
+    }
+
+    // ─── Kopfzeile ───
+    $('btn-undo').onclick = () => restore(S.hi - 1);
+    $('btn-redo').onclick = () => restore(S.hi + 1);
+    $('btn-random').onclick = randomize;
+    $('btn-frames').onclick = () => { S.showFrames = !S.showFrames; $('btn-frames').classList.toggle('!text-neon-cyan', S.showFrames); drawOverlay(); };
+    $('btn-zoom-in').onclick = () => { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.5, false); commit(); renderPanelIf('whole'); };
+    $('btn-zoom-out').onclick = () => { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.5, false); commit(); renderPanelIf('whole'); };
+    $('btn-fit').onclick = () => { fitView(); commit(); requestRender(false); renderPanelIf('whole'); };
+    $('btn-share').onclick = async () => {
+        const url = shareUrl();
+        try { history.replaceState(null, '', url); } catch (_) { /* ignore */ }
+        try { await navigator.clipboard.writeText(url); toast(t('linkCopied')); }
+        catch (_) { window.prompt(t('share'), url); }
+    };
+    $('btn-lang').onclick = () => { lang = lang === 'de' ? 'en' : 'de'; try { localStorage.setItem('fraktaloskop_lang', lang); } catch (_) { /* ignore */ } applyLang(); };
+    document.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
+    document.addEventListener('keydown', (e) => {
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); restore(e.shiftKey ? S.hi + 1 : S.hi - 1); }
+        else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); restore(S.hi + 1); }
+        else if (e.key === 'Escape') closeExport();
+    });
+
+    let toastTimer = null;
+    function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg; el.classList.remove('hidden');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function applyLang() {
+        document.documentElement.lang = lang;
+        document.title = t('docTitle');
+        $('lang-label').textContent = lang === 'de' ? 'EN' : 'DE';
+        document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', t(el.dataset.i18nTitle)); });
+        renderAuth();
+        renderPanel();
+        if (!$('export-modal').classList.contains('hidden')) renderExport();
+    }
+
+    // ─── Anmeldung ───
+    function renderAuth() {
+        const el = $('auth-area');
+        $('export-icon').className = 'ph ' + (S.user ? 'ph-download-simple' : 'ph-lock-simple');
+        if (S.user) el.innerHTML = `<span class="text-neon-cyan font-mono glow-text truncate max-w-[10rem]">${esc(S.user.displayName || t('operator'))}</span>`;
+        else el.innerHTML = `<a href="../blog.html#auth-terminal" class="text-slate-400 hover:text-neon-cyan uppercase tracking-widest flex items-center gap-1"><i class="ph ph-key text-base"></i>${t('login')}</a>`;
+    }
+    try {
+        firebase.auth().onAuthStateChanged((u) => {
+            S.user = u || null;
+            renderAuth();
+            if (!$('export-modal').classList.contains('hidden') && !S.exporting) renderExport();
+        });
+    } catch (_) { /* Firebase nicht erreichbar: Export bleibt gesperrt */ }
+
+    // ─── Export ───
+    const QUALITY = { draft: 20, good: 60, best: 150 }; // Sprünge pro Pixel
+    $('btn-export').onclick = openExport;
+    $('export-close').onclick = closeExport;
+    $('export-modal').addEventListener('click', (e) => { if (e.target.id === 'export-modal') closeExport(); });
+    function openExport() {
+        const m = $('export-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+        renderExport();
+    }
+    function closeExport() {
+        if (S.exporting) return;
+        const m = $('export-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        S.exportFrame = false; drawOverlay();
+    }
+    function afterExport() { S.exporting = null; renderExport(); requestRender(false); }
+    function renderExport() {
+        const body = $('export-body');
+        if (!S.user) {
+            S.exportFrame = false; drawOverlay();
+            body.innerHTML = `<div class="text-center py-2">
+                <i class="ph ph-lock-key text-4xl text-neon-cyan"></i>
+                <h3 class="font-display text-white mt-3">${t('exportLockedTitle')}</h3>
+                <p class="text-sm text-slate-400 mt-2 leading-relaxed">${t('exportLocked')}</p>
+                <a href="../blog.html#auth-terminal" class="inline-flex items-center gap-2 mt-5 border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 px-5 py-2.5 uppercase tracking-widest text-xs"><i class="ph ph-key"></i>${t('login')}</a>
+            </div>`;
+            return;
+        }
+        S.exportFrame = true; drawOverlay();
+        const fmts = [['hd', t('fmtHd'), '1920 × 1080'], ['4k', t('fmt4k'), '3840 × 2160'], ['portrait', t('fmtPortrait'), '2160 × 3840'], ['square', t('fmtSquare'), '3000 × 3000']];
+        const qs = [['draft', t('qDraft')], ['good', t('qGood')], ['best', t('qBest')]];
+        const busy = !!S.exporting;
+        body.innerHTML = `
+            <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('format')}</div>
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                ${fmts.map(([id, name, px]) => `<button data-fmt="${id}" ${busy ? 'disabled' : ''} class="text-left border ${S.exportFmt === id ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600'} px-3 py-2">
+                    <span class="block text-xs uppercase tracking-wider">${name}</span><span class="block text-[11px] font-mono text-slate-500">${px}</span></button>`).join('')}
+            </div>
+            <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('quality')}</div>
+            <div class="flex gap-2 mb-4">
+                ${qs.map(([id, name]) => `<button data-q="${id}" ${busy ? 'disabled' : ''} class="flex-1 border ${S.exportQ === id ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600'} py-2 text-xs uppercase tracking-wider">${name}</button>`).join('')}
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300 mb-3 cursor-pointer"><input id="exp-transparent" type="checkbox" ${S.exportTransparent ? 'checked' : ''} ${busy ? 'disabled' : ''} class="accent-cyan-500"> ${t('transparent')}</label>
+            <p class="text-[11px] text-slate-500 mb-4">${t('frameHint')}</p>
+            <div id="exp-progress" class="${busy ? '' : 'hidden'} mb-4">
+                <div class="h-1.5 bg-slate-800"><div id="exp-bar" class="h-full bg-neon-cyan" style="width:0"></div></div>
+                <p id="exp-status" class="text-[11px] font-mono text-slate-400 mt-1.5"></p>
+            </div>
+            <div class="flex gap-2">
+                ${busy ? `<button id="exp-cancel" class="flex-1 icon-btn justify-center">${t('cancel')}</button>`
+                       : `<button id="exp-start" class="flex-1 border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-download-simple"></i>${t('start')}</button>`}
+            </div>`;
+        body.querySelectorAll('[data-fmt]').forEach((b) => { b.onclick = () => { S.exportFmt = b.dataset.fmt; renderExport(); }; });
+        body.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { S.exportQ = b.dataset.q; renderExport(); }; });
+        const tr = $('exp-transparent'); if (tr) tr.onchange = () => { S.exportTransparent = tr.checked; };
+        if ($('exp-start')) $('exp-start').onclick = startExport;
+        if ($('exp-cancel')) $('exp-cancel').onclick = cancelExport;
+    }
+    function cancelExport() {
+        if (!S.exporting) return;
+        S.exporting.workers.forEach((w) => w.terminate());
+        afterExport();
+    }
+    async function startExport() {
+        if (!S.user || S.exporting) return;
+        const [w, h] = exportSize();
+        const total = Math.round(w * h * QUALITY[S.exportQ]);
+        const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+        const recipe = JSON.parse(JSON.stringify(S.recipe));
+        const job = { workers: [], done: new Array(n).fill(0) };
+        S.exporting = job;
+        worker.postMessage({ type: 'stop' }); // Vorschau pausieren, damit der Export die volle Rechenkraft hat
+        renderExport();
+        const status = (p) => { const b = $('exp-bar'), s = $('exp-status'); if (b) b.style.width = p + '%'; if (s) s.textContent = t('rendering', { p }); };
+        status(0);
+        try {
+            const hists = await Promise.all(Array.from({ length: n }, (_, i) => new Promise((resolve, reject) => {
+                const wk = new Worker('js/flame-worker.js');
+                job.workers.push(wk);
+                wk.onerror = reject;
+                wk.onmessage = (e) => {
+                    const m = e.data;
+                    if (m.type === 'progress') { job.done[i] = m.done; status(Math.floor(100 * job.done.reduce((a, b) => a + b, 0) / total)); }
+                    else if (m.type === 'hist') { job.done[i] = Math.ceil(total / n); wk.terminate(); resolve({ count: new Float32Array(m.count), col: new Float32Array(m.col) }); }
+                };
+                wk.postMessage({ type: 'accumulate', id: 1, recipe, w, h, iterations: Math.ceil(total / n), seed: (Math.random() * 1e9) | 0 });
+            })));
+            if (S.exporting !== job) return;
+            const H = { w, h, count: hists[0].count, col: hists[0].col };
+            for (let k = 1; k < hists.length; k++) {
+                const c = hists[k].count, cl = hists[k].col;
+                for (let i = 0; i < c.length; i++) { H.count[i] += c[i]; H.col[i] += cl[i]; }
+            }
+            const look = Object.assign({}, recipe.look, { transparent: S.exportTransparent });
+            const px = C.tonemap(H, C.paletteLut(look.palette), look);
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+            const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+            if (!blob) throw new Error('toBlob');
+            const slug = (recipe.name || t('title')).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'fraktal';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `fraktaloskop-${slug}-${w}x${h}.png`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+            afterExport();
+            toast(t('done'));
+        } catch (err) {
+            if (S.exporting === job) { job.workers.forEach((wk) => wk.terminate()); afterExport(); toast(t('exportFailed')); }
+        }
+    }
+
+    // ─── Start ───
+    function fullRefresh() { sendLook(); renderPanel(); requestRender(false); }
+    function init() {
+        let r = null;
+        const m = /#r=([\w-]+)/.exec(location.hash);
+        if (m) r = decodeRecipe(m[1]);
+        if (!r) { try { const last = localStorage.getItem('fraktaloskop_last'); if (last) r = sanitize(JSON.parse(last)); } catch (_) { r = null; } }
+        if (r && r.frames.length) {
+            S.recipe = r;
+            commit();
+            sendLook();
+            setTab('frames');
+        } else {
+            S.recipe = sanitize(P.TEMPLATES[0].recipe());
+            loadTemplate('eddy');
+        }
+        applyLang();
+        $('btn-frames').classList.add('!text-neon-cyan');
+        new ResizeObserver(() => resize()).observe(stage);
+        resize();
+    }
+    init();
+})();

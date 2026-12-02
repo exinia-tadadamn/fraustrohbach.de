@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraktaloskop | EXINIA</title>
+    <meta name="description" content="Fraktaloskop: eigene farbige Fraktale erschaffen – ohne Formeln. Rahmen ziehen, Bausteine stapeln, Farben mischen.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Space Grotesk', 'sans-serif'] },
+                    colors: { neon: { cyan: '#06b6d4', blue: '#3b82f6', rose: '#f43f5e', amber: '#f59e0b' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media (min-width: 1024px) { html, body { height: 100%; } }
+        @media (max-width: 639px) { .icon-btn { padding: .4rem .45rem; } }
+        body { background-color: #020617; }
+        .glow-text { text-shadow: 0 0 20px rgba(6, 182, 212, 0.3); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: #1e293b; border-radius: 2px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: #06b6d4; border-radius: 50%; cursor: pointer; border: 2px solid #020617; }
+        input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: #06b6d4; border-radius: 50%; cursor: pointer; border: 2px solid #020617; }
+        input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(6,182,212,.4); }
+        input[type="color"] { -webkit-appearance: none; appearance: none; border: 1px solid #334155; width: 36px; height: 28px; padding: 0; background: none; cursor: pointer; border-radius: 4px; }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 2px; }
+        #stage { touch-action: none; }
+        #overlay { cursor: grab; }
+        #overlay.dragging { cursor: grabbing; }
+        .tab-btn[aria-selected="true"] { color: #06b6d4; border-color: #06b6d4; }
+        .stop-marker { position: absolute; top: 50%; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-radius: 50%; border: 2px solid #e2e8f0; box-shadow: 0 0 0 1px #020617; cursor: ew-resize; touch-action: none; }
+        .stop-marker.sel { width: 20px; height: 20px; margin-left: -10px; margin-top: -10px; border-color: #06b6d4; box-shadow: 0 0 0 2px #020617, 0 0 12px rgba(6,182,212,.7); }
+        .icon-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .6rem; border: 1px solid #1e293b; color: #94a3b8; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; transition: color .15s, border-color .15s, background .15s; }
+        .icon-btn:hover:not(:disabled) { color: #06b6d4; border-color: #06b6d4; background: rgba(6,182,212,.05); }
+        .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+        .icon-btn i { font-size: 1.05rem; }
+        .chip-add { border: 1px dashed #334155; }
+        .label-row { display: flex; justify-content: space-between; align-items: baseline; font-size: .72rem; color: #94a3b8; margin-bottom: .35rem; }
+        .label-row output { font-family: ui-monospace, monospace; color: #cbd5e1; }
+        .fade-in { animation: fadeIn .25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    </style>
+</head>
+<body class="text-slate-300 font-sans antialiased selection:bg-neon-cyan selection:text-black flex flex-col lg:overflow-hidden">
+
+    <!-- Kopfzeile -->
+    <header class="shrink-0 bg-[#020617]/90 backdrop-blur-lg border-b border-slate-800/60 z-40">
+        <div class="px-3 sm:px-4 lg:px-6 h-14 flex items-center gap-2 sm:gap-3">
+            <a href="../index.html" class="text-xl font-display font-bold text-white tracking-widest glow-text">EXINIA.</a>
+            <span class="hidden sm:block w-px h-6 bg-slate-800"></span>
+            <h1 class="font-display text-base sm:text-lg text-white tracking-wider flex items-center gap-2"><i class="ph ph-spiral text-neon-cyan"></i><span class="hidden sm:inline" data-i18n="title">Fraktaloskop</span></h1>
+            <div class="ml-auto flex items-center gap-1 sm:gap-2">
+                <button id="btn-undo" class="icon-btn" data-i18n-title="undo"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                <button id="btn-redo" class="icon-btn" data-i18n-title="redo"><i class="ph ph-arrow-clockwise"></i></button>
+                <button id="btn-random" class="icon-btn" data-i18n-title="surprise"><i class="ph ph-shuffle"></i><span class="hidden xl:inline" data-i18n="surprise">Überrasch mich</span></button>
+                <button id="btn-share" class="icon-btn" data-i18n-title="share"><i class="ph ph-link"></i><span class="hidden xl:inline" data-i18n="share">Teilen</span></button>
+                <button id="btn-export" class="icon-btn" data-i18n-title="export"><i id="export-icon" class="ph ph-lock-simple"></i><span class="hidden sm:inline" data-i18n="export">Export</span></button>
+                <button id="btn-lang" class="icon-btn" aria-label="Sprache / Language"><span id="lang-label">EN</span></button>
+                <div id="auth-area" class="hidden md:flex items-center pl-2 ml-1 border-l border-slate-800 text-xs"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="lg:flex-1 lg:min-h-0 flex flex-col lg:flex-row">
+        <!-- Bühne -->
+        <section id="stage" class="relative shrink-0 lg:shrink h-[58vh] lg:h-auto lg:flex-1 bg-[#020617] overflow-hidden select-none">
+            <canvas id="img" class="absolute inset-0 w-full h-full"></canvas>
+            <canvas id="overlay" class="absolute inset-0 w-full h-full"></canvas>
+            <div class="absolute top-0 left-0 right-0 h-0.5 bg-transparent pointer-events-none"><div id="progress" class="h-full bg-neon-cyan/70 transition-[width] duration-150" style="width:0"></div></div>
+            <p id="hint" class="absolute left-3 bottom-3 max-w-[70%] text-[11px] text-slate-500 bg-[#020617]/70 px-2 py-1 pointer-events-none" data-i18n="hint"></p>
+            <div class="absolute right-3 bottom-3 flex flex-col gap-1.5">
+                <button id="btn-frames" class="icon-btn bg-[#020617]/80" data-i18n-title="toggleFrames"><i class="ph ph-selection"></i></button>
+                <button id="btn-zoom-in" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomIn"><i class="ph ph-magnifying-glass-plus"></i></button>
+                <button id="btn-zoom-out" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomOut"><i class="ph ph-magnifying-glass-minus"></i></button>
+                <button id="btn-fit" class="icon-btn bg-[#020617]/80" data-i18n-title="fit"><i class="ph ph-corners-out"></i></button>
+            </div>
+        </section>
+
+        <!-- Werkzeugleiste -->
+        <aside class="lg:w-[390px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-800/60 bg-[#030a1c] flex flex-col lg:min-h-0">
+            <div role="tablist" class="flex border-b border-slate-800/60 text-[11px] uppercase tracking-widest">
+                <button role="tab" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="start" data-i18n="tabStart">Vorlagen</button>
+                <button role="tab" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="frames" data-i18n="tabFrames">Rahmen</button>
+                <button role="tab" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="whole" data-i18n="tabWhole">Gesamtbild</button>
+                <button role="tab" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="color" data-i18n="tabColor">Farbe</button>
+            </div>
+            <div id="panel" class="flex-1 lg:overflow-y-auto p-4 space-y-4"></div>
+        </aside>
+    </main>
+
+    <!-- Export-Dialog -->
+    <div id="export-modal" class="fixed inset-0 z-[100] bg-black/40 hidden items-end sm:items-center justify-center lg:justify-end p-4 lg:pr-6">
+        <div class="w-full max-w-md bg-[#030a1c] border border-slate-800 shadow-[0_0_40px_rgba(6,182,212,0.15)] p-6 fade-in" role="dialog" aria-modal="true" aria-labelledby="export-title">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="export-title" class="font-display text-lg text-white tracking-wider flex items-center gap-2"><i class="ph ph-download-simple text-neon-cyan"></i><span data-i18n="exportTitle"></span></h2>
+                <button id="export-close" class="text-slate-500 hover:text-white" data-i18n-title="close"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            <div id="export-body"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-[120] bg-[#020617] border border-neon-cyan/50 text-neon-cyan text-xs uppercase tracking-widest px-4 py-2 hidden"></div>
+
+    <input type="color" id="stop-color-input" class="hidden">
+
+    <script>
+        // Gleiche Firebase-Konfiguration wie js/main.js (öffentliche Web-Konfiguration)
+        firebase.initializeApp({
+            apiKey: "AIzaSyCzS5TxVpbnxOruWWIVpxnz9SPQ1uZ0B2w",
+            authDomain: "website-7c871.firebaseapp.com",
+            projectId: "website-7c871",
+            storageBucket: "website-7c871.firebasestorage.app",
+            messagingSenderId: "371207772629",
+            appId: "1:371207772629:web:b1b7782d37df9b72a3055c",
+            measurementId: "G-STDL59VZFS"
+        });
+    </script>
+    <script src="js/flame-core.js"></script>
+    <script src="js/presets.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
