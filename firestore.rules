@@ -100,6 +100,74 @@ service cloud.firestore {
       }
     }
 
+    // Fraktaloskop: eigene Galerie. Gespeichert werden nur Rezepte (Text) und eine
+    // Mini-Vorschau, keine großen Bilder oder Videos. Höchstens 200 Fraktale pro Nutzer;
+    // für Admins (angemeldet mit zweitem Faktor, siehe isAdmin()) gilt keine Grenze.
+    // fraktaloskop/{uid} hält den Zähler { count, lastId }; jedes Anlegen und Löschen
+    // eines Fraktals muss ihn im selben Schreibvorgang um genau 1 ändern. Die Regeln
+    // prüfen beide Seiten (getAfter/existsAfter), so kann der Zähler nie von der
+    // echten Anzahl abweichen und die Grenze nicht umgangen werden.
+    match /fraktaloskop/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid && secondFactorOk();
+      }
+      function fractalPath(id) {
+        return /databases/$(database)/documents/fraktaloskop/$(uid)/fractals/$(id);
+      }
+      function counterShapeOk() {
+        return request.resource.data.keys().hasOnly(['count', 'lastId'])
+          && request.resource.data.count is int
+          && request.resource.data.lastId is string;
+      }
+
+      allow read: if isOwner();
+      allow create: if isOwner() && counterShapeOk()
+        && request.resource.data.count == 1
+        && !exists(fractalPath(request.resource.data.lastId))
+        && existsAfter(fractalPath(request.resource.data.lastId));
+      allow update: if isOwner() && counterShapeOk()
+        && (
+          (request.resource.data.count == resource.data.count + 1
+            && (request.resource.data.count <= 200 || isAdmin())
+            && !exists(fractalPath(request.resource.data.lastId))
+            && existsAfter(fractalPath(request.resource.data.lastId)))
+          || (request.resource.data.count == resource.data.count - 1
+            && exists(fractalPath(request.resource.data.lastId))
+            && !existsAfter(fractalPath(request.resource.data.lastId)))
+        );
+      allow delete: if false;
+
+      match /fractals/{fid} {
+        function counterPath() {
+          return /databases/$(database)/documents/fraktaloskop/$(uid);
+        }
+        function countBefore() {
+          return exists(counterPath()) ? get(counterPath()).data.count : 0;
+        }
+        function fractalOk(d) {
+          return d.keys().hasOnly(['name', 'recipe', 'anim', 'thumb', 'createdAt', 'updatedAt'])
+            && d.keys().hasAll(['name', 'recipe', 'thumb', 'createdAt', 'updatedAt'])
+            && d.name is string && d.name.size() <= 60
+            && d.recipe is string && d.recipe.size() <= 20000
+            && (!('anim' in d) || d.anim == null || (d.anim is string && d.anim.size() <= 100000))
+            && d.thumb is string && d.thumb.size() <= 40000
+            && d.thumb.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+            && d.updatedAt == request.time;
+        }
+
+        allow read: if isOwner();
+        allow create: if isOwner() && fractalOk(request.resource.data)
+          && request.resource.data.createdAt == request.time
+          && getAfter(counterPath()).data.lastId == fid
+          && getAfter(counterPath()).data.count == countBefore() + 1;
+        allow update: if isOwner() && fractalOk(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner()
+          && getAfter(counterPath()).data.lastId == fid
+          && getAfter(counterPath()).data.count == countBefore() - 1;
+      }
+    }
+
     match /comments/{docId} {
       allow read: if true;
       allow create: if request.auth != null;

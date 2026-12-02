@@ -3,6 +3,7 @@
 //   { type:'render', id, recipe, w, h, spp }   Vorschau: rechnet fortlaufend, schickt Bilder
 //   { type:'look', look, stops }               nur neu einfärben (ohne neu zu rechnen)
 //   { type:'accumulate', id, recipe, w, h, iterations, seed }  Export: nur zählen, am Ende Histogramm zurück
+//   { type:'still', id, idx, recipe, w, h, spp }  Videobild: fertig rechnen, einfärben, zurückschicken
 //   { type:'stop' }
 importScripts('flame-core.js');
 
@@ -10,6 +11,7 @@ let job = null;
 let running = false;
 let lut = null;
 let look = {};
+let stillHist = null, stillState = null;
 
 function post(job) {
     const px = FlameCore.tonemap(job.hist, lut, look);
@@ -52,6 +54,17 @@ self.onmessage = (e) => {
         return;
     }
     if (m.type === 'stop') { job = null; return; }
+    if (m.type === 'still') {
+        // Videobild: Histogramm und Zufallszustand bleiben zwischen den Bildern erhalten
+        if (!stillHist || stillHist.w !== m.w || stillHist.h !== m.h) stillHist = FlameCore.createHist(m.w, m.h);
+        else { stillHist.count.fill(0); stillHist.col.fill(0); }
+        if (!stillState) stillState = FlameCore.newState(m.seed || 1);
+        const r = m.recipe;
+        FlameCore.iterate(stillState, FlameCore.compile(r), FlameCore.camera(r.view, m.w, m.h), stillHist, Math.round(m.w * m.h * m.spp));
+        const px = FlameCore.tonemap(stillHist, FlameCore.paletteLut(r.look.palette), r.look);
+        self.postMessage({ type: 'still', id: m.id, idx: m.idx, pixels: px.buffer }, [px.buffer]);
+        return;
+    }
     if (m.type === 'render' || m.type === 'accumulate') {
         const preview = m.type === 'render';
         let hist = job && job.hist && job.hist.w === m.w && job.hist.h === m.h && job.mode === 'preview' && preview ? job.hist : null;
@@ -68,6 +81,7 @@ self.onmessage = (e) => {
             lastPost: 0,
             posted: 0,
         };
+        if (m.look) { look = m.look; lut = FlameCore.paletteLut(m.look.palette); }
         if (!lut) lut = FlameCore.paletteLut(null);
         if (!running) { running = true; setTimeout(loop, 0); }
     }

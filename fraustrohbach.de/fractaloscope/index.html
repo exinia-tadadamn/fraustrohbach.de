@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -57,7 +58,7 @@
     <!-- Kopfzeile -->
     <header class="shrink-0 bg-[#020617]/90 backdrop-blur-lg border-b border-slate-800/60 z-40">
         <div class="px-3 sm:px-4 lg:px-6 h-14 flex items-center gap-2 sm:gap-3">
-            <a href="../index.html" class="text-xl font-display font-bold text-white tracking-widest glow-text">EXINIA.</a>
+            <a href="../index.html" class="text-lg sm:text-xl font-display font-bold text-white tracking-widest glow-text">EXINIA.</a>
             <span class="hidden sm:block w-px h-6 bg-slate-800"></span>
             <h1 class="font-display text-base sm:text-lg text-white tracking-wider flex items-center gap-2"><i class="ph ph-spiral text-neon-cyan"></i><span class="hidden sm:inline" data-i18n="title">Fractaloscope</span></h1>
             <div class="ml-auto flex items-center gap-1 sm:gap-2">
@@ -65,9 +66,10 @@
                 <button id="btn-redo" class="icon-btn" data-i18n-title="redo"><i class="ph ph-arrow-clockwise"></i></button>
                 <button id="btn-random" class="icon-btn" data-i18n-title="surprise"><i class="ph ph-shuffle"></i><span class="hidden xl:inline" data-i18n="surprise">Überrasch mich</span></button>
                 <button id="btn-share" class="icon-btn" data-i18n-title="share"><i class="ph ph-link"></i><span class="hidden xl:inline" data-i18n="share">Teilen</span></button>
-                <button id="btn-export" class="icon-btn" data-i18n-title="export"><i id="export-icon" class="ph ph-lock-simple"></i><span class="hidden sm:inline" data-i18n="export">Export</span></button>
+                <button id="btn-save" class="icon-btn hidden" data-i18n-title="save"><i class="ph ph-floppy-disk"></i><span class="hidden xl:inline" data-i18n="save">Speichern</span></button>
+                <button id="btn-export" class="icon-btn hidden" data-i18n-title="export"><i class="ph ph-download-simple"></i><span class="hidden sm:inline" data-i18n="export">Export</span></button>
                 <button id="btn-lang" class="icon-btn" aria-label="Sprache / Language"><span id="lang-label">EN</span></button>
-                <div id="auth-area" class="hidden md:flex items-center pl-2 ml-1 border-l border-slate-800 text-xs"></div>
+                <div id="auth-area" class="flex items-center pl-2 ml-1 border-l border-slate-800 text-xs"></div>
             </div>
         </div>
     </header>
@@ -94,6 +96,7 @@
                 <button role="tab" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="frames" data-i18n="tabFrames">Rahmen</button>
                 <button role="tab" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="whole" data-i18n="tabWhole">Gesamtbild</button>
                 <button role="tab" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="color" data-i18n="tabColor">Farbe</button>
+                <button role="tab" id="tab-video" class="tab-btn hidden flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white" data-tab="video" data-i18n="tabVideo">Video</button>
             </div>
             <div id="panel" class="flex-1 lg:overflow-y-auto p-4 space-y-4"></div>
         </aside>
@@ -107,6 +110,17 @@
                 <button id="export-close" class="text-slate-500 hover:text-white" data-i18n-title="close"><i class="ph ph-x text-xl"></i></button>
             </div>
             <div id="export-body"></div>
+        </div>
+    </div>
+
+    <!-- Speichern-Dialog -->
+    <div id="save-modal" class="fixed inset-0 z-[100] bg-black/60 hidden items-end sm:items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-[#030a1c] border border-slate-800 shadow-[0_0_40px_rgba(6,182,212,0.15)] p-6 fade-in" role="dialog" aria-modal="true" aria-labelledby="save-title">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="save-title" class="font-display text-lg text-white tracking-wider flex items-center gap-2"><i class="ph ph-floppy-disk text-neon-cyan"></i><span data-i18n="saveTitle"></span></h2>
+                <button id="save-close" class="text-slate-500 hover:text-white" data-i18n-title="close"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            <div id="save-body"></div>
         </div>
     </div>
 
@@ -125,9 +139,18 @@
             appId: "1:371207772629:web:b1b7782d37df9b72a3055c",
             measurementId: "G-STDL59VZFS"
         });
+        // Lokal gegen die Firebase-Emulatoren testen: auf localhost mit ?emulator öffnen (wie js/main.js)
+        try {
+            if (new URLSearchParams(location.search).has('emulator')) sessionStorage.setItem('gp_emulator', '1');
+            if (['localhost', '127.0.0.1'].includes(location.hostname) && sessionStorage.getItem('gp_emulator') === '1') {
+                firebase.auth().useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
+                firebase.firestore().useEmulator('127.0.0.1', 8080);
+            }
+        } catch (_) { /* ignore */ }
     </script>
     <script src="js/flame-core.js"></script>
     <script src="js/presets.js"></script>
+    <script src="js/animation.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

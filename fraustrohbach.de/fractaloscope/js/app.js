@@ -14,7 +14,7 @@
             undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', share: 'Teilen', export: 'Export',
             close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen',
             hint: 'Ziehen: verschieben · Mausrad/zwei Finger: zoomen · Griffe am Rahmen: formen',
-            tabStart: 'Vorlagen', tabFrames: 'Rahmen', tabWhole: 'Gesamtbild', tabColor: 'Farbe',
+            tabStart: 'Start', tabFrames: 'Rahmen', tabWhole: 'Gesamtbild', tabColor: 'Farbe',
             startLead: 'Wähle einen Ausgangspunkt und verwandle ihn – oder lass dich überraschen.',
             surpriseBig: 'Überrasch mich', emptyStart: 'Leere Leinwand',
             framesLead: 'Jeder Rahmen ist eine verkleinerte Kopie des ganzen Bildes. Das Fraktal entsteht, weil sich die Kopien immer wieder selbst kopieren. Bausteine verformen eine Kopie.',
@@ -35,13 +35,34 @@
             linkCopied: 'Link kopiert', exportFailed: 'Export fehlgeschlagen (zu wenig Speicher?). Bitte kleineres Format wählen.',
             maxFrames: 'Höchstens {n} Rahmen', operator: 'Operator',
             fmtHd: 'Full HD', fmt4k: '4K', fmtPortrait: 'Hochformat (Shorts)', fmtSquare: 'Quadrat',
+            tabVideo: 'Video', fmt720: '720p', fmtVertical: 'Hochformat',
+            videoLead: 'Ein Video entsteht aus Momenten. Zwischen ihnen verwandelt sich das Fraktal, die Kamera fährt mit, und der Farbfluss läuft darüber. Alles lässt sich kombinieren.',
+            moments: 'Momente', moment: 'Moment', noMoments: 'Noch keine Momente: Das Video zeigt dann das aktuelle Bild (z. B. nur mit Farbfluss).',
+            addMoment: 'Jetzigen Zustand als Moment', zoomTrip: 'Zoom-Reise hierher',
+            zoomTripHelp: 'Erst zum Ziel hineinzoomen, dann „Zoom-Reise hierher“: Das Video fährt vom Gesamtbild bis hierher.',
+            morphHelp: 'Verwandlung: Moment setzen, Rahmen/Bausteine/Farben/Ansicht ändern, nächsten Moment setzen.',
+            showMoment: 'Im Editor öffnen', updateMoment: 'Mit jetzigem Zustand ersetzen', moveUp: 'Nach vorne',
+            colorFlow: 'Farbfluss', flowOff: 'aus', flowTurns: '{n} Umläufe',
+            loop: 'Schleife (endet wie es beginnt)', smooth: 'Weiche Übergänge an den Momenten',
+            duration: 'Dauer', fps: 'Bilder pro Sekunde', frames: '{n} Bilder',
+            preview: 'Vorschau', stopPreview: 'Vorschau stoppen',
+            renderVideo: 'Video berechnen', videoProgress: 'Bild {i} von {n} · noch ca. {eta}',
+            videoDone: 'Video fertig – Download gestartet.', videoUnsupported: 'Dieser Browser kann keine Videos erzeugen. Bitte Chrome, Edge oder Safari verwenden.',
+            videoFailed: 'Video fehlgeschlagen. Bitte kleineres Format oder kürzere Dauer wählen.',
+            videoHint: 'Rechenzeit hängt vom Gerät ab. Full HD in „Gut“: etwa 1–2 Sekunden pro Bild.',
+            save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
+            galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
+            saveTitle: 'In meiner Galerie speichern', saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNew: 'Als neues Fraktal speichern',
+            saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
+            limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
+            untitled: 'Ohne Namen', hasVideo: 'mit Video-Momenten',
         },
         en: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
             undo: 'Undo', redo: 'Redo', surprise: 'Surprise me', share: 'Share', export: 'Export',
             close: 'Close', toggleFrames: 'Show/hide frames', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit whole image',
             hint: 'Drag: pan · Wheel/two fingers: zoom · Frame handles: shape',
-            tabStart: 'Templates', tabFrames: 'Frames', tabWhole: 'Whole', tabColor: 'Color',
+            tabStart: 'Start', tabFrames: 'Frames', tabWhole: 'Whole', tabColor: 'Color',
             startLead: 'Pick a starting point and transform it – or let yourself be surprised.',
             surpriseBig: 'Surprise me', emptyStart: 'Empty canvas',
             framesLead: 'Each frame is a smaller copy of the whole image. The fractal appears because the copies keep copying themselves. Blocks bend a copy.',
@@ -62,6 +83,27 @@
             linkCopied: 'Link copied', exportFailed: 'Export failed (out of memory?). Please choose a smaller format.',
             maxFrames: 'At most {n} frames', operator: 'Operator',
             fmtHd: 'Full HD', fmt4k: '4K', fmtPortrait: 'Portrait (Shorts)', fmtSquare: 'Square',
+            tabVideo: 'Video', fmt720: '720p', fmtVertical: 'Portrait',
+            videoLead: 'A video is made of moments. Between them the fractal transforms, the camera travels along, and the color flow runs over it. Everything can be combined.',
+            moments: 'Moments', moment: 'Moment', noMoments: 'No moments yet: the video then shows the current image (e.g. with color flow only).',
+            addMoment: 'Current state as moment', zoomTrip: 'Zoom journey to here',
+            zoomTripHelp: 'First zoom in to your target, then “Zoom journey to here”: the video travels from the whole image to this spot.',
+            morphHelp: 'Transformation: set a moment, change frames/blocks/colors/view, set the next moment.',
+            showMoment: 'Open in editor', updateMoment: 'Replace with current state', moveUp: 'Move earlier',
+            colorFlow: 'Color flow', flowOff: 'off', flowTurns: '{n} cycles',
+            loop: 'Loop (ends as it begins)', smooth: 'Soft transitions at moments',
+            duration: 'Duration', fps: 'Frames per second', frames: '{n} frames',
+            preview: 'Preview', stopPreview: 'Stop preview',
+            renderVideo: 'Render video', videoProgress: 'Frame {i} of {n} · about {eta} left',
+            videoDone: 'Video done – download started.', videoUnsupported: 'This browser cannot create videos. Please use Chrome, Edge or Safari.',
+            videoFailed: 'Video failed. Please choose a smaller format or shorter duration.',
+            videoHint: 'Render time depends on your device. Full HD at “Good”: about 1–2 seconds per frame.',
+            save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
+            galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
+            saveTitle: 'Save to my gallery', saveWithVideo: 'Also save video moments ({n})', saveNew: 'Save as new fractal',
+            saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
+            limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
+            untitled: 'Untitled', hasVideo: 'with video moments',
         },
     };
     const VAR_NAMES = {
@@ -122,20 +164,33 @@
     }
 
     // ─── Teilen-Link (Rezept steckt im #-Teil der Adresse) ───
-    function encodeRecipe(r) {
+    function encodeRecipe(r) { return encodeObj(r); }
+    function encodeObj(r) {
         const json = JSON.stringify(r, (k, v) => (typeof v === 'number' ? Math.round(v * 10000) / 10000 : v));
         const bytes = new TextEncoder().encode(json);
         let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); });
         return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
-    function decodeRecipe(s) {
+    function decodeObj(s) {
         try {
             const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
             const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-            return sanitize(JSON.parse(new TextDecoder().decode(bytes)));
+            return JSON.parse(new TextDecoder().decode(bytes));
         } catch (_) { return null; }
     }
-    function shareUrl() { return location.href.split('#')[0] + '#r=' + encodeRecipe(S.recipe); }
+    function decodeRecipe(s) { const o = decodeObj(s); return o ? sanitize(o) : null; }
+    // Adresse: #r=<Rezept> und, wenn es Video-Einstellungen gibt, &a=<Animation>
+    function buildHash() {
+        let h = '#r=' + encodeRecipe(S.recipe);
+        if (S.anim && (S.anim.moments.length || S.anim.cycles)) h += '&a=' + encodeObj(animForStore(S.anim));
+        return h;
+    }
+    function shareUrl() { return location.href.split('#')[0] + buildHash(); }
+    let hashTimer = null;
+    function updateHash() {
+        clearTimeout(hashTimer);
+        hashTimer = setTimeout(() => { try { history.replaceState(null, '', buildHash()); } catch (_) { /* ignore */ } }, 300);
+    }
 
     // ─── Verlauf (Rückgängig) ───
     let saveTimer = null;
@@ -147,9 +202,9 @@
         if (S.history.length > 100) S.history.shift();
         S.hi = S.history.length - 1;
         updateUndo();
+        updateHash();
         clearTimeout(saveTimer);
         saveTimer = setTimeout(() => {
-            try { history.replaceState(null, '', '#r=' + encodeRecipe(S.recipe)); } catch (_) { /* ignore */ }
             try { localStorage.setItem('fraktaloskop_last', json); } catch (_) { /* ignore */ }
         }, 300);
     }
@@ -159,7 +214,7 @@
         S.recipe = JSON.parse(S.history[i]);
         S.sel = Math.min(S.sel, S.recipe.frames.length - 1);
         updateUndo(); fullRefresh();
-        try { history.replaceState(null, '', '#r=' + encodeRecipe(S.recipe)); } catch (_) { /* ignore */ }
+        updateHash();
     }
     function updateUndo() { $('btn-undo').disabled = S.hi <= 0; $('btn-redo').disabled = S.hi >= S.history.length - 1; }
 
@@ -191,7 +246,8 @@
             if (!w || !h) return;
             const f = pendingFast ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.5);
             renderId++;
-            worker.postMessage({ type: 'render', id: renderId, recipe: S.recipe, w: Math.max(32, Math.round(w * f)), h: Math.max(32, Math.round(h * f)), spp: pendingFast ? 5 : 40 });
+            const rec = S.previewRecipe || S.recipe;
+            worker.postMessage({ type: 'render', id: renderId, recipe: rec, look: rec.look, w: Math.max(32, Math.round(w * f)), h: Math.max(32, Math.round(h * f)), spp: pendingFast ? 5 : 40 });
         });
         drawOverlay();
     }
@@ -205,7 +261,7 @@
 
     // ─── Welt ↔ Bildschirm ───
     function cam() {
-        const w = stage.clientWidth, h = stage.clientHeight, v = S.recipe.view;
+        const w = stage.clientWidth, h = stage.clientHeight, v = (S.previewRecipe || S.recipe).view;
         return { w, h, cx: v.cx, cy: v.cy, scale: Math.min(w, h) * v.zoom / 4 };
     }
     const toScreen = (k, x, y) => [k.w / 2 + (x - k.cx) * k.scale, k.h / 2 - (y - k.cy) * k.scale];
@@ -224,8 +280,9 @@
     function drawOverlay() {
         const k = cam();
         octx.clearRect(0, 0, k.w, k.h);
-        if (S.exportFrame) drawExportFrame(k);
-        if (!S.showFrames) return;
+        if (S.exportFrame) drawExportFrame(k, exportSize());
+        else if (S.tab === 'video' && S.user) drawExportFrame(k, videoSize());
+        if (!S.showFrames || S.previewRecipe) return;
         S.recipe.frames.forEach((f, i) => {
             const sel = i === S.sel;
             const col = frameRgb(f);
@@ -275,8 +332,8 @@
     function exportSize() {
         return { hd: [1920, 1080], '4k': [3840, 2160], portrait: [2160, 3840], square: [3000, 3000] }[S.exportFmt] || [3840, 2160];
     }
-    function drawExportFrame(k) {
-        const [ew, eh] = exportSize();
+    function drawExportFrame(k, size) {
+        const [ew, eh] = size;
         const A = ew / eh, short = Math.min(k.w, k.h);
         let rw, rh;
         if (A >= 1) { rh = short; rw = short * A; } else { rw = short; rh = short / A; }
@@ -320,6 +377,7 @@
     function localXY(e) { const r = ov.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 
     ov.addEventListener('pointerdown', (e) => {
+        stopPreview();
         ov.setPointerCapture(e.pointerId);
         const [sx, sy] = localXY(e);
         pointers.set(e.pointerId, [sx, sy]);
@@ -451,9 +509,12 @@
 
     // ─── Werkzeugleiste ───
     function setTab(tab) {
+        if (tab === 'video' && !S.user) tab = 'frames';
+        if (S.tab === 'video' && tab !== 'video') stopPreview();
         S.tab = tab;
         document.querySelectorAll('.tab-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
         renderPanel();
+        drawOverlay();
     }
     function renderPanelIf(...tabs) { if (tabs.includes(S.tab)) renderPanel(); }
     function renderPanel() {
@@ -461,8 +522,9 @@
         if (S.tab === 'start') panel.innerHTML = startPanel();
         else if (S.tab === 'frames') panel.innerHTML = framesPanel(r);
         else if (S.tab === 'whole') panel.innerHTML = wholePanel(r);
+        else if (S.tab === 'video') panel.innerHTML = videoPanel();
         else panel.innerHTML = colorPanel(r);
-        if (S.tab === 'start') drawTemplateThumbs();
+        if (S.tab === 'start') { drawTemplateThumbs(); if (S.user && !S.gallery && !S.galleryLoading) loadGallery(); }
         if (S.tab === 'frames' && S.addingBlock) drawBlockThumbs();
     }
     const slider = (key, label, val, min, max, step, shown, extra) => `
@@ -479,6 +541,8 @@
         return `
             <p class="text-xs text-slate-400 leading-relaxed">${t('startLead')}</p>
             <button data-act="random" class="w-full border border-neon-cyan/60 text-neon-cyan bg-neon-cyan/5 hover:bg-neon-cyan/15 py-3 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-shuffle text-lg"></i>${t('surpriseBig')}</button>
+            ${S.user ? galleryHtml() : ''}
+            <div class="text-[11px] uppercase tracking-widest text-slate-500 pt-1">${t('templates')}</div>
             <div class="grid grid-cols-2 gap-3">
                 ${P.TEMPLATES.map((tp) => `
                 <button data-act="template" data-id="${tp.id}" class="group text-left border border-slate-800 hover:border-neon-cyan/60 bg-[#020617] transition-colors">
@@ -663,7 +727,7 @@
     // Eingaben in der Leiste
     panel.addEventListener('input', (e) => {
         const el = e.target, k = el.dataset.k;
-        if (!k) return;
+        if (!k || k.startsWith('a.')) return;
         const r = S.recipe, f = r.frames[S.sel];
         const v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
         const out = el.parentElement.querySelector('output');
@@ -696,7 +760,7 @@
     });
     panel.addEventListener('change', (e) => {
         const k = e.target.dataset.k;
-        if (!k) return;
+        if (!k || k.startsWith('a.')) return;
         commit();
         if (!k.startsWith('look.') && k !== 'stopcolor' && k !== 'name') requestRender(false);
         if (k === 'look.bg') renderPanel();
@@ -833,7 +897,7 @@
         const mod = e.ctrlKey || e.metaKey;
         if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); restore(e.shiftKey ? S.hi + 1 : S.hi - 1); }
         else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); restore(S.hi + 1); }
-        else if (e.key === 'Escape') closeExport();
+        else if (e.key === 'Escape') { closeExport(); closeSave(); }
     });
 
     let toastTimer = null;
@@ -857,15 +921,25 @@
     // ─── Anmeldung ───
     function renderAuth() {
         const el = $('auth-area');
-        $('export-icon').className = 'ph ' + (S.user ? 'ph-download-simple' : 'ph-lock-simple');
-        if (S.user) el.innerHTML = `<span class="text-neon-cyan font-mono glow-text truncate max-w-[10rem]">${esc(S.user.displayName || t('operator'))}</span>`;
-        else el.innerHTML = `<a href="../blog.html#auth-terminal" class="text-slate-400 hover:text-neon-cyan uppercase tracking-widest flex items-center gap-1"><i class="ph ph-key text-base"></i>${t('login')}</a>`;
+        // Export-Knopf nur für angemeldete Nutzer sichtbar
+        $('btn-export').classList.toggle('hidden', !S.user);
+        $('tab-video').classList.toggle('hidden', !S.user);
+        $('btn-save').classList.toggle('hidden', !S.user);
+        if (!S.user) { invalidateGallery(); S.galleryId = null; closeSave(); }
+        if (!S.user) { closeExport(); if (S.tab === 'video') setTab('frames'); }
+        if (S.user) el.innerHTML = `<span class="hidden md:inline text-neon-cyan font-mono glow-text truncate max-w-[10rem]">${esc(S.user.displayName || t('operator'))}</span>`;
+        else el.innerHTML = `<a href="../blog.html#auth-terminal" class="text-slate-400 hover:text-neon-cyan uppercase tracking-widest flex items-center gap-1" title="${t('login')}"><i class="ph ph-key text-base"></i><span class="hidden md:inline">${t('login')}</span></a>`;
+        el.className = (S.user ? 'hidden md:flex' : 'flex') + ' items-center pl-2 ml-1 border-l border-slate-800 text-xs';
     }
     try {
         firebase.auth().onAuthStateChanged((u) => {
+            const changed = (S.user && S.user.uid) !== (u && u.uid);
             S.user = u || null;
+            if (changed) { invalidateGallery(); S.galleryId = null; S.isAdmin = false; }
+            if (u && changed) checkAdmin(u);
             renderAuth();
             if (!$('export-modal').classList.contains('hidden') && !S.exporting) renderExport();
+            if (changed) renderPanelIf('start');
         });
     } catch (_) { /* Firebase nicht erreichbar: Export bleibt gesperrt */ }
 
@@ -875,6 +949,7 @@
     $('export-close').onclick = closeExport;
     $('export-modal').addEventListener('click', (e) => { if (e.target.id === 'export-modal') closeExport(); });
     function openExport() {
+        if (!S.user) return;
         const m = $('export-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
         renderExport();
@@ -983,12 +1058,490 @@
         }
     }
 
+    // ─── Video: Momente, Zoom-Reise, Farbfluss ───
+    const VIDEO_FORMATS = { hd720: [1280, 720], hd: [1920, 1080], vertical: [1080, 1920], square: [1080, 1080], '4k': [3840, 2160] };
+    const VIDEO_Q = { draft: 3, good: 8, best: 20 }; // Sprünge pro Pixel und Bild
+    const ANIM_DEFAULT = { moments: [], cycles: 0, duration: 8, fps: 30, smooth: true, loop: false, fmt: 'hd', q: 'good' };
+    // Animation prüfen (aus Link, Galerie oder Browser-Speicher). Momente: { recipe } oder direkt ein Rezept.
+    function sanitizeAnim(a) {
+        a = a && typeof a === 'object' ? a : {};
+        const pick = (v, list, d) => (list.includes(v) ? v : d);
+        return {
+            moments: (Array.isArray(a.moments) ? a.moments : []).slice(0, 12).map((m) => {
+                const rec = m && m.recipe ? m.recipe : m;
+                return { recipe: sanitize(rec), thumb: m && typeof m.thumb === 'string' && m.thumb.startsWith('data:image/jpeg') ? m.thumb : '' };
+            }),
+            cycles: Math.round(num(a.cycles, 0, -4, 4) * 2) / 2,
+            duration: Math.round(num(a.duration, 8, 2, 60)),
+            fps: pick(+a.fps, [24, 30, 60], 30),
+            smooth: a.smooth !== false,
+            loop: !!a.loop,
+            fmt: pick(a.fmt, Object.keys(VIDEO_FORMATS), 'hd'),
+            q: pick(a.q, Object.keys(VIDEO_Q), 'good'),
+        };
+    }
+    // Ohne Vorschaubilder (die entstehen beim Öffnen neu)
+    function animForStore(a) { return Object.assign({}, a, { moments: a.moments.map((m) => m.recipe) }); }
+    S.anim = sanitizeAnim(ANIM_DEFAULT);
+    try {
+        const a = JSON.parse(localStorage.getItem('fraktaloskop_anim') || 'null');
+        if (a) S.anim = sanitizeAnim(a);
+    } catch (_) { /* ignore */ }
+    function saveAnim() {
+        try { localStorage.setItem('fraktaloskop_anim', JSON.stringify(S.anim)); } catch (_) { /* voller Speicher: egal */ }
+        updateHash();
+    }
+    function videoSize() { return VIDEO_FORMATS[S.anim.fmt] || VIDEO_FORMATS.hd; }
+    function animSpec() { return { moments: S.anim.moments.map((m) => m.recipe), loop: S.anim.loop, smooth: S.anim.smooth, cycles: S.anim.cycles }; }
+    // Mini-Vorschau direkt aus dem Rezept (gleich aussehend, egal wo das Rezept herkommt)
+    function recipeThumb(r, w, h, spp) {
+        w = w || 112; h = h || 63;
+        const hist = C.createHist(w, h);
+        C.iterate(C.newState(5), C.compile(r), C.camera(r.view, w, h), hist, w * h * (spp || 16));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').putImageData(new ImageData(C.tonemap(hist, C.paletteLut(r.look.palette), r.look), w, h), 0, 0);
+        return c.toDataURL('image/jpeg', 0.75);
+    }
+    function thumbNow() { return recipeThumb(S.recipe); }
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+
+    function videoPanel() {
+        const A = S.anim, [vw, vh] = videoSize();
+        A.moments.forEach((m) => { if (!m.thumb) m.thumb = recipeThumb(m.recipe); });
+        const n = Math.round(A.duration * A.fps);
+        const busy = !!S.video;
+        const fmts = [['hd720', t('fmt720'), '1280 × 720'], ['hd', t('fmtHd'), '1920 × 1080'], ['vertical', t('fmtVertical'), '1080 × 1920'], ['square', t('fmtSquare'), '1080 × 1080'], ['4k', t('fmt4k'), '3840 × 2160']];
+        const qs = [['draft', t('qDraft')], ['good', t('qGood')], ['best', t('qBest')]];
+        const pill = (on) => on ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600';
+        return `
+            <p class="text-xs text-slate-400 leading-relaxed">${t('videoLead')}</p>
+            <div>
+                <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('moments')}</div>
+                ${A.moments.length ? `<div class="space-y-2">${A.moments.map((m, i) => `
+                    <div class="flex items-center gap-2 border border-slate-800 p-1.5">
+                        ${m.thumb ? `<img src="${m.thumb}" alt="" class="w-16 h-9 object-cover bg-black">` : '<span class="w-16 h-9 bg-slate-900"></span>'}
+                        <span class="text-xs uppercase tracking-wider text-slate-300">${t('moment')} ${i + 1}</span>
+                        <div class="ml-auto flex gap-1">
+                            <button data-vact="show" data-i="${i}" class="icon-btn !p-1.5" title="${t('showMoment')}" ${busy ? 'disabled' : ''}><i class="ph ph-pencil-simple"></i></button>
+                            <button data-vact="update" data-i="${i}" class="icon-btn !p-1.5" title="${t('updateMoment')}" ${busy ? 'disabled' : ''}><i class="ph ph-arrows-clockwise"></i></button>
+                            <button data-vact="up" data-i="${i}" class="icon-btn !p-1.5" title="${t('moveUp')}" ${i === 0 || busy ? 'disabled' : ''}><i class="ph ph-arrow-up"></i></button>
+                            <button data-vact="del" data-i="${i}" class="icon-btn !p-1.5" title="${t('remove')}" ${busy ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
+                        </div>
+                    </div>`).join('')}</div>` : `<p class="text-[11px] text-slate-500 leading-relaxed">${t('noMoments')}</p>`}
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                    <button data-vact="add" class="icon-btn justify-center" ${A.moments.length >= 12 || busy ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addMoment')}</button>
+                    <button data-vact="zoomtrip" class="icon-btn justify-center" ${busy ? 'disabled' : ''}><i class="ph ph-magnifying-glass-plus"></i>${t('zoomTrip')}</button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('morphHelp')}<br>${t('zoomTripHelp')}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-800 space-y-4">
+                ${slider('a.cycles', t('colorFlow'), A.cycles, -4, 4, 0.5, A.cycles ? t('flowTurns', { n: A.cycles }) : t('flowOff'))}
+                <label class="flex items-center justify-between gap-3 text-xs text-slate-300 cursor-pointer"><span>${t('loop')}</span><input data-k="a.loop" type="checkbox" ${A.loop ? 'checked' : ''} class="w-4 h-4 accent-cyan-500"></label>
+                <label class="flex items-center justify-between gap-3 text-xs text-slate-300 cursor-pointer"><span>${t('smooth')}</span><input data-k="a.smooth" type="checkbox" ${A.smooth ? 'checked' : ''} class="w-4 h-4 accent-cyan-500"></label>
+                ${slider('a.duration', t('duration'), A.duration, 2, 60, 1, A.duration + ' s')}
+                <div>
+                    <div class="label-row"><span>${t('fps')}</span><output>${t('frames', { n })}</output></div>
+                    <div class="flex gap-2">${[24, 30, 60].map((f) => `<button data-vfps="${f}" ${busy ? 'disabled' : ''} class="flex-1 border ${pill(A.fps === f)} py-1.5 text-xs">${f}</button>`).join('')}</div>
+                </div>
+                <button data-vact="preview" class="w-full icon-btn justify-center ${S.previewRecipe ? '!text-neon-cyan !border-neon-cyan' : ''}" ${busy ? 'disabled' : ''}><i class="ph ${S.previewRecipe ? 'ph-stop' : 'ph-play'}"></i>${S.previewRecipe ? t('stopPreview') : t('preview')}</button>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+                <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('format')}</div>
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    ${fmts.map(([id, name, px]) => `<button data-vfmt="${id}" ${busy ? 'disabled' : ''} class="text-left border ${pill(A.fmt === id)} px-3 py-1.5"><span class="block text-xs uppercase tracking-wider">${name}</span><span class="block text-[10px] font-mono text-slate-500">${px}</span></button>`).join('')}
+                </div>
+                <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('quality')}</div>
+                <div class="flex gap-2 mb-3">${qs.map(([id, name]) => `<button data-vq="${id}" ${busy ? 'disabled' : ''} class="flex-1 border ${pill(A.q === id)} py-1.5 text-xs uppercase tracking-wider">${name}</button>`).join('')}</div>
+                <p class="text-[11px] text-slate-500 mb-3">${t('videoHint')} ${t('frameHint')}</p>
+                <div id="vid-progress" class="${busy ? '' : 'hidden'} mb-3">
+                    <div class="h-1.5 bg-slate-800"><div id="vid-bar" class="h-full bg-neon-cyan" style="width:0"></div></div>
+                    <p id="vid-status" class="text-[11px] font-mono text-slate-400 mt-1.5"></p>
+                </div>
+                ${busy ? `<button data-vact="cancel" class="w-full icon-btn justify-center">${t('cancel')}</button>`
+                       : `<button data-vact="render" class="w-full border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-film-strip"></i>${t('renderVideo')} · ${vw} × ${vh}</button>`}
+            </div>`;
+    }
+
+    panel.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-vact],[data-vfps],[data-vfmt],[data-vq]');
+        if (!b || b.disabled || S.tab !== 'video') return;
+        const A = S.anim;
+        if (b.dataset.vfps) { A.fps = +b.dataset.vfps; saveAnim(); renderPanel(); return; }
+        if (b.dataset.vfmt) { A.fmt = b.dataset.vfmt; saveAnim(); renderPanel(); drawOverlay(); return; }
+        if (b.dataset.vq) { A.q = b.dataset.vq; saveAnim(); renderPanel(); return; }
+        const i = +b.dataset.i;
+        switch (b.dataset.vact) {
+            case 'add': stopPreview(); A.moments.push({ recipe: clone(S.recipe), thumb: thumbNow() }); break;
+            case 'update': stopPreview(); A.moments[i] = { recipe: clone(S.recipe), thumb: thumbNow() }; break;
+            case 'show':
+                stopPreview();
+                S.recipe = clone(A.moments[i].recipe); S.sel = 0;
+                commit(); sendLook(); requestRender(false);
+                break;
+            case 'up': if (i > 0) { const m = A.moments.splice(i, 1)[0]; A.moments.splice(i - 1, 0, m); } break;
+            case 'del': A.moments.splice(i, 1); break;
+            case 'zoomtrip': {
+                stopPreview();
+                const start = clone(S.recipe);
+                start.view = C.fitView(start, (stage.clientWidth || 1) / (stage.clientHeight || 1));
+                A.moments = [{ recipe: start, thumb: A.moments[0] ? A.moments[0].thumb : thumbNow() }, { recipe: clone(S.recipe), thumb: thumbNow() }];
+                break;
+            }
+            case 'preview': if (S.previewRecipe) stopPreview(); else startPreview(); return;
+            case 'render': startVideo(); return;
+            case 'cancel': cancelVideo(); return;
+            default: return;
+        }
+        saveAnim(); renderPanel();
+    });
+    panel.addEventListener('input', (e) => {
+        const k = e.target.dataset.k;
+        if (!k || !k.startsWith('a.')) return;
+        const A = S.anim, el = e.target, out = el.parentElement.querySelector('output');
+        if (k === 'a.cycles') { A.cycles = +el.value; if (out) out.textContent = A.cycles ? t('flowTurns', { n: A.cycles }) : t('flowOff'); }
+        else if (k === 'a.duration') { A.duration = +el.value; if (out) out.textContent = A.duration + ' s'; }
+        else if (k === 'a.loop') A.loop = el.checked;
+        else if (k === 'a.smooth') A.smooth = el.checked;
+        saveAnim();
+    });
+
+    // Vorschau: grob, aber in Echtzeit in der Bühne
+    let previewRaf = 0, previewT0 = 0;
+    function startPreview() {
+        stopPreview();
+        previewT0 = performance.now();
+        const step = (now) => {
+            const T = (now - previewT0) / (S.anim.duration * 1000);
+            if (T >= 1) { previewT0 = now; }
+            S.previewRecipe = FractalAnim.sample(animSpec(), S.recipe, Math.min(1, Math.max(0, T >= 1 ? 0 : T)));
+            requestRender(true);
+            previewRaf = requestAnimationFrame(step);
+        };
+        S.previewRecipe = FractalAnim.sample(animSpec(), S.recipe, 0);
+        previewRaf = requestAnimationFrame(step);
+        renderPanelIf('video');
+    }
+    function stopPreview() {
+        if (!S.previewRecipe && !previewRaf) return;
+        cancelAnimationFrame(previewRaf); previewRaf = 0;
+        S.previewRecipe = null;
+        requestRender(false);
+        renderPanelIf('video');
+    }
+
+    function loadScript(src) {
+        return new Promise((res, rej) => {
+            if (document.querySelector(`script[src="${src}"]`)) return res();
+            const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej;
+            document.head.appendChild(s);
+        });
+    }
+    // Passendes Format finden: MP4 (H.264), sonst WebM (VP9/VP8)
+    async function pickCodec(w, h, fps, bitrate) {
+        const cands = [
+            { container: 'mp4', codec: 'avc1.640034', mux: 'avc', mime: 'video/mp4', lib: 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.min.js' },
+            { container: 'webm', codec: 'vp09.00.51.08', mux: 'V_VP9', mime: 'video/webm', lib: 'https://cdn.jsdelivr.net/npm/webm-muxer@5.1.4/build/webm-muxer.min.js' },
+            { container: 'webm', codec: 'vp8', mux: 'V_VP8', mime: 'video/webm', lib: 'https://cdn.jsdelivr.net/npm/webm-muxer@5.1.4/build/webm-muxer.min.js' },
+        ];
+        for (const c of cands) {
+            try {
+                const r = await VideoEncoder.isConfigSupported({ codec: c.codec, width: w, height: h, bitrate, framerate: fps });
+                if (r.supported) return c;
+            } catch (_) { /* nächster */ }
+        }
+        return null;
+    }
+    const fmtTime = (sec) => { sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60); return m ? `${m} min ${String(sec % 60).padStart(2, '0')} s` : `${sec} s`; };
+
+    function cancelVideo() {
+        const v = S.video; if (!v) return;
+        v.cancelled = true;
+        v.workers.forEach((w) => w.terminate());
+        try { if (v.encoder && v.encoder.state !== 'closed') v.encoder.close(); } catch (_) { /* ignore */ }
+        S.video = null;
+        requestRender(false);
+        renderPanelIf('video');
+    }
+
+    async function startVideo() {
+        if (!S.user || S.video) return;
+        if (!('VideoEncoder' in window)) { toast(t('videoUnsupported')); return; }
+        stopPreview();
+        const A = S.anim, [w, h] = videoSize(), fps = A.fps;
+        const total = Math.max(1, Math.round(A.duration * fps));
+        const bitrate = Math.min(80e6, Math.round(w * h * fps * 0.25));
+        const spec = animSpec(), base = clone(S.recipe), spp = VIDEO_Q[A.q] || 8;
+        const v = { workers: [], cancelled: false, encoder: null };
+        S.video = v;
+        worker.postMessage({ type: 'stop' });
+        renderPanel();
+        const status = (i, eta) => {
+            const b = $('vid-bar'), s = $('vid-status');
+            if (b) b.style.width = Math.floor(100 * i / total) + '%';
+            if (s) s.textContent = t('videoProgress', { i, n: total, eta: eta == null ? '…' : fmtTime(eta) });
+        };
+        status(0, null);
+        try {
+            const codec = await pickCodec(w, h, fps, bitrate);
+            if (!codec) throw new Error('codec');
+            await loadScript(codec.lib);
+            if (v.cancelled) return;
+            const M = codec.container === 'mp4' ? window.Mp4Muxer : window.WebMMuxer;
+            const target = new M.ArrayBufferTarget();
+            const muxer = codec.container === 'mp4'
+                ? new M.Muxer({ target, video: { codec: codec.mux, width: w, height: h, frameRate: fps }, fastStart: 'in-memory' })
+                : new M.Muxer({ target, video: { codec: codec.mux, width: w, height: h, frameRate: fps } });
+            let encErr = null;
+            const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { encErr = e; } });
+            v.encoder = encoder;
+            encoder.configure({ codec: codec.codec, width: w, height: h, bitrate, framerate: fps, latencyMode: 'quality' });
+
+            const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+            const pending = new Map();
+            let next = 0, encoded = 0;
+            const t0 = performance.now();
+            await new Promise((resolve, reject) => {
+                const idle = [];
+                const assign = (wk) => {
+                    if (v.cancelled) return;
+                    if (next >= total || next - encoded >= n * 3) { idle.push(wk); return; }
+                    const i = next++;
+                    const rec = FractalAnim.sample(spec, base, total === 1 ? 0 : i / (total - 1));
+                    wk.postMessage({ type: 'still', id: 1, idx: i, recipe: rec, w, h, spp });
+                };
+                for (let k = 0; k < n; k++) {
+                    const wk = new Worker('js/flame-worker.js');
+                    v.workers.push(wk);
+                    wk.onerror = (e) => reject(e);
+                    wk.onmessage = (e) => {
+                        if (v.cancelled) return;
+                        const m = e.data;
+                        if (m.type !== 'still' || m.idx < 0) return;
+                        pending.set(m.idx, m.pixels);
+                        while (pending.has(encoded)) {
+                            const px = pending.get(encoded); pending.delete(encoded);
+                            const frame = new VideoFrame(new Uint8Array(px), { format: 'RGBA', codedWidth: w, codedHeight: h, timestamp: Math.round(encoded * 1e6 / fps), duration: Math.round(1e6 / fps) });
+                            encoder.encode(frame, { keyFrame: encoded % (fps * 2) === 0 });
+                            frame.close();
+                            encoded++;
+                        }
+                        if (encErr) { reject(encErr); return; }
+                        const el = (performance.now() - t0) / 1000;
+                        status(encoded, encoded ? el / encoded * (total - encoded) : null);
+                        if (encoded >= total) { resolve(); return; }
+                        assign(wk);
+                        while (idle.length && next < total && next - encoded < n * 3) assign(idle.shift());
+                    };
+                    wk.postMessage({ type: 'still', id: 0, idx: -1, recipe: base, w: 8, h: 8, spp: 0, seed: 1 + k * 7919 }); // Zufallszustand je Worker
+                    assign(wk);
+                }
+            });
+            if (v.cancelled) return;
+            await encoder.flush();
+            encoder.close();
+            muxer.finalize();
+            v.workers.forEach((wk) => wk.terminate());
+            const blob = new Blob([target.buffer], { type: codec.mime });
+            const slug = (base.name || t('title')).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'fraktal';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `fraktaloskop-${slug}-${w}x${h}-${fps}fps.${codec.container}`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+            S.video = null;
+            requestRender(false);
+            renderPanelIf('video');
+            toast(t('videoDone'));
+        } catch (err) {
+            if (S.video === v && !v.cancelled) { cancelVideo(); toast(err && err.message === 'codec' ? t('videoUnsupported') : t('videoFailed')); }
+        }
+    }
+
+    // ─── Meine Galerie (Firestore: nur Rezepte + Mini-Vorschau, höchstens 200) ───
+    const GALLERY_MAX = 200;
+    // Admins (wie in firestore.rules: Admin-E-Mail oder admin-Claim, immer mit zweitem Faktor) haben keine Grenze
+    const ADMIN_EMAILS = ['exinia@fraustrohbach.de', 'katadvaya@fraustrohbach.de'];
+    async function checkAdmin(u) {
+        try {
+            const r = await u.getIdTokenResult();
+            const c = r.claims || {};
+            const twoFactor = ['passkey', 'totp'].includes(c.secondFactor);
+            S.isAdmin = twoFactor && ((u.email && ADMIN_EMAILS.includes(u.email.toLowerCase())) || c.admin === true);
+        } catch (_) { S.isAdmin = false; }
+        renderPanelIf('start');
+        if (!$('save-modal').classList.contains('hidden')) renderSave();
+    }
+    const galleryLimit = () => (S.isAdmin ? Infinity : GALLERY_MAX);
+    const usedText = () => (S.isAdmin ? t('usedAdmin', { n: S.galleryCount }) : t('used', { n: S.galleryCount, max: GALLERY_MAX }));
+    let db = null;
+    try { db = firebase.firestore(); } catch (_) { db = null; }
+    const userDoc = () => db.collection('fraktaloskop').doc(S.user.uid);
+    const fractalsCol = () => userDoc().collection('fractals');
+    const fmtDate = (ts) => { try { return ts && ts.toDate ? ts.toDate().toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB') : ''; } catch (_) { return ''; } };
+
+    function galleryHtml() {
+        let body;
+        if (S.galleryLoading && !S.gallery) body = `<p class="text-[11px] text-slate-500">${t('galleryLoading')}</p>`;
+        else if (S.galleryError) body = `<p class="text-[11px] text-neon-rose">${t('galleryError')}</p>`;
+        else if (!S.gallery || !S.gallery.length) body = `<p class="text-[11px] text-slate-500 leading-relaxed">${t('galleryEmpty')}</p>`;
+        else body = `<div class="grid grid-cols-2 gap-3">${S.gallery.map((g) => `
+            <div class="relative group border ${g.id === S.galleryId ? 'border-neon-cyan/70' : 'border-slate-800 hover:border-neon-cyan/60'} bg-[#020617]">
+                <button data-gact="open" data-id="${esc(g.id)}" class="block w-full text-left">
+                    <img src="${esc(g.thumb)}" alt="" class="w-full aspect-video object-cover block bg-black">
+                    <span class="block px-2 pt-1.5 text-[11px] uppercase tracking-wider text-slate-300 truncate">${esc(g.name || t('untitled'))}</span>
+                    <span class="block px-2 pb-1.5 text-[10px] text-slate-500 flex items-center gap-1">${fmtDate(g.updatedAt)}${g.anim ? ` · <i class="ph ph-film-strip" title="${t('hasVideo')}"></i>` : ''}</span>
+                </button>
+                <button data-gact="delete" data-id="${esc(g.id)}" class="absolute top-1 right-1 bg-[#020617]/80 text-slate-400 hover:text-neon-rose p-1 opacity-80 group-hover:opacity-100" title="${t('remove')}"><i class="ph ph-trash"></i></button>
+            </div>`).join('')}</div>`;
+        return `<div class="space-y-2">
+            <div class="flex items-baseline justify-between"><span class="text-[11px] uppercase tracking-widest text-slate-500">${t('myGallery')}</span>
+            ${S.gallery ? `<span class="text-[10px] font-mono text-slate-500">${usedText()}</span>` : ''}</div>
+            ${body}</div>`;
+    }
+
+    // Galerie neu laden lassen; ältere, noch laufende Ladevorgänge werden verworfen
+    function invalidateGallery() { S.galleryGen = (S.galleryGen || 0) + 1; S.gallery = null; S.galleryLoading = false; }
+    async function loadGallery() {
+        if (!db || !S.user) return;
+        const gen = S.galleryGen = (S.galleryGen || 0) + 1;
+        S.galleryLoading = true; S.galleryError = false;
+        renderPanelIf('start');
+        try {
+            const [snap, meta] = await Promise.all([fractalsCol().orderBy('updatedAt', 'desc').limit(S.isAdmin ? 2000 : GALLERY_MAX).get(), userDoc().get()]);
+            if (gen !== S.galleryGen) return;
+            S.gallery = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+            S.galleryCount = meta.exists ? (meta.data().count || 0) : 0;
+        } catch (err) {
+            if (gen !== S.galleryGen) return;
+            S.galleryError = true;
+        }
+        S.galleryLoading = false;
+        renderPanelIf('start');
+    }
+
+    function fractalData(name, withAnim) {
+        const r = clone(S.recipe); r.name = name;
+        return {
+            name,
+            recipe: JSON.stringify(r),
+            anim: withAnim && (S.anim.moments.length || S.anim.cycles) ? JSON.stringify(animForStore(S.anim)) : null,
+            thumb: recipeThumb(r, 192, 108, 24),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+    }
+    async function saveFractal(asNew) {
+        if (!db || !S.user) return;
+        const name = (($('save-name') || {}).value || '').trim().slice(0, 60) || t('untitled');
+        const withAnim = !!(($('save-anim') || {}).checked);
+        const btns = document.querySelectorAll('#save-body button'); btns.forEach((b) => { b.disabled = true; });
+        try {
+            const data = fractalData(name, withAnim);
+            if (!asNew && S.galleryId) {
+                await fractalsCol().doc(S.galleryId).update(data);
+            } else {
+                const ref = fractalsCol().doc();
+                await db.runTransaction(async (tx) => {
+                    const meta = await tx.get(userDoc());
+                    const count = meta.exists ? (meta.data().count || 0) : 0;
+                    if (count >= galleryLimit()) throw new Error('limit');
+                    tx.set(ref, Object.assign({ createdAt: firebase.firestore.FieldValue.serverTimestamp() }, data));
+                    tx.set(userDoc(), { count: count + 1, lastId: ref.id });
+                });
+                S.galleryId = ref.id;
+            }
+            S.recipe.name = name;
+            commit();
+            closeSave();
+            toast(t('saved'));
+            invalidateGallery();
+            if (S.tab === 'start') loadGallery();
+        } catch (err) {
+            console.warn('Fraktaloskop: Speichern fehlgeschlagen', err);
+            btns.forEach((b) => { b.disabled = false; });
+            toast(err && err.message === 'limit' ? t('limitReached', { max: GALLERY_MAX }) : t('saveFailed'));
+        }
+    }
+    async function deleteFractal(id) {
+        const g = (S.gallery || []).find((x) => x.id === id);
+        if (!g || !window.confirm(t('confirmDelete', { name: g.name || t('untitled') }))) return;
+        try {
+            await db.runTransaction(async (tx) => {
+                const meta = await tx.get(userDoc());
+                const count = meta.exists ? (meta.data().count || 0) : 0;
+                tx.delete(fractalsCol().doc(id));
+                tx.set(userDoc(), { count: Math.max(0, count - 1), lastId: id });
+            });
+            if (S.galleryId === id) S.galleryId = null;
+            toast(t('deleted'));
+        } catch (_) { toast(t('saveFailed')); }
+        loadGallery();
+    }
+    function openFractal(id) {
+        const g = (S.gallery || []).find((x) => x.id === id);
+        if (!g) return;
+        let r = null, a = null;
+        try { r = sanitize(JSON.parse(g.recipe)); } catch (_) { r = null; }
+        if (!r || !r.frames.length) { toast(t('galleryError')); return; }
+        try { a = g.anim ? sanitizeAnim(JSON.parse(g.anim)) : null; } catch (_) { a = null; }
+        stopPreview();
+        S.recipe = r; S.sel = 0; S.addingBlock = false; S.galleryId = id;
+        if (a) { S.anim = a; saveAnim(); }
+        commit(); sendLook(); requestRender(false);
+        renderPanel();
+        toast(t('opened', { name: r.name || t('untitled') }));
+    }
+    panel.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-gact]');
+        if (!b || S.tab !== 'start') return;
+        if (b.dataset.gact === 'open') openFractal(b.dataset.id);
+        else if (b.dataset.gact === 'delete') deleteFractal(b.dataset.id);
+    });
+
+    // Speichern-Dialog
+    $('btn-save').onclick = openSave;
+    $('save-close').onclick = closeSave;
+    $('save-modal').addEventListener('click', (e) => { if (e.target.id === 'save-modal') closeSave(); });
+    function openSave() {
+        if (!S.user) return;
+        const m = $('save-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        renderSave();
+        if (!S.gallery && !S.galleryLoading) loadGallery().then(() => { if (!$('save-modal').classList.contains('hidden')) renderSave(); });
+        setTimeout(() => { const n = $('save-name'); if (n) n.focus(); }, 50);
+    }
+    function closeSave() { const m = $('save-modal'); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); $('save-body').innerHTML = ''; }
+    function renderSave() {
+        const cur = S.galleryId && (S.gallery || []).find((x) => x.id === S.galleryId);
+        // Bereits Eingetipptes behalten, wenn der Dialog nach dem Laden der Galerie neu aufgebaut wird
+        const typed = $('save-name') ? $('save-name').value : null;
+        const animChecked = $('save-anim') ? $('save-anim').checked : true;
+        const hadFocus = document.activeElement && document.activeElement.id === 'save-name';
+        const nMom = S.anim.moments.length;
+        const hasAnim = nMom || S.anim.cycles;
+        $('save-body').innerHTML = `
+            <label class="block mb-4">
+                <div class="label-row"><span>${t('name')}</span></div>
+                <input id="save-name" type="text" maxlength="60" value="${esc(typed != null ? typed : (S.recipe.name || ''))}" placeholder="${t('namePh')}" class="w-full bg-[#020617] border border-slate-800 focus:border-neon-cyan outline-none px-3 py-2 text-sm text-white">
+            </label>
+            ${hasAnim ? `<label class="flex items-center gap-2 text-xs text-slate-300 mb-4 cursor-pointer"><input id="save-anim" type="checkbox" ${animChecked ? 'checked' : ''} class="accent-cyan-500"> ${t('saveWithVideo', { n: nMom })}</label>` : ''}
+            ${S.gallery ? `<p class="text-[11px] font-mono text-slate-500 mb-4">${usedText()}</p>` : ''}
+            <div class="flex flex-col gap-2">
+                ${cur ? `<button data-save="over" class="border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-floppy-disk"></i>${esc(t('saveOver', { name: cur.name || t('untitled') }))}</button>` : ''}
+                <button data-save="new" class="${cur ? 'icon-btn justify-center' : 'border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2'}"><i class="ph ph-plus"></i>${t('saveNew')}</button>
+            </div>`;
+        $('save-body').querySelectorAll('[data-save]').forEach((b) => { b.onclick = () => saveFractal(b.dataset.save === 'new'); });
+        const n = $('save-name');
+        if (n && hadFocus) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+        if (n) n.onkeydown = (e) => { if (e.key === 'Enter') saveFractal(!cur); };
+    }
+
     // ─── Start ───
     function fullRefresh() { sendLook(); renderPanel(); requestRender(false); }
     function init() {
         let r = null;
         const m = /#r=([\w-]+)/.exec(location.hash);
         if (m) r = decodeRecipe(m[1]);
+        const ma = /[#&]a=([\w-]+)/.exec(location.hash);
+        if (ma) { const a = decodeObj(ma[1]); if (a) { S.anim = sanitizeAnim(a); try { localStorage.setItem('fraktaloskop_anim', JSON.stringify(S.anim)); } catch (_) { /* ignore */ } } }
         if (!r) { try { const last = localStorage.getItem('fraktaloskop_last'); if (last) r = sanitize(JSON.parse(last)); } catch (_) { r = null; } }
         if (r && r.frames.length) {
             S.recipe = r;
