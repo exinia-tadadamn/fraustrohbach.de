@@ -96,13 +96,17 @@ function childrenOf(parentId, kind) {
 }
 function statsOf(listId, memo = new Map()) {
     if (memo.has(listId)) return memo.get(listId);
-    let done = 0, total = 0;
+    // done = fully done tasks; progress also counts open tasks' finished subtasks as partial progress.
+    let done = 0, total = 0, progress = 0;
     state.nodes.forEach(n => {
         if (n.parentId !== listId) return;
-        if (n.kind === 'task') { total++; if (n.done) done++; }
-        else { const s = statsOf(n.id, memo); done += s.done; total += s.total; }
+        if (n.kind === 'task') {
+            total++;
+            if (n.done) { done++; progress += 1; }
+            else { const ss = subStats(subtasksOf(n)); if (ss.total) progress += ss.done / ss.total; }
+        } else { const s = statsOf(n.id, memo); done += s.done; total += s.total; progress += s.progress; }
     });
-    const res = { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    const res = { done, total, progress, pct: total ? Math.floor((progress / total) * 100) : 0 };
     memo.set(listId, res);
     return res;
 }
@@ -812,6 +816,13 @@ async function saveDrawer() {
                 .map(x => ({ id: x.id || newSubId(), title: String(x.title || '').trim().slice(0, 200), done: !!x.done }))
                 .filter(x => x.title)
                 .slice(0, 100);
+            // Tick the task automatically when its last subtask is done (and untick it if one is reopened).
+            const node = state.nodes.get(id);
+            const before = subStats(subtasksOf(node)), after = subStats(patch.subtasks);
+            const allBefore = before.total > 0 && before.done === before.total;
+            const allAfter = after.total > 0 && after.done === after.total;
+            if (allAfter && !node.done) patch.done = true;
+            else if (!allAfter && allBefore && node.done) patch.done = false;
         } else if (f === 'taskType') {
             patch.taskType = ($('#task-type') || {}).value || 'NA';
         }

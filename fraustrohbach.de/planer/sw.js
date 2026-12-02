@@ -1,7 +1,7 @@
 // Gegenwartsplaner service worker: keeps the app shell available offline.
 // Same-origin files are served network-first and fall back to the cache;
 // Firebase and CDN requests are left to the browser.
-const CACHE = 'gp-shell-v5';
+const CACHE = 'gp-shell-v6';
 const SHELL = ['./', 'index.html', 'css/planner.css', 'js/i18n.js', 'js/firebase.js', 'js/exinia-auth.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
