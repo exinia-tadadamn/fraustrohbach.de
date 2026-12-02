@@ -186,6 +186,48 @@ test.describe('Fractaloscope', () => {
     await ctx2.close();
   });
 
+  test('Video: Fortsetzung beginnt am Ende des vorigen Videos', async ({ page }) => {
+    test.setTimeout(120_000);
+    await stubAuth(page, true);
+    page.on('dialog', (d) => d.accept());
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="continue"]')).toBeDisabled();
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.locator('[data-k="a.cycles"]').evaluate((el: HTMLInputElement) => { el.value = '0.5'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    const before = await page.evaluate(() => {
+      const a = JSON.parse(localStorage.getItem('fraktaloskop_anim')!);
+      const last = a.moments[1].recipe;
+      const end = (window as any).FractalAnim.sample({ moments: a.moments.map((m: any) => m.recipe), pace: a.pace, cycles: a.cycles, loop: false }, null, 1);
+      return { zoom: last.view.zoom, cx: last.view.cx, offset: end.look.offset };
+    });
+    await page.click('[data-vact="continue"]');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(1);
+    const after = await page.evaluate(() => {
+      const a = JSON.parse(localStorage.getItem('fraktaloskop_anim')!);
+      const m = a.moments[0].recipe;
+      return { zoom: m.view.zoom, cx: m.view.cx, offset: m.look.offset, part: a.part, cycles: a.cycles };
+    });
+    expect(after.zoom).toBeCloseTo(before.zoom, 6);
+    expect(after.cx).toBeCloseTo(before.cx, 6);
+    expect(after.offset).toBeCloseTo(before.offset, 4);
+    expect(after.part).toBe(2);
+    expect(after.cycles).toBe(0.5);
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.locator('[data-k="a.duration"]').evaluate((el: HTMLInputElement) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('[data-vfmt="hd720"]');
+    await page.click('[data-vq="draft"]');
+    const [dl] = await Promise.all([
+      page.waitForEvent('download', { timeout: 110_000 }),
+      page.click('[data-vact="render"]'),
+    ]);
+    expect(dl.suggestedFilename()).toMatch(/-(teil|part)2-1280x720-30fps\.(mp4|webm)$/);
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts

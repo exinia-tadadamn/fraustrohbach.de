@@ -53,7 +53,8 @@
             videoHint: 'Rechenzeit hängt vom Gerät ab. Full HD in „Gut“: etwa 1–2 Sekunden pro Bild.',
             save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
             galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
-            saveTitle: 'In meiner Galerie speichern', saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNoVideo: 'Video-Momente mitspeichern (noch keine)', saveNew: 'Als neues Fraktal speichern',
+            saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Hast du das Video schon berechnet und heruntergeladen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
+            saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNoVideo: 'Video-Momente mitspeichern (noch keine)', saveNew: 'Als neues Fraktal speichern',
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
             untitled: 'Ohne Namen', hasVideo: 'mit Video-Momenten',
@@ -106,7 +107,8 @@
             videoHint: 'Render time depends on your device. Full HD at “Good”: about 1–2 seconds per frame.',
             save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
             galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
-            saveTitle: 'Save to my gallery', saveWithVideo: 'Also save video moments ({n})', saveNoVideo: 'Also save video moments (none yet)', saveNew: 'Save as new fractal',
+            saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', contConfirm: 'The current moments will be replaced by the end of this video. Have you already rendered and downloaded it?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
+            saveWithVideo: 'Also save video moments ({n})', saveNoVideo: 'Also save video moments (none yet)', saveNew: 'Save as new fractal',
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
             untitled: 'Untitled', hasVideo: 'with video moments',
@@ -1113,6 +1115,7 @@
             pace: pick(a.pace, ['flow', 'ease', 'even'], 'smooth' in a ? (a.smooth === false ? 'even' : 'ease') : 'flow'),
             loop: !!a.loop,
             bounce: Math.round(num(a.bounce, 0, 0, 1.5) * 20) / 20,
+            part: Math.round(num(a.part, 1, 1, 999)),
             fmt: pick(a.fmt, Object.keys(VIDEO_FORMATS), 'hd'),
             q: pick(a.q, Object.keys(VIDEO_Q), 'good'),
         };
@@ -1202,6 +1205,8 @@
                 </div>
                 ${busy ? `<button data-vact="cancel" class="w-full icon-btn justify-center">${t('cancel')}</button>`
                        : `<button data-vact="render" class="w-full border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-film-strip"></i>${t('renderVideo')} · ${vw} × ${vh}</button>`}
+                <button data-vact="continue" class="w-full icon-btn justify-center mt-3" ${busy || !(A.moments.length || A.cycles) ? 'disabled' : ''}><i class="ph ph-arrow-bend-down-right"></i>${t('contVideo')}</button>
+                <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('contHelp', { n: A.part + 1 })}</p>
             </div>`;
     }
 
@@ -1223,7 +1228,23 @@
                 commit(); sendLook(); requestRender(false);
                 break;
             case 'up': if (i > 0) { const m = A.moments.splice(i, 1)[0]; A.moments.splice(i - 1, 0, m); } break;
-            case 'del': A.moments.splice(i, 1); break;
+            case 'del': A.moments.splice(i, 1); if (!A.moments.length) A.part = 1; break;
+            case 'continue': {
+                if (!(A.moments.length || A.cycles) || !window.confirm(t('contConfirm'))) return;
+                stopPreview();
+                // Genau das letzte Bild dieses Videos (inkl. Farbfluss), ohne Zoom-Puls: den setzt der neue Teil am ersten Moment selbst wieder auf
+                const ms = A.moments;
+                const end = clone(ms.length ? (A.loop && ms.length > 1 ? ms[0] : ms[ms.length - 1]).recipe : S.recipe);
+                end.look.offset = FractalAnim.sample(Object.assign(animSpec(), { bounce: 0 }), S.recipe, 1).look.offset;
+                end.name = S.recipe.name;
+                const prev = A.part;
+                A.part = prev + 1;
+                S.recipe = clone(end); S.sel = 0; S.galleryId = null;
+                commit(); sendLook(); requestRender(false);
+                A.moments = [{ recipe: clone(end), thumb: thumbNow() }];
+                toast(t('contDone', { n: A.part, p: prev }));
+                break;
+            }
             case 'zoomtrip': {
                 stopPreview();
                 const start = clone(S.recipe);
@@ -1314,7 +1335,7 @@
         const A = S.anim, [w, h] = videoSize(), fps = A.fps;
         const total = Math.max(1, Math.round(A.duration * fps));
         const bitrate = Math.min(80e6, Math.round(w * h * fps * 0.25));
-        const spec = animSpec(), base = clone(S.recipe), spp = VIDEO_Q[A.q] || 8;
+        const spec = animSpec(), base = clone(S.recipe), spp = VIDEO_Q[A.q] || 8, part = A.part;
         const v = { workers: [], cancelled: false, encoder: null };
         S.video = v;
         worker.postMessage({ type: 'stop' });
@@ -1389,7 +1410,7 @@
             const slug = (base.name || t('title')).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'fraktal';
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `fractaloscope-${slug}-${w}x${h}-${fps}fps.${codec.container}`;
+            a.download = `fractaloscope-${slug}${part > 1 ? '-' + t('part') + part : ''}-${w}x${h}-${fps}fps.${codec.container}`;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 20000);
             S.video = null;
