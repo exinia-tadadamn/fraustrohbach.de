@@ -119,11 +119,19 @@
             }
         }
         const sym = recipe.symmetry || {};
-        const rot = Math.max(1, Math.min(24, Math.round(sym.rotate || 1)));
-        const symCos = new Float64Array(rot), symSin = new Float64Array(rot);
-        for (let k = 0; k < rot; k++) { symCos[k] = Math.cos(2 * PI * k / rot); symSin[k] = Math.sin(2 * PI * k / rot); }
+        const makeSym = (sy) => {
+            const n = Math.max(1, Math.min(24, Math.round(sy.rotate || 1)));
+            const co = new Float64Array(n), si = new Float64Array(n);
+            for (let k = 0; k < n; k++) { co[k] = Math.cos(2 * PI * k / n); si[k] = Math.sin(2 * PI * k / n); }
+            return { rot: n, cos: co, sin: si, mirror: !!sy.mirror };
+        };
+        const symA = makeSym(sym);
+        const rot = symA.rot, symCos = symA.cos, symSin = symA.sin;
+        // Überblendung zwischen zwei Symmetrien (für Videos): symmetry.to + symmetry.mix (0..1)
+        const symB = sym.to && typeof sym.to === 'object' ? makeSym(sym.to) : null;
+        const symMix = symB ? Math.min(1, Math.max(0, +sym.mix || 0)) : 0;
         return {
-            frames: out, table, rot, symCos, symSin, mirror: !!sym.mirror,
+            frames: out, table, rot, symCos, symSin, mirror: symA.mirror, symA, symB, symMix,
             colorSpeed: recipe.colorSpeed == null ? 0.5 : +recipe.colorSpeed,
         };
     }
@@ -147,7 +155,7 @@
         const frames = comp.frames;
         if (!frames.length) return;
         const table = comp.table, rng = state.rng, tmp = state.tmp;
-        const cs = comp.colorSpeed, rot = comp.rot, symCos = comp.symCos, symSin = comp.symSin, mirror = comp.mirror;
+        const cs = comp.colorSpeed, symA = comp.symA, symB = comp.symB, symMix = comp.symMix;
         const w = hist.w, h = hist.h, count = hist.count, col = hist.col;
         const cx = cam.cx, cy = cam.cy, sc = cam.scale, hw = w / 2, hh = h / 2;
         let x = state.x, y = state.y, c = state.c, warm = state.warm;
@@ -163,16 +171,19 @@
                 ny += vars[k + 1] * tmp[1];
             }
             x = nx; y = ny;
-            // Symmetrie wirkt im Spiel selbst: das Gebilde wird drehsymmetrisch und rechnet damit weiter
-            if (rot > 1) {
-                const k = (rng() * rot) | 0;
+            // Symmetrie wirkt im Spiel selbst: das Gebilde wird drehsymmetrisch und rechnet damit weiter.
+            // Beim Überblenden wird bei jedem Sprung zufällig die alte oder neue Symmetrie benutzt;
+            // der Anteil der neuen wächst mit symMix, so geht die eine Form fließend in die andere über.
+            const g = symMix > 0 && rng() < symMix ? symB : symA;
+            if (g.rot > 1) {
+                const k = (rng() * g.rot) | 0;
                 if (k) {
-                    const s = symSin[k], co = symCos[k];
+                    const s = g.sin[k], co = g.cos[k];
                     const tx = x * co - y * s;
                     y = x * s + y * co; x = tx;
                 }
             }
-            if (mirror && rng() < 0.5) x = -x;
+            if (g.mirror && rng() < 0.5) x = -x;
             c = c * (1 - cs) + fr.color * cs;
             if (!(x === x && y === y) || x > 1e8 || x < -1e8 || y > 1e8 || y < -1e8) {
                 x = rng() * 2 - 1; y = rng() * 2 - 1; warm = 20; continue;

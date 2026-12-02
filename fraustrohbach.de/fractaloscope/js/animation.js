@@ -52,6 +52,15 @@
         return { zoom: z, cx: lerp(v0.cx, v1.cx, u), cy: lerp(v0.cy, v1.cy, u) };
     }
 
+    // Symmetrien lassen sich nicht „halb“ einstellen: stattdessen werden beide gemischt,
+    // der Anteil der neuen wächst von 0 auf 1 (siehe FlameCore.iterate).
+    function blendSymmetry(a, b, s) {
+        const same = (a.rotate || 1) === (b.rotate || 1) && !!a.mirror === !!b.mirror;
+        if (same || s <= 0) return { rotate: a.rotate, mirror: !!a.mirror };
+        if (s >= 1) return { rotate: b.rotate, mirror: !!b.mirror };
+        return { rotate: a.rotate, mirror: !!a.mirror, to: { rotate: b.rotate, mirror: !!b.mirror }, mix: s };
+    }
+
     function blend(r0, r1, s) {
         const n = Math.max(r0.frames.length, r1.frames.length);
         const frames = [];
@@ -64,7 +73,7 @@
         return {
             name: r0.name,
             frames,
-            symmetry: s < 0.5 ? Object.assign({}, r0.symmetry) : Object.assign({}, r1.symmetry),
+            symmetry: blendSymmetry(r0.symmetry, r1.symmetry, s),
             colorSpeed: lerp(r0.colorSpeed, r1.colorSpeed, s),
             view: lerpView(r0.view, r1.view, s),
             look: {
