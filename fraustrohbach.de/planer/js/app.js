@@ -845,14 +845,8 @@ function openStyleDialog(id) {
                 </section>
                 <section>
                     <h4 class="text-xs uppercase tracking-widest text-slate-400 font-mono mb-3">${esc(t('icon'))}</h4>
-                    <div class="space-y-4 max-h-[40vh] overflow-y-auto pr-2 gp-scrollbar" data-icons>
-                        ${LIST_ICONS.map(g => `
-                            <div>
-                                <p class="text-[11px] uppercase tracking-widest text-slate-500 font-mono mb-2">${esc(g[LANG])}</p>
-                                <div class="flex flex-wrap gap-2">
-                                    ${g.icons.map(i => `<button type="button" data-icon="${i}" title="${i}" aria-label="${i}" class="w-10 h-10 border border-slate-700 text-slate-300 text-xl flex items-center justify-center hover:border-neon-cyan hover:text-neon-cyan transition-colors"><i class="ph ph-${i}"></i></button>`).join('')}
-                                </div>
-                            </div>`).join('')}
+                    <div class="flex flex-wrap gap-2 max-h-[40vh] overflow-y-auto pr-2 gp-scrollbar" data-icons>
+                        ${[...new Set(LIST_ICONS.flatMap(g => g.icons))].map(i => `<button type="button" data-icon="${i}" title="${i}" aria-label="${i}" class="w-10 h-10 border border-slate-700 text-slate-300 text-xl flex items-center justify-center hover:border-neon-cyan hover:text-neon-cyan transition-colors"><i class="ph ph-${i}"></i></button>`).join('')}
                     </div>
                 </section>
                 <div class="flex justify-end gap-3 pt-2 border-t border-slate-800">
