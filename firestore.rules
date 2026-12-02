@@ -90,7 +90,11 @@ service cloud.firestore {
           && (request.resource.data.kind == 'list' || request.resource.data.parentId is string)
           && request.resource.data.title is string
           && request.resource.data.title.size() <= 300
-          && (!('notes' in request.resource.data) || request.resource.data.notes.size() <= 20000);
+          && (!('notes' in request.resource.data) || request.resource.data.notes.size() <= 20000)
+          && (!('color' in request.resource.data) || request.resource.data.color == null
+              || (request.resource.data.color is string && request.resource.data.color.matches('^#[0-9a-fA-F]{6}$')))
+          && (!('icon' in request.resource.data) || request.resource.data.icon == null
+              || (request.resource.data.icon is string && request.resource.data.icon.size() <= 40));
       }
     }
 

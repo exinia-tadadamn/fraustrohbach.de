@@ -38,13 +38,47 @@ function toInputValue(d) {
     return d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
 }
 function locale() { return LANG === 'de' ? 'de-DE' : 'en-GB'; }
-function fmtDateTime(d) {
-    return new Intl.DateTimeFormat(locale(), { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+function fmtDateTime(d, withTime = true) {
+    const opts = { weekday: 'short', day: '2-digit', month: 'short' };
+    if (withTime) Object.assign(opts, { hour: '2-digit', minute: '2-digit' });
+    return new Intl.DateTimeFormat(locale(), opts).format(d);
 }
+function toDateValue(d) { return d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : ''; }
+function toTimeValue(d) { return d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : ''; }
+// A date without a time is stored at a default time and flagged, so it shows as date only.
+const DEFAULT_TIME = { deadline: '23:59', plannedAt: '00:00' };
+function hasTime(n, key) { return n[key + 'Time'] !== false; }
 function fmtTime(d) { return new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(d); }
 function taskCode(n) { return 'T-' + String(n.taskNo || 0).padStart(3, '0'); }
 function nodesRef() { return db.collection('planner').doc(state.user.uid).collection('nodes'); }
 const now = () => firebase.firestore.FieldValue.serverTimestamp();
+
+// ─── LIST APPEARANCE (colour + icon) ───
+function lum(hex) {
+    const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return 0;
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255)
+        .map(c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function validColor(c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : null; }
+function validIcon(i) { return LIST_ICONS.some(g => g.icons.includes(i)) ? i : null; }
+// Icon tile for a list: filled with its colour, icon in black or white for contrast.
+function listTile(n, size = 'md') {
+    const color = validColor(n.color);
+    const icon = validIcon(n.icon) || 'folder-simple';
+    const dim = size === 'lg' ? 'w-14 h-14 text-3xl' : 'w-10 h-10 text-xl';
+    const style = color
+        ? `background:${color};color:${lum(color) > 0.3 ? '#020617' : '#ffffff'}`
+        : 'background:rgba(6,182,212,0.1);color:#06b6d4';
+    return `<span class="inline-flex items-center justify-center shrink-0 ${dim}" style="${style}" aria-hidden="true"><i class="ph ph-${icon}"></i></span>`;
+}
+// Nearest list colour above a node (for calendar chips).
+function inheritedColor(n) {
+    let cur = n && n.parentId ? state.nodes.get(n.parentId) : null;
+    while (cur) { if (validColor(cur.color)) return validColor(cur.color); cur = cur.parentId ? state.nodes.get(cur.parentId) : null; }
+    return null;
+}
 
 // ─── TREE HELPERS ───
 function childrenOf(parentId, kind) {
@@ -333,9 +367,10 @@ function sectionHeader(eyebrow, title, lead, extra = '') {
     </div>`;
 }
 
-function progressBar(s, large) {
+function progressBar(s, large, color) {
     const complete = s.total > 0 && s.done === s.total;
-    return `<div class="gp-progress ${large ? 'gp-progress-lg' : ''} ${complete ? 'is-complete' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}"><span style="width:${s.pct}%"></span></div>`;
+    const fill = color && !complete ? `;background:${color};box-shadow:0 0 12px ${color}73` : '';
+    return `<div class="gp-progress ${large ? 'gp-progress-lg' : ''} ${complete ? 'is-complete' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}"><span style="width:${s.pct}%${fill}"></span></div>`;
 }
 
 function progressLabel(s) {
@@ -367,10 +402,12 @@ function addForm(kind, placeholder) {
 function listCard(n, memo) {
     const s = statsOf(n.id, memo);
     const subLists = childrenOf(n.id, 'list').length;
+    const color = validColor(n.color);
     return `
-    <div data-id="${esc(n.id)}" class="gp-card group bg-slate-900/60 border border-slate-800 hover:border-neon-cyan transition-colors">
+    <div data-id="${esc(n.id)}" class="gp-card group bg-slate-900/60 border border-slate-800 hover:border-neon-cyan transition-colors" ${color ? `style="--gp-accent:${color}"` : ''}>
         <div class="flex items-start gap-3 p-5 pb-4">
-            <button class="gp-handle text-slate-600 hover:text-neon-cyan mt-1" title="${esc(t('dragToSort'))}" aria-label="${esc(t('dragToSort'))}"><i class="ph ph-dots-six-vertical text-lg"></i></button>
+            <button class="gp-handle text-slate-600 hover:text-neon-cyan mt-2" title="${esc(t('dragToSort'))}" aria-label="${esc(t('dragToSort'))}"><i class="ph ph-dots-six-vertical text-lg"></i></button>
+            <a href="#/list/${encodeURIComponent(n.id)}" tabindex="-1">${listTile(n)}</a>
             <a href="#/list/${encodeURIComponent(n.id)}" class="flex-1 min-w-0">
                 <h3 class="font-display text-xl text-white break-words group-hover:text-neon-bright transition-colors">${esc(n.title)}</h3>
                 <p class="mt-1 font-mono text-xs uppercase tracking-wider text-slate-400">
@@ -378,19 +415,20 @@ function listCard(n, memo) {
                 </p>
             </a>
             <div class="flex gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                <button data-action="style" data-id="${esc(n.id)}" class="p-1 text-slate-400 hover:text-neon-cyan" title="${esc(t('appearance'))}"><i class="ph ph-palette"></i></button>
                 <button data-action="rename" data-id="${esc(n.id)}" class="p-1 text-slate-400 hover:text-neon-cyan" title="${esc(t('rename'))}"><i class="ph ph-pencil-simple"></i></button>
                 <button data-action="delete" data-id="${esc(n.id)}" class="p-1 text-slate-400 hover:text-signal-rose" title="${esc(t('delete'))}"><i class="ph ph-trash"></i></button>
             </div>
         </div>
         <a href="#/list/${encodeURIComponent(n.id)}" class="block px-5 pb-5" tabindex="-1">
-            ${progressBar(s)}
+            ${progressBar(s, false, color)}
             <div class="flex justify-between mt-2">${progressLabel(s)}</div>
         </a>
     </div>`;
 }
 
-function dateChip(d, icon, cls, label) {
-    return `<span class="inline-flex items-center gap-1 font-mono text-xs ${cls}" title="${esc(label)}"><i class="ph ph-${icon}"></i>${esc(fmtDateTime(d))}</span>`;
+function dateChip(d, icon, cls, label, withTime = true) {
+    return `<span class="inline-flex items-center gap-1 font-mono text-xs ${cls}" title="${esc(label)}"><i class="ph ph-${icon}"></i>${esc(fmtDateTime(d, withTime))}</span>`;
 }
 
 function taskRow(n) {
@@ -411,8 +449,8 @@ function taskRow(n) {
                 <span class="truncate ${n.done ? 'line-through text-slate-500' : 'text-slate-200'}">${esc(n.title)}</span>
             </span>
             <span class="flex flex-wrap items-center gap-x-4 gap-y-1 md:ml-auto shrink-0">
-                ${planned ? dateChip(planned, 'calendar-check', 'text-slate-400', t('planned')) : ''}
-                ${deadline ? dateChip(deadline, 'flag', dlCls, t('deadline')) : ''}
+                ${planned ? dateChip(planned, 'calendar-check', 'text-slate-400', t('planned'), hasTime(n, 'plannedAt')) : ''}
+                ${deadline ? dateChip(deadline, 'flag', dlCls, t('deadline'), hasTime(n, 'deadline')) : ''}
                 <span class="font-mono text-[11px] uppercase tracking-wider px-2 py-0.5 ${n.taskType && n.taskType !== 'NA' ? 'bg-neon-cyan/10 text-neon-cyan' : 'text-slate-500 border border-slate-800'}">${esc(typeShort(n.taskType))}</span>
             </span>
         </button>
@@ -457,10 +495,11 @@ function viewList(id) {
             ${btn(t('newList'), 'folder-plus', 'data-action="add-list"', 'secondary')}
             ${btn(t('newTask'), 'plus-circle', 'data-action="add-task"', 'forest')}
         </div>`;
-    const titleHtml = `<span class="glow-text">${esc(list.title)}</span>
-        <button data-action="rename" data-id="${esc(id)}" class="align-middle ml-2 text-xl text-slate-500 hover:text-neon-cyan" title="${esc(t('rename'))}"><i class="ph ph-pencil-simple"></i></button>
+    const titleHtml = `<span class="inline-block align-middle mr-3">${listTile(list, 'lg')}</span><span class="glow-text align-middle">${esc(list.title)}</span>
+        <button data-action="style" data-id="${esc(id)}" class="align-middle ml-2 text-xl text-slate-500 hover:text-neon-cyan" title="${esc(t('appearance'))}"><i class="ph ph-palette"></i></button>
+        <button data-action="rename" data-id="${esc(id)}" class="align-middle text-xl text-slate-500 hover:text-neon-cyan" title="${esc(t('rename'))}"><i class="ph ph-pencil-simple"></i></button>
         <button data-action="delete" data-id="${esc(id)}" class="align-middle text-xl text-slate-500 hover:text-signal-rose" title="${esc(t('delete'))}"><i class="ph ph-trash"></i></button>`;
-    const lead = `<span class="block min-w-[260px] md:min-w-[420px]">${progressBar(s, true)}<span class="flex justify-between mt-2">${progressLabel(s)}</span></span>`;
+    const lead = `<span class="block min-w-[260px] md:min-w-[420px]">${progressBar(s, true, validColor(list.color))}<span class="flex justify-between mt-2">${progressLabel(s)}</span></span>`;
     return `
     <section class="max-w-7xl mx-auto px-6 py-16 md:py-20 fade-in">
         ${breadcrumb}
@@ -511,9 +550,14 @@ function viewCalendar() {
                 <span class="font-mono text-xs ${isToday ? 'bg-neon-cyan text-black px-1.5' : inMonth ? 'text-slate-300' : 'text-slate-600'}">${d.getDate()}</span>
             </div>
             <div class="flex flex-wrap gap-1">
-                ${items.map(({ n, d: when }) => `
-                    <button data-action="open-task" data-id="${esc(n.id)}" title="${esc(fmtTime(when) + ' · ' + n.title)}"
-                        class="font-mono text-[11px] leading-tight px-1.5 py-0.5 transition-colors ${n.done ? 'bg-forest/30 text-forest-text line-through' : 'bg-neon-cyan/10 text-neon-cyan hover:bg-neon-cyan/25'}">${taskCode(n)}</button>`).join('')}
+                ${items.map(({ n, d: when }) => {
+                    const c = !n.done && inheritedColor(n);
+                    const tip = (hasTime(n, 'plannedAt') ? fmtTime(when) + ' · ' : '') + n.title;
+                    return `
+                    <button data-action="open-task" data-id="${esc(n.id)}" title="${esc(tip)}"
+                        ${c ? `style="background:${c};color:${lum(c) > 0.3 ? '#020617' : '#ffffff'}"` : ''}
+                        class="font-mono text-[11px] leading-tight px-1.5 py-0.5 transition-colors ${n.done ? 'bg-forest/30 text-forest-text line-through' : c ? 'hover:opacity-80' : 'bg-neon-cyan/10 text-neon-cyan hover:bg-neon-cyan/25'}">${taskCode(n)}</button>`;
+                }).join('')}
             </div>
         </div>`;
     }
@@ -545,7 +589,9 @@ function viewCalendar() {
 }
 
 // ─── TASK DRAWER ───
-function openTask(id) {
+async function openTask(id) {
+    if (state.openTaskId && state.openTaskId !== id) await saveDrawer();
+    if (state.openTaskId !== id) { drawerDirty.clear(); saveState = 'idle'; }
     state.openTaskId = id;
     renderDrawer();
     $('#drawer').classList.remove('translate-x-full');
@@ -554,6 +600,10 @@ function openTask(id) {
     document.body.style.overflow = 'hidden';
 }
 function closeTask() {
+    clearTimeout(saveTimer);
+    drawerDirty.clear();
+    drawerTaskId = null;
+    saveState = 'idle';
     state.openTaskId = null;
     const d = $('#drawer');
     if (!d) return;
@@ -566,19 +616,34 @@ function closeTask() {
 function renderDrawer() {
     const n = state.nodes.get(state.openTaskId);
     if (!n) return;
+    let keep = null;
+    if (drawerDirty.size && drawerTaskId === n.id) {
+        keep = {};
+        $('#drawer').querySelectorAll('[data-field]').forEach(el => { if (drawerDirty.has(el.dataset.field)) keep[el.id] = el.value; });
+    } else {
+        drawerDirty.clear();
+    }
+    drawerTaskId = n.id;
     const path = pathOf(n.parentId).map(p => p.title).join(' / ');
     const fieldLabel = (forId, text) => `<label for="${forId}" class="block text-xs uppercase tracking-widest text-slate-400 mb-2 font-mono">${esc(text)}</label>`;
-    const dateField = (key, label, icon) => `
+    const dateField = (key, label, icon) => {
+        const d = toDate(n[key]);
+        return `
         <div>
-            ${fieldLabel('task-' + key, label)}
+            ${fieldLabel('task-' + key + '-date', label)}
             <div class="flex gap-2">
-                <div class="relative flex-1">
+                <div class="relative flex-1 min-w-0">
                     <i class="ph ph-${icon} absolute left-3 top-1/2 -translate-y-1/2 text-neon-cyan pointer-events-none"></i>
-                    <input id="task-${key}" data-field="${key}" type="datetime-local" class="terminal-input w-full pl-9 pr-3 py-3 rounded text-sm" value="${toInputValue(toDate(n[key]))}">
+                    <input id="task-${key}-date" data-field="${key}" data-part="date" type="date" class="terminal-input w-full pl-9 pr-2 py-3 rounded text-sm" value="${toDateValue(d)}">
+                </div>
+                <div class="relative w-[7.5rem] shrink-0">
+                    <input id="task-${key}-time" data-field="${key}" data-part="time" type="time" aria-label="${esc(label + ' · ' + t('time'))}" class="terminal-input w-full px-3 py-3 rounded text-sm" value="${d && hasTime(n, key) ? toTimeValue(d) : ''}">
                 </div>
                 <button data-action="clear-date" data-field="${key}" class="px-3 border border-slate-700 text-slate-400 hover:text-signal-rose hover:border-signal-rose text-xs uppercase tracking-widest" title="${esc(t('clear'))}"><i class="ph ph-x"></i></button>
             </div>
+            <p class="mt-1 text-[11px] text-slate-500 font-mono">${esc(t('timeOptional'))}</p>
         </div>`;
+    };
     $('#drawer').innerHTML = `
         <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/40 sticky top-0 z-10 backdrop-blur">
             <div class="flex items-center gap-3">
@@ -586,7 +651,8 @@ function renderDrawer() {
                 <span class="font-mono text-xs text-neon-cyan uppercase tracking-widest">${esc(t('taskDetails'))} // ${taskCode(n)}</span>
             </div>
             <div class="flex items-center gap-4">
-                <span id="save-indicator" class="font-mono text-[11px] uppercase tracking-wider text-forest-text opacity-0 transition-opacity">${esc(t('saved'))}</span>
+                <span id="save-indicator" role="status" aria-live="polite" class="font-mono text-[11px] uppercase tracking-wider"></span>
+                <button data-action="save-task" class="text-neon-cyan hover:text-white flex items-center gap-1 text-xs uppercase tracking-widest" title="${esc(t('save'))}"><i class="ph ph-floppy-disk text-xl"></i><span class="hidden sm:inline">${esc(t('save'))}</span></button>
                 <button data-action="close-task" class="text-slate-400 hover:text-neon-cyan flex items-center gap-1 text-xs uppercase tracking-widest"><i class="ph ph-x text-xl"></i>${esc(t('close'))}</button>
             </div>
         </div>
@@ -615,35 +681,104 @@ function renderDrawer() {
                 ${fieldLabel('task-notes', t('notes'))}
                 <textarea id="task-notes" data-field="notes" rows="8" maxlength="20000" class="terminal-input w-full px-4 py-3 rounded text-sm leading-relaxed" placeholder="${esc(t('notesPh'))}">${esc(n.notes || '')}</textarea>
             </div>
+            <button data-action="save-task" class="w-full inline-flex justify-center items-center gap-2 bg-neon-cyan text-black px-6 py-3 font-bold uppercase tracking-widest text-xs hover:bg-neon-bright transition-colors"><i class="ph ph-floppy-disk text-lg"></i>${esc(t('save'))}</button>
             <div class="pt-4 border-t border-slate-800">
                 <button data-action="delete" data-id="${esc(n.id)}" class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-slate-400 hover:text-signal-rose"><i class="ph ph-trash text-lg"></i>${esc(t('delete'))}</button>
             </div>
         </div>`;
+    // Keep anything typed but not yet saved (e.g. after toggling "done" or switching language).
+    if (keep) Object.entries(keep).forEach(([idSel, v]) => { const el = document.getElementById(idSel); if (el) el.value = v; });
+    showSaveState();
 }
 
-// Re-render the drawer from a snapshot, but never while the user is typing in it.
+// Re-render the drawer from a snapshot, but never over unsaved input.
 function syncDrawer() {
     const active = document.activeElement;
+    if (drawerDirty.size) return;
     if (active && $('#drawer').contains(active) && active.matches('input, textarea, select')) return;
     renderDrawer();
 }
 
+// ── Saving task details ──
+// Every edit marks its field as unsaved; it is saved automatically shortly after,
+// with the Save button, and always before the drawer closes.
+const drawerDirty = new Set();
+let drawerTaskId = null;
 let saveTimer = null;
-function flashSaved() {
+let saveState = 'idle'; // idle | dirty | saving | saved | error
+
+function showSaveState() {
     const el = $('#save-indicator');
     if (!el) return;
-    el.style.opacity = '1';
-    clearTimeout(flashSaved.t);
-    flashSaved.t = setTimeout(() => { if ($('#save-indicator')) $('#save-indicator').style.opacity = '0'; }, 1200);
+    const map = {
+        dirty: [t('unsaved'), 'text-signal-amber'],
+        saving: [t('saving'), 'text-neon-cyan'],
+        saved: [t('saved'), 'text-forest-text'],
+        error: [t('saveFailed'), 'text-signal-rose'],
+        idle: ['', ''],
+    };
+    const [text, cls] = map[saveState] || map.idle;
+    el.textContent = text;
+    el.className = 'font-mono text-[11px] uppercase tracking-wider ' + cls;
 }
-async function saveField(field, el) {
-    const id = state.openTaskId;
-    if (!id) return;
-    let value = el.value;
-    if (field === 'title') { value = value.trim().slice(0, 300); if (!value) return; }
-    if (field === 'plannedAt' || field === 'deadline') value = value ? firebase.firestore.Timestamp.fromDate(new Date(value)) : null;
-    try { await updateNode(id, { [field]: value }); flashSaved(); }
-    catch (e) { console.error(e); toast(t('errGeneric'), 'error'); }
+
+function markDirty(field) {
+    drawerDirty.add(field);
+    saveState = 'dirty';
+    showSaveState();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveDrawer(), 800);
+}
+
+function readDateField(key) {
+    const dateEl = document.getElementById(`task-${key}-date`);
+    const timeEl = document.getElementById(`task-${key}-time`);
+    const date = dateEl ? dateEl.value : '';
+    if (!date) return { value: null, withTime: true };
+    const time = timeEl && timeEl.value ? timeEl.value : '';
+    const d = new Date(`${date}T${time || DEFAULT_TIME[key]}`);
+    if (isNaN(d)) return { value: null, withTime: true };
+    return { value: firebase.firestore.Timestamp.fromDate(d), withTime: !!time };
+}
+
+async function saveDrawer() {
+    clearTimeout(saveTimer);
+    const id = drawerTaskId;
+    if (!id || !drawerDirty.size || !state.nodes.has(id)) return true;
+    const fields = [...drawerDirty];
+    const patch = {};
+    for (const f of fields) {
+        if (f === 'plannedAt' || f === 'deadline') {
+            const { value, withTime } = readDateField(f);
+            patch[f] = value;
+            patch[f + 'Time'] = withTime;
+        } else if (f === 'title') {
+            const v = ($('#task-title') || {}).value || '';
+            if (v.trim()) patch.title = v.trim().slice(0, 300);
+        } else if (f === 'notes') {
+            patch.notes = (($('#task-notes') || {}).value || '').slice(0, 20000);
+        } else if (f === 'taskType') {
+            patch.taskType = ($('#task-type') || {}).value || 'NA';
+        }
+    }
+    fields.forEach(f => drawerDirty.delete(f));
+    saveState = 'saving'; showSaveState();
+    try {
+        await updateNode(id, patch);
+        if (!drawerDirty.size) { saveState = 'saved'; showSaveState(); }
+        return true;
+    } catch (e) {
+        console.error(e);
+        fields.forEach(f => drawerDirty.add(f));
+        saveState = 'error'; showSaveState();
+        toast(t('saveFailed'), 'error');
+        return false;
+    }
+}
+
+async function closeTaskSaving() {
+    const ok = await saveDrawer();
+    if (ok) closeTask();
 }
 
 // ─── DIALOGS ───
@@ -673,6 +808,93 @@ function dialog({ title, body = '', input, okLabel, danger }) {
         $('[data-res=cancel]', m).addEventListener('click', () => done(null));
         m.addEventListener('click', e => { if (e.target === m) done(null); }, { once: true });
     });
+}
+
+// ─── LIST APPEARANCE DIALOG ───
+function openStyleDialog(id) {
+    const n = state.nodes.get(id);
+    if (!n || n.kind !== 'list') return;
+    let color = validColor(n.color);
+    let icon = validIcon(n.icon) || 'folder-simple';
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-style-dialog', '');
+    wrap.className = 'fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto';
+    const swatch = c => `<button type="button" data-color="${c.hex}" title="${esc(c[LANG])}" aria-label="${esc(c[LANG])}"
+        class="w-8 h-8 border-2 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" style="background:${c.hex}"></button>`;
+    wrap.innerHTML = `
+        <form class="w-full max-w-lg bg-[#020617] border border-slate-800 my-8 fade-in">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/40">
+                <span class="font-mono text-xs uppercase tracking-widest text-neon-cyan flex items-center gap-2"><i class="ph ph-palette text-lg"></i>${esc(t('appearance'))}</span>
+                <button type="button" data-close class="text-slate-400 hover:text-neon-cyan flex items-center gap-1 text-xs uppercase tracking-widest"><i class="ph ph-x text-lg"></i>${esc(t('close'))}</button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="flex items-center gap-4 border border-slate-800 bg-slate-900/40 p-4">
+                    <span data-preview></span>
+                    <span class="font-display text-xl text-white break-words min-w-0">${esc(n.title)}</span>
+                </div>
+                <section>
+                    <h4 class="text-xs uppercase tracking-widest text-slate-400 font-mono mb-3">${esc(t('colour'))}</h4>
+                    <div class="flex flex-wrap gap-2" data-colors>
+                        <button type="button" data-color="" title="${esc(t('noColour'))}" aria-label="${esc(t('noColour'))}" class="w-8 h-8 border-2 border-slate-600 bg-slate-900 text-slate-400 flex items-center justify-center"><i class="ph ph-prohibit"></i></button>
+                        ${LIST_COLORS.map(swatch).join('')}
+                    </div>
+                    <label class="mt-3 inline-flex items-center gap-3 text-xs uppercase tracking-widest text-slate-400 font-mono cursor-pointer">
+                        <input type="color" data-custom class="w-10 h-8 bg-transparent border border-slate-700 cursor-pointer" value="${color || '#00796b'}">
+                        ${esc(t('customColour'))}
+                    </label>
+                </section>
+                <section>
+                    <h4 class="text-xs uppercase tracking-widest text-slate-400 font-mono mb-3">${esc(t('icon'))}</h4>
+                    <div class="space-y-4 max-h-[40vh] overflow-y-auto pr-2 gp-scrollbar" data-icons>
+                        ${LIST_ICONS.map(g => `
+                            <div>
+                                <p class="text-[11px] uppercase tracking-widest text-slate-500 font-mono mb-2">${esc(g[LANG])}</p>
+                                <div class="flex flex-wrap gap-2">
+                                    ${g.icons.map(i => `<button type="button" data-icon="${i}" title="${i}" aria-label="${i}" class="w-10 h-10 border border-slate-700 text-slate-300 text-xl flex items-center justify-center hover:border-neon-cyan hover:text-neon-cyan transition-colors"><i class="ph ph-${i}"></i></button>`).join('')}
+                                </div>
+                            </div>`).join('')}
+                    </div>
+                </section>
+                <div class="flex justify-end gap-3 pt-2 border-t border-slate-800">
+                    <button type="button" data-close class="px-4 py-2 text-xs uppercase tracking-widest text-slate-400 hover:text-white">${esc(t('cancel'))}</button>
+                    <button type="submit" class="px-5 py-2 text-xs uppercase tracking-widest font-semibold bg-neon-cyan text-black hover:bg-neon-bright">${esc(t('apply'))}</button>
+                </div>
+            </div>
+        </form>`;
+    document.body.appendChild(wrap);
+    const refresh = () => {
+        wrap.querySelector('[data-preview]').innerHTML = listTile({ color, icon }, 'lg');
+        wrap.querySelectorAll('[data-color]').forEach(b => {
+            const on = (b.dataset.color || null) === color;
+            b.style.borderColor = on ? '#ffffff' : (b.dataset.color ? 'transparent' : '');
+            b.setAttribute('aria-pressed', on);
+        });
+        wrap.querySelectorAll('[data-icon]').forEach(b => {
+            const on = b.dataset.icon === icon;
+            b.classList.toggle('border-neon-cyan', on);
+            b.classList.toggle('text-neon-cyan', on);
+            b.classList.toggle('bg-neon-cyan/10', on);
+            b.setAttribute('aria-pressed', on);
+        });
+    };
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    wrap.addEventListener('click', e => {
+        if (e.target === wrap || e.target.closest('[data-close]')) return close();
+        const c = e.target.closest('[data-color]');
+        if (c) { color = validColor(c.dataset.color); refresh(); return; }
+        const i = e.target.closest('[data-icon]');
+        if (i) { icon = i.dataset.icon; refresh(); }
+    });
+    wrap.querySelector('[data-custom]').addEventListener('input', e => { color = validColor(e.target.value); refresh(); });
+    wrap.querySelector('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        close();
+        try { await updateNode(id, { color: color || null, icon: icon === 'folder-simple' ? null : icon }); }
+        catch (err) { console.error(err); toast(t('errGeneric'), 'error'); }
+    });
+    refresh();
 }
 
 function toast(text, type) {
@@ -710,7 +932,7 @@ document.addEventListener('click', async e => {
     const tabBtn = e.target.closest('[data-auth-tab]');
     if (tabBtn) { state.authTab = tabBtn.dataset.authTab; state.authMsg = null; renderMain(); return; }
 
-    if (e.target.id === 'drawer-backdrop') { closeTask(); return; }
+    if (e.target.id === 'drawer-backdrop') { closeTaskSaving(); return; }
 
     const a = e.target.closest('[data-action]');
     if (!a) return;
@@ -721,7 +943,9 @@ document.addEventListener('click', async e => {
         case 'add-task': state.adding = state.adding === 'task' ? null : 'task'; renderMain(); break;
         case 'cancel-add': state.adding = null; renderMain(); break;
         case 'open-task': openTask(id); break;
-        case 'close-task': closeTask(); break;
+        case 'close-task': closeTaskSaving(); break;
+        case 'save-task': saveDrawer(); break;
+        case 'style': openStyleDialog(id); break;
         case 'security': ExiniaAuth.openSecurity(); break;
         case 'toggle': {
             const n = state.nodes.get(id);
@@ -747,8 +971,9 @@ document.addEventListener('click', async e => {
             break;
         }
         case 'clear-date': {
-            const input = $('#task-' + a.dataset.field);
-            if (input) { input.value = ''; saveField(a.dataset.field, input); }
+            const key = a.dataset.field;
+            ['date', 'time'].forEach(p => { const el = document.getElementById(`task-${key}-${p}`); if (el) el.value = ''; });
+            markDirty(key);
             break;
         }
         case 'cal-prev': state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() - 1, 1); renderMain(); break;
@@ -774,20 +999,21 @@ document.addEventListener('submit', async e => {
     if (again) again.focus();
 });
 
-// Drawer fields: selects and dates save on change, text on input (debounced) and blur.
+// Drawer fields: every change marks the field unsaved and schedules a save.
+document.addEventListener('input', e => {
+    const el = e.target.closest('#drawer [data-field]');
+    if (el) markDirty(el.dataset.field);
+});
 document.addEventListener('change', e => {
     const el = e.target.closest('#drawer [data-field]');
-    if (el) saveField(el.dataset.field, el);
-});
-document.addEventListener('input', e => {
-    const el = e.target.closest('#drawer [data-field="title"], #drawer [data-field="notes"]');
-    if (!el) return;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => saveField(el.dataset.field, el), 700);
+    if (el) markDirty(el.dataset.field);
 });
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && state.openTaskId && $('#modal').classList.contains('hidden')) closeTask();
+    if (e.key === 'Escape' && state.openTaskId && $('#modal').classList.contains('hidden') && !document.querySelector('[data-style-dialog]')) closeTaskSaving();
 });
+// Last chance: save before the page is hidden or closed (e.g. app switch on iPhone).
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDrawer(); });
+window.addEventListener('pagehide', () => { saveDrawer(); });
 
 // ─── BOOT ───
 setLang(LANG);
