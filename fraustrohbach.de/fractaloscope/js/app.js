@@ -56,6 +56,10 @@
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
             untitled: 'Ohne Namen', hasVideo: 'mit Video-Momenten',
+            myPalettes: 'Meine Paletten', presetPalettes: 'Fertige Paletten', myPalettesEmpty: 'Noch keine eigenen Paletten. Stell unten einen Verlauf zusammen und speichere ihn hier.',
+            palettePh: 'Name der Palette', savePalette: 'Verlauf speichern', paletteSaved: 'Palette gespeichert', paletteExists: 'Diese Palette ist schon gespeichert',
+            paletteDeleted: 'Palette gelöscht', confirmDeletePalette: 'Palette „{name}“ löschen?', paletteLimit: 'Höchstens {n} eigene Paletten',
+            palettesLocal: 'Ohne Anmeldung nur in diesem Browser gespeichert. Angemeldet liegen sie in deinem Konto.', palettesAccount: 'In deinem Konto gespeichert',
         },
         en: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
@@ -104,6 +108,10 @@
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
             untitled: 'Untitled', hasVideo: 'with video moments',
+            myPalettes: 'My palettes', presetPalettes: 'Ready-made palettes', myPalettesEmpty: 'No palettes of your own yet. Build a gradient below and save it here.',
+            palettePh: 'Palette name', savePalette: 'Save gradient', paletteSaved: 'Palette saved', paletteExists: 'This palette is already saved',
+            paletteDeleted: 'Palette deleted', confirmDeletePalette: 'Delete palette “{name}”?', paletteLimit: 'At most {n} palettes of your own',
+            palettesLocal: 'Without signing in they are kept in this browser only. Signed in, they are stored in your account.', palettesAccount: 'Stored in your account',
         },
     };
     const VAR_NAMES = {
@@ -693,8 +701,25 @@
         const sel = Math.min(S.stopSel, stops.length - 1);
         return `
             <div>
-                <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('palettes')}</div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="flex items-baseline justify-between mb-2"><span class="text-[11px] uppercase tracking-widest text-slate-500">${t('myPalettes')}</span>
+                    <span class="text-[10px] font-mono text-slate-500">${S.myPalettes.length} / ${MAX_MY_PALETTES}</span></div>
+                ${S.myPalettes.length ? `<div class="grid grid-cols-3 gap-2">${S.myPalettes.map((p) => `
+                    <div class="relative group">
+                        <button data-act="mypal" data-id="${esc(p.id)}" class="w-full text-left border border-slate-800 hover:border-neon-cyan/60 p-1.5">
+                            <span class="block h-4" style="background:${gradCss(p.stops)}"></span>
+                            <span class="block text-[10px] text-slate-300 mt-1 truncate pr-3">${esc(p.name)}</span></button>
+                        <button data-act="delpal" data-id="${esc(p.id)}" class="absolute bottom-1 right-1 text-slate-500 hover:text-neon-rose text-xs" title="${t('remove')}"><i class="ph ph-x"></i></button>
+                    </div>`).join('')}</div>`
+                    : `<p class="text-[11px] text-slate-500 leading-relaxed">${t('myPalettesEmpty')}</p>`}
+                <div class="flex gap-2 mt-2">
+                    <input id="pal-name" type="text" maxlength="40" placeholder="${t('palettePh')}" class="flex-1 min-w-0 bg-[#020617] border border-slate-800 focus:border-neon-cyan outline-none px-2 py-1.5 text-xs text-white">
+                    <button data-act="savepal" class="icon-btn shrink-0" ${S.myPalettes.length >= MAX_MY_PALETTES ? 'disabled' : ''}><i class="ph ph-floppy-disk"></i>${t('savePalette')}</button>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1.5">${S.user ? t('palettesAccount') : t('palettesLocal')}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+                <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('presetPalettes')}</div>
+                <div class="grid grid-cols-3 gap-2">
                     ${P.PALETTES.map((p) => `<button data-act="palette" data-id="${p.id}" class="text-left border border-slate-800 hover:border-neon-cyan/60 p-1.5">
                         <span class="block h-4" style="background:${gradCss(p.stops)}"></span>
                         <span class="block text-[10px] text-slate-400 mt-1 truncate">${esc(p.name[lang])}</span></button>`).join('')}
@@ -708,7 +733,7 @@
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-400">${t('stopColor')}</span>
                     <input type="color" data-k="stopcolor" value="${stops[sel][1]}">
-                    <button data-act="addstop" class="icon-btn ml-auto" ${stops.length >= 12 ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addStop')}</button>
+                    <button data-act="addstop" class="icon-btn ml-auto" ${stops.length >= 16 ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addStop')}</button>
                     <button data-act="rmstop" class="icon-btn !px-2" title="${t('removeStop')}" ${stops.length <= 2 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
                 </div>
             </div>
@@ -817,6 +842,14 @@
             }
             case 'rmstop': if (r.look.palette.length > 2) { r.look.palette.splice(Math.min(S.stopSel, r.look.palette.length - 1), 1); S.stopSel = 0; commit(); sendLook(); renderPanel(); drawOverlay(); } return;
             case 'bg': r.look.bg = b.dataset.c; commit(); sendLook(); renderPanel(); return;
+            case 'mypal': {
+                const p = S.myPalettes.find((x) => x.id === b.dataset.id);
+                if (!p) return;
+                r.look.palette = p.stops.map((x) => x.slice()); S.stopSel = 0;
+                commit(); sendLook(); renderPanel(); drawOverlay(); return;
+            }
+            case 'savepal': saveMyPalette(); return;
+            case 'delpal': deleteMyPalette(b.dataset.id); return;
             default: return;
         }
         commit(); renderPanel(); requestRender(false);
@@ -850,6 +883,7 @@
         m.addEventListener('pointermove', move); m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
     });
     panel.addEventListener('keydown', (e) => {
+        if (e.target.id === 'pal-name' && e.key === 'Enter') { e.preventDefault(); saveMyPalette(); return; }
         const m = e.target.closest && e.target.closest('[data-stop]');
         if (!m || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
         e.preventDefault();
@@ -939,7 +973,7 @@
             if (u && changed) checkAdmin(u);
             renderAuth();
             if (!$('export-modal').classList.contains('hidden') && !S.exporting) renderExport();
-            if (changed) renderPanelIf('start');
+            if (changed) { renderPanelIf('start'); loadMyPalettes(); }
         });
     } catch (_) { /* Firebase nicht erreichbar: Export bleibt gesperrt */ }
 
@@ -1534,6 +1568,69 @@
         if (n) n.onkeydown = (e) => { if (e.key === 'Enter') saveFractal(!cur); };
     }
 
+    // ─── Eigene Paletten ───
+    // Ohne Anmeldung im Browser (localStorage), angemeldet im Konto:
+    // Firestore fraktaloskop/{uid}/settings/palettes { palettes: JSON-Text, updatedAt }
+    const MAX_MY_PALETTES = 60;
+    const PAL_KEY = 'fraktaloskop_palettes';
+    S.myPalettes = [];
+    function sanitizePalettes(list) {
+        return (Array.isArray(list) ? list : []).slice(0, MAX_MY_PALETTES).map((p, i) => {
+            const stops = (Array.isArray(p && p.stops) ? p.stops : []).slice(0, 16)
+                .filter((x) => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[1])).map((x) => [num(x[0], 0, 0, 1), x[1].toLowerCase()]);
+            if (stops.length < 2) return null;
+            return { id: typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) ? p.id : 'p' + i + Date.now().toString(36), name: String(p.name || '').slice(0, 40) || t('untitled'), stops };
+        }).filter(Boolean);
+    }
+    function localPalettes() { try { return sanitizePalettes(JSON.parse(localStorage.getItem(PAL_KEY) || '[]')); } catch (_) { return []; } }
+    const palDoc = () => db.collection('fraktaloskop').doc(S.user.uid).collection('settings').doc('palettes');
+    const palKey = (p) => JSON.stringify(p.stops.slice().sort((a, b) => a[0] - b[0]));
+    async function loadMyPalettes() {
+        const local = localPalettes();
+        if (!S.user || !db) { S.myPalettes = local; renderPanelIf('color'); return; }
+        const uid = S.user.uid;
+        try {
+            const d = await palDoc().get();
+            if (!S.user || S.user.uid !== uid) return;
+            let list = [];
+            try { list = d.exists ? sanitizePalettes(JSON.parse(d.data().palettes || '[]')) : []; } catch (_) { list = []; }
+            // Paletten aus der Zeit vor der Anmeldung ins Konto übernehmen
+            const have = new Set(list.map(palKey));
+            const extra = local.filter((p) => !have.has(palKey(p)));
+            S.myPalettes = list.concat(extra).slice(0, MAX_MY_PALETTES);
+            if (extra.length) {
+                await storeMyPalettes();
+                try { localStorage.removeItem(PAL_KEY); } catch (_) { /* ignore */ }
+            }
+        } catch (_) { S.myPalettes = local; }
+        renderPanelIf('color');
+    }
+    async function storeMyPalettes() {
+        const json = JSON.stringify(S.myPalettes);
+        if (S.user && db) await palDoc().set({ palettes: json, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        else localStorage.setItem(PAL_KEY, json);
+    }
+    async function saveMyPalette() {
+        if (S.myPalettes.length >= MAX_MY_PALETTES) { toast(t('paletteLimit', { n: MAX_MY_PALETTES })); return; }
+        const stops = S.recipe.look.palette.slice().sort((a, b) => a[0] - b[0]).map((x) => x.slice());
+        const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: (($('pal-name') || {}).value || '').trim().slice(0, 40) || `${t('myPalettes')} ${S.myPalettes.length + 1}`, stops };
+        if (S.myPalettes.some((x) => palKey(x) === palKey(p))) { toast(t('paletteExists')); return; }
+        const before = S.myPalettes;
+        S.myPalettes = [p].concat(before);
+        try { await storeMyPalettes(); toast(t('paletteSaved')); }
+        catch (_) { S.myPalettes = before; toast(t('saveFailed')); }
+        renderPanelIf('color');
+    }
+    async function deleteMyPalette(id) {
+        const p = S.myPalettes.find((x) => x.id === id);
+        if (!p || !window.confirm(t('confirmDeletePalette', { name: p.name }))) return;
+        const before = S.myPalettes;
+        S.myPalettes = before.filter((x) => x.id !== id);
+        try { await storeMyPalettes(); toast(t('paletteDeleted')); }
+        catch (_) { S.myPalettes = before; toast(t('saveFailed')); }
+        renderPanelIf('color');
+    }
+
     // ─── Start ───
     function fullRefresh() { sendLook(); renderPanel(); requestRender(false); }
     function init() {
@@ -1552,6 +1649,7 @@
             S.recipe = sanitize(P.TEMPLATES[0].recipe());
             loadTemplate('eddy');
         }
+        S.myPalettes = localPalettes();
         applyLang();
         $('btn-frames').classList.add('!text-neon-cyan');
         new ResizeObserver(() => resize()).observe(stage);

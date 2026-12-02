@@ -161,6 +161,48 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-gact="open"]')).toHaveCount(0);
   });
 
+  test('Paletten: viele fertige, eigene speichern, anwenden, löschen', async ({ page }) => {
+    page.on('dialog', (d) => d.accept());
+    await stubAuth(page, false);
+    await page.goto(URL);
+    await page.click('[data-tab="color"]');
+    expect(await page.locator('[data-act="palette"]').count()).toBeGreaterThanOrEqual(26);
+    await page.click('[data-act="palette"][data-id="spectrum"]');
+    await page.fill('#pal-name', 'Meine Testpalette');
+    await page.click('[data-act="savepal"]');
+    await expect(page.locator('[data-act="mypal"]')).toHaveCount(1);
+    await expect(page.locator('[data-act="mypal"]')).toContainText('Meine Testpalette');
+    // bleibt nach dem Neuladen erhalten und lässt sich anwenden
+    await page.reload();
+    await page.click('[data-tab="color"]');
+    await page.click('[data-act="palette"][data-id="fire"]');
+    await page.click('[data-act="mypal"]');
+    await expect(page.locator('#grad-bar [data-stop]')).toHaveCount(12);
+    await page.click('[data-act="delpal"]');
+    await expect(page.locator('[data-act="mypal"]')).toHaveCount(0);
+  });
+
+  test('Paletten: nach der Anmeldung im Konto (Emulator)', async ({ page, request }) => {
+    test.skip(!process.env.FRAKTALOSKOP_EMULATOR, 'nur mit laufenden Firebase-Emulatoren');
+    const email = `p${Date.now()}@example.com`;
+    await request.post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake', { data: { email, password: 'geheim123', returnSecureToken: true } });
+    await page.goto(URL + '?emulator');
+    await page.click('[data-tab="color"]');
+    await page.fill('#pal-name', 'Vor dem Login');
+    await page.click('[data-act="savepal"]');
+    await page.evaluate(([e]) => (window as any).firebase.auth().signInWithEmailAndPassword(e, 'geheim123'), [email]);
+    await expect(page.locator('#btn-save')).toBeVisible();
+    await expect(page.locator('[data-act="mypal"]')).toHaveCount(1);
+    // liegt jetzt im Konto: in einem frischen Browser nach Anmeldung sichtbar
+    const ctx2 = await page.context().browser()!.newContext();
+    const p2 = await ctx2.newPage();
+    await p2.goto(URL + '?emulator');
+    await p2.evaluate(([e]) => (window as any).firebase.auth().signInWithEmailAndPassword(e, 'geheim123'), [email]);
+    await p2.click('[data-tab="color"]');
+    await expect(p2.locator('[data-act="mypal"]')).toContainText('Vor dem Login');
+    await ctx2.close();
+  });
+
   test('Eintrag im More-Menü der Startseite', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('a[href="fractaloscope/"]').first()).toHaveText(/Fractaloscope/);

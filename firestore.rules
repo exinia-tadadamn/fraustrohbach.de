@@ -137,6 +137,17 @@ service cloud.firestore {
         );
       allow delete: if false;
 
+      // Eigene Farbpaletten: ein einziges Dokument mit der Liste als JSON-Text (höchstens 60 Paletten).
+      match /settings/{doc} {
+        allow read: if isOwner();
+        allow create, update: if isOwner() && doc == 'palettes'
+          && request.resource.data.keys().hasOnly(['palettes', 'updatedAt'])
+          && request.resource.data.palettes is string
+          && request.resource.data.palettes.size() <= 60000
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner();
+      }
+
       match /fractals/{fid} {
         function counterPath() {
           return /databases/$(database)/documents/fraktaloskop/$(uid);

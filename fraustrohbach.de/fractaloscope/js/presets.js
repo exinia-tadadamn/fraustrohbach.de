@@ -2,6 +2,8 @@
 (function (root) {
     'use strict';
 
+    // Farben gleichmäßig über den Verlauf verteilen
+    const ev = (cols) => cols.map((c, i) => [+(i / (cols.length - 1)).toFixed(4), c]);
     const PALETTES = [
         { id: 'timefold', name: { de: 'Timefold Gradient', en: 'Timefold Gradient' }, stops: [[0, '#1e3a8a'], [0.25, '#06b6d4'], [0.5, '#a855f7'], [0.75, '#f43f5e'], [1, '#fbbf24']] },
         { id: 'chronofield', name: { de: 'Chronofeld', en: 'Chronofield' }, stops: [[0, '#0e7490'], [0.4, '#22d3ee'], [0.7, '#e0f2fe'], [1, '#f0abfc']] },
@@ -13,6 +15,23 @@
         { id: 'aurora', name: { de: 'Polarlicht', en: 'Aurora' }, stops: [[0, '#059669'], [0.35, '#34d399'], [0.7, '#818cf8'], [1, '#c026d3']] },
         { id: 'rainbow', name: { de: 'Regenbogen', en: 'Rainbow' }, stops: [[0, '#ef4444'], [0.2, '#f59e0b'], [0.4, '#84cc16'], [0.6, '#06b6d4'], [0.8, '#6366f1'], [1, '#d946ef']] },
         { id: 'silver', name: { de: 'Silber', en: 'Silver' }, stops: [[0, '#475569'], [0.6, '#cbd5e1'], [1, '#ffffff']] },
+        // Vielfarbige Paletten (gleichmäßig verteilte Farbpunkte)
+        { id: 'spectrum', name: { de: 'Spektrum', en: 'Spectrum' }, stops: ev(['#7f1d1d', '#ef4444', '#f97316', '#facc15', '#a3e635', '#22c55e', '#14b8a6', '#06b6d4', '#3b82f6', '#6366f1', '#a855f7', '#ec4899']) },
+        { id: 'vaikunta', name: { de: 'Vaikunta', en: 'Vaikunta' }, stops: ev(['#1e1b4b', '#3730a3', '#0ea5e9', '#67e8f9', '#fde68a', '#f59e0b', '#fb7185', '#a21caf']) },
+        { id: 'nebula', name: { de: 'Nebel', en: 'Nebula' }, stops: ev(['#312e81', '#6d28d9', '#c026d3', '#f472b6', '#fda4af', '#fff1f2', '#a5f3fc', '#22d3ee']) },
+        { id: 'sunset', name: { de: 'Sonnenuntergang', en: 'Sunset' }, stops: ev(['#1e1b4b', '#4c1d95', '#9d174d', '#e11d48', '#f97316', '#fbbf24', '#fef3c7']) },
+        { id: 'psychedelic', name: { de: 'Psychedelisch', en: 'Psychedelic' }, stops: ev(['#ff006e', '#fb5607', '#ffbe0b', '#8ac926', '#00f5d4', '#3a86ff', '#8338ec', '#ff006e']) },
+        { id: 'tropical', name: { de: 'Tropen', en: 'Tropical' }, stops: ev(['#064e3b', '#059669', '#10b981', '#facc15', '#fb923c', '#f43f5e', '#be185d']) },
+        { id: 'peacock', name: { de: 'Pfau', en: 'Peacock' }, stops: ev(['#1e3a8a', '#0e7490', '#14b8a6', '#22c55e', '#eab308', '#7c3aed', '#1e3a8a']) },
+        { id: 'deepsea', name: { de: 'Tiefsee', en: 'Deep Sea' }, stops: ev(['#082f49', '#075985', '#0ea5e9', '#22d3ee', '#a5f3fc', '#34d399', '#065f46']) },
+        { id: 'lava', name: { de: 'Lava', en: 'Lava' }, stops: ev(['#450a0a', '#991b1b', '#ea580c', '#facc15', '#fef9c3', '#f97316', '#7f1d1d']) },
+        { id: 'candy', name: { de: 'Zuckerwatte', en: 'Cotton Candy' }, stops: ev(['#f9a8d4', '#c4b5fd', '#93c5fd', '#67e8f9', '#a7f3d0', '#fde68a', '#fca5a5']) },
+        { id: 'opal', name: { de: 'Opal', en: 'Opal' }, stops: ev(['#a5b4fc', '#f0abfc', '#fbcfe8', '#99f6e4', '#bae6fd', '#fde68a', '#ffffff', '#c4b5fd']) },
+        { id: 'forest', name: { de: 'Wald', en: 'Forest' }, stops: ev(['#14532d', '#166534', '#4d7c0f', '#a3e635', '#fde047', '#a16207', '#78350f']) },
+        { id: 'autumn', name: { de: 'Herbst', en: 'Autumn' }, stops: ev(['#7c2d12', '#b45309', '#f59e0b', '#fde047', '#84cc16', '#dc2626', '#9f1239']) },
+        { id: 'berry', name: { de: 'Beeren', en: 'Berries' }, stops: ev(['#2e1065', '#6b21a8', '#a21caf', '#db2777', '#f43f5e', '#fb7185', '#fecdd3']) },
+        { id: 'glacier', name: { de: 'Gletscher', en: 'Glacier' }, stops: ev(['#1e40af', '#60a5fa', '#bfdbfe', '#ffffff', '#a5f3fc', '#0891b2', '#164e63']) },
+        { id: 'gold', name: { de: 'Gold & Kupfer', en: 'Gold & Copper' }, stops: ev(['#451a03', '#92400e', '#d97706', '#fbbf24', '#fef3c7', '#b45309', '#78350f']) },
     ];
 
     // Rahmen aus anschaulichen Größen bauen
