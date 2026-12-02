@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronogenese · EXINIA.</title>
+<meta name="description" content="Evolutionssimulator der Chronofractal-Welt: Aus einem einzelnen Photon entstehen Agenten, die nach ihrer eigenen Uhr kooperieren und betrügen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="chronogenese.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="wordmark" href="/">EXINIA.</a>
+  <span class="ex-tag ex-tag-pulse"><span class="ex-tag-dot" aria-hidden="true"></span>Archive Online</span>
+</header>
+
+<main class="page">
+  <header class="ex-section intro">
+    <p class="ex-eyebrow">Temporal Genesis Protocol</p>
+    <h1 class="ex-heading ex-heading-glow">Chronogenese</h1>
+    <p class="ex-lead">Ein einzelnes Photon kreist in einer rekursiven Verzögerungsschleife, bis es seinem eigenen Echo begegnet. Aus den Echos werden Agenten. Sie spielen, kooperieren und betrügen, jeder nach seiner eigenen Uhr. Es gibt keine übergeordnete Uhr.</p>
+  </header>
+
+  <section class="console">
+    <!-- Linse: das Feld -->
+    <figure class="lens">
+      <div class="ex-frame lens-frame" id="frame">
+        <canvas id="field" aria-label="Chronofraktales Feld: log-polares Gitter der Zeitebene, Zellen sind Agenten" role="img"></canvas>
+        <div class="ex-frame-bezel"></div>
+        <div class="ex-frame-scan"></div>
+        <span class="ex-frame-readout ex-frame-tl" id="ro-rec">REC // T+000000</span>
+        <span class="ex-frame-readout ex-frame-tr" id="ro-state">STATE // IDLE</span>
+        <span class="ex-frame-readout ex-frame-bl" id="ro-eps">ε = 0 · PHOTON</span>
+        <span class="ex-frame-readout ex-frame-br">LENS G-01</span>
+
+        <div class="overlay" id="overlay">
+          <p class="overlay-eyebrow">Interface bereit</p>
+          <p class="overlay-text">Ein Photon wartet auf seine erste Schleife.</p>
+          <button class="ex-btn ex-btn-secondary" id="btn-initiate" type="button"><i class="ph ph-aperture" aria-hidden="true"></i>Initiate Sequence</button>
+        </div>
+        <div class="announce" id="announce" aria-live="polite"></div>
+      </div>
+      <figcaption class="lens-caption">
+        <span>Klicken: Entität beobachten</span>
+        <span>Shift + Klicken: Photon säen</span>
+        <span>Der Mauszeiger ist Aufmerksamkeit</span>
+      </figcaption>
+    </figure>
+
+    <!-- Konsole -->
+    <aside class="panel" aria-label="Steuerung und Messwerte">
+      <div class="block">
+        <div class="block-head">
+          <span class="readout-label">Zustand</span>
+          <span class="ex-tag" id="state-tag"><span class="ex-tag-dot" aria-hidden="true"></span><span id="state-text">IDLE</span></span>
+        </div>
+        <ol class="ladder" id="ladder" aria-label="Rekursionstiefe ε">
+          <li data-eps="0"><span class="rung-dot"></span><span class="rung-n">0</span><span class="rung-name">Photon</span></li>
+          <li data-eps="1"><span class="rung-dot"></span><span class="rung-n">1</span><span class="rung-name">Echo</span></li>
+          <li data-eps="2"><span class="rung-dot"></span><span class="rung-n">2</span><span class="rung-name">Agenten</span></li>
+          <li data-eps="3"><span class="rung-dot"></span><span class="rung-n">3</span><span class="rung-name">Chrono&shy;morphen</span></li>
+          <li data-eps="4"><span class="rung-dot"></span><span class="rung-n">4</span><span class="rung-name">Universum</span></li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <div class="controls">
+          <button class="ex-btn ex-btn-primary" id="btn-run" type="button"><i class="ph ph-play" aria-hidden="true"></i><span>Initiate</span></button>
+          <button class="ex-btn ex-btn-secondary ex-btn-sm" id="btn-step" type="button" title="Ein Takt"><i class="ph ph-skip-forward" aria-hidden="true"></i>Takt</button>
+          <button class="ex-btn ex-btn-ghost ex-btn-sm" id="btn-reset" type="button"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>Reset</button>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Geschwindigkeit">
+          <button type="button" role="radio" data-speed="0.5" aria-checked="false">1×</button>
+          <button type="button" role="radio" data-speed="2" aria-checked="true">4×</button>
+          <button type="button" role="radio" data-speed="6" aria-checked="false">12×</button>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Werkzeug im Feld">
+          <button type="button" role="radio" data-tool="observe" aria-checked="true"><i class="ph ph-eye" aria-hidden="true"></i> Beobachten</button>
+          <button type="button" role="radio" data-tool="seed" aria-checked="false"><i class="ph ph-sparkle" aria-hidden="true"></i> Photon säen</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <span class="readout-label">Messwerte</span>
+        <div class="tiles">
+          <div class="tile"><span class="tile-k">Entitäten</span><span class="tile-v" id="m-pop">0</span></div>
+          <div class="tile"><span class="tile-k">Kooperation</span><span class="tile-v" id="m-coop">–</span></div>
+          <div class="tile"><span class="tile-k">Struktur Σ</span><span class="tile-v" id="m-sigma">0.00</span><span class="tile-u">bit</span></div>
+          <div class="tile"><span class="tile-k">Generation</span><span class="tile-v" id="m-gen">0</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span class="readout-label">Population über t₁</span>
+          <button class="ex-btn ex-btn-ghost ex-btn-sm" id="btn-table" type="button" aria-expanded="false">Tabelle</button>
+        </div>
+        <div class="legend">
+          <span><i class="sw sw-c"></i>Kooperierende</span>
+          <span><i class="sw sw-d"></i>Defektierende</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart" height="150" aria-label="Liniendiagramm: Anzahl kooperierender und defektierender Entitäten über die Zeit" role="img"></canvas>
+          <div class="tip" id="chart-tip" hidden></div>
+        </div>
+        <div class="table-wrap" id="table-wrap" hidden>
+          <table class="data">
+            <thead><tr><th>t₁</th><th>Kooperierende</th><th>Defektierende</th><th>Σ</th></tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <span class="readout-label">Tempo-Verteilung · Eigentempo τ und TGI</span>
+        <canvas id="bars" height="132" aria-label="Säulendiagramm: Anzahl der Entitäten je Eigentempo" role="img"></canvas>
+      </div>
+
+      <div class="block">
+        <span class="readout-label">Parameter</span>
+        <label class="slider">
+          <span class="slider-k">Versuchung T <em>Ertrag des Verrats</em></span>
+          <input type="range" id="p-T" min="3" max="6" step="0.1" value="4.2">
+          <output for="p-T" id="o-T">4.2</output>
+        </label>
+        <label class="slider">
+          <span class="slider-k">Mutation μ <em>Fehler beim Kopieren</em></span>
+          <input type="range" id="p-mu" min="0" max="0.1" step="0.005" value="0.02">
+          <output for="p-mu" id="o-mu">0.020</output>
+        </label>
+        <label class="slider">
+          <span class="slider-k">Licht <em>Energie des kreisenden Photons</em></span>
+          <input type="range" id="p-light" min="0" max="2" step="0.1" value="0.6">
+          <output for="p-light" id="o-light">0.6</output>
+        </label>
+        <label class="slider">
+          <span class="slider-k">Fehlanpassung δ <em>ideale Tempo-Differenz</em></span>
+          <input type="range" id="p-delta" min="0" max="2" step="0.1" value="0.6">
+          <output for="p-delta" id="o-delta">0.6</output>
+        </label>
+        <label class="check"><input type="checkbox" id="p-ethik" checked><span>Tempo-Ethik (Axiom 3)</span></label>
+        <label class="check"><input type="checkbox" id="p-observer" checked><span>Beobachtung verändert das Feld</span></label>
+        <div class="segmented" role="radiogroup" aria-label="Färbung">
+          <button type="button" role="radio" data-color="strat" aria-checked="true">Strategie</button>
+          <button type="button" role="radio" data-color="tempo" aria-checked="false">Tempo</button>
+          <button type="button" role="radio" data-color="energy" aria-checked="false">Energie</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <span class="readout-label">Ich-Protokollierer</span>
+        <div class="inspector" id="inspector">
+          <p class="muted">Klicke eine Entität im Feld an. Wer eine Struktur erkennt, verändert sie.</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <span class="readout-label">Logbuch</span>
+        <ol class="log" id="log" aria-live="polite"></ol>
+      </div>
+    </aside>
+  </section>
+
+  <section class="protocol">
+    <header class="ex-section">
+      <p class="ex-eyebrow">Protokoll</p>
+      <h2 class="ex-heading">Wie das Feld funktioniert</h2>
+    </header>
+    <div class="rules">
+      <article>
+        <h3>Das Gitter ist die Zeitebene</h3>
+        <p>Abstand zur Mitte ist der Chronoradius r, der Winkel ist ω. Die Ringe wachsen geometrisch wie die Schleifen des RPDL (L<sub>n</sub> = L<sub>0</sub> · β<sup>n</sup>). So hat jede Zelle dieselbe Form, nur der Maßstab ändert sich: die Riemannfläche des Logarithmus, aufgerollt.</p>
+      </article>
+      <article>
+        <h3>ε = 0 · Photon</h3>
+        <p>Das Photon läuft drei Windungen nach außen. Bei jedem Umlauf begegnet es seinem Echo und hinterlässt Spuren. Echos aus tieferen Windungen sind langsamer. Danach zerfällt es in Licht und kreist als Strahl, der Energie spendet.</p>
+      </article>
+      <article>
+        <h3>Jede Entität hat ihre eigene Uhr</h3>
+        <p>Eine Zelle handelt nur bei jedem τ-ten Takt (τ = 1, 2, 3, 4, 6 oder 8). Das Photon ist photonennativ mit τ = 1, also TGI ≪ 1. Langsame Entitäten verpassen die meisten Begegnungen, leben dafür länger.</p>
+      </article>
+      <article>
+        <h3>Spieltheorie</h3>
+        <p>Bei jedem eigenen Takt spielt eine Entität ein Gefangenendilemma mit allen Nachbarn. Beide kooperieren: je 3. Verrat gegen Kooperation: T gegen 0. Beide verraten: je 1. Der Ertrag wird zu Energie, abzüglich Stoffwechsel.</p>
+      </article>
+      <article>
+        <h3>Tempo-Ethik</h3>
+        <p>Der Ertrag einer Begegnung wird mit der Resonanz beider Tempi gewichtet. Sie ist am größten bei einer kontrollierten Fehlanpassung δ, nicht bei Gleichheit: Kontakt verlangt, das eigene Tempo anzupassen, ohne die eigene Identität aufzugeben.</p>
+      </article>
+      <article>
+        <h3>Leben und Tod</h3>
+        <p>Wie im Game of Life zählt die Nachbarschaft: Eine leere Zelle mit ein bis drei lebenden Nachbarn kann besiedelt werden, und zwar vom energiereichsten Nachbarn. Das Kind erbt Strategie und Tempo, mit Mutation μ. Wer keine Energie hat, zu alt ist oder zu eng umringt, erlischt.</p>
+      </article>
+      <article>
+        <h3>Beobachtung ist ein Parameter</h3>
+        <p>Wo der Mauszeiger ruht, steigt die Aufmerksamkeit A. Dort mutieren Entitäten öfter: Δε = κ · ∂Σ/∂A. Wer hinsieht, verändert, was er sieht.</p>
+      </article>
+      <article>
+        <h3>Die Leiter ε</h3>
+        <p>Echo: stabile Population. Agenten: Kooperation und Verrat halten sich die Waage. Chronomorphen: vier Tempi koexistieren. Universum: nach CONTACT bleibt die Struktur Σ lange hoch. Kehrt das Feld exakt in einen früheren Zustand zurück, meldet Plutonio den Loop.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="readout">Institute for Chronofractal Research · Temporal Interface Engineering</span>
+  <span class="readout">Transmission ended.</span>
+</footer>
+
+<script src="chronogenese-sim.js"></script>
+<script src="chronogenese.js"></script>
+</body>
+</html>
