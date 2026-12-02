@@ -94,6 +94,33 @@ test.describe('Fraktaloskop', () => {
     expect(dl.suggestedFilename()).toMatch(/^fraktaloskop-.*-1920x1080\.png$/);
   });
 
+  test('Video-Tab nur für angemeldete Nutzer', async ({ page }) => {
+    await stubAuth(page, false);
+    await page.goto(URL);
+    await expect(page.locator('[data-frame-card]')).toBeVisible();
+    await expect(page.locator('#tab-video')).toBeHidden();
+  });
+
+  test('Angemeldet: Video aus Momenten, Zoom-Reise und Farbfluss', async ({ page }) => {
+    test.setTimeout(180_000);
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    await page.locator('[data-k="a.cycles"]').evaluate((el: HTMLInputElement) => { el.value = '1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.locator('[data-k="a.duration"]').evaluate((el: HTMLInputElement) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('[data-vfmt="hd720"]');
+    await page.click('[data-vq="draft"]');
+    const [dl] = await Promise.all([
+      page.waitForEvent('download', { timeout: 170_000 }),
+      page.click('[data-vact="render"]'),
+    ]);
+    expect(dl.suggestedFilename()).toMatch(/^fraktaloskop-.*-1280x720-30fps\.(mp4|webm)$/);
+  });
+
   test('Eintrag im More-Menü der Startseite', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('a[href="fraktaloskop/"]').first()).toHaveText(/Fractaloscope/);
