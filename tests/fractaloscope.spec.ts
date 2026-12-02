@@ -209,6 +209,56 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-gact="open"]')).toHaveCount(0);
   });
 
+  test('Galerie: Video-Momente gehören zum jeweiligen Fraktal (Emulator)', async ({ page, request }) => {
+    test.skip(!process.env.FRAKTALOSKOP_EMULATOR, 'nur mit laufenden Firebase-Emulatoren');
+    const email = `v${Date.now()}@example.com`;
+    await request.post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake', { data: { email, password: 'geheim123', returnSecureToken: true } });
+    page.on('dialog', (d) => d.accept());
+    await page.goto(URL + '?emulator');
+    await page.evaluate(() => localStorage.removeItem('fraktaloskop_anim'));
+    await page.reload();
+    await page.evaluate(([e]) => (window as any).firebase.auth().signInWithEmailAndPassword(e, 'geheim123'), [email]);
+    await expect(page.locator('#btn-save')).toBeVisible();
+    // Ohne Momente: Häkchen nicht klickbar, nicht gesetzt
+    await page.click('#btn-save');
+    await expect(page.locator('#save-anim')).toBeDisabled();
+    await expect(page.locator('#save-anim')).not.toBeChecked();
+    await page.click('#save-close');
+    // Zwei Momente setzen; Häkchen jetzt klickbar, aber nicht vorbelegt
+    await page.click('#tab-video');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-save');
+    await expect(page.locator('#save-anim')).toBeEnabled();
+    await expect(page.locator('#save-anim')).not.toBeChecked();
+    await page.fill('#save-name', 'MitVideo');
+    await page.check('#save-anim');
+    await page.click('[data-save="new"]');
+    await expect(page.locator('#toast')).toHaveText(/gespeichert|saved/i);
+    await page.click('#btn-save');
+    await page.fill('#save-name', 'OhneVideo');
+    await page.uncheck('#save-anim');
+    await page.click('[data-save="new"]');
+    await expect(page.locator('#toast')).toHaveText(/gespeichert|saved/i);
+    await page.click('[data-tab="start"]');
+    await expect(page.locator('[data-gact="open"]')).toHaveCount(2);
+    // Fraktal ohne Video öffnen: keine Momente, Häkchen gesperrt
+    await page.locator('[data-gact="open"]', { hasText: 'OhneVideo' }).click();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(0);
+    await page.click('#btn-save');
+    await expect(page.locator('#save-anim')).toBeDisabled();
+    await page.click('#save-close');
+    // Fraktal mit Video öffnen: seine Momente, Häkchen vorbelegt
+    await page.click('[data-tab="start"]');
+    await page.locator('[data-gact="open"]', { hasText: 'MitVideo' }).click();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    await page.click('#btn-save');
+    await expect(page.locator('#save-anim')).toBeChecked();
+  });
+
   test('Paletten: viele fertige, eigene speichern, anwenden, löschen', async ({ page }) => {
     page.on('dialog', (d) => d.accept());
     await stubAuth(page, false);

@@ -53,7 +53,7 @@
             videoHint: 'Rechenzeit hängt vom Gerät ab. Full HD in „Gut“: etwa 1–2 Sekunden pro Bild.',
             save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
             galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
-            saveTitle: 'In meiner Galerie speichern', saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNew: 'Als neues Fraktal speichern',
+            saveTitle: 'In meiner Galerie speichern', saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNoVideo: 'Video-Momente mitspeichern (noch keine)', saveNew: 'Als neues Fraktal speichern',
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
             untitled: 'Ohne Namen', hasVideo: 'mit Video-Momenten',
@@ -106,7 +106,7 @@
             videoHint: 'Render time depends on your device. Full HD at “Good”: about 1–2 seconds per frame.',
             save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
             galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
-            saveTitle: 'Save to my gallery', saveWithVideo: 'Also save video moments ({n})', saveNew: 'Save as new fractal',
+            saveTitle: 'Save to my gallery', saveWithVideo: 'Also save video moments ({n})', saveNoVideo: 'Also save video moments (none yet)', saveNew: 'Save as new fractal',
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
             untitled: 'Untitled', hasVideo: 'with video moments',
@@ -1529,7 +1529,9 @@
         try { a = g.anim ? sanitizeAnim(JSON.parse(g.anim)) : null; } catch (_) { a = null; }
         stopPreview();
         S.recipe = r; S.sel = 0; S.addingBlock = false; S.galleryId = id;
-        if (a) { S.anim = a; saveAnim(); }
+        // Video-Momente gehören zum Fraktal: ohne eigenes Video leer anfangen (Format/Qualität bleiben)
+        S.anim = a || sanitizeAnim({ fps: S.anim.fps, fmt: S.anim.fmt, q: S.anim.q, duration: S.anim.duration });
+        saveAnim();
         commit(); sendLook(); requestRender(false);
         renderPanel();
         toast(t('opened', { name: r.name || t('untitled') }));
@@ -1557,16 +1559,17 @@
         const cur = S.galleryId && (S.gallery || []).find((x) => x.id === S.galleryId);
         // Bereits Eingetipptes behalten, wenn der Dialog nach dem Laden der Galerie neu aufgebaut wird
         const typed = $('save-name') ? $('save-name').value : null;
-        const animChecked = $('save-anim') ? $('save-anim').checked : true;
-        const hadFocus = document.activeElement && document.activeElement.id === 'save-name';
         const nMom = S.anim.moments.length;
-        const hasAnim = nMom || S.anim.cycles;
+        const hasAnim = !!(nMom || S.anim.cycles);
+        // Vorbelegt nur, wenn das geöffnete Fraktal schon ein Video hatte (sonst würde Überschreiben es löschen)
+        const animChecked = hasAnim && ($('save-anim') ? $('save-anim').checked : !!(cur && cur.anim));
+        const hadFocus = document.activeElement && document.activeElement.id === 'save-name';
         $('save-body').innerHTML = `
             <label class="block mb-4">
                 <div class="label-row"><span>${t('name')}</span></div>
                 <input id="save-name" type="text" maxlength="60" value="${esc(typed != null ? typed : (S.recipe.name || ''))}" placeholder="${t('namePh')}" class="w-full bg-[#020617] border border-slate-800 focus:border-neon-cyan outline-none px-3 py-2 text-sm text-white">
             </label>
-            ${hasAnim ? `<label class="flex items-center gap-2 text-xs text-slate-300 mb-4 cursor-pointer"><input id="save-anim" type="checkbox" ${animChecked ? 'checked' : ''} class="accent-cyan-500"> ${t('saveWithVideo', { n: nMom })}</label>` : ''}
+            <label class="flex items-center gap-2 text-xs mb-4 ${hasAnim ? 'text-slate-300 cursor-pointer' : 'text-slate-600 cursor-not-allowed'}"><input id="save-anim" type="checkbox" ${animChecked ? 'checked' : ''} ${hasAnim ? '' : 'disabled'} class="accent-cyan-500"> ${hasAnim ? t('saveWithVideo', { n: nMom }) : t('saveNoVideo')}</label>
             ${S.gallery ? `<p class="text-[11px] font-mono text-slate-500 mb-4">${usedText()}</p>` : ''}
             <div class="flex flex-col gap-2">
                 ${cur ? `<button data-save="over" class="border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-floppy-disk"></i>${esc(t('saveOver', { name: cur.name || t('untitled') }))}</button>` : ''}
