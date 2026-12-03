@@ -280,8 +280,8 @@
         return { filled: hit / (size * size), peak: max / 40000 };
     }
 
-    // Grenzen der Punktwolke (für „Ansicht einpassen“)
-    function bounds(recipe) {
+    // Punktwolke als Stichprobe (für Einpassen und Zentrieren)
+    function samplePoints(recipe) {
         const comp = compile(recipe);
         if (!comp.frames.length) return null;
         const xs = [], ys = [];
@@ -308,9 +308,54 @@
             xs.push(px); ys.push(py);
         }
         if (xs.length < 100) return null;
-        xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
-        const q = (arr, p) => arr[Math.floor((arr.length - 1) * p)];
-        return { x0: q(xs, 0.005), x1: q(xs, 0.995), y0: q(ys, 0.005), y1: q(ys, 0.995) };
+        return { xs, ys };
+    }
+    const quant = (arr, p) => arr[Math.floor((arr.length - 1) * p)];
+    function boxOf(pts) {
+        const xs = pts.xs.slice().sort((a, b) => a - b), ys = pts.ys.slice().sort((a, b) => a - b);
+        return { x0: quant(xs, 0.005), x1: quant(xs, 0.995), y0: quant(ys, 0.005), y1: quant(ys, 0.995) };
+    }
+
+    // Grenzen der Punktwolke (für „Ansicht einpassen“)
+    function bounds(recipe) {
+        const pts = samplePoints(recipe);
+        return pts ? boxOf(pts) : null;
+    }
+
+    // Optische Mitte: Schwerpunkt der Helligkeit, wie man sie sieht. Die Dichte wird dafür
+    // logarithmisch gewichtet (wie beim Tonemapping), so ziehen dichte Kerne nicht alles an sich
+    // und zarte Ausläufer zählen mit. Ergebnis { cx, cy, box } oder null.
+    function visualCenter(recipe) {
+        const pts = samplePoints(recipe);
+        if (!pts) return null;
+        const b = boxOf(pts), N = 96;
+        const w = Math.max(1e-9, b.x1 - b.x0), h = Math.max(1e-9, b.y1 - b.y0);
+        const grid = new Float32Array(N * N);
+        for (let i = 0; i < pts.xs.length; i++) {
+            const gx = Math.floor((pts.xs[i] - b.x0) / w * N), gy = Math.floor((pts.ys[i] - b.y0) / h * N);
+            if (gx >= 0 && gx < N && gy >= 0 && gy < N) grid[gy * N + gx]++;
+        }
+        let sw = 0, sx = 0, sy = 0;
+        for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
+            const c = grid[gy * N + gx];
+            if (!c) continue;
+            const wt = Math.log1p(c);
+            sw += wt; sx += wt * (b.x0 + (gx + 0.5) / N * w); sy += wt * (b.y0 + (gy + 0.5) / N * h);
+        }
+        if (!sw) return null;
+        // Hälfte optischer Schwerpunkt, Hälfte Mitte der Umrisse: wirkt ruhig und ausgewogen
+        return { cx: 0.5 * sx / sw + 0.25 * (b.x0 + b.x1), cy: 0.5 * sy / sw + 0.25 * (b.y0 + b.y1), box: b };
+    }
+
+    // Anteil der Punktwolke, der in der Ansicht liegt (aspect = Breite/Höhe)
+    function shareInView(recipe, view, aspect) {
+        const pts = samplePoints(recipe);
+        if (!pts) return 0;
+        const half = 2 / (+view.zoom || 1);
+        const hw = aspect >= 1 ? half * aspect : half, hh = aspect >= 1 ? half : half / aspect;
+        let n = 0;
+        for (let i = 0; i < pts.xs.length; i++) if (Math.abs(pts.xs[i] - view.cx) <= hw && Math.abs(pts.ys[i] - view.cy) <= hh) n++;
+        return n / pts.xs.length;
     }
 
     // Ansicht so wählen, dass das ganze Gebilde ins Bild passt (aspect = Breite/Höhe)
@@ -327,7 +372,7 @@
     }
 
     root.FlameCore = {
-        fitView,
+        fitView, visualCenter, shareInView,
         VARIATIONS, VAR_INDEX, applyVariation, makeRng, compile, camera, createHist,
         newState, iterate, paletteLut, tonemap, hexToRgb, coverage, bounds,
     };

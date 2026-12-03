@@ -77,14 +77,16 @@
     <main class="lg:flex-1 lg:min-h-0 flex flex-col lg:flex-row">
         <!-- Bühne -->
         <section id="stage" class="relative shrink-0 lg:shrink h-[58vh] lg:h-auto lg:flex-1 bg-[#020617] overflow-hidden select-none">
-            <canvas id="img" class="absolute inset-0 w-full h-full"></canvas>
-            <canvas id="overlay" class="absolute inset-0 w-full h-full"></canvas>
+            <canvas id="img" class="absolute left-0 top-0 w-full h-full"></canvas>
+            <canvas id="overlay" class="absolute left-0 top-0 w-full h-full"></canvas>
+            <div id="aspect-bar" class="absolute left-3 top-3 flex gap-1"></div>
             <div class="absolute top-0 left-0 right-0 h-0.5 bg-transparent pointer-events-none"><div id="progress" class="h-full bg-neon-cyan/70 transition-[width] duration-150" style="width:0"></div></div>
             <p id="hint" class="absolute left-3 bottom-3 max-w-[70%] text-[11px] text-slate-500 bg-[#020617]/70 px-2 py-1 pointer-events-none" data-i18n="hint"></p>
             <div class="absolute right-3 bottom-3 flex flex-col gap-1.5">
                 <button id="btn-frames" class="icon-btn bg-[#020617]/80" data-i18n-title="toggleFrames"><i class="ph ph-selection"></i></button>
                 <button id="btn-zoom-in" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomIn"><i class="ph ph-magnifying-glass-plus"></i></button>
                 <button id="btn-zoom-out" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomOut"><i class="ph ph-magnifying-glass-minus"></i></button>
+                <button id="btn-center" class="icon-btn bg-[#020617]/80" data-i18n-title="center"><i class="ph ph-crosshair-simple"></i></button>
                 <button id="btn-fit" class="icon-btn bg-[#020617]/80" data-i18n-title="fit"><i class="ph ph-corners-out"></i></button>
             </div>
         </section>

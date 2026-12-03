@@ -12,7 +12,9 @@
         de: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
             undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', share: 'Teilen', export: 'Export',
-            close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen',
+            close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen', center: 'Fraktal zentrieren (optische Mitte)', centered: 'Zentriert',
+            aspectFree: 'Frei', aspectTitle: 'Bildformat der Bühne: so, wie Export und Video es zeigen',
+            centerAll: 'Alle Momente zentrieren', centerAllDone: '{n} von {m} Momenten zentriert.', centerAllSkip: 'Nahaufnahmen bleiben, wie sie sind.',
             hint: 'Ziehen: verschieben · Mausrad/zwei Finger: zoomen · Griffe am Rahmen: formen',
             tabStart: 'Start', tabFrames: 'Rahmen', tabWhole: 'Gesamtbild', tabColor: 'Farbe',
             startLead: 'Wähle einen Ausgangspunkt und verwandle ihn – oder lass dich überraschen.',
@@ -66,7 +68,9 @@
         en: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
             undo: 'Undo', redo: 'Redo', surprise: 'Surprise me', share: 'Share', export: 'Export',
-            close: 'Close', toggleFrames: 'Show/hide frames', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit whole image',
+            close: 'Close', toggleFrames: 'Show/hide frames', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit whole image', center: 'Center the fractal (visual center)', centered: 'Centered',
+            aspectFree: 'Free', aspectTitle: 'Stage format: exactly as export and video will show it',
+            centerAll: 'Center all moments', centerAllDone: '{n} of {m} moments centered.', centerAllSkip: 'Close-ups stay as they are.',
             hint: 'Drag: pan · Wheel/two fingers: zoom · Frame handles: shape',
             tabStart: 'Start', tabFrames: 'Frames', tabWhole: 'Whole', tabColor: 'Color',
             startLead: 'Pick a starting point and transform it – or let yourself be surprised.',
@@ -254,7 +258,7 @@
         rafPending = true;
         requestAnimationFrame(() => {
             rafPending = false;
-            const w = stage.clientWidth, h = stage.clientHeight;
+            const w = VW, h = VH;
             if (!w || !h) return;
             const f = pendingFast ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.5);
             renderId++;
@@ -263,9 +267,53 @@
         });
         drawOverlay();
     }
+    // ─── Bildformat der Bühne ───
+    // „Frei“ nutzt die ganze Bühne; sonst zeigt die Bühne genau das Seitenverhältnis von Export/Video.
+    const ASPECTS = { free: 0, '16:9': 16 / 9, '9:16': 9 / 16, '1:1': 1 };
+    const ASPECT_OF_EXPORT = { hd: '16:9', '4k': '16:9', portrait: '9:16', square: '1:1' };
+    const ASPECT_OF_VIDEO = { hd720: '16:9', hd: '16:9', '4k': '16:9', vertical: '9:16', square: '1:1' };
+    S.aspect = 'free';
+    try { const a = localStorage.getItem('fraktaloskop_aspect'); if (a && a in ASPECTS) S.aspect = a; } catch (_) { /* ignore */ }
+    let VW = 1, VH = 1;
+    function layoutView() {
+        const sw = stage.clientWidth, sh = stage.clientHeight, A = ASPECTS[S.aspect];
+        let w = sw, h = sh, l = 0, tp = 0;
+        if (A && sw && sh) {
+            const pad = 12, aw = Math.max(1, sw - 2 * pad), ah = Math.max(1, sh - 2 * pad);
+            if (aw / ah > A) { h = ah; w = ah * A; } else { w = aw; h = aw / A; }
+            w = Math.round(w); h = Math.round(h);
+            l = Math.round((sw - w) / 2); tp = Math.round((sh - h) / 2);
+        }
+        for (const c of [img, ov]) Object.assign(c.style, { left: l + 'px', top: tp + 'px', width: w + 'px', height: h + 'px' });
+        img.style.outline = A ? '1px solid rgba(100,116,139,.45)' : 'none';
+        VW = w || 1; VH = h || 1;
+    }
+    function renderAspectBar() {
+        const bar = $('aspect-bar');
+        if (!bar) return;
+        bar.title = t('aspectTitle');
+        bar.innerHTML = Object.keys(ASPECTS).map((a) => `<button data-aspect="${a}" class="px-2 py-1 text-[10px] font-mono uppercase tracking-wider border ${S.aspect === a ? 'border-neon-cyan text-neon-cyan bg-[#020617]/90' : 'border-slate-700 text-slate-400 bg-[#020617]/80 hover:text-white'}">${a === 'free' ? t('aspectFree') : a}</button>`).join('');
+    }
+    $('aspect-bar').addEventListener('click', (e) => { const b = e.target.closest('[data-aspect]'); if (b) setAspect(b.dataset.aspect); });
+    // Bühne, Export- und Videoformat passen immer zusammen
+    function setAspect(a) {
+        if (!(a in ASPECTS)) return;
+        const changed = a !== S.aspect;
+        S.aspect = a;
+        try { localStorage.setItem('fraktaloskop_aspect', a); } catch (_) { /* ignore */ }
+        const exp = { '16:9': ['hd', '4k'], '9:16': ['portrait'], '1:1': ['square'] }[a];
+        if (exp && !exp.includes(S.exportFmt)) S.exportFmt = a === '16:9' ? '4k' : exp[0];
+        const vid = { '16:9': ['hd720', 'hd', '4k'], '9:16': ['vertical'], '1:1': ['square'] }[a];
+        if (vid && S.anim && !vid.includes(S.anim.fmt)) { S.anim.fmt = a === '16:9' ? 'hd' : vid[0]; saveAnim(); }
+        renderAspectBar();
+        if (changed) resize(); else drawOverlay();
+        renderPanelIf('video');
+        if (!$('export-modal').classList.contains('hidden')) renderExport();
+    }
     function resize() {
         const dpr = window.devicePixelRatio || 1;
-        const w = stage.clientWidth, h = stage.clientHeight;
+        layoutView();
+        const w = VW, h = VH;
         for (const c of [img, ov]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
         octx.setTransform(dpr, 0, 0, dpr, 0, 0);
         requestRender(false);
@@ -273,7 +321,7 @@
 
     // ─── Welt ↔ Bildschirm ───
     function cam() {
-        const w = stage.clientWidth, h = stage.clientHeight, v = (S.previewRecipe || S.recipe).view;
+        const w = VW, h = VH, v = (S.previewRecipe || S.recipe).view;
         return { w, h, cx: v.cx, cy: v.cy, scale: Math.min(w, h) * v.zoom / 4 };
     }
     const toScreen = (k, x, y) => [k.w / 2 + (x - k.cx) * k.scale, k.h / 2 - (y - k.cy) * k.scale];
@@ -347,6 +395,7 @@
     function drawExportFrame(k, size) {
         const [ew, eh] = size;
         const A = ew / eh, short = Math.min(k.w, k.h);
+        if (Math.abs(A - k.w / k.h) < 0.01) return; // Bühne hat schon genau dieses Format
         let rw, rh;
         if (A >= 1) { rh = short; rw = short * A; } else { rw = short; rh = short / A; }
         octx.save();
@@ -491,8 +540,7 @@
         requestRender(fast);
     }
     function fitView() {
-        const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
-        S.recipe.view = C.fitView(S.recipe, w / h);
+        S.recipe.view = C.fitView(S.recipe, VW / VH);
     }
 
     // ─── Rahmen-Größen (anschaulich) ───
@@ -524,6 +572,7 @@
         if (tab === 'video' && !S.user) tab = 'frames';
         if (S.tab === 'video' && tab !== 'video') stopPreview();
         S.tab = tab;
+        if (tab === 'video' && S.anim) setAspect(S.aspect === 'free' ? ASPECT_OF_VIDEO[S.anim.fmt] : S.aspect);
         document.querySelectorAll('.tab-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
         renderPanel();
         drawOverlay();
@@ -918,8 +967,20 @@
     $('btn-redo').onclick = () => restore(S.hi + 1);
     $('btn-random').onclick = randomize;
     $('btn-frames').onclick = () => { S.showFrames = !S.showFrames; $('btn-frames').classList.toggle('!text-neon-cyan', S.showFrames); drawOverlay(); };
-    $('btn-zoom-in').onclick = () => { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.5, false); commit(); renderPanelIf('whole'); };
-    $('btn-zoom-out').onclick = () => { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.5, false); commit(); renderPanelIf('whole'); };
+    $('btn-zoom-in').onclick = () => { zoomAt(VW / 2, VH / 2, 1.5, false); commit(); renderPanelIf('whole'); };
+    $('btn-zoom-out').onclick = () => { zoomAt(VW / 2, VH / 2, 1 / 1.5, false); commit(); renderPanelIf('whole'); };
+    // Zentrieren: Ansicht auf die optische Mitte des Fraktals schieben, Zoom bleibt
+    function centerRecipe(r) {
+        const c = C.visualCenter(r);
+        if (!c) return false;
+        r.view = Object.assign({}, r.view, { cx: c.cx, cy: c.cy });
+        return true;
+    }
+    $('btn-center').onclick = () => {
+        if (S.previewRecipe) stopPreview();
+        if (!centerRecipe(S.recipe)) return;
+        commit(); requestRender(false); renderPanelIf('whole'); toast(t('centered'));
+    };
     $('btn-fit').onclick = () => { fitView(); commit(); requestRender(false); renderPanelIf('whole'); };
     $('btn-share').onclick = async () => {
         const url = shareUrl();
@@ -948,6 +1009,7 @@
     function applyLang() {
         document.documentElement.lang = lang;
         document.title = t('docTitle');
+        renderAspectBar();
         $('lang-label').textContent = lang === 'de' ? 'EN' : 'DE';
         document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
         document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', t(el.dataset.i18nTitle)); });
@@ -990,6 +1052,7 @@
         if (!S.user) return;
         const m = $('export-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
+        setAspect(S.aspect === 'free' ? ASPECT_OF_EXPORT[S.exportFmt] : S.aspect);
         renderExport();
     }
     function closeExport() {
@@ -1035,7 +1098,7 @@
                 ${busy ? `<button id="exp-cancel" class="flex-1 icon-btn justify-center">${t('cancel')}</button>`
                        : `<button id="exp-start" class="flex-1 border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-download-simple"></i>${t('start')}</button>`}
             </div>`;
-        body.querySelectorAll('[data-fmt]').forEach((b) => { b.onclick = () => { S.exportFmt = b.dataset.fmt; renderExport(); }; });
+        body.querySelectorAll('[data-fmt]').forEach((b) => { b.onclick = () => { S.exportFmt = b.dataset.fmt; setAspect(ASPECT_OF_EXPORT[S.exportFmt]); renderExport(); }; });
         body.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { S.exportQ = b.dataset.q; renderExport(); }; });
         const tr = $('exp-transparent'); if (tr) tr.onchange = () => { S.exportTransparent = tr.checked; };
         if ($('exp-start')) $('exp-start').onclick = startExport;
@@ -1173,6 +1236,7 @@
                     <button data-vact="add" class="icon-btn justify-center" ${A.moments.length >= 12 || busy ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addMoment')}</button>
                     <button data-vact="zoomtrip" class="icon-btn justify-center" ${busy ? 'disabled' : ''}><i class="ph ph-magnifying-glass-plus"></i>${t('zoomTrip')}</button>
                 </div>
+                <button data-vact="centerall" class="w-full icon-btn justify-center mt-2" ${!A.moments.length || busy ? 'disabled' : ''}><i class="ph ph-crosshair-simple"></i>${t('centerAll')}</button>
                 <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('morphHelp')}<br>${t('zoomTripHelp')}</p>
             </div>
             <div class="pt-3 border-t border-slate-800 space-y-4">
@@ -1215,7 +1279,7 @@
         if (!b || b.disabled || S.tab !== 'video') return;
         const A = S.anim;
         if (b.dataset.vfps) { A.fps = +b.dataset.vfps; saveAnim(); renderPanel(); return; }
-        if (b.dataset.vfmt) { A.fmt = b.dataset.vfmt; saveAnim(); renderPanel(); drawOverlay(); return; }
+        if (b.dataset.vfmt) { A.fmt = b.dataset.vfmt; saveAnim(); setAspect(ASPECT_OF_VIDEO[A.fmt]); renderPanel(); return; }
         if (b.dataset.vq) { A.q = b.dataset.vq; saveAnim(); renderPanel(); return; }
         if (b.dataset.vpace) { A.pace = b.dataset.vpace; saveAnim(); renderPanel(); return; }
         const i = +b.dataset.i;
@@ -1229,6 +1293,18 @@
                 break;
             case 'up': if (i > 0) { const m = A.moments.splice(i, 1)[0]; A.moments.splice(i - 1, 0, m); } break;
             case 'del': A.moments.splice(i, 1); if (!A.moments.length) A.part = 1; break;
+            case 'centerall': {
+                stopPreview();
+                const [vw0, vh0] = videoSize();
+                let n = 0;
+                for (const m of A.moments) {
+                    // Nur Momente, die das Fraktal (fast) ganz zeigen; Nahaufnahmen einer Zoom-Reise bleiben
+                    if (C.shareInView(m.recipe, m.recipe.view, vw0 / vh0) < 0.85) continue;
+                    if (centerRecipe(m.recipe)) { m.thumb = recipeThumb(m.recipe); n++; }
+                }
+                toast(t('centerAllDone', { n, m: A.moments.length }) + (n < A.moments.length ? ' ' + t('centerAllSkip') : ''));
+                break;
+            }
             case 'continue': {
                 if (!(A.moments.length || A.cycles) || !window.confirm(t('contConfirm'))) return;
                 stopPreview();
@@ -1248,7 +1324,7 @@
             case 'zoomtrip': {
                 stopPreview();
                 const start = clone(S.recipe);
-                start.view = C.fitView(start, (stage.clientWidth || 1) / (stage.clientHeight || 1));
+                start.view = C.fitView(start, VW / VH);
                 A.moments = [{ recipe: start, thumb: A.moments[0] ? A.moments[0].thumb : thumbNow() }, { recipe: clone(S.recipe), thumb: thumbNow() }];
                 break;
             }
@@ -1668,6 +1744,7 @@
     // ─── Start ───
     function fullRefresh() { sendLook(); renderPanel(); requestRender(false); }
     function init() {
+        layoutView();
         let r = null;
         const m = /#r=([\w-]+)/.exec(location.hash);
         if (m) r = decodeRecipe(m[1]);
@@ -1686,6 +1763,7 @@
         S.myPalettes = localPalettes();
         applyLang();
         $('btn-frames').classList.add('!text-neon-cyan');
+        setAspect(S.aspect);
         new ResizeObserver(() => resize()).observe(stage);
         resize();
     }
