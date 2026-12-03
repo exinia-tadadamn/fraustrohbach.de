@@ -228,6 +228,34 @@ test.describe('Fractaloscope', () => {
     expect(dl.suggestedFilename()).toMatch(/-(teil|part)2-1280x720-30fps\.(mp4|webm)$/);
   });
 
+  test('Bildformat der Bühne passt zu Video/Export, Zentrieren', async ({ page }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('[data-aspect="9:16"]');
+    const box = await page.locator('#img').boundingBox();
+    expect(box!.width / box!.height).toBeCloseTo(9 / 16, 1);
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vfmt="vertical"]')).toHaveClass(/neon-cyan/);
+    await page.click('[data-vfmt="hd"]');
+    await expect(page.locator('[data-aspect="16:9"]')).toHaveClass(/neon-cyan/);
+    const box2 = await page.locator('#img').boundingBox();
+    expect(box2!.width / box2!.height).toBeCloseTo(16 / 9, 1);
+    // Weit nach links schieben, dann zentrieren: Ansicht springt auf die optische Mitte
+    await page.mouse.move(box2!.x + box2!.width / 2, box2!.y + box2!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box2!.x + 50, box2!.y + box2!.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await page.click('#btn-center');
+    const d = await page.evaluate(() => {
+      const r = JSON.parse(localStorage.getItem('fraktaloskop_last')!);
+      const c = (window as any).FlameCore.visualCenter(r);
+      return Math.hypot(r.view.cx - c.cx, r.view.cy - c.cy);
+    });
+    expect(d).toBeLessThan(0.01);
+    await page.reload();
+    await expect(page.locator('[data-aspect="16:9"]')).toHaveClass(/neon-cyan/);
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
