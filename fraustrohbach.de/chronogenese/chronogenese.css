@@ -25,6 +25,7 @@
   /* Datenfarben (validiert für den dunklen Grund) */
   --series-coop: #0891b2;
   --series-defect: #d97706;
+  --series-moves: #43a047;
 
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-sans: Inter, system-ui, sans-serif;
@@ -136,7 +137,7 @@ body { margin: 0; background: var(--void); color: var(--ink); font: 400 16px/1.6
 .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-bottom: var(--space-4); }
 .controls #btn-run { min-width: 150px; }
 .segmented { display: flex; border: 1px solid var(--line-strong); }
-.segmented button { flex: 1; padding: var(--space-2) var(--space-3); background: transparent; border: 0; border-right: 1px solid var(--line-strong); color: var(--ink-muted); font: 600 12px/1.4 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background-color 200ms, color 200ms; }
+.segmented button { flex: 1 1 auto; padding: var(--space-2) var(--space-3); background: transparent; border: 0; border-right: 1px solid var(--line-strong); color: var(--ink-muted); font: 600 12px/1.4 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background-color 200ms, color 200ms; }
 .segmented button:last-child { border-right: 0; }
 .segmented button:hover { color: var(--teal); }
 .segmented button[aria-checked="true"] { background: var(--teal-wash); color: var(--teal-bright); }
@@ -156,6 +157,8 @@ body { margin: 0; background: var(--void); color: var(--ink); font: 400 16px/1.6
 .sw { display: inline-block; width: 16px; height: 2px; border-radius: 2px; }
 .sw-c { background: var(--series-coop); }
 .sw-d { background: var(--series-defect); }
+.sw-m { background: var(--series-moves); }
+.note { margin: var(--space-3) 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
 .chart-wrap { position: relative; }
 #chart, #bars { display: block; width: 100%; }
 .tip { position: absolute; top: 0; pointer-events: none; padding: var(--space-2) var(--space-3); background: var(--surface-200); border: 1px solid var(--line-strong); font: 400 12px/1.5 var(--font-mono); color: var(--ink); white-space: nowrap; z-index: 2; }

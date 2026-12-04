@@ -89,9 +89,11 @@
         <span class="readout-label">Messwerte</span>
         <div class="tiles">
           <div class="tile"><span class="tile-k">Entitäten</span><span class="tile-v" id="m-pop">0</span></div>
-          <div class="tile"><span class="tile-k">Kooperation</span><span class="tile-v" id="m-coop">–</span></div>
+          <div class="tile"><span class="tile-k">Vergebende</span><span class="tile-v" id="m-coop">–</span><span class="tile-u">Anteil der Strategie</span></div>
           <div class="tile"><span class="tile-k">Struktur Σ</span><span class="tile-v" id="m-sigma">0.00</span><span class="tile-u">bit</span></div>
           <div class="tile"><span class="tile-k">Generation</span><span class="tile-v" id="m-gen">0</span></div>
+          <div class="tile"><span class="tile-k">Kooperative Züge</span><span class="tile-v" id="m-moves">–</span><span class="tile-u">vorläufige Rate</span></div>
+          <div class="tile"><span class="tile-k">Versöhnungen</span><span class="tile-v" id="m-rec">0</span><span class="tile-u">nach Verrat wieder beide kooperativ</span></div>
         </div>
       </div>
 
@@ -101,7 +103,7 @@
           <button class="ex-btn ex-btn-ghost ex-btn-sm" id="btn-table" type="button" aria-expanded="false">Tabelle</button>
         </div>
         <div class="legend">
-          <span><i class="sw sw-c"></i>Kooperierende</span>
+          <span><i class="sw sw-c"></i>Vergebende</span>
           <span><i class="sw sw-d"></i>Defektierende</span>
         </div>
         <div class="chart-wrap">
@@ -110,10 +112,23 @@
         </div>
         <div class="table-wrap" id="table-wrap" hidden>
           <table class="data">
-            <thead><tr><th>t₁</th><th>Kooperierende</th><th>Defektierende</th><th>Σ</th></tr></thead>
+            <thead><tr><th>t₁</th><th>Vergebende</th><th>Defektierende</th><th>Koop. Züge</th><th>Σ</th></tr></thead>
             <tbody id="table-body"></tbody>
           </table>
         </div>
+      </div>
+
+      <div class="block">
+        <span class="readout-label">Kooperationsrate über t₁</span>
+        <div class="legend">
+          <span><i class="sw sw-c"></i>Anteil Vergebende (Strategie)</span>
+          <span><i class="sw sw-m"></i>Kooperative Züge (Verhalten)</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="rate-chart" height="130" aria-label="Liniendiagramm: Anteil der vergebenden Strategie und Anteil tatsächlich kooperativer Züge, in Prozent" role="img"></canvas>
+          <div class="tip" id="rate-tip" hidden></div>
+        </div>
+        <p class="note">Die Lücke zwischen beiden Linien sind Fehlsignale, Verrat und Zurückhaltung nach Verrat.</p>
       </div>
 
       <div class="block">
@@ -143,10 +158,21 @@
           <input type="range" id="p-delta" min="0" max="2" step="0.1" value="0.6">
           <output for="p-delta" id="o-delta">0.6</output>
         </label>
+        <label class="slider">
+          <span class="slider-k">Vergebung <em>nach Verrat trotzdem kooperieren</em></span>
+          <input type="range" id="p-forgive" min="0" max="0.5" step="0.01" value="0.1">
+          <output for="p-forgive" id="o-forgive">0.10</output>
+        </label>
+        <label class="slider">
+          <span class="slider-k">Fehlsignal <em>Zug kommt verkehrt an</em></span>
+          <input type="range" id="p-noise" min="0" max="0.2" step="0.01" value="0.05">
+          <output for="p-noise" id="o-noise">0.05</output>
+        </label>
         <label class="check"><input type="checkbox" id="p-ethik" checked><span>Tempo-Ethik (Axiom 3)</span></label>
         <label class="check"><input type="checkbox" id="p-observer" checked><span>Beobachtung verändert das Feld</span></label>
         <div class="segmented" role="radiogroup" aria-label="Färbung">
           <button type="button" role="radio" data-color="strat" aria-checked="true">Strategie</button>
+          <button type="button" role="radio" data-color="move" aria-checked="false">Zug</button>
           <button type="button" role="radio" data-color="tempo" aria-checked="false">Tempo</button>
           <button type="button" role="radio" data-color="energy" aria-checked="false">Energie</button>
         </div>
@@ -186,7 +212,15 @@
       </article>
       <article>
         <h3>Spieltheorie</h3>
-        <p>Bei jedem eigenen Takt spielt eine Entität ein Gefangenendilemma mit allen Nachbarn. Beide kooperieren: je 3. Verrat gegen Kooperation: T gegen 0. Beide verraten: je 1. Der Ertrag wird zu Energie, abzüglich Stoffwechsel.</p>
+        <p>Bei jedem eigenen Takt spielt eine Entität ein Gefangenendilemma mit allen Nachbarn. Beide kooperieren: je 3. Verrat gegen Kooperation: T gegen 0. Beide verraten: je 1. Der Ertrag wird zu Energie, abzüglich Stoffwechsel. Es gibt zwei Strategien: Vergebende und Defektierende, die nie kooperieren.</p>
+      </article>
+      <article>
+        <h3>Gedächtnis und Vergebung</h3>
+        <p>Vergebende merken sich den letzten Zug jedes Nachbarn. Bei der ersten Begegnung kooperieren sie. Danach antworten sie auf Kooperation mit Kooperation. Wer nicht kooperiert hat, bekommt ebenfalls keine Kooperation, außer in einem Teil der Fälle (Vergebung, anfangs 10 %).</p>
+      </article>
+      <article>
+        <h3>Fehlsignale und Versöhnung</h3>
+        <p>Manchmal kommt ein Zug verkehrt an: Jemand wollte kooperieren, das Signal sagt etwas anderes. Ohne Vergebung würden sich zwei Vergebende danach endlos bestrafen. Mit Vergebung kooperiert einer wieder, der andere antwortet darauf, und beide sind versöhnt. Das Panel zeigt neben der Strategie die vorläufige Rate tatsächlich kooperativer Züge.</p>
       </article>
       <article>
         <h3>Tempo-Ethik</h3>
@@ -202,7 +236,7 @@
       </article>
       <article>
         <h3>Die Leiter ε</h3>
-        <p>Echo: stabile Population. Agenten: Kooperation und Verrat halten sich die Waage. Chronomorphen: vier Tempi koexistieren. Universum: nach CONTACT bleibt die Struktur Σ lange hoch. Kehrt das Feld exakt in einen früheren Zustand zurück, meldet Plutonio den Loop.</p>
+        <p>Echo: stabile Population. Agenten: Die ersten Versöhnungen nach Verrat. Chronomorphen: vier Tempi koexistieren. Universum: nach CONTACT (über 60 % kooperative Züge) bleibt die Struktur Σ lange hoch. Kehrt das Feld exakt in einen früheren Zustand zurück, meldet Plutonio den Loop.</p>
       </article>
     </div>
   </section>

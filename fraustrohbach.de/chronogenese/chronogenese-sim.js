@@ -31,7 +31,9 @@
       birthCost: 4,
       lifespan: 90,      // in eigenen Takten
       m0: 0.08,          // Grundumsatz pro Tick (unabhängig vom Tempo)
-      kappa: 6           // Beobachterkopplung
+      kappa: 6,          // Beobachterkopplung
+      forgive: 0.1,      // Vergebung: Wahrscheinlichkeit, nach einem Verrat wieder zu kooperieren
+      noise: 0.05        // Fehlsignal: Wahrscheinlichkeit, dass ein Zug verkehrt ankommt
     }, opts.params || {});
     this.seed = opts.seed || 1;
     this.alloc();
@@ -44,7 +46,7 @@
   Sim.prototype.alloc = function () {
     var N = this.N;
     this.alive = new Uint8Array(N);
-    this.strat = new Uint8Array(N);   // 1 = kooperiert, 0 = defektiert
+    this.strat = new Uint8Array(N);   // 1 = vergebende Gegenseitigkeit, 0 = defektiert immer
     this.tk = new Uint8Array(N);      // Index in TEMPI
     this.phase = new Uint8Array(N);
     this.energy = new Float32Array(N);
@@ -55,6 +57,13 @@
     this.attn = new Float32Array(N);
     this.next = new Uint8Array(N);
     this.nb = new Int32Array(N * 8);
+    this.rev = new Int8Array(N * 8);      // welcher Platz bin ich in der Liste meines Nachbarn
+    this.mem = new Int8Array(N * 8);      // letzter gesehener Zug des Nachbarn: -1 unbekannt, 0 Verrat, 1 Kooperation
+    this.memBorn = new Uint32Array(N * 8); // Geburtszeit des Nachbarn, an den sich die Erinnerung richtet
+    this.moves = new Uint32Array(N);      // Züge bisher
+    this.coopMoves = new Uint32Array(N);  // davon kooperativ
+    this.lastMove = new Int8Array(N);     // letzter eigener Zug (-1 noch keiner)
+    this.forgiven = new Uint32Array(N);   // wie oft diese Entität vergeben hat
   };
 
   Sim.prototype.idx = function (ring, sec) {
@@ -72,11 +81,21 @@
         nb[i * 8 + k++] = (rr < 0 || rr >= R) ? -1 : this.idx(rr, s + ds);
       }
     }
+    for (var a = 0; a < this.N; a++) for (var ka = 0; ka < 8; ka++) {
+      var b = nb[a * 8 + ka];
+      this.rev[a * 8 + ka] = -1;
+      if (b < 0) continue;
+      for (var kb = 0; kb < 8; kb++) if (nb[b * 8 + kb] === a) { this.rev[a * 8 + ka] = kb; break; }
+    }
   };
 
   Sim.prototype.reset = function (seed) {
     this.rand = mulberry32(seed >>> 0);
     this.alive.fill(0); this.energy.fill(0); this.age.fill(0); this.attn.fill(0);
+    this.mem.fill(-1); this.memBorn.fill(0); this.moves.fill(0); this.coopMoves.fill(0);
+    this.lastMove.fill(-1); this.forgiven.fill(0);
+    this.totalReconcile = 0; this.totalForgive = 0; this.moveRateEma = -1;
+    this.tickMoves = 0; this.tickCoopMoves = 0; this.tickReconcile = 0;
     this.t = 0;
     this.lineages = 1;
     this.eps = 0;
@@ -95,7 +114,7 @@
   };
 
   Sim.prototype.emptyStats = function () {
-    return { pop: 0, coop: 0, defect: 0, tempo: [0, 0, 0, 0, 0, 0], sigma: 0, coopRate: 0, maxGen: 0, lineagesAlive: 0 };
+    return { pop: 0, coop: 0, defect: 0, tempo: [0, 0, 0, 0, 0, 0], sigma: 0, coopRate: 0, maxGen: 0, lineagesAlive: 0, moveRate: 0, moveRateEma: 0, reconcile: 0 };
   };
 
   Sim.prototype.log = function (kind, text) {
@@ -129,6 +148,52 @@
     this.lin[i] = lin;
     this.gen[i] = gen;
     this.born[i] = this.t;
+    this.resetMemory(i);
+  };
+
+  // Eine neue Entität kennt noch niemanden und hat noch keinen Zug gemacht
+  Sim.prototype.resetMemory = function (i) {
+    for (var k = 0; k < 8; k++) this.mem[i * 8 + k] = -1;
+    this.moves[i] = 0; this.coopMoves[i] = 0; this.lastMove[i] = -1; this.forgiven[i] = 0;
+  };
+
+  // Was die Entität i ihrem Nachbarn auf Platz k zeigen will (vor dem Fehlsignal)
+  Sim.prototype.intend = function (i, k, b) {
+    if (!this.strat[i]) return 0;                       // Defektierer: nie
+    var j = i * 8 + k;
+    var seen = this.memBorn[j] === this.born[b] ? this.mem[j] : -1;
+    if (seen !== 0) return 1;                           // erste Begegnung oder zuletzt kooperiert: kooperieren
+    if (this.rand() < this.params.forgive) {            // zuletzt verraten: meistens zurückhalten, manchmal vergeben
+      this.forgiven[i]++; this.totalForgive++;
+      return 1;
+    }
+    return 0;
+  };
+
+  // Eine Begegnung zwischen i und seinem Nachbarn b (Platz k). Liefert i's Ertrag.
+  Sim.prototype.encounter = function (i, k, b, T) {
+    var j = i * 8 + k, rk = this.rev[j], jb = b * 8 + rk;
+    var hadGrudgeI = this.memBorn[j] === this.born[b] && this.mem[j] === 0;
+    var hadGrudgeB = this.memBorn[jb] === this.born[i] && this.mem[jb] === 0;
+    var mi = this.intend(i, k, b), mb = this.intend(b, rk, i);
+    var noise = this.params.noise;
+    if (this.rand() < noise) mi = 1 - mi;               // Fehlsignal: der Zug kommt verkehrt an
+    if (this.rand() < noise) mb = 1 - mb;
+    // beide merken sich, was sie gesehen haben
+    this.mem[j] = mb; this.memBorn[j] = this.born[b];
+    this.mem[jb] = mi; this.memBorn[jb] = this.born[i];
+    this.moves[i]++; this.coopMoves[i] += mi; this.lastMove[i] = mi;
+    this.moves[b]++; this.coopMoves[b] += mb; this.lastMove[b] = mb;
+    this.tickMoves += 2; this.tickCoopMoves += mi + mb;
+    // Versöhnung: Es gab einen Groll, jetzt kooperieren beide wieder
+    if ((hadGrudgeI || hadGrudgeB) && mi && mb) {
+      this.tickReconcile++; this.totalReconcile++;
+      if (this.totalReconcile === 1) this.log("contact", "Erste Versöhnung: Ein Verrat wurde vergeben, beide kooperieren wieder.");
+      else if (this.totalReconcile === 1000 || this.totalReconcile === 100000)
+        this.log("contact", this.totalReconcile + " Versöhnungen. Das Feld lernt zu vergeben.");
+    }
+    if (mi) return mb ? 3 : 0;
+    return mb ? T : 1;
   };
 
   Sim.prototype.mutate = function (i, strat, tk) {
@@ -214,6 +279,7 @@
     var T = P.T;
     this.next.set(alive);
     var next = this.next;
+    this.tickMoves = 0; this.tickCoopMoves = 0; this.tickReconcile = 0;
     for (var i = 0; i < N; i++) {
       if (!alive[i]) continue;
       energy[i] -= P.m0;
@@ -224,11 +290,7 @@
         var b = nb[i * 8 + k];
         if (b < 0 || !alive[b]) continue;
         n++;
-        var res = this.resonance(tk[i], tk[b]);
-        var v;
-        if (strat[i]) v = strat[b] ? 3 : 0;
-        else v = strat[b] ? T : 1;
-        pay += v * res;
+        pay += this.encounter(i, k, b, T) * this.resonance(tk[i], tk[b]);
       }
       energy[i] += pay / 4 - P.m;
       this.age[i]++;
@@ -258,6 +320,7 @@
         this.age[e] = 0;
         this.gen[e] = this.gen[best] + 1;
         this.born[e] = t;
+        this.resetMemory(e);
       }
     }
     for (var z = 0; z < N; z++) {
@@ -287,9 +350,16 @@
     if (st.pop) for (var c = 0; c < 12; c++) if (cls[c]) { var pp = cls[c] / st.pop; H -= pp * Math.log2(pp); }
     st.sigma = H;
     st.coopRate = st.pop ? st.coop / st.pop : 0;
+    // Kooperationsrate der tatsächlichen Züge (vorläufig, geglättet)
+    if (this.tickMoves) {
+      st.moveRate = this.tickCoopMoves / this.tickMoves;
+      this.moveRateEma = this.moveRateEma < 0 ? st.moveRate : this.moveRateEma * 0.9 + st.moveRate * 0.1;
+    } else st.moveRate = this.moveRateEma < 0 ? 0 : this.moveRateEma;
+    st.moveRateEma = Math.max(0, this.moveRateEma);
+    st.reconcile = this.tickReconcile;
     this.stats = st;
     if (this.t % 4 === 0) {
-      this.history.push({ t: this.t, coop: st.coop, defect: st.defect, sigma: H });
+      this.history.push({ t: this.t, coop: st.coop, defect: st.defect, sigma: H, share: st.coopRate, moves: st.moveRateEma });
       if (this.history.length > 300) this.history.shift();
     }
   };
@@ -322,27 +392,29 @@
 
   Sim.prototype.checkMilestones = function () {
     var st = this.stats;
-    if (this.eps >= 2 && st.coopRate >= 0.5 && st.pop > 40) this.coopRun++; else this.coopRun = 0;
+    // CONTACT misst das Verhalten, nicht die Gesinnung: tatsächlich kooperative Züge
+    if (this.eps >= 2 && st.moveRateEma >= 0.6 && st.pop > 40) this.coopRun++; else this.coopRun = 0;
     var wasContact = this.contact;
     this.contact = this.coopRun >= 200;
     if (this.contact && !wasContact) {
       this.everContact = true;
-      this.log("contact", "CONTACT bestätigt: Kooperation über 200 Takte stabil.");
+      this.log("contact", "CONTACT bestätigt: Über 60 % der Züge sind seit 200 Takten kooperativ.");
     }
     if (!this.contact && wasContact) this.log("drift", "Kontakt abgerissen. Drift beginnt.");
 
     var up = -1;
     if (this.eps === 0 && !this.genesis && st.pop > 40) { this.popRun++; if (this.popRun > 60) up = 1; }
     else if (this.eps === 1) {
-      if (st.pop >= 120 && st.coop >= 0.2 * st.pop && st.defect >= 0.2 * st.pop) this.mixRun++; else this.mixRun = 0;
+      // Agenten: Sie erinnern sich, halten sich nach Verrat zurück und vergeben
+      if (st.pop >= 120 && st.reconcile > 0) this.mixRun++; else this.mixRun = 0;
       if (this.mixRun >= 150) up = 2;
     }
     else if (this.eps === 2) {
       var classes = 0;
-      for (var k = 0; k < 6; k++) if (st.tempo[k] >= 0.05 * st.pop) classes++;
+      for (var k = 0; k < 6; k++) if (st.tempo[k] >= 0.03 * st.pop) classes++;
       if (classes >= 4) up = 3;
     } else if (this.eps === 3) {
-      if (this.everContact && st.sigma >= 2.6) this.sigmaRun++; else this.sigmaRun = 0;
+      if (this.everContact && st.sigma >= 1.6) this.sigmaRun++; else this.sigmaRun = 0;
       if (this.sigmaRun >= 300) up = 4;
     }
     if (up > 0) {

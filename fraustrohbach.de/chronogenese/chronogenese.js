@@ -9,6 +9,7 @@
   var COLORS = {
     coop: "#0891b2",
     defect: "#d97706",
+    moves: "#43a047",
     // sequenziell, eine Hue: schnell (hell) → langsam (dunkel)
     tempo: ["#a5f3fc", "#67e8f9", "#22d3ee", "#06b6d4", "#0891b2", "#0e7490"],
     ink: "#e2e8f0",
@@ -25,7 +26,7 @@
   var EPOCH_TEXT = [
     "Ein Photon in der Schleife. Es beobachtet sich selbst.",
     "Erste stabile Strukturen. Das Feld erinnert sich.",
-    "Kooperation und Verrat halten sich die Waage. Entscheidungen beginnen.",
+    "Sie erinnern sich aneinander. Wer verraten wurde, hält sich zurück und vergibt manchmal.",
     "Vier Tempi koexistieren. Es gibt keine übergeordnete Uhr.",
     "If you have read this far, the interface has already begun to synchronize with your temporal gradient."
   ];
@@ -116,6 +117,7 @@
   function cellColor(i) {
     if (colorMode === "tempo") return COLORS.tempo[sim.tk[i]];
     if (colorMode === "energy") return COLORS.tealBright;
+    if (colorMode === "move") return sim.lastMove[i] === 1 ? COLORS.coop : sim.lastMove[i] === 0 ? COLORS.defect : COLORS.lineStrong;
     return sim.strat[i] ? COLORS.coop : COLORS.defect;
   }
 
@@ -258,9 +260,7 @@
     renderInspector();
   });
 
-  // ---------------------------------------------------------------- Liniendiagramm
-  var chart = $("chart"), cctx = chart.getContext("2d"), tip = $("chart-tip");
-  var chartHover = null;
+  // ---------------------------------------------------------------- Liniendiagramme
   var CH = { padL: 40, padR: 48, padT: 10, padB: 22 };
 
   function sizeCanvas(cv, h) {
@@ -270,7 +270,7 @@
     cv.style.height = h + "px";
     return { w: w, h: h, dpr: dpr };
   }
-  var chartBox = null, barsBox = null;
+  var barsBox = null;
 
   function niceMax(v) {
     if (v <= 10) return 10;
@@ -280,15 +280,34 @@
     return n * p;
   }
   function fmt(n) { return Math.round(n).toLocaleString("de-DE"); }
+  function pct(n) { return Math.round(n * 100) + " %"; }
 
-  function drawChart() {
-    var b = chartBox, c = cctx, H = sim.history;
+  // cfg: { canvas, tip, height, series: [{key, color, label}], max (fest) | null, fmt }
+  function LineChart(cfg) {
+    this.cfg = cfg;
+    this.ctx = cfg.canvas.getContext("2d");
+    this.box = null;
+    this.hover = null;
+    var self = this;
+    cfg.canvas.addEventListener("pointermove", function (e) {
+      self.hover = e.clientX - cfg.canvas.getBoundingClientRect().left;
+      self.draw();
+    });
+    cfg.canvas.addEventListener("pointerleave", function () { self.hover = null; self.draw(); });
+  }
+  LineChart.prototype.layout = function () { this.box = sizeCanvas(this.cfg.canvas, this.cfg.height); this.draw(); };
+  LineChart.prototype.draw = function () {
+    if (!this.box) return;
+    var cfg = this.cfg, b = this.box, c = this.ctx, H = sim.history, tip = cfg.tip, F = cfg.fmt;
     c.setTransform(b.dpr, 0, 0, b.dpr, 0, 0);
     c.clearRect(0, 0, b.w, b.h);
     var x0 = CH.padL, x1 = b.w - CH.padR, y0 = CH.padT, y1 = b.h - CH.padB;
-    var max = 10;
-    for (var i = 0; i < H.length; i++) max = Math.max(max, H[i].coop, H[i].defect);
-    max = niceMax(max);
+    var max = cfg.max;
+    if (!max) {
+      max = 10;
+      for (var i = 0; i < H.length; i++) cfg.series.forEach(function (s) { max = Math.max(max, H[i][s.key]); });
+      max = niceMax(max);
+    }
     c.font = "11px 'Share Tech Mono', monospace";
     c.textBaseline = "middle";
     c.lineWidth = 1;
@@ -298,12 +317,13 @@
       c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke();
       c.fillStyle = COLORS.inkMuted;
       c.textAlign = "right";
-      c.fillText(fmt(v), x0 - 8, y);
+      c.fillText(F(v), x0 - 8, y);
     }
     if (H.length < 2) {
       c.textAlign = "left";
       c.fillStyle = COLORS.inkMuted;
       c.fillText("Wartet auf Signal …", x0 + 8, (y0 + y1) / 2);
+      if (tip) tip.hidden = true;
       return;
     }
     var tA = H[0].t, tB = H[H.length - 1].t;
@@ -315,51 +335,64 @@
     c.textAlign = "right";
     c.fillText("t₁ " + tB, x1, b.h - 4);
 
-    [["coop", COLORS.coop], ["defect", COLORS.defect]].forEach(function (s) {
-      c.strokeStyle = s[1]; c.lineWidth = 2; c.lineJoin = "round"; c.lineCap = "round";
+    cfg.series.forEach(function (s) {
+      c.strokeStyle = s.color; c.lineWidth = 2; c.lineJoin = "round"; c.lineCap = "round";
       c.beginPath();
       for (var j = 0; j < H.length; j++) {
-        var px = X(H[j].t), py = Y(H[j][s[0]]);
+        var px = X(H[j].t), py = Y(H[j][s.key]);
         if (j === 0) c.moveTo(px, py); else c.lineTo(px, py);
       }
       c.stroke();
     });
     // Endpunkte + Direktlabels (Text in Tinte, nicht in Serienfarbe)
     var last = H[H.length - 1];
-    var ends = [[last.coop, COLORS.coop], [last.defect, COLORS.defect]];
-    var ly = ends.map(function (e) { return Y(e[0]); });
-    if (Math.abs(ly[0] - ly[1]) < 12) { var mid = (ly[0] + ly[1]) / 2; var up = ly[0] <= ly[1] ? -6 : 6; ly[0] = mid + up; ly[1] = mid - up; }
-    ends.forEach(function (e, k) {
-      var ex = X(last.t), ey = Y(e[0]);
+    var ly = cfg.series.map(function (s) { return Y(last[s.key]); });
+    if (ly.length === 2 && Math.abs(ly[0] - ly[1]) < 12) { var mid = (ly[0] + ly[1]) / 2; var up = ly[0] <= ly[1] ? -6 : 6; ly[0] = mid + up; ly[1] = mid - up; }
+    cfg.series.forEach(function (s, k) {
+      var ex = X(last.t), ey = Y(last[s.key]);
       c.fillStyle = COLORS.surface; c.beginPath(); c.arc(ex, ey, 6, 0, Math.PI * 2); c.fill();
-      c.fillStyle = e[1]; c.beginPath(); c.arc(ex, ey, 4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = s.color; c.beginPath(); c.arc(ex, ey, 4, 0, Math.PI * 2); c.fill();
       c.fillStyle = COLORS.ink; c.textAlign = "left"; c.textBaseline = "middle";
-      c.fillText(fmt(e[0]), ex + 10, ly[k]);
+      c.fillText(F(last[s.key]), ex + 10, Math.min(y1, Math.max(y0 + 4, ly[k])));
     });
 
-    if (chartHover !== null) {
-      var idx = Math.round(((chartHover - x0) / (x1 - x0)) * (H.length - 1));
+    if (this.hover !== null && tip) {
+      var idx = Math.round(((this.hover - x0) / (x1 - x0)) * (H.length - 1));
       if (idx < 0 || idx >= H.length) { tip.hidden = true; return; }
       var d = H[idx], hx = X(d.t);
       c.strokeStyle = COLORS.lineStrong; c.lineWidth = 1;
       c.beginPath(); c.moveTo(Math.round(hx) + 0.5, y0); c.lineTo(Math.round(hx) + 0.5, y1); c.stroke();
-      [[d.coop, COLORS.coop], [d.defect, COLORS.defect]].forEach(function (e) {
-        c.fillStyle = COLORS.surface; c.beginPath(); c.arc(hx, Y(e[0]), 6, 0, Math.PI * 2); c.fill();
-        c.fillStyle = e[1]; c.beginPath(); c.arc(hx, Y(e[0]), 4, 0, Math.PI * 2); c.fill();
+      var html = "t₁ <b>" + d.t + "</b>";
+      cfg.series.forEach(function (s) {
+        c.fillStyle = COLORS.surface; c.beginPath(); c.arc(hx, Y(d[s.key]), 6, 0, Math.PI * 2); c.fill();
+        c.fillStyle = s.color; c.beginPath(); c.arc(hx, Y(d[s.key]), 4, 0, Math.PI * 2); c.fill();
+        html += "<br><i style=\"background:" + s.color + "\"></i>" + s.label + " <b>" + F(d[s.key]) + "</b>";
       });
-      tip.innerHTML = "t₁ <b>" + d.t + "</b><br><i style=\"background:" + COLORS.coop + "\"></i>Kooperierende <b>" + fmt(d.coop) +
-        "</b><br><i style=\"background:" + COLORS.defect + "\"></i>Defektierende <b>" + fmt(d.defect) + "</b><br>Σ <b>" + d.sigma.toFixed(2) + "</b> bit";
+      if (cfg.extra) html += cfg.extra(d);
+      tip.innerHTML = html;
       tip.hidden = false;
       var tw = tip.offsetWidth;
       var left = hx + 12; if (left + tw > b.w) left = hx - tw - 12;
       tip.style.left = Math.max(0, left) + "px";
-    } else tip.hidden = true;
-  }
-  chart.addEventListener("pointermove", function (e) {
-    chartHover = e.clientX - chart.getBoundingClientRect().left;
-    drawChart();
+    } else if (tip) tip.hidden = true;
+  };
+
+  var popChart = new LineChart({
+    canvas: $("chart"), tip: $("chart-tip"), height: 150, max: null, fmt: fmt,
+    series: [
+      { key: "coop", color: COLORS.coop, label: "Vergebende" },
+      { key: "defect", color: COLORS.defect, label: "Defektierende" }
+    ],
+    extra: function (d) { return "<br>Σ <b>" + d.sigma.toFixed(2) + "</b> bit"; }
   });
-  chart.addEventListener("pointerleave", function () { chartHover = null; drawChart(); });
+  var rateChart = new LineChart({
+    canvas: $("rate-chart"), tip: $("rate-tip"), height: 130, max: 1, fmt: pct,
+    series: [
+      { key: "share", color: COLORS.coop, label: "Anteil Vergebende" },
+      { key: "moves", color: COLORS.moves, label: "Kooperative Züge" }
+    ]
+  });
+  function drawChart() { popChart.draw(); rateChart.draw(); }
 
   // ---------------------------------------------------------------- Säulen (Tempo)
   var bars = $("bars"), bctx = bars.getContext("2d");
@@ -404,7 +437,14 @@
   // ---------------------------------------------------------------- Panel
   var snapshot = null;
   function readEntity(i) {
-    return { strat: sim.strat[i], tk: sim.tk[i], energy: sim.energy[i], age: sim.age[i], gen: sim.gen[i], born: sim.born[i] };
+    var known = 0, grudge = 0;
+    for (var k = 0; k < 8; k++) {
+      var b = sim.nb[i * 8 + k];
+      if (b < 0 || !sim.alive[b] || sim.memBorn[i * 8 + k] !== sim.born[b] || sim.mem[i * 8 + k] < 0) continue;
+      known++; if (sim.mem[i * 8 + k] === 0) grudge++;
+    }
+    return { strat: sim.strat[i], tk: sim.tk[i], energy: sim.energy[i], age: sim.age[i], gen: sim.gen[i], born: sim.born[i],
+      moves: sim.moves[i], coopMoves: sim.coopMoves[i], lastMove: sim.lastMove[i], forgiven: sim.forgiven[i], known: known, grudge: grudge };
   }
   function renderInspector() {
     var el = $("inspector");
@@ -423,7 +463,11 @@
     var tgi = tau / TAU_HUMAN;
     var html = "<div class=\"id\"><span class=\"ex-tag-dot\" style=\"background:" + (d.strat ? COLORS.coop : COLORS.defect) + "\"></span>Entität " +
       String(i).padStart(4, "0") + "</div><dl>" +
-      "<dt>Strategie</dt><dd>" + (d.strat ? "kooperiert" : "defektiert") + "</dd>" +
+      "<dt>Strategie</dt><dd>" + (d.strat ? "vergebende Gegenseitigkeit" : "defektiert immer") + "</dd>" +
+      "<dt>Letzter Zug</dt><dd>" + (d.lastMove === 1 ? "kooperiert" : d.lastMove === 0 ? "nicht kooperiert" : "noch keiner") + "</dd>" +
+      "<dt>Kooperations&shy;rate</dt><dd>" + (d.moves ? Math.round((100 * d.coopMoves) / d.moves) + " % bisher (" + d.coopMoves + " von " + d.moves + " Zügen)" : "– (noch keine Begegnung)") + "</dd>" +
+      (d.strat ? "<dt>Gedächtnis</dt><dd>" + d.known + " Nachbarn bekannt" + (d.grudge ? ", " + d.grudge + " davon zuletzt nicht kooperativ" : "") + "</dd>" +
+        "<dt>Vergeben</dt><dd>" + d.forgiven + "-mal</dd>" : "") +
       "<dt>Eigentempo</dt><dd>τ = " + tau + " · TGI " + tgi.toFixed(2) + (tgi < 1 ? " (schneller als der Mensch)" : tgi > 1 ? " (langsamer als der Mensch)" : " (menschliches Tempo)") + "</dd>" +
       "<dt>Energie</dt><dd>" + (alive ? d.energy.toFixed(1) : "0") + "</dd>" +
       "<dt>Alter</dt><dd>" + d.age + " eigene Takte</dd>" +
@@ -475,7 +519,7 @@
     if ($("table-wrap").hidden) return;
     var H = sim.history, html = "";
     for (var i = H.length - 1; i >= Math.max(0, H.length - 60); i -= 5) {
-      html += "<tr><td>" + H[i].t + "</td><td>" + H[i].coop + "</td><td>" + H[i].defect + "</td><td>" + H[i].sigma.toFixed(2) + "</td></tr>";
+      html += "<tr><td>" + H[i].t + "</td><td>" + H[i].coop + "</td><td>" + H[i].defect + "</td><td>" + pct(H[i].moves) + "</td><td>" + H[i].sigma.toFixed(2) + "</td></tr>";
     }
     $("table-body").innerHTML = html;
   }
@@ -485,6 +529,8 @@
     $("ro-rec").textContent = "REC // T+" + String(sim.t).padStart(6, "0");
     $("m-pop").textContent = fmt(st.pop);
     $("m-coop").textContent = st.pop ? Math.round(st.coopRate * 100) + " %" : "–";
+    $("m-moves").textContent = sim.moveRateEma >= 0 ? Math.round(st.moveRateEma * 100) + " %" : "–";
+    $("m-rec").textContent = fmt(sim.totalReconcile);
     $("m-sigma").textContent = st.sigma.toFixed(2);
     $("m-gen").textContent = fmt(st.maxGen);
     setState(sim.state());
@@ -585,6 +631,8 @@
   bindSlider("mu", "mu", 3);
   bindSlider("light", "light", 1);
   bindSlider("delta", "delta", 1);
+  bindSlider("forgive", "forgive", 2);
+  bindSlider("noise", "noise", 2);
   $("p-ethik").addEventListener("change", function () { sim.params.tempoEthik = this.checked; });
   $("p-observer").addEventListener("change", function () { observer = this.checked; });
 
@@ -612,13 +660,13 @@
 
   function layoutAll() {
     layoutField();
-    chartBox = sizeCanvas(chart, 150);
+    popChart.layout(); rateChart.layout();
     barsBox = sizeCanvas(bars, 132);
     drawChart(); drawBars();
   }
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(function () { layoutAll(); });
-    ro.observe(field); ro.observe(chart);
+    ro.observe(field); ro.observe($("chart"));
   } else window.addEventListener("resize", layoutAll);
 
   layoutAll();
