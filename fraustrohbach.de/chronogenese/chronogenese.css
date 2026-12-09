@@ -215,7 +215,8 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); max-width: 1280px; margin: 0 auto; padding: var(--space-8) var(--space-6); border-top: 1px solid var(--line); }
 
 @media (max-width: 1024px) {
-  .console { grid-template-columns: 1fr; }
+  .console { grid-template-columns: minmax(0, 1fr); }
+  .lens, .panel { min-width: 0; }
   .lens { position: static; }
 }
 @media (max-width: 640px) {
@@ -226,6 +227,13 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
   .block { padding: var(--space-4); }
   .ex-frame-tr { display: none; }
   .rung-name { font-size: 9px; letter-spacing: 0; }
+  .controls { flex-wrap: wrap; }
+  .controls #btn-run { min-width: 0; }
+  /* very narrow phones (e.g. 320px): nothing may push the page sideways */
+  .ex-heading, .intro .ex-heading { font-size: clamp(30px, 11vw, 48px); overflow-wrap: anywhere; }
+  .segmented { flex-wrap: wrap; }
+  .segmented button { min-width: 0; padding-left: var(--space-2); padding-right: var(--space-2); letter-spacing: .04em; }
+  .chart-wrap canvas { max-width: 100%; }
   .protocol { padding: var(--space-16) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
