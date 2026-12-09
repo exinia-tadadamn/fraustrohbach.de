@@ -298,6 +298,41 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
   });
 
+  test('Teilen-Link mit Video fragt, bevor eigene Momente ersetzt werden', async ({ page }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await expect.poll(() => page.url(), { timeout: 5000 }).toMatch(/[#&]a=/);
+    await page.waitForTimeout(800);
+    const link = page.url();
+    // Neuladen der eigenen Seite: keine Rückfrage
+    let asked = 0;
+    page.on('dialog', (d) => { asked++; d.dismiss(); });
+    await page.reload();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    expect(asked).toBe(0);
+    // Eigene Momente ändern (nur noch einer), dann den Link öffnen: Rückfrage, Abbrechen behält die eigenen
+    await page.locator('[data-vact="del"]').first().click();
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(1);
+    await page.goto('about:blank');
+    await page.goto(link);
+    await page.click('#tab-video');
+    expect(asked).toBe(1);
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(1);
+    // Nochmal öffnen und zustimmen: Momente aus dem Link
+    page.removeAllListeners('dialog');
+    page.on('dialog', (d) => { asked++; d.accept(); });
+    await page.goto('about:blank');
+    await page.goto(link);
+    await page.click('#tab-video');
+    expect(asked).toBe(2);
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts

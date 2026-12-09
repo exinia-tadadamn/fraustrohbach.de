@@ -55,7 +55,7 @@
             videoHint: 'Rechenzeit hängt vom Gerät ab. Full HD in „Gut“: etwa 1–2 Sekunden pro Bild.',
             save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
             galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
-            saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', replaceMoments: 'Dieses Fraktal hat ein eigenes Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', zoomTripReplace: 'Die Zoom-Reise ersetzt deine jetzigen {m} Momente. Fortfahren?', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Hast du das Video schon berechnet und heruntergeladen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
+            saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', linkMoments: 'Dieser Link enthält ein Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', replaceMoments: 'Dieses Fraktal hat ein eigenes Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', zoomTripReplace: 'Die Zoom-Reise ersetzt deine jetzigen {m} Momente. Fortfahren?', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Hast du das Video schon berechnet und heruntergeladen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
             saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNoVideo: 'Video-Momente mitspeichern (noch keine)', saveNew: 'Als neues Fraktal speichern',
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
@@ -111,7 +111,7 @@
             videoHint: 'Render time depends on your device. Full HD at “Good”: about 1–2 seconds per frame.',
             save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
             galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
-            saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', replaceMoments: 'This fractal has its own video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', zoomTripReplace: 'The zoom journey replaces your current {m} moments. Continue?', contConfirm: 'The current moments will be replaced by the end of this video. Have you already rendered and downloaded it?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
+            saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', linkMoments: 'This link contains a video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', replaceMoments: 'This fractal has its own video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', zoomTripReplace: 'The zoom journey replaces your current {m} moments. Continue?', contConfirm: 'The current moments will be replaced by the end of this video. Have you already rendered and downloaded it?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
             saveWithVideo: 'Also save video moments ({n})', saveNoVideo: 'Also save video moments (none yet)', saveNew: 'Save as new fractal',
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
@@ -1770,7 +1770,20 @@
         const m = /#r=([\w-]+)/.exec(location.hash);
         if (m) r = decodeRecipe(m[1]);
         const ma = /[#&]a=([\w-]+)/.exec(location.hash);
-        if (ma) { const a = decodeObj(ma[1]); if (a) { S.anim = sanitizeAnim(a); try { localStorage.setItem('fraktaloskop_anim', JSON.stringify(S.anim)); } catch (_) { /* ignore */ } } }
+        if (ma) {
+            const raw = decodeObj(ma[1]);
+            if (raw) {
+                const a = sanitizeAnim(raw);
+                const key = (x) => JSON.stringify(x.moments.map((m) => m.recipe), (k, v) => (typeof v === 'number' ? Math.round(v * 10000) / 10000 : v)); // wie im Link gerundet
+                // Eigene Momente nur nach Rückfrage durch die aus dem Link ersetzen (nicht beim bloßen Neuladen der eigenen Seite)
+                const mine = S.anim.moments.length;
+                const ask = mine && (a.moments.length || a.cycles) && key(a) !== key(S.anim);
+                if (!ask || window.confirm(t('linkMoments', { n: a.moments.length, m: mine }))) {
+                    S.anim = a;
+                    try { localStorage.setItem('fraktaloskop_anim', JSON.stringify(S.anim)); } catch (_) { /* ignore */ }
+                }
+            }
+        }
         if (!r) { try { const last = localStorage.getItem('fraktaloskop_last'); if (last) r = sanitize(JSON.parse(last)); } catch (_) { r = null; } }
         if (r && r.frames.length) {
             S.recipe = r;
