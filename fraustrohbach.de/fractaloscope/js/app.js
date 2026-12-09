@@ -75,7 +75,7 @@
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
             untitled: 'Ohne Namen', hasVideo: 'mit Video-Momenten',
-            myPalettes: 'Meine Paletten', presetPalettes: 'Fertige Paletten', myPalettesEmpty: 'Noch keine eigenen Paletten. Stell unten einen Verlauf zusammen und speichere ihn hier.',
+            myPalettes: 'Meine Paletten', adminPalettes: 'Admin-Paletten (nur für dich sichtbar)', presetPalettes: 'Fertige Paletten', myPalettesEmpty: 'Noch keine eigenen Paletten. Stell unten einen Verlauf zusammen und speichere ihn hier.',
             palettePh: 'Name der Palette', savePalette: 'Verlauf speichern', paletteSaved: 'Palette gespeichert', paletteExists: 'Diese Palette ist schon gespeichert',
             paletteDeleted: 'Palette gelöscht', confirmDeletePalette: 'Palette „{name}“ löschen?', paletteLimit: 'Höchstens {n} eigene Paletten',
             palettesLocal: 'Ohne Anmeldung nur in diesem Browser gespeichert. Angemeldet liegen sie in deinem Konto.', palettesAccount: 'In deinem Konto gespeichert',
@@ -146,7 +146,7 @@
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
             untitled: 'Untitled', hasVideo: 'with video moments',
-            myPalettes: 'My palettes', presetPalettes: 'Ready-made palettes', myPalettesEmpty: 'No palettes of your own yet. Build a gradient below and save it here.',
+            myPalettes: 'My palettes', adminPalettes: 'Admin palettes (only visible to you)', presetPalettes: 'Ready-made palettes', myPalettesEmpty: 'No palettes of your own yet. Build a gradient below and save it here.',
             palettePh: 'Palette name', savePalette: 'Save gradient', paletteSaved: 'Palette saved', paletteExists: 'This palette is already saved',
             paletteDeleted: 'Palette deleted', confirmDeletePalette: 'Delete palette “{name}”?', paletteLimit: 'At most {n} palettes of your own',
             palettesLocal: 'Without signing in they are kept in this browser only. Signed in, they are stored in your account.', palettesAccount: 'Stored in your account',
@@ -176,6 +176,7 @@
 
     // ─── Rezept prüfen (auch für fremde Links) ───
     const num = (v, d, lo, hi) => { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); };
+    const MAX_STOPS = 32; // Farbpunkte pro Verlauf (normal bis 16 hinzufügbar, Admins bis 32)
     function sanitize(r) {
         r = r && typeof r === 'object' ? r : {};
         const frames = (Array.isArray(r.frames) ? r.frames : []).slice(0, MAX_FRAMES).map((f) => {
@@ -192,7 +193,7 @@
         });
         const sym = r.symmetry || {};
         const look = r.look || {};
-        let pal = Array.isArray(look.palette) ? look.palette.slice(0, 16).filter((s) => Array.isArray(s) && /^#[0-9a-f]{6}$/i.test(s[1])).map((s) => [num(s[0], 0, 0, 1), s[1]]) : [];
+        let pal = Array.isArray(look.palette) ? look.palette.slice(0, MAX_STOPS).filter((s) => Array.isArray(s) && /^#[0-9a-f]{6}$/i.test(s[1])).map((s) => [num(s[0], 0, 0, 1), s[1]]) : [];
         if (pal.length < 2) pal = P.PALETTES[0].stops.map((s) => s.slice());
         const view = r.view || {};
         return {
@@ -841,6 +842,15 @@
                 </div>
                 <p class="text-[10px] text-slate-500 mt-1.5">${S.user ? t('palettesAccount') : t('palettesLocal')}</p>
             </div>
+            ${S.isAdmin && self.FractalAdminPalettes ? `<div class="pt-3 border-t border-slate-800" id="admin-palettes">
+                <div class="flex items-baseline justify-between mb-2"><span class="text-[11px] uppercase tracking-widest text-neon-cyan/80">${t('adminPalettes')}</span>
+                    <span class="text-[10px] font-mono text-slate-500">${self.FractalAdminPalettes.length}</span></div>
+                <div class="grid grid-cols-3 gap-2">
+                    ${self.FractalAdminPalettes.map((p) => `<button data-act="palette" data-id="${p.id}" class="text-left border border-slate-800 hover:border-neon-cyan/60 p-1.5">
+                        <span class="block h-4" style="background:${gradCss(p.stops)}"></span>
+                        <span class="block text-[10px] text-slate-400 mt-1 truncate">${esc(p.name[lang])} · ${p.stops.length}</span></button>`).join('')}
+                </div>
+            </div>` : ''}
             <div class="pt-3 border-t border-slate-800">
                 <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('presetPalettes')}</div>
                 <div class="grid grid-cols-3 gap-2">
@@ -857,7 +867,7 @@
                 <div class="flex items-center gap-2">
                     <span id="stop-label" class="text-xs ${sel < 0 ? 'text-slate-600' : 'text-slate-400'}">${t('stopColor')}</span>
                     <input type="color" data-k="stopcolor" value="${sel < 0 ? '#000000' : stops[sel][1]}" ${sel < 0 ? 'disabled' : ''} class="disabled:opacity-30">
-                    <button data-act="addstop" class="icon-btn ml-auto" ${stops.length >= 16 ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addStop')}</button>
+                    <button data-act="addstop" class="icon-btn ml-auto" ${stops.length >= (S.isAdmin ? MAX_STOPS : 16) ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addStop')}</button>
                     <button data-act="rmstop" class="icon-btn !px-2" title="${t('removeStop')}" ${stops.length <= 2 || sel < 0 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
                 </div>
                 <p id="stop-hint" class="text-[10px] text-slate-500 mt-1.5 ${sel < 0 ? '' : 'hidden'}">${t('stopNone')}</p>
@@ -954,7 +964,8 @@
                 S.sel = 0; fitView(); commit(); setTab('frames'); sendLook(); requestRender(false); return;
             }
             case 'palette': {
-                const p = P.PALETTES.find((x) => x.id === b.dataset.id);
+                const p = P.PALETTES.concat(S.isAdmin ? self.FractalAdminPalettes || [] : []).find((x) => x.id === b.dataset.id);
+                if (!p) return;
                 r.look.palette = p.stops.map((s) => s.slice()); S.stopSel = -1;
                 commit(); sendLook(); renderPanel(); drawOverlay(); return;
             }
@@ -1949,7 +1960,9 @@
             const twoFactor = ['passkey', 'totp'].includes(c.secondFactor);
             S.isAdmin = twoFactor && ((u.email && ADMIN_EMAILS.includes(u.email.toLowerCase())) || c.admin === true);
         } catch (_) { S.isAdmin = false; }
-        renderPanelIf('start');
+        // Admin-Paletten nur für Admins nachladen
+        if (S.isAdmin && !self.FractalAdminPalettes) { try { await loadScript('js/admin-palettes.js'); } catch (_) { /* egal */ } }
+        renderPanelIf('start', 'color');
         if (!$('save-modal').classList.contains('hidden')) renderSave();
     }
     const galleryLimit = () => (S.isAdmin ? Infinity : GALLERY_MAX);
@@ -2133,7 +2146,7 @@
     S.myPalettes = [];
     function sanitizePalettes(list) {
         return (Array.isArray(list) ? list : []).slice(0, MAX_MY_PALETTES).map((p, i) => {
-            const stops = (Array.isArray(p && p.stops) ? p.stops : []).slice(0, 16)
+            const stops = (Array.isArray(p && p.stops) ? p.stops : []).slice(0, MAX_STOPS)
                 .filter((x) => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[1])).map((x) => [num(x[0], 0, 0, 1), x[1].toLowerCase()]);
             if (stops.length < 2) return null;
             return { id: typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) ? p.id : 'p' + i + Date.now().toString(36), name: String(p.name || '').slice(0, 40) || t('untitled'), stops };

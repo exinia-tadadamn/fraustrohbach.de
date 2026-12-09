@@ -548,6 +548,37 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-qact="zip"]')).toContainText('2');
   });
 
+  test('Admin-Paletten mit 24+ Farbpunkten nur für Admins', async ({ page }) => {
+    // Admin: Admin-E-Mail und zweiter Faktor im Token (wie checkAdmin es prüft)
+    await page.route(/firebase-auth-compat\.js/, (r) => r.fulfill({
+      contentType: 'text/javascript',
+      body: "firebase.auth = () => ({ onAuthStateChanged: (cb) => setTimeout(() => cb({ displayName: 'Admin', email: 'exinia@fraustrohbach.de', getIdTokenResult: async () => ({ claims: { secondFactor: 'passkey' } }) }), 20) });",
+    }));
+    await page.goto(URL);
+    await page.click('[data-tab="color"]');
+    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(20);
+    await page.locator('#admin-palettes [data-act="palette"]').last().click();
+    const n = await page.locator('#grad-bar [data-stop]').count();
+    expect(n).toBeGreaterThanOrEqual(20);
+    await page.waitForTimeout(800); // Teilen-Link in der Adresszeile ist kurz verzögert
+    // Bleibt nach dem Neuladen erhalten (nicht auf 16 gekürzt)
+    await page.reload();
+    await page.click('[data-tab="color"]');
+    await expect(page.locator('#grad-bar [data-stop]')).toHaveCount(n);
+  });
+
+  test('Admin-Paletten: ohne zweiten Faktor oder als normaler Nutzer unsichtbar', async ({ page }) => {
+    await page.route(/firebase-auth-compat\.js/, (r) => r.fulfill({
+      contentType: 'text/javascript',
+      body: "firebase.auth = () => ({ onAuthStateChanged: (cb) => setTimeout(() => cb({ displayName: 'A', email: 'exinia@fraustrohbach.de', getIdTokenResult: async () => ({ claims: {} }) }), 20) });",
+    }));
+    await page.goto(URL);
+    await page.click('[data-tab="color"]');
+    await page.waitForTimeout(500);
+    await expect(page.locator('#admin-palettes')).toHaveCount(0);
+    expect(await page.evaluate(() => !!(window as any).FractalAdminPalettes)).toBe(false);
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
