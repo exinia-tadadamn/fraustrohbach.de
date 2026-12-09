@@ -256,6 +256,27 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-aspect="16:9"]')).toHaveClass(/neon-cyan/);
   });
 
+  test('Farbpunkte: anklicken wählt aus, nochmal anklicken wählt ab', async ({ page }) => {
+    await page.goto(URL);
+    await page.click('[data-tab="color"]');
+    const color = page.locator('[data-k="stopcolor"]');
+    await expect(page.locator('.stop-marker.sel')).toHaveCount(0);
+    await expect(color).toBeDisabled();
+    await expect(page.locator('#stop-hint')).toBeVisible();
+    const m = page.locator('[data-stop="1"]');
+    await m.click();
+    await expect(m).toHaveClass(/sel/);
+    await expect(color).toBeEnabled();
+    await expect(page.locator('#stop-hint')).toBeHidden();
+    await page.locator('[data-stop="0"]').click();
+    await expect(page.locator('.stop-marker.sel')).toHaveCount(1);
+    await expect(page.locator('[data-stop="0"]')).toHaveClass(/sel/);
+    await page.locator('[data-stop="0"]').click();
+    await expect(page.locator('.stop-marker.sel')).toHaveCount(0);
+    await expect(color).toBeDisabled();
+    await expect(page.locator('[data-act="rmstop"]')).toBeDisabled();
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts

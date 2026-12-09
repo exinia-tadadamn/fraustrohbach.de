@@ -27,7 +27,7 @@
             name: 'Name', namePh: 'Mein Fraktal', symmetry: 'Drehsymmetrie', symNone: 'keine', symFold: '{n}-fach',
             mirrorSym: 'Spiegelsymmetrie', colorSpeed: 'Farbwechsel', colorSpeedHelp: 'niedrig = weiche Verläufe, hoch = jeder Rahmen behält seine Farbe',
             view: 'Ansicht', fitBtn: 'Einpassen', zoom: 'Zoom',
-            palettes: 'Paletten', gradient: 'Farbverlauf', gradientHelp: 'Punkte ziehen, antippen zum Umfärben', addStop: 'Farbpunkt', removeStop: 'Punkt entfernen', stopColor: 'Farbe des Punkts',
+            palettes: 'Paletten', gradient: 'Farbverlauf', gradientHelp: 'Punkte ziehen, antippen zum Umfärben', addStop: 'Farbpunkt', removeStop: 'Punkt entfernen', stopColor: 'Farbe des Punkts', stopNone: 'Farbpunkt anklicken zum Bearbeiten, nochmal klicken zum Abwählen',
             shift: 'Verschieben', brightness: 'Helligkeit', contrast: 'Leuchten', background: 'Hintergrund',
             exportTitle: 'Export', exportLockedTitle: 'Export für registrierte Nutzer',
             exportLocked: 'Erschaffen, erkunden und teilen kann jede:r. Hochaufgelöste Bilder speichern können angemeldete Nutzer.',
@@ -83,7 +83,7 @@
             name: 'Name', namePh: 'My fractal', symmetry: 'Rotational symmetry', symNone: 'none', symFold: '{n}-fold',
             mirrorSym: 'Mirror symmetry', colorSpeed: 'Color change', colorSpeedHelp: 'low = soft blends, high = each frame keeps its color',
             view: 'View', fitBtn: 'Fit', zoom: 'Zoom',
-            palettes: 'Palettes', gradient: 'Gradient', gradientHelp: 'Drag points, tap to recolor', addStop: 'Color point', removeStop: 'Remove point', stopColor: 'Point color',
+            palettes: 'Palettes', gradient: 'Gradient', gradientHelp: 'Drag points, tap to recolor', addStop: 'Color point', removeStop: 'Remove point', stopColor: 'Point color', stopNone: 'Click a color point to edit it, click again to deselect',
             shift: 'Shift', brightness: 'Brightness', contrast: 'Glow', background: 'Background',
             exportTitle: 'Export', exportLockedTitle: 'Export for registered users',
             exportLocked: 'Anyone can create, explore and share. Signed-in users can save high-resolution images.',
@@ -138,7 +138,7 @@
 
     // ─── Zustand ───
     const MAX_FRAMES = 8;
-    const S = { recipe: null, sel: 0, history: [], hi: -1, user: null, showFrames: true, tab: 'frames', stopSel: 0, exporting: null, exportFmt: '4k', exportQ: 'good', exportTransparent: false, addingBlock: false };
+    const S = { recipe: null, sel: 0, history: [], hi: -1, user: null, showFrames: true, tab: 'frames', stopSel: -1, exporting: null, exportFmt: '4k', exportQ: 'good', exportTransparent: false, addingBlock: false };
     const $ = (id) => document.getElementById(id);
     const stage = $('stage'), img = $('img'), ov = $('overlay'), panel = $('panel');
     const ictx = img.getContext('2d'), octx = ov.getContext('2d');
@@ -751,7 +751,7 @@
     function colorPanel(r) {
         const L = r.look;
         const stops = L.palette;
-        const sel = Math.min(S.stopSel, stops.length - 1);
+        const sel = S.stopSel < 0 ? -1 : Math.min(S.stopSel, stops.length - 1);
         return `
             <div>
                 <div class="flex items-baseline justify-between mb-2"><span class="text-[11px] uppercase tracking-widest text-slate-500">${t('myPalettes')}</span>
@@ -784,11 +784,12 @@
                     ${stops.map(([p, c], i) => `<span class="stop-marker ${i === sel ? 'sel' : ''}" data-stop="${i}" style="left:${p * 100}%;background:${c}" role="slider" aria-valuenow="${p.toFixed(2)}" tabindex="0"></span>`).join('')}
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400">${t('stopColor')}</span>
-                    <input type="color" data-k="stopcolor" value="${stops[sel][1]}">
+                    <span id="stop-label" class="text-xs ${sel < 0 ? 'text-slate-600' : 'text-slate-400'}">${t('stopColor')}</span>
+                    <input type="color" data-k="stopcolor" value="${sel < 0 ? '#000000' : stops[sel][1]}" ${sel < 0 ? 'disabled' : ''} class="disabled:opacity-30">
                     <button data-act="addstop" class="icon-btn ml-auto" ${stops.length >= 16 ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addStop')}</button>
-                    <button data-act="rmstop" class="icon-btn !px-2" title="${t('removeStop')}" ${stops.length <= 2 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
+                    <button data-act="rmstop" class="icon-btn !px-2" title="${t('removeStop')}" ${stops.length <= 2 || sel < 0 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
                 </div>
+                <p id="stop-hint" class="text-[10px] text-slate-500 mt-1.5 ${sel < 0 ? '' : 'hidden'}">${t('stopNone')}</p>
             </div>
             <div class="pt-3 border-t border-slate-800 space-y-4">
                 ${slider('look.offset', t('shift'), L.offset, 0, 1, 0.01, L.offset.toFixed(2))}
@@ -827,6 +828,7 @@
             if (out) out.textContent = (+v).toFixed(2);
             lookOnly = true;
         } else if (k === 'stopcolor') {
+            if (S.stopSel < 0) return;
             const i = Math.min(S.stopSel, r.look.palette.length - 1);
             r.look.palette[i][1] = v;
             const m = panel.querySelector(`[data-stop="${i}"]`); if (m) m.style.background = v;
@@ -881,7 +883,7 @@
             }
             case 'palette': {
                 const p = P.PALETTES.find((x) => x.id === b.dataset.id);
-                r.look.palette = p.stops.map((s) => s.slice()); S.stopSel = 0;
+                r.look.palette = p.stops.map((s) => s.slice()); S.stopSel = -1;
                 commit(); sendLook(); renderPanel(); drawOverlay(); return;
             }
             case 'addstop': {
@@ -893,12 +895,12 @@
                 r.look.palette.push([at, hex]); S.stopSel = r.look.palette.length - 1;
                 commit(); sendLook(); renderPanel(); return;
             }
-            case 'rmstop': if (r.look.palette.length > 2) { r.look.palette.splice(Math.min(S.stopSel, r.look.palette.length - 1), 1); S.stopSel = 0; commit(); sendLook(); renderPanel(); drawOverlay(); } return;
+            case 'rmstop': if (r.look.palette.length > 2 && S.stopSel >= 0) { r.look.palette.splice(Math.min(S.stopSel, r.look.palette.length - 1), 1); S.stopSel = -1; commit(); sendLook(); renderPanel(); drawOverlay(); } return;
             case 'bg': r.look.bg = b.dataset.c; commit(); sendLook(); renderPanel(); return;
             case 'mypal': {
                 const p = S.myPalettes.find((x) => x.id === b.dataset.id);
                 if (!p) return;
-                r.look.palette = p.stops.map((x) => x.slice()); S.stopSel = 0;
+                r.look.palette = p.stops.map((x) => x.slice()); S.stopSel = -1;
                 commit(); sendLook(); renderPanel(); drawOverlay(); return;
             }
             case 'savepal': saveMyPalette(); return;
@@ -908,15 +910,25 @@
         commit(); renderPanel(); requestRender(false);
     });
 
+    // Farbpunkt auswählen (-1 = keiner); Farbwähler und Löschen nur mit Auswahl
+    function selectStop(i) {
+        S.stopSel = i;
+        const pal = S.recipe.look.palette;
+        panel.querySelectorAll('[data-stop]').forEach((x) => x.classList.toggle('sel', +x.dataset.stop === i));
+        const ci = panel.querySelector('[data-k="stopcolor"]');
+        if (ci) { ci.disabled = i < 0; if (i >= 0) ci.value = pal[i][1]; }
+        const rm = panel.querySelector('[data-act="rmstop"]'); if (rm) rm.disabled = i < 0 || pal.length <= 2;
+        const lb = $('stop-label'); if (lb) lb.className = 'text-xs ' + (i < 0 ? 'text-slate-600' : 'text-slate-400');
+        const h = $('stop-hint'); if (h) h.classList.toggle('hidden', i >= 0);
+    }
     // Farbpunkte im Verlauf ziehen
     panel.addEventListener('pointerdown', (e) => {
         const m = e.target.closest('[data-stop]');
         if (!m) return;
         e.preventDefault();
         const i = +m.dataset.stop;
-        S.stopSel = i;
-        panel.querySelectorAll('[data-stop]').forEach((x) => x.classList.toggle('sel', +x.dataset.stop === i));
-        const ci = panel.querySelector('[data-k="stopcolor"]'); if (ci) ci.value = S.recipe.look.palette[i][1];
+        const wasSel = S.stopSel === i;
+        selectStop(i);
         const bar = $('grad-bar');
         m.setPointerCapture(e.pointerId);
         let moved = false;
@@ -932,6 +944,7 @@
         const up = () => {
             m.removeEventListener('pointermove', move); m.removeEventListener('pointerup', up); m.removeEventListener('pointercancel', up);
             if (moved) { commit(); drawOverlay(); }
+            else if (wasSel) selectStop(-1); // nochmal angeklickt: abwählen
         };
         m.addEventListener('pointermove', move); m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
     });
