@@ -53,9 +53,20 @@
             videoDone: 'Video fertig – Download gestartet.', videoUnsupported: 'Dieser Browser kann keine Videos erzeugen. Bitte Chrome, Edge oder Safari verwenden.',
             videoFailed: 'Video fehlgeschlagen. Bitte kleineres Format oder kürzere Dauer wählen.',
             videoHint: 'Rechenzeit hängt vom Gerät ab. Full HD in „Gut“: etwa 1–2 Sekunden pro Bild.',
+            queue: 'Warteschlange', queueAdd: 'Zur Warteschlange hinzufügen', queueStart: 'Warteschlange starten', queuePause: 'Nach diesem Video anhalten',
+            queuePaused: 'Angehalten: Das laufende Video wird noch fertig, danach geht es erst nach „Warteschlange starten“ weiter.',
+            qWait: 'wartet', qRun: 'läuft', qDone: 'fertig', qFail: 'fehlgeschlagen', qStopped: 'abgebrochen',
+            qLoad: 'Momente in den Editor laden', qCont: 'Fortsetzung von diesem Video', qRetry: 'Nochmal einreihen', qUp: 'Nach vorne', qCancel: 'Dieses Video abbrechen',
+            qClearDone: 'Fertige entfernen', qAdded: 'In der Warteschlange (Platz {n}).', qFull: 'Die Warteschlange ist voll (höchstens {n} Videos).',
+            qLoadConfirm: 'Deine jetzigen {m} Momente durch die {n} Momente dieses Videos ersetzen?', qLoaded: 'Momente geladen. Du kannst sie ändern und als neues Video einreihen.',
+            qHint: 'Während ein Video berechnet wird, kannst du weiterarbeiten: Momente setzen, ändern und weitere Videos einreihen. Sie laufen nacheinander, z. B. über Nacht. Den Tab offen lassen und den Ruhezustand des Computers ausschalten.',
+            qFolder: 'Zielordner wählen', qFolderSet: 'Videos landen direkt im Ordner „{name}“.', qFolderHint: 'Mit Zielordner werden alle Videos direkt dort gespeichert, ohne Download-Nachfragen.',
+            qDownloads: 'Videos landen im Download-Ordner. Der Browser fragt eventuell einmal, ob mehrere Downloads erlaubt sind.',
+            qAllDone: 'Warteschlange fertig: {n} Video(s).', qLeave: 'Es werden noch Videos berechnet.', qSaved: 'Gespeichert: {name}',
+            qInfo: '{fmt} · {d} s · {fps} fps · {q}', qMoments: '{n} Momente',
             save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
             galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
-            saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', linkMoments: 'Dieser Link enthält ein Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', replaceMoments: 'Dieses Fraktal hat ein eigenes Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', zoomTripReplace: 'Die Zoom-Reise ersetzt deine jetzigen {m} Momente. Fortfahren?', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Hast du das Video schon berechnet und heruntergeladen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
+            saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', linkMoments: 'Dieser Link enthält ein Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', replaceMoments: 'Dieses Fraktal hat ein eigenes Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', zoomTripReplace: 'Die Zoom-Reise ersetzt deine jetzigen {m} Momente. Fortfahren?', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Sie sind noch nicht berechnet und nicht in der Warteschlange. Trotzdem fortsetzen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
             saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNoVideo: 'Video-Momente mitspeichern (noch keine)', saveNew: 'Als neues Fraktal speichern',
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
@@ -109,9 +120,20 @@
             videoDone: 'Video done – download started.', videoUnsupported: 'This browser cannot create videos. Please use Chrome, Edge or Safari.',
             videoFailed: 'Video failed. Please choose a smaller format or shorter duration.',
             videoHint: 'Render time depends on your device. Full HD at “Good”: about 1–2 seconds per frame.',
+            queue: 'Queue', queueAdd: 'Add to queue', queueStart: 'Start queue', queuePause: 'Pause after this video',
+            queuePaused: 'Paused: the running video will still finish, then the queue waits for “Start queue”.',
+            qWait: 'waiting', qRun: 'rendering', qDone: 'done', qFail: 'failed', qStopped: 'cancelled',
+            qLoad: 'Load moments into the editor', qCont: 'Continuation of this video', qRetry: 'Queue again', qUp: 'Move earlier', qCancel: 'Cancel this video',
+            qClearDone: 'Remove finished', qAdded: 'Added to the queue (position {n}).', qFull: 'The queue is full (at most {n} videos).',
+            qLoadConfirm: 'Replace your current {m} moments with the {n} moments of this video?', qLoaded: 'Moments loaded. You can change them and queue them as a new video.',
+            qHint: 'While a video renders you can keep working: set and change moments and queue more videos. They render one after another, e.g. overnight. Keep the tab open and turn off your computer’s sleep mode.',
+            qFolder: 'Choose target folder', qFolderSet: 'Videos are saved directly to the folder “{name}”.', qFolderHint: 'With a target folder, every video is saved straight there, without download prompts.',
+            qDownloads: 'Videos go to your downloads folder. The browser may ask once whether multiple downloads are allowed.',
+            qAllDone: 'Queue finished: {n} video(s).', qLeave: 'Videos are still rendering.', qSaved: 'Saved: {name}',
+            qInfo: '{fmt} · {d} s · {fps} fps · {q}', qMoments: '{n} moments',
             save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
             galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
-            saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', linkMoments: 'This link contains a video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', replaceMoments: 'This fractal has its own video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', zoomTripReplace: 'The zoom journey replaces your current {m} moments. Continue?', contConfirm: 'The current moments will be replaced by the end of this video. Have you already rendered and downloaded it?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
+            saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', linkMoments: 'This link contains a video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', replaceMoments: 'This fractal has its own video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', zoomTripReplace: 'The zoom journey replaces your current {m} moments. Continue?', contConfirm: 'The current moments will be replaced by the end of this video. They have not been rendered or queued yet. Continue anyway?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
             saveWithVideo: 'Also save video moments ({n})', saveNoVideo: 'Also save video moments (none yet)', saveNew: 'Save as new fractal',
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
@@ -1159,14 +1181,14 @@
         body.innerHTML = `
             <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('format')}</div>
             <div class="grid grid-cols-2 gap-2 mb-4">
-                ${fmts.map(([id, name, px]) => `<button data-fmt="${id}" ${busy ? 'disabled' : ''} class="text-left border ${S.exportFmt === id ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600'} px-3 py-2">
+                ${fmts.map(([id, name, px]) => `<button data-fmt="${id}" class="text-left border ${S.exportFmt === id ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600'} px-3 py-2">
                     <span class="block text-xs uppercase tracking-wider">${name}</span><span class="block text-[11px] font-mono text-slate-500">${px}</span></button>`).join('')}
             </div>
             <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('quality')}</div>
             <div class="flex gap-2 mb-4">
-                ${qs.map(([id, name]) => `<button data-q="${id}" ${busy ? 'disabled' : ''} class="flex-1 border ${S.exportQ === id ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600'} py-2 text-xs uppercase tracking-wider">${name}</button>`).join('')}
+                ${qs.map(([id, name]) => `<button data-q="${id}" class="flex-1 border ${S.exportQ === id ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600'} py-2 text-xs uppercase tracking-wider">${name}</button>`).join('')}
             </div>
-            <label class="flex items-center gap-2 text-xs text-slate-300 mb-3 cursor-pointer"><input id="exp-transparent" type="checkbox" ${S.exportTransparent ? 'checked' : ''} ${busy ? 'disabled' : ''} class="accent-cyan-500"> ${t('transparent')}</label>
+            <label class="flex items-center gap-2 text-xs text-slate-300 mb-3 cursor-pointer"><input id="exp-transparent" type="checkbox" ${S.exportTransparent ? 'checked' : ''} class="accent-cyan-500"> ${t('transparent')}</label>
             <p class="text-[11px] text-slate-500 mb-4">${t('frameHint')}</p>
             <div id="exp-progress" class="${busy ? '' : 'hidden'} mb-4">
                 <div class="h-1.5 bg-slate-800"><div id="exp-bar" class="h-full bg-neon-cyan" style="width:0"></div></div>
@@ -1291,7 +1313,6 @@
         const A = S.anim, [vw, vh] = videoSize();
         A.moments.forEach((m) => { if (!m.thumb) m.thumb = recipeThumb(m.recipe); });
         const n = Math.round(A.duration * A.fps);
-        const busy = !!S.video;
         const fmts = [['hd720', t('fmt720'), '1280 × 720'], ['hd', t('fmtHd'), '1920 × 1080'], ['vertical', t('fmtVertical'), '1080 × 1920'], ['square', t('fmtSquare'), '1080 × 1080'], ['4k', t('fmt4k'), '3840 × 2160']];
         const qs = [['draft', t('qDraft')], ['good', t('qGood')], ['best', t('qBest')]];
         const pill = (on) => on ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600';
@@ -1304,17 +1325,17 @@
                         ${m.thumb ? `<img src="${m.thumb}" alt="" class="w-16 h-9 object-cover bg-black">` : '<span class="w-16 h-9 bg-slate-900"></span>'}
                         <span class="text-xs uppercase tracking-wider text-slate-300">${t('moment')} ${i + 1}</span>
                         <div class="ml-auto flex gap-1">
-                            <button data-vact="show" data-i="${i}" class="icon-btn !p-1.5" title="${t('showMoment')}" ${busy ? 'disabled' : ''}><i class="ph ph-pencil-simple"></i></button>
-                            <button data-vact="update" data-i="${i}" class="icon-btn !p-1.5" title="${t('updateMoment')}" ${busy ? 'disabled' : ''}><i class="ph ph-arrows-clockwise"></i></button>
-                            <button data-vact="up" data-i="${i}" class="icon-btn !p-1.5" title="${t('moveUp')}" ${i === 0 || busy ? 'disabled' : ''}><i class="ph ph-arrow-up"></i></button>
-                            <button data-vact="del" data-i="${i}" class="icon-btn !p-1.5" title="${t('remove')}" ${busy ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
+                            <button data-vact="show" data-i="${i}" class="icon-btn !p-1.5" title="${t('showMoment')}"><i class="ph ph-pencil-simple"></i></button>
+                            <button data-vact="update" data-i="${i}" class="icon-btn !p-1.5" title="${t('updateMoment')}"><i class="ph ph-arrows-clockwise"></i></button>
+                            <button data-vact="up" data-i="${i}" class="icon-btn !p-1.5" title="${t('moveUp')}" ${i === 0 ? 'disabled' : ''}><i class="ph ph-arrow-up"></i></button>
+                            <button data-vact="del" data-i="${i}" class="icon-btn !p-1.5" title="${t('remove')}"><i class="ph ph-trash"></i></button>
                         </div>
                     </div>`).join('')}</div>` : `<p class="text-[11px] text-slate-500 leading-relaxed">${t('noMoments')}</p>`}
                 <div class="grid grid-cols-2 gap-2 mt-3">
-                    <button data-vact="add" class="icon-btn justify-center" ${A.moments.length >= 12 || busy ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addMoment')}</button>
-                    <button data-vact="zoomtrip" class="icon-btn justify-center" ${busy ? 'disabled' : ''}><i class="ph ph-magnifying-glass-plus"></i>${t('zoomTrip')}</button>
+                    <button data-vact="add" class="icon-btn justify-center" ${A.moments.length >= 12 ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addMoment')}</button>
+                    <button data-vact="zoomtrip" class="icon-btn justify-center"><i class="ph ph-magnifying-glass-plus"></i>${t('zoomTrip')}</button>
                 </div>
-                <button data-vact="centerall" class="w-full icon-btn justify-center mt-2" ${!A.moments.length || busy ? 'disabled' : ''}><i class="ph ph-crosshair-simple"></i>${t('centerAll')}</button>
+                <button data-vact="centerall" class="w-full icon-btn justify-center mt-2" ${!A.moments.length ? 'disabled' : ''}><i class="ph ph-crosshair-simple"></i>${t('centerAll')}</button>
                 <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('morphHelp')}<br>${t('zoomTripHelp')}</p>
             </div>
             <div class="pt-3 border-t border-slate-800 space-y-4">
@@ -1322,35 +1343,217 @@
                 <label class="flex items-center justify-between gap-3 text-xs text-slate-300 cursor-pointer"><span>${t('loop')}</span><input data-k="a.loop" type="checkbox" ${A.loop ? 'checked' : ''} class="w-4 h-4 accent-cyan-500"></label>
                 <div>
                     <div class="label-row"><span>${t('pace')}</span></div>
-                    <div class="flex gap-2">${[['flow', t('paceFlow')], ['ease', t('paceEase')], ['even', t('paceEven')]].map(([id, name]) => `<button data-vpace="${id}" ${busy ? 'disabled' : ''} class="flex-1 border ${pill(A.pace === id)} py-1.5 text-xs">${name}</button>`).join('')}</div>
+                    <div class="flex gap-2">${[['flow', t('paceFlow')], ['ease', t('paceEase')], ['even', t('paceEven')]].map(([id, name]) => `<button data-vpace="${id}" class="flex-1 border ${pill(A.pace === id)} py-1.5 text-xs">${name}</button>`).join('')}</div>
                     <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">${t('paceHelp')[A.pace]}</p>
                 </div>
                 ${slider('a.bounce', t('bounce'), A.bounce, 0, 1.5, 0.05, bounceText(A.bounce))}
                 ${slider('a.duration', t('duration'), A.duration, 2, 60, 1, A.duration + ' s')}
                 <div>
                     <div class="label-row"><span>${t('fps')}</span><output>${t('frames', { n })}</output></div>
-                    <div class="flex gap-2">${[24, 30, 60].map((f) => `<button data-vfps="${f}" ${busy ? 'disabled' : ''} class="flex-1 border ${pill(A.fps === f)} py-1.5 text-xs">${f}</button>`).join('')}</div>
+                    <div class="flex gap-2">${[24, 30, 60].map((f) => `<button data-vfps="${f}" class="flex-1 border ${pill(A.fps === f)} py-1.5 text-xs">${f}</button>`).join('')}</div>
                 </div>
-                <button data-vact="preview" class="w-full icon-btn justify-center ${S.previewRecipe ? '!text-neon-cyan !border-neon-cyan' : ''}" ${busy ? 'disabled' : ''}><i class="ph ${S.previewRecipe ? 'ph-stop' : 'ph-play'}"></i>${S.previewRecipe ? t('stopPreview') : t('preview')}</button>
+                <button data-vact="preview" class="w-full icon-btn justify-center ${S.previewRecipe ? '!text-neon-cyan !border-neon-cyan' : ''}"><i class="ph ${S.previewRecipe ? 'ph-stop' : 'ph-play'}"></i>${S.previewRecipe ? t('stopPreview') : t('preview')}</button>
             </div>
             <div class="pt-3 border-t border-slate-800">
                 <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('format')}</div>
                 <div class="grid grid-cols-2 gap-2 mb-3">
-                    ${fmts.map(([id, name, px]) => `<button data-vfmt="${id}" ${busy ? 'disabled' : ''} class="text-left border ${pill(A.fmt === id)} px-3 py-1.5"><span class="block text-xs uppercase tracking-wider">${name}</span><span class="block text-[10px] font-mono text-slate-500">${px}</span></button>`).join('')}
+                    ${fmts.map(([id, name, px]) => `<button data-vfmt="${id}" class="text-left border ${pill(A.fmt === id)} px-3 py-1.5"><span class="block text-xs uppercase tracking-wider">${name}</span><span class="block text-[10px] font-mono text-slate-500">${px}</span></button>`).join('')}
                 </div>
                 <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('quality')}</div>
-                <div class="flex gap-2 mb-3">${qs.map(([id, name]) => `<button data-vq="${id}" ${busy ? 'disabled' : ''} class="flex-1 border ${pill(A.q === id)} py-1.5 text-xs uppercase tracking-wider">${name}</button>`).join('')}</div>
+                <div class="flex gap-2 mb-3">${qs.map(([id, name]) => `<button data-vq="${id}" class="flex-1 border ${pill(A.q === id)} py-1.5 text-xs uppercase tracking-wider">${name}</button>`).join('')}</div>
                 <p class="text-[11px] text-slate-500 mb-3">${t('videoHint')} ${t('frameHint')}</p>
-                <div id="vid-progress" class="${busy ? '' : 'hidden'} mb-3">
-                    <div class="h-1.5 bg-slate-800"><div id="vid-bar" class="h-full bg-neon-cyan" style="width:0"></div></div>
-                    <p id="vid-status" class="text-[11px] font-mono text-slate-400 mt-1.5"></p>
-                </div>
-                ${busy ? `<button data-vact="cancel" class="w-full icon-btn justify-center">${t('cancel')}</button>`
-                       : `<button data-vact="render" class="w-full border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-film-strip"></i>${t('renderVideo')} · ${vw} × ${vh}</button>`}
-                <button data-vact="continue" class="w-full icon-btn justify-center mt-3" ${busy || !(A.moments.length || A.cycles) ? 'disabled' : ''}><i class="ph ph-arrow-bend-down-right"></i>${t('contVideo')}</button>
+                <button data-vact="render" class="w-full border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ${queueBusy() ? 'ph-list-plus' : 'ph-film-strip'}"></i>${queueBusy() ? t('queueAdd') : t('renderVideo')} · ${vw} × ${vh}</button>
+                <button data-vact="continue" class="w-full icon-btn justify-center mt-3" ${!(A.moments.length || A.cycles) ? 'disabled' : ''}><i class="ph ph-arrow-bend-down-right"></i>${t('contVideo')}</button>
                 <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('contHelp', { n: A.part + 1 })}</p>
+            </div>
+            ${queuePanel()}`;
+    }
+
+    // ─── Warteschlange: viele Videos nacheinander berechnen (z. B. über Nacht) ───
+    // Jeder Eintrag ist eine Momentaufnahme (Momente + Einstellungen + Grundbild); weiterarbeiten ändert ihn nicht.
+    const QUEUE_KEY = 'fraktaloskop_queue', QUEUE_MAX = 50;
+    const jobId = () => 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    function sanitizeJob(j) {
+        if (!j || typeof j !== 'object') return null;
+        const base = sanitize(j.base || {});
+        if (!base.frames.length) return null;
+        const anim = sanitizeAnim(j.anim);
+        return {
+            id: typeof j.id === 'string' && /^[\w-]{1,40}$/.test(j.id) ? j.id : jobId(),
+            anim: animForStore(anim), base,
+            status: ['wait', 'done', 'fail', 'stopped'].includes(j.status) ? j.status : 'wait', // „läuft“ nach Neuladen: wieder wartend
+            file: typeof j.file === 'string' ? j.file.slice(0, 200) : '',
+            thumb: typeof j.thumb === 'string' && j.thumb.startsWith('data:image/jpeg') && j.thumb.length < 30000 ? j.thumb : '',
+        };
+    }
+    S.queue = [];
+    try { S.queue = (JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]') || []).slice(0, QUEUE_MAX).map(sanitizeJob).filter(Boolean); } catch (_) { S.queue = []; }
+    S.queueOn = false; S.saveDir = null;
+    let queueLoop = null, wakeLock = null;
+    function saveQueue() {
+        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(S.queue.map((j) => ({ id: j.id, anim: j.anim, base: j.base, status: j.status, file: j.file, thumb: j.thumb })))); } catch (_) { /* voller Speicher */ }
+    }
+    const queueBusy = () => !!queueLoop;
+    const animKey = (a) => JSON.stringify((a.moments || []).map((m) => (m && m.recipe) || m), (k, v) => (typeof v === 'number' ? Math.round(v * 10000) / 10000 : v));
+    const isQueued = (a) => { const k = animKey(a); return S.queue.some((j) => animKey(j.anim) === k); };
+    function enqueue() {
+        if (!S.user) return;
+        if (!('VideoEncoder' in window)) { toast(t('videoUnsupported')); return; }
+        if (S.queue.length >= QUEUE_MAX) { toast(t('qFull', { n: QUEUE_MAX })); return; }
+        const job = { id: jobId(), anim: clone(animForStore(S.anim)), base: clone(S.recipe), status: 'wait', file: '', thumb: (S.anim.moments[0] && S.anim.moments[0].thumb) || thumbNow() };
+        S.queue.push(job);
+        saveQueue();
+        toast(t('qAdded', { n: S.queue.filter((j) => j.status === 'wait' || j.status === 'run').length }));
+        S.queueOn = true;
+        runQueue();
+        renderPanelIf('video');
+    }
+    async function wake(on) {
+        try {
+            if (on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+                wakeLock = await navigator.wakeLock.request('screen'); // Bildschirm bleibt an, solange die Warteschlange läuft
+                wakeLock.addEventListener('release', () => { wakeLock = null; });
+            } else if (!on && wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
+        } catch (_) { /* nicht erlaubt: egal */ }
+    }
+    document.addEventListener('visibilitychange', () => { if (queueLoop && document.visibilityState === 'visible') wake(true); });
+    window.addEventListener('beforeunload', (e) => { if (queueLoop) { e.preventDefault(); e.returnValue = t('qLeave'); return t('qLeave'); } });
+    function runQueue() {
+        if (queueLoop) return;
+        queueLoop = (async () => {
+            let made = 0;
+            wake(true);
+            try {
+                while (S.queueOn) {
+                    const job = S.queue.find((j) => j.status === 'wait');
+                    if (!job) break;
+                    job.status = 'run'; job.done = 0; job.total = 0; job.note = '';
+                    saveQueue(); renderPanelIf('video');
+                    let res = 'fail';
+                    try { res = await renderJob(job); } catch (_) { res = 'fail'; }
+                    if (job.status === 'run') job.status = res;
+                    if (res === 'done') made++;
+                    if (res === 'unsupported') { job.status = 'fail'; S.queueOn = false; toast(t('videoUnsupported')); }
+                    else if (res === 'fail') toast(t('videoFailed'));
+                    saveQueue(); renderPanelIf('video');
+                }
+            } finally {
+                queueLoop = null; S.video = null;
+                wake(false);
+                requestRender(false);
+                renderPanelIf('video');
+                if (made && !S.queue.some((j) => j.status === 'wait')) toast(t('qAllDone', { n: made }));
+            }
+        })();
+    }
+    // Fertiges Video speichern: in den gewählten Ordner (Chrome/Edge) oder als Download
+    async function saveVideoFile(blob, name) {
+        if (S.saveDir) {
+            try {
+                let fname = name, k = 2;
+                const dot = name.lastIndexOf('.');
+                for (;;) {
+                    try { await S.saveDir.getFileHandle(fname); fname = name.slice(0, dot) + '-' + k++ + name.slice(dot); } catch (_) { break; }
+                }
+                const fh = await S.saveDir.getFileHandle(fname, { create: true });
+                const ws = await fh.createWritable();
+                await ws.write(blob); await ws.close();
+                return fname;
+            } catch (err) { console.warn('Fractaloscope: Ordner nicht beschreibbar, nehme Download', err); }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        return name;
+    }
+    function queuePanel() {
+        if (!S.queue.length) return '';
+        const label = { wait: t('qWait'), run: t('qRun'), done: t('qDone'), fail: t('qFail'), stopped: t('qStopped') };
+        const color = { wait: 'text-slate-400', run: 'text-neon-cyan', done: 'text-emerald-400', fail: 'text-rose-400', stopped: 'text-slate-500' };
+        const fmtName = { hd720: '720p', hd: 'Full HD', vertical: '9:16', square: '1:1', '4k': '4K' };
+        const qName = { draft: t('qDraft'), good: t('qGood'), best: t('qBest') };
+        const waiting = S.queue.some((j) => j.status === 'wait');
+        const finished = S.queue.some((j) => ['done', 'fail', 'stopped'].includes(j.status));
+        const btn = (act, id, icon, title, dis) => `<button data-qact="${act}" data-id="${id}" class="icon-btn !p-1.5" title="${esc(title)}" ${dis ? 'disabled' : ''}><i class="ph ${icon}"></i></button>`;
+        return `
+            <div class="pt-3 border-t border-slate-800" id="queue">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] uppercase tracking-widest text-slate-500">${t('queue')} (${S.queue.length})</span>
+                    <div class="flex gap-1">
+                        ${queueBusy() && S.queueOn ? `<button data-qact="pause" class="icon-btn !py-1 !text-[10px]"><i class="ph ph-pause"></i>${t('queuePause')}</button>` : ''}
+                        ${(!queueBusy() || !S.queueOn) && waiting ? `<button data-qact="start" class="icon-btn !py-1 !text-[10px] !text-neon-cyan !border-neon-cyan"><i class="ph ph-play"></i>${t('queueStart')}</button>` : ''}
+                        ${finished ? `<button data-qact="clear" class="icon-btn !py-1 !text-[10px]"><i class="ph ph-broom"></i>${t('qClearDone')}</button>` : ''}
+                    </div>
+                </div>
+                ${queueBusy() && !S.queueOn ? `<p class="text-[11px] text-amber-300/80 mb-2">${t('queuePaused')}</p>` : ''}
+                <div class="space-y-2">${S.queue.map((j, i) => {
+                    const a = j.anim, n = (a.moments || []).length, part = a.part > 1 ? ' · ' + t('part') + ' ' + a.part : '';
+                    const run = j.status === 'run', pct = run && j.total ? Math.floor(100 * j.done / j.total) : 0;
+                    return `<div class="border ${run ? 'border-neon-cyan/60' : 'border-slate-800'} p-1.5" data-job="${j.id}">
+                        <div class="flex items-center gap-2">
+                            ${j.thumb ? `<img src="${j.thumb}" alt="" class="w-14 h-8 object-cover bg-black shrink-0">` : '<span class="w-14 h-8 bg-slate-900 shrink-0"></span>'}
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs text-slate-200 truncate">${i + 1}. ${esc(j.base.name || t('untitled'))}${esc(part)}</div>
+                                <div class="text-[10px] font-mono text-slate-500 truncate">${t('qInfo', { fmt: fmtName[a.fmt] || a.fmt, d: a.duration, fps: a.fps, q: qName[a.q] || a.q })} · ${t('qMoments', { n })}</div>
+                            </div>
+                            <span class="text-[10px] uppercase tracking-wider ${color[j.status]} shrink-0">${label[j.status]}</span>
+                        </div>
+                        ${run ? `<div class="mt-1.5"><div class="h-1 bg-slate-800"><div id="q-bar" class="h-full bg-neon-cyan" style="width:${pct}%"></div></div><p id="q-status" class="text-[10px] font-mono text-slate-400 mt-1">${esc(j.note || '…')}</p></div>` : ''}
+                        ${j.status === 'done' && j.file ? `<p class="text-[10px] font-mono text-slate-500 mt-1 truncate">${esc(j.file)}</p>` : ''}
+                        <div class="flex gap-1 mt-1.5 justify-end">
+                            ${btn('load', j.id, 'ph-pencil-simple', t('qLoad'))}
+                            ${btn('cont', j.id, 'ph-arrow-bend-down-right', t('qCont'))}
+                            ${j.status === 'wait' ? btn('up', j.id, 'ph-arrow-up', t('qUp'), !S.queue.slice(0, i).some((x) => x.status === 'wait')) : ''}
+                            ${['done', 'fail', 'stopped'].includes(j.status) ? btn('retry', j.id, 'ph-arrow-counter-clockwise', t('qRetry')) : ''}
+                            ${run ? btn('cancel', j.id, 'ph-stop', t('qCancel')) : btn('remove', j.id, 'ph-trash', t('remove'))}
+                        </div>
+                    </div>`;
+                }).join('')}</div>
+                ${'showDirectoryPicker' in window ? `<div class="mt-3 flex items-center gap-2">
+                    <button data-qact="folder" class="icon-btn shrink-0"><i class="ph ph-folder-open"></i>${t('qFolder')}</button>
+                    <span class="text-[10px] text-slate-500">${S.saveDir ? esc(t('qFolderSet', { name: S.saveDir.name })) : t('qFolderHint')}</span></div>`
+                    : `<p class="text-[10px] text-slate-500 mt-3">${t('qDownloads')}</p>`}
+                <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('qHint')}</p>
             </div>`;
     }
+    // Momente eines Eintrags in den Editor holen (auch während er läuft)
+    function loadJobAnim(job, quiet) {
+        const mine = S.anim.moments.length, a = sanitizeAnim(job.anim);
+        if (!quiet && mine && animKey(S.anim) !== animKey(a) && !isQueued(S.anim)
+            && !window.confirm(t('qLoadConfirm', { n: a.moments.length, m: mine }))) return false;
+        stopPreview();
+        S.anim = a;
+        saveAnim();
+        setAspect(ASPECT_OF_VIDEO[a.fmt]);
+        return true;
+    }
+    panel.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-qact]');
+        if (!b || b.disabled || S.tab !== 'video') return;
+        const id = b.dataset.id, i = S.queue.findIndex((j) => j.id === id), job = S.queue[i];
+        switch (b.dataset.qact) {
+            case 'start': S.queueOn = true; runQueue(); break;
+            case 'pause': S.queueOn = false; break;
+            case 'clear': S.queue = S.queue.filter((j) => j.status === 'wait' || j.status === 'run'); break;
+            case 'cancel': if (job && job.status === 'run') cancelVideo(); break;
+            case 'remove': if (job && job.status !== 'run') S.queue.splice(i, 1); break;
+            case 'retry': if (job && job.status !== 'run') { S.queue.splice(i, 1); job.status = 'wait'; job.file = ''; S.queue.push(job); S.queueOn = true; runQueue(); } break;
+            case 'up': {
+                let k = i - 1; while (k >= 0 && S.queue[k].status !== 'wait') k--;
+                if (job && k >= 0) { S.queue.splice(i, 1); S.queue.splice(k, 0, job); }
+                break;
+            }
+            case 'load': if (job && loadJobAnim(job)) toast(t('qLoaded')); break;
+            case 'cont': if (job && loadJobAnim(job)) continueVideo(true); break;
+            case 'folder':
+                try { S.saveDir = await window.showDirectoryPicker({ id: 'fractaloscope-videos', mode: 'readwrite' }); } catch (_) { /* abgebrochen */ }
+                break;
+            default: return;
+        }
+        saveQueue(); renderPanel();
+    });
 
     panel.addEventListener('click', (e) => {
         const b = e.target.closest('[data-vact],[data-vfps],[data-vfmt],[data-vq],[data-vpace]');
@@ -1383,22 +1586,7 @@
                 toast(t('centerAllDone', { n, m: A.moments.length }) + (n < A.moments.length ? ' ' + t('centerAllSkip') : ''));
                 break;
             }
-            case 'continue': {
-                if (!(A.moments.length || A.cycles) || !window.confirm(t('contConfirm'))) return;
-                stopPreview();
-                // Genau das letzte Bild dieses Videos (inkl. Farbfluss), ohne Zoom-Puls: den setzt der neue Teil am ersten Moment selbst wieder auf
-                const ms = A.moments;
-                const end = clone(ms.length ? (A.loop && ms.length > 1 ? ms[0] : ms[ms.length - 1]).recipe : S.recipe);
-                end.look.offset = FractalAnim.sample(Object.assign(animSpec(), { bounce: 0 }), S.recipe, 1).look.offset;
-                end.name = S.recipe.name;
-                const prev = A.part;
-                A.part = prev + 1;
-                S.recipe = clone(end); S.sel = 0; S.galleryId = null;
-                commit(); sendLook(); requestRender(false);
-                A.moments = [{ recipe: clone(end), thumb: thumbNow() }];
-                toast(t('contDone', { n: A.part, p: prev }));
-                break;
-            }
+            case 'continue': continueVideo(false); return;
             case 'zoomtrip': {
                 if (A.moments.length && !window.confirm(t('zoomTripReplace', { m: A.moments.length }))) return;
                 stopPreview();
@@ -1408,8 +1596,7 @@
                 break;
             }
             case 'preview': if (S.previewRecipe) stopPreview(); else startPreview(); return;
-            case 'render': startVideo(); return;
-            case 'cancel': cancelVideo(); return;
+            case 'render': enqueue(); return;
             default: return;
         }
         saveAnim(); renderPanel();
@@ -1473,39 +1660,64 @@
     }
     const fmtTime = (sec) => { sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60); return m ? `${m} min ${String(sec % 60).padStart(2, '0')} s` : `${sec} s`; };
 
+    // Laufendes Video der Warteschlange abbrechen (die Warteschlange macht mit dem nächsten weiter)
     function cancelVideo() {
         const v = S.video; if (!v) return;
         v.cancelled = true;
+        if (v.job) v.job.status = 'stopped';
         v.workers.forEach((w) => w.terminate());
         try { if (v.encoder && v.encoder.state !== 'closed') v.encoder.close(); } catch (_) { /* ignore */ }
-        S.video = null;
+        if (v.abort) v.abort();
         requestRender(false);
         renderPanelIf('video');
     }
 
-    async function startVideo() {
-        if (!S.user || S.video) return;
-        if (!('VideoEncoder' in window)) { toast(t('videoUnsupported')); return; }
+    // Fortsetzung: neue Momente beginnen genau am Endbild der jetzigen (letzter Moment, bei Schleife der erste)
+    function continueVideo(fromQueue) {
+        const A = S.anim;
+        if (!(A.moments.length || A.cycles)) return;
+        // Schon in der Warteschlange? Dann ist nichts verloren, keine Rückfrage nötig.
+        if (!fromQueue && !isQueued(A) && !window.confirm(t('contConfirm'))) return;
         stopPreview();
-        const A = S.anim, [w, h] = videoSize(), fps = A.fps;
+        const ms = A.moments;
+        const end = clone(ms.length ? (A.loop && ms.length > 1 ? ms[0] : ms[ms.length - 1]).recipe : S.recipe);
+        // Farbfluss mitnehmen, ohne Zoom-Puls: den setzt der neue Teil am ersten Moment selbst wieder auf
+        end.look.offset = FractalAnim.sample(Object.assign(animSpec(), { bounce: 0 }), S.recipe, 1).look.offset;
+        end.name = S.recipe.name;
+        const prev = A.part;
+        A.part = prev + 1;
+        S.recipe = clone(end); S.sel = 0; S.galleryId = null;
+        commit(); sendLook(); requestRender(false);
+        A.moments = [{ recipe: clone(end), thumb: thumbNow() }];
+        saveAnim(); renderPanelIf('video');
+        toast(t('contDone', { n: A.part, p: prev }));
+    }
+
+    // Ein Video der Warteschlange berechnen. Ergebnis: 'done' | 'fail' | 'stopped' | 'unsupported'
+    async function renderJob(job) {
+        if (!('VideoEncoder' in window)) return 'unsupported';
+        const A = sanitizeAnim(job.anim), [w, h] = VIDEO_FORMATS[A.fmt] || VIDEO_FORMATS.hd, fps = A.fps;
         const total = Math.max(1, Math.round(A.duration * fps));
         const bitrate = Math.min(80e6, Math.round(w * h * fps * 0.25));
-        const spec = animSpec(), base = clone(S.recipe), spp = VIDEO_Q[A.q] || 8, part = A.part;
-        const v = { workers: [], cancelled: false, encoder: null };
+        const spec = { moments: A.moments.map((m) => m.recipe), loop: A.loop, pace: A.pace, bounce: A.bounce, duration: A.duration, cycles: A.cycles };
+        const base = clone(job.base), spp = VIDEO_Q[A.q] || 8, part = A.part;
+        const v = { workers: [], cancelled: false, encoder: null, job };
         S.video = v;
-        worker.postMessage({ type: 'stop' });
-        renderPanel();
+        job.total = total;
+        worker.postMessage({ type: 'stop' }); // Vorschau pausieren; sie läuft wieder an, sobald man etwas ändert
         const status = (i, eta) => {
-            const b = $('vid-bar'), s = $('vid-status');
+            job.done = i;
+            job.note = t('videoProgress', { i, n: total, eta: eta == null ? '…' : fmtTime(eta) });
+            const b = $('q-bar'), s = $('q-status');
             if (b) b.style.width = Math.floor(100 * i / total) + '%';
-            if (s) s.textContent = t('videoProgress', { i, n: total, eta: eta == null ? '…' : fmtTime(eta) });
+            if (s) s.textContent = job.note;
         };
         status(0, null);
         try {
             const codec = await pickCodec(w, h, fps, bitrate);
-            if (!codec) throw new Error('codec');
+            if (!codec) return 'unsupported';
             await loadScript(codec.lib);
-            if (v.cancelled) return;
+            if (v.cancelled) return 'stopped';
             const M = codec.container === 'mp4' ? window.Mp4Muxer : window.WebMMuxer;
             const target = new M.ArrayBufferTarget();
             const muxer = codec.container === 'mp4'
@@ -1521,6 +1733,7 @@
             let next = 0, encoded = 0;
             const t0 = performance.now();
             await new Promise((resolve, reject) => {
+                v.abort = () => reject(new Error('cancelled'));
                 const idle = [];
                 const assign = (wk) => {
                     if (v.cancelled) return;
@@ -1556,24 +1769,25 @@
                     assign(wk);
                 }
             });
-            if (v.cancelled) return;
+            if (v.cancelled) return 'stopped';
             await encoder.flush();
             encoder.close();
             muxer.finalize();
             v.workers.forEach((wk) => wk.terminate());
+            if (v.cancelled) return 'stopped';
             const blob = new Blob([target.buffer], { type: codec.mime });
             const slug = (base.name || t('title')).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'fraktal';
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `fractaloscope-${slug}${part > 1 ? '-' + t('part') + part : ''}-${w}x${h}-${fps}fps.${codec.container}`;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-            S.video = null;
-            requestRender(false);
-            renderPanelIf('video');
-            toast(t('videoDone'));
+            job.file = await saveVideoFile(blob, `fractaloscope-${slug}${part > 1 ? '-' + t('part') + part : ''}-${w}x${h}-${fps}fps.${codec.container}`);
+            toast(S.saveDir ? t('qSaved', { name: job.file }) : t('videoDone'));
+            return 'done';
         } catch (err) {
-            if (S.video === v && !v.cancelled) { cancelVideo(); toast(err && err.message === 'codec' ? t('videoUnsupported') : t('videoFailed')); }
+            v.workers.forEach((wk) => wk.terminate());
+            try { if (v.encoder && v.encoder.state !== 'closed') v.encoder.close(); } catch (_) { /* ignore */ }
+            if (v.cancelled) return 'stopped';
+            console.warn('Fractaloscope: Video fehlgeschlagen', err);
+            return 'fail';
+        } finally {
+            if (S.video === v) S.video = null;
         }
     }
 

@@ -415,6 +415,67 @@ test.describe('Fractaloscope', () => {
     expect(mid).toBeCloseTo(180, 3);
   });
 
+  test('Warteschlange: weiterarbeiten während ein Video rechnet, mehrere Videos nacheinander', async ({ page }) => {
+    test.setTimeout(240_000);
+    await stubAuth(page, true);
+    page.on('dialog', (d) => d.accept());
+    await page.goto(URL);
+    await page.evaluate(() => { localStorage.removeItem('fraktaloskop_queue'); });
+    await page.reload();
+    await page.click('#tab-video');
+    await page.click('[data-vfmt="hd720"]');
+    await page.click('[data-vq="draft"]');
+    await page.locator('[data-k="a.duration"]').evaluate((el: HTMLInputElement) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    const downloads: string[] = [];
+    page.on('download', (d) => downloads.push(d.suggestedFilename()));
+    await page.click('[data-vact="render"]');
+    // Während Video 1 läuft: Panel bleibt bedienbar, Fortsetzung ohne Rückfrage (Momente sind eingereiht)
+    await expect(page.locator('[data-job] >> text=/läuft|rendering/i')).toHaveCount(1);
+    await expect(page.locator('[data-vact="render"]')).toContainText(/Warteschlange|queue/i);
+    await page.click('[data-vact="continue"]');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(1);
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.click('[data-vact="render"]');
+    await expect(page.locator('[data-job]')).toHaveCount(2);
+    // Momente des laufenden/ersten Videos lassen sich wieder in den Editor holen
+    await page.locator('[data-job]').first().locator('[data-qact="load"]').click();
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    // Beide Videos werden nacheinander fertig
+    await expect(page.locator('[data-job] >> text=/fertig|done/i')).toHaveCount(2, { timeout: 200_000 });
+    expect(downloads.length).toBe(2);
+    expect(downloads[1]).toMatch(/-(teil|part)2-1280x720-30fps\.(mp4|webm)$/);
+    // Warteschlange übersteht Neuladen
+    await page.reload();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-job]')).toHaveCount(2);
+    await page.click('[data-qact="clear"]');
+    await expect(page.locator('[data-job]')).toHaveCount(0);
+  });
+
+  test('Warteschlange: laufendes Video abbrechen, nächstes läuft weiter', async ({ page }) => {
+    test.setTimeout(180_000);
+    await stubAuth(page, true);
+    page.on('dialog', (d) => d.accept());
+    await page.goto(URL);
+    await page.evaluate(() => { localStorage.removeItem('fraktaloskop_queue'); });
+    await page.reload();
+    await page.click('#tab-video');
+    await page.click('[data-vfmt="hd720"]');
+    await page.click('[data-vq="draft"]');
+    await page.locator('[data-k="a.duration"]').evaluate((el: HTMLInputElement) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('[data-vact="add"]');
+    await page.click('[data-vact="render"]');
+    await page.click('[data-vact="render"]');
+    await expect(page.locator('[data-job]')).toHaveCount(2);
+    await page.locator('[data-qact="cancel"]').click();
+    await expect(page.locator('[data-job]').first()).toContainText(/abgebrochen|cancelled/i);
+    await expect(page.locator('[data-job]').nth(1)).toContainText(/fertig|done/i, { timeout: 150_000 });
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
