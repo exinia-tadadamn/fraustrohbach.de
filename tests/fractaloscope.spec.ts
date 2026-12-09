@@ -277,6 +277,27 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-act="rmstop"]')).toBeDisabled();
   });
 
+  test('Video-Momente bleiben beim Wechsel des Fraktals im Start-Menü', async ({ page }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.click('[data-tab="start"]');
+    await page.locator('[data-act="template"]').nth(1).click();
+    await page.click('#btn-random');
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    // Zoom-Reise fragt nach; Abbrechen lässt die Momente stehen
+    page.once('dialog', (d) => d.dismiss());
+    await page.click('[data-vact="zoomtrip"]');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    await page.reload();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
@@ -334,12 +355,12 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('#toast')).toHaveText(/gespeichert|saved/i);
     await page.click('[data-tab="start"]');
     await expect(page.locator('[data-gact="open"]')).toHaveCount(2);
-    // Fraktal ohne Video öffnen: keine Momente, Häkchen gesperrt
+    // Fraktal ohne Video öffnen: die vorhandenen Momente bleiben stehen, Häkchen nicht vorbelegt
     await page.locator('[data-gact="open"]', { hasText: 'OhneVideo' }).click();
     await page.click('#tab-video');
-    await expect(page.locator('[data-vact="del"]')).toHaveCount(0);
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
     await page.click('#btn-save');
-    await expect(page.locator('#save-anim')).toBeDisabled();
+    await expect(page.locator('#save-anim')).not.toBeChecked();
     await page.click('#save-close');
     // Fraktal mit Video öffnen: seine Momente, Häkchen vorbelegt
     await page.click('[data-tab="start"]');
