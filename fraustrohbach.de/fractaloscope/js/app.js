@@ -11,7 +11,7 @@
     const I18N = {
         de: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
-            undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', share: 'Teilen', export: 'Export',
+            undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', clean: 'Vorschau', cleanTitle: 'Vorschau: nur das Fraktal, ohne Rahmen-Linien und Knöpfe (z. B. für Bildschirmfotos)', cleanExit: 'Vorschau beenden (Esc)', share: 'Teilen', export: 'Export',
             close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen', center: 'Fraktal zentrieren (optische Mitte)', centered: 'Zentriert',
             aspectFree: 'Frei', aspectTitle: 'Bildformat der Bühne: so, wie Export und Video es zeigen',
             centerAll: 'Alle Momente zentrieren', centerAllDone: '{n} von {m} Momenten zentriert.', centerAllSkip: 'Nahaufnahmen bleiben, wie sie sind.',
@@ -27,7 +27,7 @@
             name: 'Name', namePh: 'Mein Fraktal', symmetry: 'Drehsymmetrie', symNone: 'keine', symFold: '{n}-fach',
             mirrorSym: 'Spiegelsymmetrie', colorSpeed: 'Farbwechsel', colorSpeedHelp: 'niedrig = weiche Verläufe, hoch = jeder Rahmen behält seine Farbe',
             view: 'Ansicht', fitBtn: 'Einpassen', zoom: 'Zoom',
-            palettes: 'Paletten', gradient: 'Farbverlauf', gradientHelp: 'Punkte ziehen, antippen zum Umfärben', addStop: 'Farbpunkt', removeStop: 'Punkt entfernen', stopColor: 'Farbe des Punkts',
+            palettes: 'Paletten', gradient: 'Farbverlauf', gradientHelp: 'Punkte ziehen, antippen zum Umfärben', addStop: 'Farbpunkt', removeStop: 'Punkt entfernen', stopColor: 'Farbe des Punkts', stopNone: 'Farbpunkt anklicken zum Bearbeiten, nochmal klicken zum Abwählen',
             shift: 'Verschieben', brightness: 'Helligkeit', contrast: 'Leuchten', background: 'Hintergrund',
             exportTitle: 'Export', exportLockedTitle: 'Export für registrierte Nutzer',
             exportLocked: 'Erschaffen, erkunden und teilen kann jede:r. Hochaufgelöste Bilder speichern können angemeldete Nutzer.',
@@ -55,7 +55,7 @@
             videoHint: 'Rechenzeit hängt vom Gerät ab. Full HD in „Gut“: etwa 1–2 Sekunden pro Bild.',
             save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
             galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
-            saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Hast du das Video schon berechnet und heruntergeladen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
+            saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', linkMoments: 'Dieser Link enthält ein Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', replaceMoments: 'Dieses Fraktal hat ein eigenes Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', zoomTripReplace: 'Die Zoom-Reise ersetzt deine jetzigen {m} Momente. Fortfahren?', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Hast du das Video schon berechnet und heruntergeladen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
             saveWithVideo: 'Video-Momente mitspeichern ({n})', saveNoVideo: 'Video-Momente mitspeichern (noch keine)', saveNew: 'Als neues Fraktal speichern',
             saveOver: 'Änderungen in „{name}“ speichern', saved: 'Gespeichert', deleted: 'Gelöscht', confirmDelete: '„{name}“ aus der Galerie löschen?',
             limitReached: 'Deine Galerie ist voll ({max} Fraktale). Lösche zuerst ein altes.', saveFailed: 'Speichern fehlgeschlagen.', opened: 'Geöffnet: {name}',
@@ -67,7 +67,7 @@
         },
         en: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
-            undo: 'Undo', redo: 'Redo', surprise: 'Surprise me', share: 'Share', export: 'Export',
+            undo: 'Undo', redo: 'Redo', surprise: 'Surprise me', clean: 'Preview', cleanTitle: 'Preview: just the fractal, without frame lines and buttons (e.g. for screenshots)', cleanExit: 'Exit preview (Esc)', share: 'Share', export: 'Export',
             close: 'Close', toggleFrames: 'Show/hide frames', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit whole image', center: 'Center the fractal (visual center)', centered: 'Centered',
             aspectFree: 'Free', aspectTitle: 'Stage format: exactly as export and video will show it',
             centerAll: 'Center all moments', centerAllDone: '{n} of {m} moments centered.', centerAllSkip: 'Close-ups stay as they are.',
@@ -83,7 +83,7 @@
             name: 'Name', namePh: 'My fractal', symmetry: 'Rotational symmetry', symNone: 'none', symFold: '{n}-fold',
             mirrorSym: 'Mirror symmetry', colorSpeed: 'Color change', colorSpeedHelp: 'low = soft blends, high = each frame keeps its color',
             view: 'View', fitBtn: 'Fit', zoom: 'Zoom',
-            palettes: 'Palettes', gradient: 'Gradient', gradientHelp: 'Drag points, tap to recolor', addStop: 'Color point', removeStop: 'Remove point', stopColor: 'Point color',
+            palettes: 'Palettes', gradient: 'Gradient', gradientHelp: 'Drag points, tap to recolor', addStop: 'Color point', removeStop: 'Remove point', stopColor: 'Point color', stopNone: 'Click a color point to edit it, click again to deselect',
             shift: 'Shift', brightness: 'Brightness', contrast: 'Glow', background: 'Background',
             exportTitle: 'Export', exportLockedTitle: 'Export for registered users',
             exportLocked: 'Anyone can create, explore and share. Signed-in users can save high-resolution images.',
@@ -111,7 +111,7 @@
             videoHint: 'Render time depends on your device. Full HD at “Good”: about 1–2 seconds per frame.',
             save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
             galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
-            saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', contConfirm: 'The current moments will be replaced by the end of this video. Have you already rendered and downloaded it?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
+            saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', linkMoments: 'This link contains a video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', replaceMoments: 'This fractal has its own video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', zoomTripReplace: 'The zoom journey replaces your current {m} moments. Continue?', contConfirm: 'The current moments will be replaced by the end of this video. Have you already rendered and downloaded it?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
             saveWithVideo: 'Also save video moments ({n})', saveNoVideo: 'Also save video moments (none yet)', saveNew: 'Save as new fractal',
             saveOver: 'Save changes to “{name}”', saved: 'Saved', deleted: 'Deleted', confirmDelete: 'Delete “{name}” from the gallery?',
             limitReached: 'Your gallery is full ({max} fractals). Delete an old one first.', saveFailed: 'Saving failed.', opened: 'Opened: {name}',
@@ -138,7 +138,7 @@
 
     // ─── Zustand ───
     const MAX_FRAMES = 8;
-    const S = { recipe: null, sel: 0, history: [], hi: -1, user: null, showFrames: true, tab: 'frames', stopSel: 0, exporting: null, exportFmt: '4k', exportQ: 'good', exportTransparent: false, addingBlock: false };
+    const S = { recipe: null, sel: 0, history: [], hi: -1, user: null, showFrames: true, tab: 'frames', stopSel: -1, exporting: null, exportFmt: '4k', exportQ: 'good', exportTransparent: false, addingBlock: false };
     const $ = (id) => document.getElementById(id);
     const stage = $('stage'), img = $('img'), ov = $('overlay'), panel = $('panel');
     const ictx = img.getContext('2d'), octx = ov.getContext('2d');
@@ -260,10 +260,10 @@
             rafPending = false;
             const w = VW, h = VH;
             if (!w || !h) return;
-            const f = pendingFast ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.5);
+            const f = pendingFast ? 0.5 : Math.min(window.devicePixelRatio || 1, S.clean ? 2 : 1.5);
             renderId++;
             const rec = S.previewRecipe || S.recipe;
-            worker.postMessage({ type: 'render', id: renderId, recipe: rec, look: rec.look, w: Math.max(32, Math.round(w * f)), h: Math.max(32, Math.round(h * f)), spp: pendingFast ? 5 : 40 });
+            worker.postMessage({ type: 'render', id: renderId, recipe: rec, look: rec.look, w: Math.max(32, Math.round(w * f)), h: Math.max(32, Math.round(h * f)), spp: pendingFast ? 5 : (S.clean ? 80 : 40) });
         });
         drawOverlay();
     }
@@ -340,9 +340,10 @@
     function drawOverlay() {
         const k = cam();
         octx.clearRect(0, 0, k.w, k.h);
+        if (S.clean) return;
         if (S.exportFrame) drawExportFrame(k, exportSize());
         else if (S.tab === 'video' && S.user) drawExportFrame(k, videoSize());
-        if (!S.showFrames || S.previewRecipe) return;
+        if (!S.showFrames || S.previewRecipe || S.clean) return;
         S.recipe.frames.forEach((f, i) => {
             const sel = i === S.sel;
             const col = frameRgb(f);
@@ -414,14 +415,14 @@
         const fr = S.recipe.frames;
         const near = (p, r) => Math.hypot(p[0] - sx, p[1] - sy) <= r;
         const R = matchMedia('(pointer: coarse)').matches ? 20 : 12;
-        if (S.showFrames && fr[S.sel]) {
+        if (S.showFrames && !S.clean && fr[S.sel]) {
             const f = fr[S.sel];
             if (near(toScreen(k, ...fpt(f, 1, 1)), R)) return { kind: 'corner', i: S.sel };
             if (near(toScreen(k, ...fpt(f, 1, 0)), R)) return { kind: 'xaxis', i: S.sel };
             if (near(toScreen(k, ...fpt(f, 0, 1)), R)) return { kind: 'yaxis', i: S.sel };
             if (near(toScreen(k, f.e, f.f), R)) return { kind: 'move', i: S.sel };
         }
-        if (!S.showFrames) return null;
+        if (!S.showFrames || S.clean) return null;
         for (let i = fr.length - 1; i >= 0; i--) if (i !== S.sel && near(toScreen(k, fr[i].e, fr[i].f), R)) return { kind: 'move', i };
         const [wx, wy] = toWorld(k, sx, sy);
         const order = [S.sel, ...fr.map((_, i) => i).filter((i) => i !== S.sel)];
@@ -751,7 +752,7 @@
     function colorPanel(r) {
         const L = r.look;
         const stops = L.palette;
-        const sel = Math.min(S.stopSel, stops.length - 1);
+        const sel = S.stopSel < 0 ? -1 : Math.min(S.stopSel, stops.length - 1);
         return `
             <div>
                 <div class="flex items-baseline justify-between mb-2"><span class="text-[11px] uppercase tracking-widest text-slate-500">${t('myPalettes')}</span>
@@ -784,11 +785,12 @@
                     ${stops.map(([p, c], i) => `<span class="stop-marker ${i === sel ? 'sel' : ''}" data-stop="${i}" style="left:${p * 100}%;background:${c}" role="slider" aria-valuenow="${p.toFixed(2)}" tabindex="0"></span>`).join('')}
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400">${t('stopColor')}</span>
-                    <input type="color" data-k="stopcolor" value="${stops[sel][1]}">
+                    <span id="stop-label" class="text-xs ${sel < 0 ? 'text-slate-600' : 'text-slate-400'}">${t('stopColor')}</span>
+                    <input type="color" data-k="stopcolor" value="${sel < 0 ? '#000000' : stops[sel][1]}" ${sel < 0 ? 'disabled' : ''} class="disabled:opacity-30">
                     <button data-act="addstop" class="icon-btn ml-auto" ${stops.length >= 16 ? 'disabled' : ''}><i class="ph ph-plus"></i>${t('addStop')}</button>
-                    <button data-act="rmstop" class="icon-btn !px-2" title="${t('removeStop')}" ${stops.length <= 2 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
+                    <button data-act="rmstop" class="icon-btn !px-2" title="${t('removeStop')}" ${stops.length <= 2 || sel < 0 ? 'disabled' : ''}><i class="ph ph-trash"></i></button>
                 </div>
+                <p id="stop-hint" class="text-[10px] text-slate-500 mt-1.5 ${sel < 0 ? '' : 'hidden'}">${t('stopNone')}</p>
             </div>
             <div class="pt-3 border-t border-slate-800 space-y-4">
                 ${slider('look.offset', t('shift'), L.offset, 0, 1, 0.01, L.offset.toFixed(2))}
@@ -827,6 +829,7 @@
             if (out) out.textContent = (+v).toFixed(2);
             lookOnly = true;
         } else if (k === 'stopcolor') {
+            if (S.stopSel < 0) return;
             const i = Math.min(S.stopSel, r.look.palette.length - 1);
             r.look.palette[i][1] = v;
             const m = panel.querySelector(`[data-stop="${i}"]`); if (m) m.style.background = v;
@@ -881,7 +884,7 @@
             }
             case 'palette': {
                 const p = P.PALETTES.find((x) => x.id === b.dataset.id);
-                r.look.palette = p.stops.map((s) => s.slice()); S.stopSel = 0;
+                r.look.palette = p.stops.map((s) => s.slice()); S.stopSel = -1;
                 commit(); sendLook(); renderPanel(); drawOverlay(); return;
             }
             case 'addstop': {
@@ -893,12 +896,12 @@
                 r.look.palette.push([at, hex]); S.stopSel = r.look.palette.length - 1;
                 commit(); sendLook(); renderPanel(); return;
             }
-            case 'rmstop': if (r.look.palette.length > 2) { r.look.palette.splice(Math.min(S.stopSel, r.look.palette.length - 1), 1); S.stopSel = 0; commit(); sendLook(); renderPanel(); drawOverlay(); } return;
+            case 'rmstop': if (r.look.palette.length > 2 && S.stopSel >= 0) { r.look.palette.splice(Math.min(S.stopSel, r.look.palette.length - 1), 1); S.stopSel = -1; commit(); sendLook(); renderPanel(); drawOverlay(); } return;
             case 'bg': r.look.bg = b.dataset.c; commit(); sendLook(); renderPanel(); return;
             case 'mypal': {
                 const p = S.myPalettes.find((x) => x.id === b.dataset.id);
                 if (!p) return;
-                r.look.palette = p.stops.map((x) => x.slice()); S.stopSel = 0;
+                r.look.palette = p.stops.map((x) => x.slice()); S.stopSel = -1;
                 commit(); sendLook(); renderPanel(); drawOverlay(); return;
             }
             case 'savepal': saveMyPalette(); return;
@@ -908,15 +911,25 @@
         commit(); renderPanel(); requestRender(false);
     });
 
+    // Farbpunkt auswählen (-1 = keiner); Farbwähler und Löschen nur mit Auswahl
+    function selectStop(i) {
+        S.stopSel = i;
+        const pal = S.recipe.look.palette;
+        panel.querySelectorAll('[data-stop]').forEach((x) => x.classList.toggle('sel', +x.dataset.stop === i));
+        const ci = panel.querySelector('[data-k="stopcolor"]');
+        if (ci) { ci.disabled = i < 0; if (i >= 0) ci.value = pal[i][1]; }
+        const rm = panel.querySelector('[data-act="rmstop"]'); if (rm) rm.disabled = i < 0 || pal.length <= 2;
+        const lb = $('stop-label'); if (lb) lb.className = 'text-xs ' + (i < 0 ? 'text-slate-600' : 'text-slate-400');
+        const h = $('stop-hint'); if (h) h.classList.toggle('hidden', i >= 0);
+    }
     // Farbpunkte im Verlauf ziehen
     panel.addEventListener('pointerdown', (e) => {
         const m = e.target.closest('[data-stop]');
         if (!m) return;
         e.preventDefault();
         const i = +m.dataset.stop;
-        S.stopSel = i;
-        panel.querySelectorAll('[data-stop]').forEach((x) => x.classList.toggle('sel', +x.dataset.stop === i));
-        const ci = panel.querySelector('[data-k="stopcolor"]'); if (ci) ci.value = S.recipe.look.palette[i][1];
+        const wasSel = S.stopSel === i;
+        selectStop(i);
         const bar = $('grad-bar');
         m.setPointerCapture(e.pointerId);
         let moved = false;
@@ -932,6 +945,7 @@
         const up = () => {
             m.removeEventListener('pointermove', move); m.removeEventListener('pointerup', up); m.removeEventListener('pointercancel', up);
             if (moved) { commit(); drawOverlay(); }
+            else if (wasSel) selectStop(-1); // nochmal angeklickt: abwählen
         };
         m.addEventListener('pointermove', move); m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
     });
@@ -996,8 +1010,29 @@
         const mod = e.ctrlKey || e.metaKey;
         if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); restore(e.shiftKey ? S.hi + 1 : S.hi - 1); }
         else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); restore(S.hi + 1); }
-        else if (e.key === 'Escape') { closeExport(); closeSave(); }
+        else if (e.key === 'Escape') { if (S.clean) setClean(false); closeExport(); closeSave(); }
     });
+
+    // ─── Vorschau (sauberes Bild ohne Rahmen und Knöpfe) ───
+    let cleanTimer = null;
+    function showCleanExit() {
+        const b = $('clean-exit');
+        b.classList.remove('opacity-0');
+        clearTimeout(cleanTimer);
+        cleanTimer = setTimeout(() => b.classList.add('opacity-0'), 1800);
+    }
+    function setClean(on) {
+        S.clean = !!on;
+        stage.classList.toggle('clean', S.clean);
+        $('clean-exit').classList.toggle('hidden', !S.clean);
+        if (S.clean) showCleanExit(); else clearTimeout(cleanTimer);
+        resize(); // Bühne hat jetzt eine andere Größe
+    }
+    $('btn-clean').onclick = () => setClean(true);
+    $('btn-clean-m').onclick = () => setClean(true);
+    $('clean-exit').onclick = () => setClean(false);
+    stage.addEventListener('pointermove', () => { if (S.clean) showCleanExit(); });
+    stage.addEventListener('pointerdown', () => { if (S.clean) showCleanExit(); });
 
     let toastTimer = null;
     function toast(msg) {
@@ -1322,6 +1357,7 @@
                 break;
             }
             case 'zoomtrip': {
+                if (A.moments.length && !window.confirm(t('zoomTripReplace', { m: A.moments.length }))) return;
                 stopPreview();
                 const start = clone(S.recipe);
                 start.view = C.fitView(start, VW / VH);
@@ -1626,9 +1662,12 @@
         try { a = g.anim ? sanitizeAnim(JSON.parse(g.anim)) : null; } catch (_) { a = null; }
         stopPreview();
         S.recipe = r; S.sel = 0; S.addingBlock = false; S.galleryId = id;
-        // Video-Momente gehören zum Fraktal: ohne eigenes Video leer anfangen (Format/Qualität bleiben)
-        S.anim = a || sanitizeAnim({ fps: S.anim.fps, fmt: S.anim.fmt, q: S.anim.q, duration: S.anim.duration });
-        saveAnim();
+        // Video-Momente verschwinden nie von selbst: Ein Fraktal ohne Video lässt sie stehen,
+        // eines mit eigenem Video ersetzt sie nur nach Rückfrage (wenn schon Momente da sind).
+        if (a && (a.moments.length || a.cycles)) {
+            const m = S.anim.moments.length;
+            if (!m || window.confirm(t('replaceMoments', { n: a.moments.length, m }))) { S.anim = a; saveAnim(); }
+        }
         commit(); sendLook(); requestRender(false);
         renderPanel();
         toast(t('opened', { name: r.name || t('untitled') }));
@@ -1661,6 +1700,7 @@
         // Vorbelegt nur, wenn das geöffnete Fraktal schon ein Video hatte (sonst würde Überschreiben es löschen)
         const animChecked = hasAnim && ($('save-anim') ? $('save-anim').checked : !!(cur && cur.anim));
         const hadFocus = document.activeElement && document.activeElement.id === 'save-name';
+        const oldInput = $('save-name');
         $('save-body').innerHTML = `
             <label class="block mb-4">
                 <div class="label-row"><span>${t('name')}</span></div>
@@ -1672,9 +1712,12 @@
                 ${cur ? `<button data-save="over" class="border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ph-floppy-disk"></i>${esc(t('saveOver', { name: cur.name || t('untitled') }))}</button>` : ''}
                 <button data-save="new" class="${cur ? 'icon-btn justify-center' : 'border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2'}"><i class="ph ph-plus"></i>${t('saveNew')}</button>
             </div>`;
+        // Eingabefeld weiterverwenden: Tippen (auch mitten im Neuaufbau) geht so nie verloren
+        if (oldInput) $('save-name').replaceWith(oldInput);
         $('save-body').querySelectorAll('[data-save]').forEach((b) => { b.onclick = () => saveFractal(b.dataset.save === 'new'); });
         const n = $('save-name');
-        if (n && hadFocus) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+        if (n && hadFocus && !oldInput) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+        if (n && hadFocus && document.activeElement !== n) n.focus();
         if (n) n.onkeydown = (e) => { if (e.key === 'Enter') saveFractal(!cur); };
     }
 
@@ -1749,7 +1792,20 @@
         const m = /#r=([\w-]+)/.exec(location.hash);
         if (m) r = decodeRecipe(m[1]);
         const ma = /[#&]a=([\w-]+)/.exec(location.hash);
-        if (ma) { const a = decodeObj(ma[1]); if (a) { S.anim = sanitizeAnim(a); try { localStorage.setItem('fraktaloskop_anim', JSON.stringify(S.anim)); } catch (_) { /* ignore */ } } }
+        if (ma) {
+            const raw = decodeObj(ma[1]);
+            if (raw) {
+                const a = sanitizeAnim(raw);
+                const key = (x) => JSON.stringify(x.moments.map((m) => m.recipe), (k, v) => (typeof v === 'number' ? Math.round(v * 10000) / 10000 : v)); // wie im Link gerundet
+                // Eigene Momente nur nach Rückfrage durch die aus dem Link ersetzen (nicht beim bloßen Neuladen der eigenen Seite)
+                const mine = S.anim.moments.length;
+                const ask = mine && (a.moments.length || a.cycles) && key(a) !== key(S.anim);
+                if (!ask || window.confirm(t('linkMoments', { n: a.moments.length, m: mine }))) {
+                    S.anim = a;
+                    try { localStorage.setItem('fraktaloskop_anim', JSON.stringify(S.anim)); } catch (_) { /* ignore */ }
+                }
+            }
+        }
         if (!r) { try { const last = localStorage.getItem('fraktaloskop_last'); if (last) r = sanitize(JSON.parse(last)); } catch (_) { r = null; } }
         if (r && r.frames.length) {
             S.recipe = r;

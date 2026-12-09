@@ -256,6 +256,107 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-aspect="16:9"]')).toHaveClass(/neon-cyan/);
   });
 
+  test('Farbpunkte: anklicken wählt aus, nochmal anklicken wählt ab', async ({ page }) => {
+    await page.goto(URL);
+    await page.click('[data-tab="color"]');
+    const color = page.locator('[data-k="stopcolor"]');
+    await expect(page.locator('.stop-marker.sel')).toHaveCount(0);
+    await expect(color).toBeDisabled();
+    await expect(page.locator('#stop-hint')).toBeVisible();
+    const m = page.locator('[data-stop="1"]');
+    await m.click();
+    await expect(m).toHaveClass(/sel/);
+    await expect(color).toBeEnabled();
+    await expect(page.locator('#stop-hint')).toBeHidden();
+    await page.locator('[data-stop="0"]').click();
+    await expect(page.locator('.stop-marker.sel')).toHaveCount(1);
+    await expect(page.locator('[data-stop="0"]')).toHaveClass(/sel/);
+    await page.locator('[data-stop="0"]').click();
+    await expect(page.locator('.stop-marker.sel')).toHaveCount(0);
+    await expect(color).toBeDisabled();
+    await expect(page.locator('[data-act="rmstop"]')).toBeDisabled();
+  });
+
+  test('Video-Momente bleiben beim Wechsel des Fraktals im Start-Menü', async ({ page }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.click('[data-tab="start"]');
+    await page.locator('[data-act="template"]').nth(1).click();
+    await page.click('#btn-random');
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    // Zoom-Reise fragt nach; Abbrechen lässt die Momente stehen
+    page.once('dialog', (d) => d.dismiss());
+    await page.click('[data-vact="zoomtrip"]');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    await page.reload();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+  });
+
+  test('Teilen-Link mit Video fragt, bevor eigene Momente ersetzt werden', async ({ page }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await page.click('#tab-video');
+    await page.click('[data-vact="add"]');
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await expect.poll(() => page.url(), { timeout: 5000 }).toMatch(/[#&]a=/);
+    await page.waitForTimeout(800);
+    const link = page.url();
+    // Neuladen der eigenen Seite: keine Rückfrage
+    let asked = 0;
+    page.on('dialog', (d) => { asked++; d.dismiss(); });
+    await page.reload();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+    expect(asked).toBe(0);
+    // Eigene Momente ändern (nur noch einer), dann den Link öffnen: Rückfrage, Abbrechen behält die eigenen
+    await page.locator('[data-vact="del"]').first().click();
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(1);
+    await page.goto('about:blank');
+    await page.goto(link);
+    await page.click('#tab-video');
+    expect(asked).toBe(1);
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(1);
+    // Nochmal öffnen und zustimmen: Momente aus dem Link
+    page.removeAllListeners('dialog');
+    page.on('dialog', (d) => { asked++; d.accept(); });
+    await page.goto('about:blank');
+    await page.goto(link);
+    await page.click('#tab-video');
+    expect(asked).toBe(2);
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
+  });
+
+  test('Vorschau ohne Rahmen-Linien, auch ohne Anmeldung', async ({ page }) => {
+    await page.goto(URL);
+    await expect(page.locator('#btn-clean')).toBeVisible();
+    await page.click('#btn-clean');
+    await expect(page.locator('#stage')).toHaveClass(/clean/);
+    await expect(page.locator('#stage-tools')).toBeHidden();
+    await expect(page.locator('#aspect-bar')).toBeHidden();
+    const vp = page.viewportSize()!;
+    const box = await page.locator('#stage').boundingBox();
+    expect(box!.width).toBe(vp.width);
+    expect(box!.height).toBe(vp.height);
+    // Overlay ist leer (keine Rahmen-Linien)
+    const drawn = await page.evaluate(() => {
+      const c = document.getElementById('overlay') as HTMLCanvasElement;
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i]) return true;
+      return false;
+    });
+    expect(drawn).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#stage')).not.toHaveClass(/clean/);
+    await expect(page.locator('#stage-tools')).toBeVisible();
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
@@ -313,12 +414,12 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('#toast')).toHaveText(/gespeichert|saved/i);
     await page.click('[data-tab="start"]');
     await expect(page.locator('[data-gact="open"]')).toHaveCount(2);
-    // Fraktal ohne Video öffnen: keine Momente, Häkchen gesperrt
+    // Fraktal ohne Video öffnen: die vorhandenen Momente bleiben stehen, Häkchen nicht vorbelegt
     await page.locator('[data-gact="open"]', { hasText: 'OhneVideo' }).click();
     await page.click('#tab-video');
-    await expect(page.locator('[data-vact="del"]')).toHaveCount(0);
+    await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
     await page.click('#btn-save');
-    await expect(page.locator('#save-anim')).toBeDisabled();
+    await expect(page.locator('#save-anim')).not.toBeChecked();
     await page.click('#save-close');
     // Fraktal mit Video öffnen: seine Momente, Häkchen vorbelegt
     await page.click('[data-tab="start"]');
