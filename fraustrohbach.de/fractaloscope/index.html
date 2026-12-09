@@ -39,6 +39,11 @@
         #stage { touch-action: none; }
         #overlay { cursor: grab; }
         #overlay.dragging { cursor: grabbing; }
+        /* Vorschau: nur das Bild, bildschirmfüllend, ohne Rahmen und Knöpfe (für Bildschirmfotos) */
+        #stage.clean { position: fixed; inset: 0; z-index: 60; height: 100vh; height: 100dvh; }
+        #stage.clean #hint, #stage.clean #aspect-bar, #stage.clean #stage-tools, #stage.clean #progress-wrap { display: none; }
+        #stage.clean #img { outline: none !important; }
+        #clean-exit { transition: opacity .3s; }
         .tab-btn[aria-selected="true"] { color: #06b6d4; border-color: #06b6d4; }
         .stop-marker { position: absolute; top: 50%; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-radius: 50%; border: 2px solid #e2e8f0; box-shadow: 0 0 0 1px #020617; cursor: ew-resize; touch-action: none; }
         .stop-marker.sel { width: 20px; height: 20px; margin-left: -10px; margin-top: -10px; border-color: #06b6d4; box-shadow: 0 0 0 2px #020617, 0 0 12px rgba(6,182,212,.7); }
@@ -65,6 +70,7 @@
                 <button id="btn-undo" class="icon-btn" data-i18n-title="undo"><i class="ph ph-arrow-counter-clockwise"></i></button>
                 <button id="btn-redo" class="icon-btn" data-i18n-title="redo"><i class="ph ph-arrow-clockwise"></i></button>
                 <button id="btn-random" class="icon-btn" data-i18n-title="surprise"><i class="ph ph-shuffle"></i><span class="hidden xl:inline" data-i18n="surprise">Überrasch mich</span></button>
+                <button id="btn-clean" class="icon-btn !hidden sm:!inline-flex" data-i18n-title="cleanTitle"><i class="ph ph-eye"></i><span class="hidden xl:inline" data-i18n="clean">Vorschau</span></button>
                 <button id="btn-share" class="icon-btn" data-i18n-title="share"><i class="ph ph-link"></i><span class="hidden xl:inline" data-i18n="share">Teilen</span></button>
                 <button id="btn-save" class="icon-btn hidden" data-i18n-title="save"><i class="ph ph-floppy-disk"></i><span class="hidden xl:inline" data-i18n="save">Speichern</span></button>
                 <button id="btn-export" class="icon-btn hidden" data-i18n-title="export"><i class="ph ph-download-simple"></i><span class="hidden sm:inline" data-i18n="export">Export</span></button>
@@ -80,9 +86,11 @@
             <canvas id="img" class="absolute left-0 top-0 w-full h-full"></canvas>
             <canvas id="overlay" class="absolute left-0 top-0 w-full h-full"></canvas>
             <div id="aspect-bar" class="absolute left-3 top-3 flex gap-1"></div>
-            <div class="absolute top-0 left-0 right-0 h-0.5 bg-transparent pointer-events-none"><div id="progress" class="h-full bg-neon-cyan/70 transition-[width] duration-150" style="width:0"></div></div>
+            <div id="progress-wrap" class="absolute top-0 left-0 right-0 h-0.5 bg-transparent pointer-events-none"><div id="progress" class="h-full bg-neon-cyan/70 transition-[width] duration-150" style="width:0"></div></div>
             <p id="hint" class="absolute left-3 bottom-3 max-w-[70%] text-[11px] text-slate-500 bg-[#020617]/70 px-2 py-1 pointer-events-none" data-i18n="hint"></p>
-            <div class="absolute right-3 bottom-3 flex flex-col gap-1.5">
+            <button id="clean-exit" class="hidden absolute top-3 right-3 icon-btn bg-[#020617]/80 opacity-0"><i class="ph ph-x"></i><span data-i18n="cleanExit">Vorschau beenden (Esc)</span></button>
+            <div id="stage-tools" class="absolute right-3 bottom-3 flex flex-col gap-1.5">
+                <button id="btn-clean-m" class="icon-btn bg-[#020617]/80 sm:hidden" data-i18n-title="cleanTitle"><i class="ph ph-eye"></i></button>
                 <button id="btn-frames" class="icon-btn bg-[#020617]/80" data-i18n-title="toggleFrames"><i class="ph ph-selection"></i></button>
                 <button id="btn-zoom-in" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomIn"><i class="ph ph-magnifying-glass-plus"></i></button>
                 <button id="btn-zoom-out" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomOut"><i class="ph ph-magnifying-glass-minus"></i></button>

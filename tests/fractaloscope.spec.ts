@@ -333,6 +333,30 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-vact="del"]')).toHaveCount(2);
   });
 
+  test('Vorschau ohne Rahmen-Linien, auch ohne Anmeldung', async ({ page }) => {
+    await page.goto(URL);
+    await expect(page.locator('#btn-clean')).toBeVisible();
+    await page.click('#btn-clean');
+    await expect(page.locator('#stage')).toHaveClass(/clean/);
+    await expect(page.locator('#stage-tools')).toBeHidden();
+    await expect(page.locator('#aspect-bar')).toBeHidden();
+    const vp = page.viewportSize()!;
+    const box = await page.locator('#stage').boundingBox();
+    expect(box!.width).toBe(vp.width);
+    expect(box!.height).toBe(vp.height);
+    // Overlay ist leer (keine Rahmen-Linien)
+    const drawn = await page.evaluate(() => {
+      const c = document.getElementById('overlay') as HTMLCanvasElement;
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i]) return true;
+      return false;
+    });
+    expect(drawn).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#stage')).not.toHaveClass(/clean/);
+    await expect(page.locator('#stage-tools')).toBeVisible();
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts

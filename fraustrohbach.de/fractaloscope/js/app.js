@@ -11,7 +11,7 @@
     const I18N = {
         de: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
-            undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', share: 'Teilen', export: 'Export',
+            undo: 'Rückgängig', redo: 'Wiederholen', surprise: 'Überrasch mich', clean: 'Vorschau', cleanTitle: 'Vorschau: nur das Fraktal, ohne Rahmen-Linien und Knöpfe (z. B. für Bildschirmfotos)', cleanExit: 'Vorschau beenden (Esc)', share: 'Teilen', export: 'Export',
             close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen', center: 'Fraktal zentrieren (optische Mitte)', centered: 'Zentriert',
             aspectFree: 'Frei', aspectTitle: 'Bildformat der Bühne: so, wie Export und Video es zeigen',
             centerAll: 'Alle Momente zentrieren', centerAllDone: '{n} von {m} Momenten zentriert.', centerAllSkip: 'Nahaufnahmen bleiben, wie sie sind.',
@@ -67,7 +67,7 @@
         },
         en: {
             title: 'Fractaloscope', docTitle: 'Fractaloscope | EXINIA',
-            undo: 'Undo', redo: 'Redo', surprise: 'Surprise me', share: 'Share', export: 'Export',
+            undo: 'Undo', redo: 'Redo', surprise: 'Surprise me', clean: 'Preview', cleanTitle: 'Preview: just the fractal, without frame lines and buttons (e.g. for screenshots)', cleanExit: 'Exit preview (Esc)', share: 'Share', export: 'Export',
             close: 'Close', toggleFrames: 'Show/hide frames', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit whole image', center: 'Center the fractal (visual center)', centered: 'Centered',
             aspectFree: 'Free', aspectTitle: 'Stage format: exactly as export and video will show it',
             centerAll: 'Center all moments', centerAllDone: '{n} of {m} moments centered.', centerAllSkip: 'Close-ups stay as they are.',
@@ -260,10 +260,10 @@
             rafPending = false;
             const w = VW, h = VH;
             if (!w || !h) return;
-            const f = pendingFast ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.5);
+            const f = pendingFast ? 0.5 : Math.min(window.devicePixelRatio || 1, S.clean ? 2 : 1.5);
             renderId++;
             const rec = S.previewRecipe || S.recipe;
-            worker.postMessage({ type: 'render', id: renderId, recipe: rec, look: rec.look, w: Math.max(32, Math.round(w * f)), h: Math.max(32, Math.round(h * f)), spp: pendingFast ? 5 : 40 });
+            worker.postMessage({ type: 'render', id: renderId, recipe: rec, look: rec.look, w: Math.max(32, Math.round(w * f)), h: Math.max(32, Math.round(h * f)), spp: pendingFast ? 5 : (S.clean ? 80 : 40) });
         });
         drawOverlay();
     }
@@ -340,9 +340,10 @@
     function drawOverlay() {
         const k = cam();
         octx.clearRect(0, 0, k.w, k.h);
+        if (S.clean) return;
         if (S.exportFrame) drawExportFrame(k, exportSize());
         else if (S.tab === 'video' && S.user) drawExportFrame(k, videoSize());
-        if (!S.showFrames || S.previewRecipe) return;
+        if (!S.showFrames || S.previewRecipe || S.clean) return;
         S.recipe.frames.forEach((f, i) => {
             const sel = i === S.sel;
             const col = frameRgb(f);
@@ -414,14 +415,14 @@
         const fr = S.recipe.frames;
         const near = (p, r) => Math.hypot(p[0] - sx, p[1] - sy) <= r;
         const R = matchMedia('(pointer: coarse)').matches ? 20 : 12;
-        if (S.showFrames && fr[S.sel]) {
+        if (S.showFrames && !S.clean && fr[S.sel]) {
             const f = fr[S.sel];
             if (near(toScreen(k, ...fpt(f, 1, 1)), R)) return { kind: 'corner', i: S.sel };
             if (near(toScreen(k, ...fpt(f, 1, 0)), R)) return { kind: 'xaxis', i: S.sel };
             if (near(toScreen(k, ...fpt(f, 0, 1)), R)) return { kind: 'yaxis', i: S.sel };
             if (near(toScreen(k, f.e, f.f), R)) return { kind: 'move', i: S.sel };
         }
-        if (!S.showFrames) return null;
+        if (!S.showFrames || S.clean) return null;
         for (let i = fr.length - 1; i >= 0; i--) if (i !== S.sel && near(toScreen(k, fr[i].e, fr[i].f), R)) return { kind: 'move', i };
         const [wx, wy] = toWorld(k, sx, sy);
         const order = [S.sel, ...fr.map((_, i) => i).filter((i) => i !== S.sel)];
@@ -1009,8 +1010,29 @@
         const mod = e.ctrlKey || e.metaKey;
         if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); restore(e.shiftKey ? S.hi + 1 : S.hi - 1); }
         else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); restore(S.hi + 1); }
-        else if (e.key === 'Escape') { closeExport(); closeSave(); }
+        else if (e.key === 'Escape') { if (S.clean) setClean(false); closeExport(); closeSave(); }
     });
+
+    // ─── Vorschau (sauberes Bild ohne Rahmen und Knöpfe) ───
+    let cleanTimer = null;
+    function showCleanExit() {
+        const b = $('clean-exit');
+        b.classList.remove('opacity-0');
+        clearTimeout(cleanTimer);
+        cleanTimer = setTimeout(() => b.classList.add('opacity-0'), 1800);
+    }
+    function setClean(on) {
+        S.clean = !!on;
+        stage.classList.toggle('clean', S.clean);
+        $('clean-exit').classList.toggle('hidden', !S.clean);
+        if (S.clean) showCleanExit(); else clearTimeout(cleanTimer);
+        resize(); // Bühne hat jetzt eine andere Größe
+    }
+    $('btn-clean').onclick = () => setClean(true);
+    $('btn-clean-m').onclick = () => setClean(true);
+    $('clean-exit').onclick = () => setClean(false);
+    stage.addEventListener('pointermove', () => { if (S.clean) showCleanExit(); });
+    stage.addEventListener('pointerdown', () => { if (S.clean) showCleanExit(); });
 
     let toastTimer = null;
     function toast(msg) {
