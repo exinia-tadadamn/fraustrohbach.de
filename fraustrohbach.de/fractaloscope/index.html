@@ -44,6 +44,15 @@
         #stage.clean #hint, #stage.clean #aspect-bar, #stage.clean #stage-tools, #stage.clean #progress-wrap { display: none; }
         #stage.clean #img { outline: none !important; }
         #clean-exit { transition: opacity .3s; }
+        /* Sehr schmale Handys: Kopfzeilen-Knöpfe enger, damit alles (auch Anmelden) hineinpasst */
+        @media (max-width: 420px) {
+            header .icon-btn { padding: .4rem .42rem !important; }
+            #auth-area { padding-left: .4rem; margin-left: 0; }
+            header h1 { display: none !important; }
+            header a.font-display { font-size: 1rem !important; }
+        }
+        @media (max-width: 360px) { header > div { padding-left: .6rem !important; padding-right: .6rem !important; gap: .35rem !important; } }
+        @media (max-width: 340px) { header .icon-btn { padding: .4rem .3rem !important; } header > div > div { gap: .2rem !important; } }
         .tab-btn[aria-selected="true"] { color: #06b6d4; border-color: #06b6d4; }
         .stop-marker { position: absolute; top: 50%; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-radius: 50%; border: 2px solid #e2e8f0; box-shadow: 0 0 0 1px #020617; cursor: ew-resize; touch-action: none; }
         .stop-marker.sel { width: 20px; height: 20px; margin-left: -10px; margin-top: -10px; border-color: #06b6d4; box-shadow: 0 0 0 2px #020617, 0 0 12px rgba(6,182,212,.7); }

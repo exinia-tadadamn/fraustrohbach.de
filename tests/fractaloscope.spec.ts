@@ -357,6 +357,25 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('#stage-tools')).toBeVisible();
   });
 
+  for (const signedIn of [false, true]) {
+    test(`Kopfzeile passt auf schmale Handys (${signedIn ? 'angemeldet' : 'Gast'})`, async ({ page }) => {
+      await stubAuth(page, signedIn);
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto(URL);
+        if (signedIn) await expect(page.locator('#btn-export')).toBeVisible();
+        const r = await page.evaluate(() => {
+          const row = document.querySelector('header > div') as HTMLElement;
+          const last = [...row.querySelectorAll('button, #auth-area')].filter((e) => (e as HTMLElement).offsetParent)
+            .reduce((m, e) => Math.max(m, e.getBoundingClientRect().right), 0);
+          return { overflow: row.scrollWidth - row.clientWidth, last, vw: innerWidth };
+        });
+        expect(r.overflow, `Breite ${width}`).toBeLessThanOrEqual(0);
+        expect(r.last, `Breite ${width}`).toBeLessThanOrEqual(r.vw);
+      }
+    });
+  }
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
