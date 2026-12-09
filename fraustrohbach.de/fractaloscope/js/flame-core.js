@@ -138,7 +138,9 @@
 
     // Kamera: Bildmitte (cx, cy), zoom; die kürzere Bildseite zeigt 4/zoom Welteinheiten.
     function camera(view, w, h) {
-        return { cx: +view.cx || 0, cy: +view.cy || 0, scale: Math.min(w, h) * (+view.zoom || 1) / 4, w, h };
+        // rot: Drehung des ganzen Bildes in Grad (gegen den Uhrzeigersinn)
+        const a = (+view.rot || 0) * Math.PI / 180;
+        return { cx: +view.cx || 0, cy: +view.cy || 0, scale: Math.min(w, h) * (+view.zoom || 1) / 4, w, h, cos: Math.cos(a), sin: Math.sin(a) };
     }
 
     function createHist(w, h) {
@@ -158,6 +160,7 @@
         const cs = comp.colorSpeed, symA = comp.symA, symB = comp.symB, symMix = comp.symMix;
         const w = hist.w, h = hist.h, count = hist.count, col = hist.col;
         const cx = cam.cx, cy = cam.cy, sc = cam.scale, hw = w / 2, hh = h / 2;
+        const rc = cam.cos == null ? 1 : cam.cos, rs = cam.sin || 0;
         let x = state.x, y = state.y, c = state.c, warm = state.warm;
         for (let i = 0; i < n; i++) {
             const fr = frames[table[(rng() * 1024) | 0]];
@@ -189,9 +192,9 @@
                 x = rng() * 2 - 1; y = rng() * 2 - 1; warm = 20; continue;
             }
             if (warm > 0) { warm--; continue; }
-            const px = x, py = y;
-            const sx = (hw + (px - cx) * sc) | 0;
-            const sy = (hh - (py - cy) * sc) | 0;
+            const dx = x - cx, dy = y - cy;
+            const sx = (hw + (dx * rc - dy * rs) * sc) | 0;
+            const sy = (hh - (dx * rs + dy * rc) * sc) | 0;
             if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
                 const idx = sy * w + sx;
                 count[idx] += 1;
@@ -353,22 +356,34 @@
         if (!pts) return 0;
         const half = 2 / (+view.zoom || 1);
         const hw = aspect >= 1 ? half * aspect : half, hh = aspect >= 1 ? half : half / aspect;
+        const a = (+view.rot || 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
         let n = 0;
-        for (let i = 0; i < pts.xs.length; i++) if (Math.abs(pts.xs[i] - view.cx) <= hw && Math.abs(pts.ys[i] - view.cy) <= hh) n++;
+        for (let i = 0; i < pts.xs.length; i++) {
+            const dx = pts.xs[i] - view.cx, dy = pts.ys[i] - view.cy;
+            if (Math.abs(dx * co - dy * si) <= hw && Math.abs(dx * si + dy * co) <= hh) n++;
+        }
         return n / pts.xs.length;
     }
 
     // Ansicht so wählen, dass das ganze Gebilde ins Bild passt (aspect = Breite/Höhe)
     function fitView(recipe, aspect) {
-        const b = bounds(recipe);
-        if (!b) return { cx: 0, cy: 0, zoom: 1 };
+        // Gedrehte Ansicht: Grenzen in Bildschirm-Richtung messen, Mitte zurückdrehen
+        const rot = +(recipe.view && recipe.view.rot) || 0, a = rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+        const pts = samplePoints(recipe);
+        if (!pts) return { cx: 0, cy: 0, zoom: 1, rot };
+        if (rot) for (let i = 0; i < pts.xs.length; i++) {
+            const x = pts.xs[i], y = pts.ys[i];
+            pts.xs[i] = x * co - y * si; pts.ys[i] = x * si + y * co;
+        }
+        const b = boxOf(pts);
         aspect = aspect || 1;
         const wW = Math.max(1e-6, b.x1 - b.x0), wH = Math.max(1e-6, b.y1 - b.y0);
         // kürzere Bildseite zeigt 4/zoom Einheiten
         const shortIsW = aspect < 1;
         const needShort = Math.max(shortIsW ? wW : wW / aspect, shortIsW ? wH * aspect : wH);
         const zoom = 4 / (needShort * 1.12);
-        return { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, zoom: Math.max(0.01, Math.min(1e5, zoom)) };
+        const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+        return { cx: mx * co + my * si, cy: -mx * si + my * co, zoom: Math.max(0.01, Math.min(1e5, zoom)), rot };
     }
 
     root.FlameCore = {

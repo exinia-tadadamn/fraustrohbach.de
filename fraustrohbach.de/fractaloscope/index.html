@@ -44,6 +44,15 @@
         #stage.clean #hint, #stage.clean #aspect-bar, #stage.clean #stage-tools, #stage.clean #progress-wrap { display: none; }
         #stage.clean #img { outline: none !important; }
         #clean-exit { transition: opacity .3s; }
+        /* Sehr schmale Handys: Kopfzeilen-Knöpfe enger, damit alles (auch Anmelden) hineinpasst */
+        @media (max-width: 420px) {
+            header .icon-btn { padding: .4rem .42rem !important; }
+            #auth-area { padding-left: .4rem; margin-left: 0; }
+            header h1 { display: none !important; }
+            header a.font-display { font-size: 1rem !important; }
+        }
+        @media (max-width: 360px) { header > div { padding-left: .6rem !important; padding-right: .6rem !important; gap: .35rem !important; } }
+        @media (max-width: 340px) { header .icon-btn { padding: .4rem .3rem !important; } header > div > div { gap: .2rem !important; } }
         .tab-btn[aria-selected="true"] { color: #06b6d4; border-color: #06b6d4; }
         .stop-marker { position: absolute; top: 50%; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-radius: 50%; border: 2px solid #e2e8f0; box-shadow: 0 0 0 1px #020617; cursor: ew-resize; touch-action: none; }
         .stop-marker.sel { width: 20px; height: 20px; margin-left: -10px; margin-top: -10px; border-color: #06b6d4; box-shadow: 0 0 0 2px #020617, 0 0 12px rgba(6,182,212,.7); }
@@ -92,6 +101,8 @@
             <div id="stage-tools" class="absolute right-3 bottom-3 flex flex-col gap-1.5">
                 <button id="btn-clean-m" class="icon-btn bg-[#020617]/80 sm:hidden" data-i18n-title="cleanTitle"><i class="ph ph-eye"></i></button>
                 <button id="btn-frames" class="icon-btn bg-[#020617]/80" data-i18n-title="toggleFrames"><i class="ph ph-selection"></i></button>
+                <button id="btn-rot-left" class="icon-btn bg-[#020617]/80" data-i18n-title="rotLeft"><i class="ph ph-arrow-arc-left"></i></button>
+                <button id="btn-rot-right" class="icon-btn bg-[#020617]/80" data-i18n-title="rotRight"><i class="ph ph-arrow-arc-right"></i></button>
                 <button id="btn-zoom-in" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomIn"><i class="ph ph-magnifying-glass-plus"></i></button>
                 <button id="btn-zoom-out" class="icon-btn bg-[#020617]/80" data-i18n-title="zoomOut"><i class="ph ph-magnifying-glass-minus"></i></button>
                 <button id="btn-center" class="icon-btn bg-[#020617]/80" data-i18n-title="center"><i class="ph ph-crosshair-simple"></i></button>
