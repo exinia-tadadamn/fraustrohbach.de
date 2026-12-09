@@ -15,7 +15,7 @@
             close: 'Schließen', toggleFrames: 'Rahmen ein-/ausblenden', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', fit: 'Ganzes Bild einpassen', center: 'Fraktal zentrieren (optische Mitte)', centered: 'Zentriert',
             aspectFree: 'Frei', aspectTitle: 'Bildformat der Bühne: so, wie Export und Video es zeigen',
             centerAll: 'Alle Momente zentrieren', centerAllDone: '{n} von {m} Momenten zentriert.', centerAllSkip: 'Nahaufnahmen bleiben, wie sie sind.',
-            hint: 'Ziehen: verschieben · Mausrad/zwei Finger: zoomen · Griffe am Rahmen: formen',
+            hint: 'Ziehen: verschieben · Umschalt + Ziehen: drehen · Mausrad/zwei Finger: zoomen · Griffe am Rahmen: formen',
             tabStart: 'Start', tabFrames: 'Rahmen', tabWhole: 'Gesamtbild', tabColor: 'Farbe',
             startLead: 'Wähle einen Ausgangspunkt und verwandle ihn – oder lass dich überraschen.',
             surpriseBig: 'Überrasch mich', emptyStart: 'Leere Leinwand',
@@ -26,7 +26,7 @@
             handlesHelp: 'Im Bild: Mitte ziehen = verschieben · Ecke = drehen & skalieren · Seitengriffe = strecken & neigen',
             name: 'Name', namePh: 'Mein Fraktal', symmetry: 'Drehsymmetrie', symNone: 'keine', symFold: '{n}-fach',
             mirrorSym: 'Spiegelsymmetrie', colorSpeed: 'Farbwechsel', colorSpeedHelp: 'niedrig = weiche Verläufe, hoch = jeder Rahmen behält seine Farbe',
-            view: 'Ansicht', fitBtn: 'Einpassen', zoom: 'Zoom',
+            view: 'Ansicht', fitBtn: 'Einpassen', zoom: 'Zoom', viewRot: 'Drehung des ganzen Bildes', rotationHelp: 'Auch direkt im Bild: Umschalt + Ziehen, mit zwei Fingern drehen oder die Dreh-Knöpfe am Bildrand.', rotLeft: 'Bild nach links drehen (15°)', rotRight: 'Bild nach rechts drehen (15°)',
             palettes: 'Paletten', gradient: 'Farbverlauf', gradientHelp: 'Punkte ziehen, antippen zum Umfärben', addStop: 'Farbpunkt', removeStop: 'Punkt entfernen', stopColor: 'Farbe des Punkts', stopNone: 'Farbpunkt anklicken zum Bearbeiten, nochmal klicken zum Abwählen',
             shift: 'Verschieben', brightness: 'Helligkeit', contrast: 'Leuchten', background: 'Hintergrund',
             exportTitle: 'Export', exportLockedTitle: 'Export für registrierte Nutzer',
@@ -71,7 +71,7 @@
             close: 'Close', toggleFrames: 'Show/hide frames', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit whole image', center: 'Center the fractal (visual center)', centered: 'Centered',
             aspectFree: 'Free', aspectTitle: 'Stage format: exactly as export and video will show it',
             centerAll: 'Center all moments', centerAllDone: '{n} of {m} moments centered.', centerAllSkip: 'Close-ups stay as they are.',
-            hint: 'Drag: pan · Wheel/two fingers: zoom · Frame handles: shape',
+            hint: 'Drag: pan · Shift + drag: rotate · Wheel/two fingers: zoom · Frame handles: shape',
             tabStart: 'Start', tabFrames: 'Frames', tabWhole: 'Whole', tabColor: 'Color',
             startLead: 'Pick a starting point and transform it – or let yourself be surprised.',
             surpriseBig: 'Surprise me', emptyStart: 'Empty canvas',
@@ -82,7 +82,7 @@
             handlesHelp: 'In the image: drag center = move · corner = rotate & scale · side handles = stretch & tilt',
             name: 'Name', namePh: 'My fractal', symmetry: 'Rotational symmetry', symNone: 'none', symFold: '{n}-fold',
             mirrorSym: 'Mirror symmetry', colorSpeed: 'Color change', colorSpeedHelp: 'low = soft blends, high = each frame keeps its color',
-            view: 'View', fitBtn: 'Fit', zoom: 'Zoom',
+            view: 'View', fitBtn: 'Fit', zoom: 'Zoom', viewRot: 'Rotate whole image', rotationHelp: 'Also right in the image: Shift + drag, twist with two fingers or the rotate buttons at the edge.', rotLeft: 'Rotate image left (15°)', rotRight: 'Rotate image right (15°)',
             palettes: 'Palettes', gradient: 'Gradient', gradientHelp: 'Drag points, tap to recolor', addStop: 'Color point', removeStop: 'Remove point', stopColor: 'Point color', stopNone: 'Click a color point to edit it, click again to deselect',
             shift: 'Shift', brightness: 'Brightness', contrast: 'Glow', background: 'Background',
             exportTitle: 'Export', exportLockedTitle: 'Export for registered users',
@@ -170,7 +170,7 @@
             frames,
             symmetry: { rotate: Math.round(num(sym.rotate, 1, 1, 12)), mirror: !!sym.mirror },
             colorSpeed: num(r.colorSpeed, 0.5, 0.05, 1),
-            view: { cx: num(view.cx, 0, -1e3, 1e3), cy: num(view.cy, 0, -1e3, 1e3), zoom: num(view.zoom, 1, 0.01, 1e5) },
+            view: { cx: num(view.cx, 0, -1e3, 1e3), cy: num(view.cy, 0, -1e3, 1e3), zoom: num(view.zoom, 1, 0.01, 1e5), rot: num(view.rot, 0, -3600, 3600) },
             look: {
                 palette: pal,
                 brightness: num(look.brightness, 1.1, 0.2, 4), contrast: num(look.contrast, 2.2, 1, 6),
@@ -322,10 +322,29 @@
     // ─── Welt ↔ Bildschirm ───
     function cam() {
         const w = VW, h = VH, v = (S.previewRecipe || S.recipe).view;
-        return { w, h, cx: v.cx, cy: v.cy, scale: Math.min(w, h) * v.zoom / 4 };
+        return camOf(v, w, h);
     }
-    const toScreen = (k, x, y) => [k.w / 2 + (x - k.cx) * k.scale, k.h / 2 - (y - k.cy) * k.scale];
-    const toWorld = (k, sx, sy) => [k.cx + (sx - k.w / 2) / k.scale, k.cy - (sy - k.h / 2) / k.scale];
+    function camOf(v, w, h) {
+        const a = (+v.rot || 0) * Math.PI / 180;
+        return { w, h, cx: v.cx, cy: v.cy, rot: +v.rot || 0, cos: Math.cos(a), sin: Math.sin(a), scale: Math.min(w, h) * v.zoom / 4 };
+    }
+    // Bildschirm ↔ Welt, mit Drehung des ganzen Bildes (rot, Grad gegen den Uhrzeigersinn)
+    const toScreen = (k, x, y) => {
+        const dx = x - k.cx, dy = y - k.cy;
+        return [k.w / 2 + (dx * k.cos - dy * k.sin) * k.scale, k.h / 2 - (dx * k.sin + dy * k.cos) * k.scale];
+    };
+    // Bildschirm-Verschiebung (Pixel) → Welt-Verschiebung
+    const vecToWorld = (k, dxs, dys) => {
+        const rx = dxs / k.scale, ry = -dys / k.scale;
+        return [rx * k.cos + ry * k.sin, -rx * k.sin + ry * k.cos];
+    };
+    const toWorld = (k, sx, sy) => { const [dx, dy] = vecToWorld(k, sx - k.w / 2, sy - k.h / 2); return [k.cx + dx, k.cy + dy]; };
+    // Ansicht so setzen, dass der Weltpunkt (wx, wy) am Bildschirmpunkt (sx, sy) liegt
+    function viewWithAnchor(w, h, zoom, rot, wx, wy, sx, sy) {
+        const k = camOf({ cx: 0, cy: 0, zoom, rot }, w, h);
+        const [dx, dy] = vecToWorld(k, sx - w / 2, sy - h / 2);
+        return { zoom, rot, cx: wx - dx, cy: wy - dy };
+    }
     const fpt = (f, u, v) => [f.a * u + f.b * v + f.e, f.c * u + f.d * v + f.f];
     // Rahmenfarbe aus dem Verlauf, aufgehellt, damit sie auf dunklem Grund sichtbar bleibt
     function frameRgb(f) {
@@ -445,7 +464,7 @@
         pointers.set(e.pointerId, [sx, sy]);
         if (pointers.size === 2) {
             const [p1, p2] = [...pointers.values()];
-            drag = { kind: 'pinch', dist: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), mid: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2], view: Object.assign({}, S.recipe.view) };
+            drag = { kind: 'pinch', dist: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), ang: Math.atan2(p2[1] - p1[1], p2[0] - p1[0]), mid: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2], view: Object.assign({}, S.recipe.view) };
             return;
         }
         const hit = hitTest(sx, sy);
@@ -453,6 +472,9 @@
             if (S.sel !== hit.i) { S.sel = hit.i; renderPanel(); }
             const f = S.recipe.frames[hit.i];
             drag = { kind: hit.kind, i: hit.i, start: [sx, sy], orig: Object.assign({}, f), moved: false };
+        } else if (e.shiftKey) {
+            // Umschalt + Ziehen: ganzes Bild um die Bildmitte drehen
+            drag = { kind: 'spin', start: [sx, sy], ang: Math.atan2(sy - VH / 2, sx - VW / 2), view: Object.assign({}, S.recipe.view), moved: false };
         } else {
             drag = { kind: 'pan', start: [sx, sy], view: Object.assign({}, S.recipe.view), moved: false };
         }
@@ -474,11 +496,13 @@
             const dist = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
             const mid = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
             const v0 = drag.view;
-            const k0 = { w: k.w, h: k.h, cx: v0.cx, cy: v0.cy, scale: Math.min(k.w, k.h) * v0.zoom / 4 };
-            const anchor = toWorld(k0, ...drag.mid);
+            const anchor = toWorld(camOf(v0, k.w, k.h), ...drag.mid);
             const zoom = num(v0.zoom * dist / Math.max(1, drag.dist), 1, 0.01, 1e5);
-            const sc = Math.min(k.w, k.h) * zoom / 4;
-            S.recipe.view = { zoom, cx: anchor[0] - (mid[0] - k.w / 2) / sc, cy: anchor[1] + (mid[1] - k.h / 2) / sc };
+            // Zwei Finger drehen: das Bild dreht mit den Fingern mit
+            let da = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) - drag.ang;
+            da -= 2 * Math.PI * Math.round(da / (2 * Math.PI));
+            const rot = (+v0.rot || 0) - da * 180 / Math.PI;
+            S.recipe.view = viewWithAnchor(k.w, k.h, zoom, rot, anchor[0], anchor[1], mid[0], mid[1]);
             requestRender(true);
             return;
         }
@@ -486,15 +510,22 @@
         if (Math.hypot(dxs, dys) > 2) drag.moved = true;
         if (!drag.moved) return;
         if (drag.kind === 'pan') {
-            const v = drag.view, sc = Math.min(k.w, k.h) * v.zoom / 4;
-            S.recipe.view = { zoom: v.zoom, cx: v.cx - dxs / sc, cy: v.cy + dys / sc };
+            const v = drag.view, [dx, dy] = vecToWorld(camOf(v, k.w, k.h), dxs, dys);
+            S.recipe.view = Object.assign({}, v, { cx: v.cx - dx, cy: v.cy - dy });
             requestRender(true);
+            return;
+        }
+        if (drag.kind === 'spin') {
+            let da = Math.atan2(sy - VH / 2, sx - VW / 2) - drag.ang;
+            da -= 2 * Math.PI * Math.round(da / (2 * Math.PI));
+            setRotation((+drag.view.rot || 0) - da * 180 / Math.PI, true);
             return;
         }
         const f = S.recipe.frames[drag.i], o = drag.orig;
         const [wx, wy] = toWorld(k, sx, sy);
         if (drag.kind === 'move') {
-            f.e = o.e + dxs / k.scale; f.f = o.f - dys / k.scale;
+            const [dx, dy] = vecToWorld(k, dxs, dys);
+            f.e = o.e + dx; f.f = o.f + dy;
         } else if (drag.kind === 'xaxis') {
             f.a = wx - o.e; f.c = wy - o.f;
         } else if (drag.kind === 'yaxis') {
@@ -536,10 +567,17 @@
         const k = cam();
         const [wx, wy] = toWorld(k, sx, sy);
         const zoom = num(S.recipe.view.zoom * factor, 1, 0.01, 1e5);
-        const sc = Math.min(k.w, k.h) * zoom / 4;
-        S.recipe.view = { zoom, cx: wx - (sx - k.w / 2) / sc, cy: wy + (sy - k.h / 2) / sc };
+        S.recipe.view = viewWithAnchor(k.w, k.h, zoom, k.rot, wx, wy, sx, sy);
         requestRender(fast);
     }
+    // Ganzes Bild drehen (um die Bildmitte; die Rahmen bleiben, nur die Ansicht dreht sich)
+    function setRotation(deg, fast) {
+        S.recipe.view = Object.assign({}, S.recipe.view, { rot: num(deg, 0, -3600, 3600) });
+        requestRender(fast);
+        const out = panel.querySelector('[data-k="rot"]');
+        if (out) { out.value = wrapDeg(S.recipe.view.rot); const o = out.parentElement.querySelector('output'); if (o) o.textContent = Math.round(wrapDeg(S.recipe.view.rot)) + '°'; }
+    }
+    const wrapDeg = (d) => { d = ((d + 180) % 360 + 360) % 360 - 180; return Math.abs(d) < 1e-9 ? 0 : d; };
     function fitView() {
         S.recipe.view = C.fitView(S.recipe, VW / VH);
     }
@@ -745,6 +783,8 @@
             <div class="pt-3 border-t border-slate-800 space-y-3">
                 <div class="text-[11px] uppercase tracking-widest text-slate-500">${t('view')}</div>
                 ${slider('zoom', t('zoom'), Math.log(r.view.zoom).toFixed(3), Math.log(0.05), Math.log(2000), 0.01, r.view.zoom < 10 ? r.view.zoom.toFixed(2) + '×' : Math.round(r.view.zoom) + '×')}
+                ${slider('rot', t('viewRot'), wrapDeg(r.view.rot || 0).toFixed(1), -180, 180, 1, Math.round(wrapDeg(r.view.rot || 0)) + '°')}
+                <p class="text-[11px] text-slate-500 -mt-1">${t('rotationHelp')}</p>
                 <button data-act="fit" class="icon-btn w-full justify-center"><i class="ph ph-corners-out"></i>${t('fitBtn')}</button>
             </div>`;
     }
@@ -822,6 +862,7 @@
         else if (k === 'sym.rotate') { r.symmetry.rotate = v; if (out) out.textContent = v === 1 ? t('symNone') : t('symFold', { n: v }); }
         else if (k === 'sym.mirror') { r.symmetry.mirror = v; }
         else if (k === 'colorSpeed') { r.colorSpeed = v; if (out) out.textContent = v.toFixed(2); }
+        else if (k === 'rot') { r.view.rot = v; if (out) out.textContent = Math.round(v) + '°'; }
         else if (k === 'zoom') { r.view.zoom = Math.exp(v); if (out) out.textContent = r.view.zoom < 10 ? r.view.zoom.toFixed(2) + '×' : Math.round(r.view.zoom) + '×'; }
         else if (k.startsWith('look.')) {
             const key = k.slice(5);
@@ -982,6 +1023,8 @@
     $('btn-random').onclick = randomize;
     $('btn-frames').onclick = () => { S.showFrames = !S.showFrames; $('btn-frames').classList.toggle('!text-neon-cyan', S.showFrames); drawOverlay(); };
     $('btn-zoom-in').onclick = () => { zoomAt(VW / 2, VH / 2, 1.5, false); commit(); renderPanelIf('whole'); };
+    $('btn-rot-left').onclick = () => { setRotation((+S.recipe.view.rot || 0) + 15, false); commit(); };
+    $('btn-rot-right').onclick = () => { setRotation((+S.recipe.view.rot || 0) - 15, false); commit(); };
     $('btn-zoom-out').onclick = () => { zoomAt(VW / 2, VH / 2, 1 / 1.5, false); commit(); renderPanelIf('whole'); };
     // Zentrieren: Ansicht auf die optische Mitte des Fraktals schieben, Zoom bleibt
     function centerRecipe(r) {

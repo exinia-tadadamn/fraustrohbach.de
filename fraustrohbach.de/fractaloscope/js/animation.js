@@ -49,7 +49,8 @@
         const z = Math.exp(lerp(Math.log(v0.zoom), Math.log(v1.zoom), s));
         let u = s;
         if (Math.abs(v1.zoom - v0.zoom) > 1e-9 * v0.zoom) u = (1 / z - 1 / v0.zoom) / (1 / v1.zoom - 1 / v0.zoom);
-        return { zoom: z, cx: lerp(v0.cx, v1.cx, u), cy: lerp(v0.cy, v1.cy, u) };
+        // Drehung linear: mehrere Umdrehungen zwischen zwei Momenten sind so möglich
+        return { zoom: z, cx: lerp(v0.cx, v1.cx, u), cy: lerp(v0.cy, v1.cy, u), rot: lerp(+v0.rot || 0, +v1.rot || 0, s) };
     }
 
     // Symmetrien lassen sich nicht „halb“ einstellen: stattdessen werden beide gemischt,

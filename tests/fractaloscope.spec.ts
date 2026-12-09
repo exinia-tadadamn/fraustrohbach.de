@@ -376,6 +376,45 @@ test.describe('Fractaloscope', () => {
     });
   }
 
+  test('Ganzes Bild drehen: Knöpfe, Umschalt + Ziehen, Regler, Video', async ({ page }) => {
+    await page.goto(URL);
+    const rot = () => page.evaluate(() => JSON.parse(localStorage.getItem('fraktaloskop_last')!).view.rot);
+    await page.click('#btn-rot-left');
+    await expect.poll(rot).toBeCloseTo(15, 3);
+    await page.click('#btn-rot-right');
+    await page.click('#btn-rot-right');
+    await expect.poll(rot).toBeCloseTo(-15, 3);
+    // Umschalt + Ziehen um die Bildmitte: Viertelkreis von rechts nach unten = 90° im Uhrzeigersinn
+    const b = (await page.locator('#overlay').boundingBox())!;
+    const cx = b.x + b.width / 2, cy = b.y + b.height / 2, R = Math.min(b.width, b.height) * 0.45;
+    await page.keyboard.down('Shift');
+    await page.mouse.move(cx + R, cy);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) { const a = (Math.PI / 2) * i / 10; await page.mouse.move(cx + R * Math.cos(a), cy + R * Math.sin(a)); }
+    await page.mouse.up();
+    await page.keyboard.up('Shift');
+    await expect.poll(rot).toBeCloseTo(-105, 0);
+    // Regler im Tab „Gesamtbild“ zeigt den Wert
+    await page.click('[data-tab="whole"]');
+    await expect(page.locator('[data-k="rot"]')).toHaveValue(/-105/);
+    // Gedrehtes Bild sieht anders aus als ungedreht, Rahmen-Griffe liegen weiter auf den Rahmen
+    const same = await page.evaluate(() => {
+      const C = (window as any).FlameCore, r = JSON.parse(localStorage.getItem('fraktaloskop_last')!);
+      const draw = (rec: any) => { const h = C.createHist(64, 64); C.iterate(C.newState(1), C.compile(rec), C.camera(rec.view, 64, 64), h, 64 * 64 * 20); return h.count; };
+      const a = draw(r), b2 = draw({ ...r, view: { ...r.view, rot: 0 } });
+      let diff = 0; for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b2[i]);
+      return diff;
+    });
+    expect(same).toBeGreaterThan(100);
+    // Video: Drehung wird zwischen Momenten weich überblendet
+    const mid = await page.evaluate(() => {
+      const A = (window as any).FractalAnim, r = JSON.parse(localStorage.getItem('fraktaloskop_last')!);
+      const m1 = { ...r, view: { ...r.view, rot: 0 } }, m2 = { ...r, view: { ...r.view, rot: 360 } };
+      return A.sample({ moments: [m1, m2], pace: 'even', cycles: 0 }, null, 0.5).view.rot;
+    });
+    expect(mid).toBeCloseTo(180, 3);
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
