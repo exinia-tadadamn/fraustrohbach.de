@@ -476,6 +476,78 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-job]').nth(1)).toContainText(/fertig|done/i, { timeout: 150_000 });
   });
 
+  async function queueTwo(page: Page) {
+    await page.click('#tab-video');
+    await page.click('[data-vfmt="hd720"]');
+    await page.click('[data-vq="draft"]');
+    await page.locator('[data-k="a.duration"]').evaluate((el: HTMLInputElement) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('[data-vact="add"]');
+    await page.click('[data-vact="render"]');
+    await expect(page.locator('[data-job]')).toHaveCount(1);
+    await page.click('#btn-zoom-in');
+    await page.click('[data-vact="add"]');
+    await page.click('[data-vact="render"]');
+    await expect(page.locator('[data-job]')).toHaveCount(2);
+  }
+
+  test('Zielordner: nur einmal fragen, auch nach dem Neuladen nicht wieder', async ({ page }) => {
+    test.setTimeout(240_000);
+    await stubAuth(page, true);
+    // Ordner-Auswahl nachbilden: ein Ordner im Browser-Dateispeicher, Aufrufe zählen
+    await page.addInitScript(() => {
+      (window as any).showDirectoryPicker = async () => {
+        localStorage.setItem('pickerCalls', String(+(localStorage.getItem('pickerCalls') || 0) + 1));
+        return (await navigator.storage.getDirectory()).getDirectoryHandle('testziel', { create: true });
+      };
+    });
+    page.on('dialog', (d) => d.accept());
+    const downloads: string[] = [];
+    page.on('download', (d) => downloads.push(d.suggestedFilename()));
+    await page.goto(URL);
+    await page.evaluate(() => { localStorage.removeItem('fraktaloskop_queue'); localStorage.removeItem('pickerCalls'); });
+    await page.reload();
+    await queueTwo(page);
+    await expect(page.locator('[data-job] >> text=/fertig|done/i')).toHaveCount(2, { timeout: 200_000 });
+    const files = await page.evaluate(async () => {
+      const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('testziel');
+      const out: string[] = []; for await (const k of (d as any).keys()) out.push(k); return out;
+    });
+    expect(files.filter((f) => /\.(mp4|webm)$/.test(f)).length).toBeGreaterThanOrEqual(2);
+    expect(downloads).toEqual([]);
+    expect(await page.evaluate(() => localStorage.getItem('pickerCalls'))).toBe('1');
+    // Nach dem Neuladen: gemerkter Ordner, keine neue Auswahl
+    await page.reload();
+    await page.click('#tab-video');
+    await expect(page.locator('[data-qact="folder"]')).toContainText(/ändern|change/i);
+    await page.click('[data-qact="clear"]');
+    await page.click('[data-vact="render"]');
+    await expect(page.locator('[data-job] >> text=/fertig|done/i')).toHaveCount(1, { timeout: 120_000 });
+    expect(await page.evaluate(() => localStorage.getItem('pickerCalls'))).toBe('1');
+    expect(downloads).toEqual([]);
+  });
+
+  test('Browser ohne Zielordner: Videos sammeln, am Ende ein einziger ZIP-Download', async ({ page }) => {
+    test.setTimeout(240_000);
+    await stubAuth(page, true);
+    await page.addInitScript(() => { delete (window as any).showDirectoryPicker; delete (Window.prototype as any).showDirectoryPicker; });
+    page.on('dialog', (d) => d.accept());
+    const downloads: any[] = [];
+    page.on('download', (d) => downloads.push(d));
+    await page.goto(URL);
+    await page.evaluate(() => { localStorage.removeItem('fraktaloskop_queue'); });
+    await page.reload();
+    await queueTwo(page);
+    await expect(page.locator('[data-job] >> text=/fertig|done/i')).toHaveCount(2, { timeout: 200_000 });
+    await expect.poll(() => downloads.length, { timeout: 20_000 }).toBe(1);
+    expect(downloads[0].suggestedFilename()).toMatch(/^fractaloscope-videos-.*\.zip$/);
+    const buf = require('fs').readFileSync(await downloads[0].path());
+    // ZIP: zwei Einträge im Inhaltsverzeichnis, Endsignatur vorhanden
+    const eocd = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+    expect(eocd).toBeGreaterThan(0);
+    expect(buf.readUInt16LE(eocd + 10)).toBe(2);
+    await expect(page.locator('[data-qact="zip"]')).toContainText('2');
+  });
+
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts

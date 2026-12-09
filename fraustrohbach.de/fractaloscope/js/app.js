@@ -64,6 +64,10 @@
             qDownloads: 'Videos landen im Download-Ordner. Der Browser fragt eventuell einmal, ob mehrere Downloads erlaubt sind.',
             qAllDone: 'Warteschlange fertig: {n} Video(s).', qLeave: 'Es werden noch Videos berechnet.', qSaved: 'Gespeichert: {name}',
             qInfo: '{fmt} · {d} s · {fps} fps · {q}', qMoments: '{n} Momente',
+            qFolderChange: 'Zielordner ändern', qFolderAsk: 'Wohin sollen die Videos? Bitte einmal einen Ordner wählen, dann landen alle Videos ohne weitere Fragen dort.',
+            qCollect: 'Dieser Browser kann keinen festen Zielordner benutzen und fragt eventuell bei jedem Download nach dem Ort. Darum sammelt das Fraktaloskop die fertigen Videos und lädt sie am Ende zusammen als eine ZIP-Datei herunter – nur eine Frage.',
+            qCollectBtn: 'Gesammelte Videos herunterladen ({n})', qZipping: 'ZIP wird vorbereitet …', qZipDone: 'ZIP mit {n} Video(s) wird heruntergeladen.',
+            qCollected: 'gesammelt', qLost: 'nicht mehr gespeichert',
             save: 'Speichern', myGallery: 'Meine Galerie', templates: 'Vorlagen', galleryEmpty: 'Noch nichts gespeichert. Über „Speichern“ oben landet dein Fraktal hier – nur das Rezept, das Bild entsteht jedes Mal neu.',
             galleryLoading: 'Lade Galerie …', galleryError: 'Galerie konnte nicht geladen werden.', used: '{n} von {max} Plätzen belegt', usedAdmin: '{n} Fraktale · Admin: ohne Grenze',
             saveTitle: 'In meiner Galerie speichern', contVideo: 'Fortsetzung', contHelp: 'Startet ein neues Video genau dort, wo dieses endet (Teil {n}). Gleiches Format und gleiche Bildrate wählen, dann lassen sich die Teile im Schnittprogramm nahtlos aneinanderhängen.', linkMoments: 'Dieser Link enthält ein Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', replaceMoments: 'Dieses Fraktal hat ein eigenes Video ({n} Momente). Sollen deine jetzigen {m} Momente dadurch ersetzt werden?\n\nAbbrechen: Nur das Bild öffnen, deine Momente bleiben.', zoomTripReplace: 'Die Zoom-Reise ersetzt deine jetzigen {m} Momente. Fortfahren?', contConfirm: 'Die bisherigen Momente werden durch das Ende dieses Videos ersetzt. Sie sind noch nicht berechnet und nicht in der Warteschlange. Trotzdem fortsetzen?', contDone: 'Teil {n}: beginnt am Ende von Teil {p}. Jetzt neue Momente hinzufügen.', part: 'teil',
@@ -131,6 +135,10 @@
             qDownloads: 'Videos go to your downloads folder. The browser may ask once whether multiple downloads are allowed.',
             qAllDone: 'Queue finished: {n} video(s).', qLeave: 'Videos are still rendering.', qSaved: 'Saved: {name}',
             qInfo: '{fmt} · {d} s · {fps} fps · {q}', qMoments: '{n} moments',
+            qFolderChange: 'Change target folder', qFolderAsk: 'Where should the videos go? Choose a folder once and all videos land there without further questions.',
+            qCollect: 'This browser cannot use a fixed target folder and may ask for a location on every download. So the Fractaloscope collects finished videos and downloads them together as one ZIP file at the end – just one question.',
+            qCollectBtn: 'Download collected videos ({n})', qZipping: 'Preparing ZIP …', qZipDone: 'Downloading ZIP with {n} video(s).',
+            qCollected: 'collected', qLost: 'no longer stored',
             save: 'Save', myGallery: 'My gallery', templates: 'Templates', galleryEmpty: 'Nothing saved yet. Use “Save” at the top to keep your fractal here – only the recipe is stored, the image is rebuilt each time.',
             galleryLoading: 'Loading gallery …', galleryError: 'Could not load the gallery.', used: '{n} of {max} slots used', usedAdmin: '{n} fractals · admin: no limit',
             saveTitle: 'Save to my gallery', contVideo: 'Continuation', contHelp: 'Starts a new video exactly where this one ends (part {n}). Use the same format and frame rate, then the parts join seamlessly in any video editor.', linkMoments: 'This link contains a video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', replaceMoments: 'This fractal has its own video ({n} moments). Replace your current {m} moments with it?\n\nCancel: open only the image, your moments stay.', zoomTripReplace: 'The zoom journey replaces your current {m} moments. Continue?', contConfirm: 'The current moments will be replaced by the end of this video. They have not been rendered or queued yet. Continue anyway?', contDone: 'Part {n}: starts at the end of part {p}. Now add new moments.', part: 'part',
@@ -1384,6 +1392,9 @@
             status: ['wait', 'done', 'fail', 'stopped'].includes(j.status) ? j.status : 'wait', // „läuft“ nach Neuladen: wieder wartend
             file: typeof j.file === 'string' ? j.file.slice(0, 200) : '',
             thumb: typeof j.thumb === 'string' && j.thumb.startsWith('data:image/jpeg') && j.thumb.length < 30000 ? j.thumb : '',
+            // Gesammeltes Video im Browser-Speicher (nur OPFS übersteht Neuladen)
+            stored: j.stored && j.stored.opfs && typeof j.stored.key === 'string' && /^[\w.-]{1,80}$/.test(j.stored.key)
+                ? { opfs: true, key: j.stored.key, name: String(j.stored.name || j.stored.key).slice(0, 200), size: +j.stored.size || 0, crc: (+j.stored.crc) >>> 0 } : null,
         };
     }
     S.queue = [];
@@ -1391,15 +1402,16 @@
     S.queueOn = false; S.saveDir = null;
     let queueLoop = null, wakeLock = null;
     function saveQueue() {
-        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(S.queue.map((j) => ({ id: j.id, anim: j.anim, base: j.base, status: j.status, file: j.file, thumb: j.thumb })))); } catch (_) { /* voller Speicher */ }
+        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(S.queue.map((j) => ({ id: j.id, anim: j.anim, base: j.base, status: j.status, file: j.file, thumb: j.thumb, stored: j.stored && j.stored.opfs ? j.stored : null })))); } catch (_) { /* voller Speicher */ }
     }
     const queueBusy = () => !!queueLoop;
     const animKey = (a) => JSON.stringify((a.moments || []).map((m) => (m && m.recipe) || m), (k, v) => (typeof v === 'number' ? Math.round(v * 10000) / 10000 : v));
     const isQueued = (a) => { const k = animKey(a); return S.queue.some((j) => animKey(j.anim) === k); };
-    function enqueue() {
+    async function enqueue() {
         if (!S.user) return;
         if (!('VideoEncoder' in window)) { toast(t('videoUnsupported')); return; }
         if (S.queue.length >= QUEUE_MAX) { toast(t('qFull', { n: QUEUE_MAX })); return; }
+        await ensureSaveDir();
         const job = { id: jobId(), anim: clone(animForStore(S.anim)), base: clone(S.recipe), status: 'wait', file: '', thumb: (S.anim.moments[0] && S.anim.moments[0].thumb) || thumbNow() };
         S.queue.push(job);
         saveQueue();
@@ -1442,12 +1454,16 @@
                 wake(false);
                 requestRender(false);
                 renderPanelIf('video');
-                if (made && !S.queue.some((j) => j.status === 'wait')) toast(t('qAllDone', { n: made }));
+                if (made && !S.queue.some((j) => j.status === 'wait')) {
+                    toast(t('qAllDone', { n: made }));
+                    if (S.collect) downloadCollected(); // ein einziger Download für alles
+                }
             }
         })();
     }
     // Fertiges Video speichern: in den gewählten Ordner (Chrome/Edge) oder als Download
-    async function saveVideoFile(blob, name) {
+    async function saveVideoFile(blob, name, job, bytes) {
+        if (S.collect && job) { await collectVideo(job, blob, bytes, name); return name; }
         if (S.saveDir) {
             try {
                 let fname = name, k = 2;
@@ -1467,6 +1483,134 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
         return name;
+    }
+    // ─── Wohin mit den fertigen Videos? ───
+    // Chrome/Edge: einmal einen Ordner wählen; er wird gemerkt (IndexedDB) und nach dem Neuladen nur kurz bestätigt.
+    // Andere Browser: Videos sammeln und am Ende als eine ZIP-Datei herunterladen (nur eine Speichern-Frage).
+    const CAN_DIR = 'showDirectoryPicker' in window;
+    S.collect = !CAN_DIR;
+    let savedDir = null, dirAsked = false;
+    function idb(mode, fn) {
+        return new Promise((res, rej) => {
+            const rq = indexedDB.open('fraktaloskop', 1);
+            rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+            rq.onerror = () => rej(rq.error);
+            rq.onsuccess = () => {
+                const tx = rq.result.transaction('kv', mode), r = fn(tx.objectStore('kv'));
+                tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error);
+            };
+        });
+    }
+    if (CAN_DIR) idb('readonly', (st) => st.get('saveDir')).then((h) => { savedDir = h || null; renderPanelIf('video'); }).catch(() => {});
+    async function pickSaveDir() {
+        try {
+            S.saveDir = await window.showDirectoryPicker({ id: 'fractaloscope-videos', mode: 'readwrite' });
+            savedDir = S.saveDir;
+            idb('readwrite', (st) => st.put(S.saveDir, 'saveDir')).catch(() => {});
+        } catch (_) { /* abgebrochen: dann Downloads */ }
+    }
+    // Beim ersten Einreihen (Klick nötig): gemerkten Ordner wieder freigeben oder einmal einen wählen
+    async function ensureSaveDir() {
+        if (!CAN_DIR || S.saveDir || dirAsked) return;
+        dirAsked = true;
+        if (savedDir) {
+            try {
+                let p = await savedDir.queryPermission({ mode: 'readwrite' });
+                if (p !== 'granted') p = await savedDir.requestPermission({ mode: 'readwrite' });
+                if (p === 'granted') { S.saveDir = savedDir; return; }
+            } catch (_) { /* Ordner weg: neu wählen */ }
+        }
+        toast(t('qFolderAsk'));
+        await pickSaveDir();
+    }
+    // CRC-32 (für die ZIP-Datei)
+    const CRC_T = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
+    function crc32(bytes) { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC_T[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+    const memVideos = new Map(); // Ersatz, wenn der Browser-Dateispeicher (OPFS) nicht beschreibbar ist
+    async function opfsDir() {
+        if (!navigator.storage || !navigator.storage.getDirectory || !('createWritable' in (window.FileSystemFileHandle || function () {}).prototype)) return null;
+        try { return await (await navigator.storage.getDirectory()).getDirectoryHandle('fraktaloskop-videos', { create: true }); } catch (_) { return null; }
+    }
+    async function collectVideo(job, blob, bytes, name) {
+        const crc = crc32(bytes), key = job.id + name.slice(name.lastIndexOf('.'));
+        const dir = await opfsDir();
+        if (dir) {
+            try {
+                const ws = await (await dir.getFileHandle(key, { create: true })).createWritable();
+                await ws.write(blob); await ws.close();
+                job.stored = { opfs: true, key, name, size: blob.size, crc };
+                return;
+            } catch (err) { console.warn('Fractaloscope: Browser-Speicher voll oder gesperrt, behalte Video im Arbeitsspeicher', err); }
+        }
+        memVideos.set(job.id, blob);
+        job.stored = { opfs: false, key, name, size: blob.size, crc };
+    }
+    async function storedBlob(job) {
+        if (!job.stored) return null;
+        if (!job.stored.opfs) return memVideos.get(job.id) || null;
+        try { return await (await (await opfsDir()).getFileHandle(job.stored.key)).getFile(); } catch (_) { return null; }
+    }
+    async function dropStored(job) {
+        if (!job || !job.stored) return;
+        if (job.stored.opfs) { try { await (await opfsDir()).removeEntry(job.stored.key); } catch (_) { /* schon weg */ } }
+        memVideos.delete(job.id);
+        job.stored = null;
+    }
+    const collectedJobs = () => S.queue.filter((j) => j.status === 'done' && j.stored);
+    // ZIP ohne Kompression (Videos sind schon komprimiert). Die Dateien werden nur als Blob-Teile
+    // aneinandergehängt, also nicht in den Arbeitsspeicher geladen. Über 3,9 GB: mehrere ZIPs.
+    function zipParts(entries) {
+        const enc = new TextEncoder(), parts = [], central = [];
+        let off = 0;
+        const d = new Date(), dosT = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dosD = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+        for (const e of entries) {
+            const nm = enc.encode(e.name), lh = new DataView(new ArrayBuffer(30));
+            lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+            lh.setUint16(10, dosT, true); lh.setUint16(12, dosD, true); lh.setUint32(14, e.crc, true);
+            lh.setUint32(18, e.blob.size, true); lh.setUint32(22, e.blob.size, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+            parts.push(lh.buffer, nm, e.blob);
+            const ch = new DataView(new ArrayBuffer(46));
+            ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+            ch.setUint16(12, dosT, true); ch.setUint16(14, dosD, true); ch.setUint32(16, e.crc, true);
+            ch.setUint32(20, e.blob.size, true); ch.setUint32(24, e.blob.size, true); ch.setUint16(28, nm.length, true);
+            ch.setUint32(42, off, true);
+            central.push(ch.buffer, nm);
+            off += 30 + nm.length + e.blob.size;
+        }
+        const cdSize = central.reduce((a, b) => a + (b.byteLength || b.length), 0), end = new DataView(new ArrayBuffer(22));
+        end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+        end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+        return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+    }
+    async function downloadCollected() {
+        const jobs = collectedJobs();
+        if (!jobs.length) return;
+        toast(t('qZipping'));
+        const entries = [], used = new Set();
+        for (const j of jobs) {
+            const blob = await storedBlob(j);
+            if (!blob) { j.stored = null; continue; }
+            let nm = j.stored.name, k = 2;
+            while (used.has(nm)) nm = j.stored.name.replace(/(\.\w+)$/, '-' + k++ + '$1');
+            used.add(nm);
+            entries.push({ name: nm, blob, crc: j.stored.crc });
+        }
+        saveQueue();
+        if (!entries.length) { renderPanelIf('video'); return; }
+        const groups = [[]]; let size = 0;
+        for (const e of entries) {
+            if (size + e.blob.size > 3.9e9 && groups[groups.length - 1].length) { groups.push([]); size = 0; }
+            groups[groups.length - 1].push(e); size += e.blob.size;
+        }
+        const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, (c) => (c === 'T' ? '-' : c === ':' ? 'h' : '-'));
+        groups.forEach((g, gi) => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(zipParts(g));
+            a.download = `fractaloscope-videos-${stamp}${groups.length > 1 ? '-' + (gi + 1) : ''}.zip`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+        });
+        toast(t('qZipDone', { n: entries.length }));
     }
     function queuePanel() {
         if (!S.queue.length) return '';
@@ -1501,7 +1645,7 @@
                             <span class="text-[10px] uppercase tracking-wider ${color[j.status]} shrink-0">${label[j.status]}</span>
                         </div>
                         ${run ? `<div class="mt-1.5"><div class="h-1 bg-slate-800"><div id="q-bar" class="h-full bg-neon-cyan" style="width:${pct}%"></div></div><p id="q-status" class="text-[10px] font-mono text-slate-400 mt-1">${esc(j.note || '…')}</p></div>` : ''}
-                        ${j.status === 'done' && j.file ? `<p class="text-[10px] font-mono text-slate-500 mt-1 truncate">${esc(j.file)}</p>` : ''}
+                        ${j.status === 'done' && j.file ? `<p class="text-[10px] font-mono text-slate-500 mt-1 truncate">${esc(j.file)}${S.collect ? ' · ' + (j.stored ? t('qCollected') : t('qLost')) : ''}</p>` : ''}
                         <div class="flex gap-1 mt-1.5 justify-end">
                             ${btn('load', j.id, 'ph-pencil-simple', t('qLoad'))}
                             ${btn('cont', j.id, 'ph-arrow-bend-down-right', t('qCont'))}
@@ -1511,10 +1655,11 @@
                         </div>
                     </div>`;
                 }).join('')}</div>
-                ${'showDirectoryPicker' in window ? `<div class="mt-3 flex items-center gap-2">
-                    <button data-qact="folder" class="icon-btn shrink-0"><i class="ph ph-folder-open"></i>${t('qFolder')}</button>
-                    <span class="text-[10px] text-slate-500">${S.saveDir ? esc(t('qFolderSet', { name: S.saveDir.name })) : t('qFolderHint')}</span></div>`
-                    : `<p class="text-[10px] text-slate-500 mt-3">${t('qDownloads')}</p>`}
+                ${CAN_DIR ? `<div class="mt-3 flex items-center gap-2">
+                    <button data-qact="folder" class="icon-btn shrink-0"><i class="ph ph-folder-open"></i>${S.saveDir || savedDir ? t('qFolderChange') : t('qFolder')}</button>
+                    <span class="text-[10px] text-slate-500">${S.saveDir || savedDir ? esc(t('qFolderSet', { name: (S.saveDir || savedDir).name })) : t('qFolderHint')}</span></div>`
+                    : `<p class="text-[10px] text-slate-500 mt-3 leading-relaxed">${t('qCollect')}</p>
+                       ${collectedJobs().length ? `<button data-qact="zip" class="w-full icon-btn justify-center mt-2 !text-neon-cyan !border-neon-cyan"><i class="ph ph-file-zip"></i>${t('qCollectBtn', { n: collectedJobs().length })}</button>` : ''}`}
                 <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('qHint')}</p>
             </div>`;
     }
@@ -1534,12 +1679,16 @@
         if (!b || b.disabled || S.tab !== 'video') return;
         const id = b.dataset.id, i = S.queue.findIndex((j) => j.id === id), job = S.queue[i];
         switch (b.dataset.qact) {
-            case 'start': S.queueOn = true; runQueue(); break;
+            case 'start': await ensureSaveDir(); S.queueOn = true; runQueue(); break;
+            case 'zip': downloadCollected(); return;
             case 'pause': S.queueOn = false; break;
-            case 'clear': S.queue = S.queue.filter((j) => j.status === 'wait' || j.status === 'run'); break;
+            case 'clear':
+                for (const j of S.queue) if (j.status !== 'wait' && j.status !== 'run') await dropStored(j);
+                S.queue = S.queue.filter((j) => j.status === 'wait' || j.status === 'run');
+                break;
             case 'cancel': if (job && job.status === 'run') cancelVideo(); break;
-            case 'remove': if (job && job.status !== 'run') S.queue.splice(i, 1); break;
-            case 'retry': if (job && job.status !== 'run') { S.queue.splice(i, 1); job.status = 'wait'; job.file = ''; S.queue.push(job); S.queueOn = true; runQueue(); } break;
+            case 'remove': if (job && job.status !== 'run') { await dropStored(job); S.queue.splice(i, 1); } break;
+            case 'retry': if (job && job.status !== 'run') { await dropStored(job); S.queue.splice(i, 1); job.status = 'wait'; job.file = ''; S.queue.push(job); S.queueOn = true; runQueue(); } break;
             case 'up': {
                 let k = i - 1; while (k >= 0 && S.queue[k].status !== 'wait') k--;
                 if (job && k >= 0) { S.queue.splice(i, 1); S.queue.splice(k, 0, job); }
@@ -1547,9 +1696,7 @@
             }
             case 'load': if (job && loadJobAnim(job)) toast(t('qLoaded')); break;
             case 'cont': if (job && loadJobAnim(job)) continueVideo(true); break;
-            case 'folder':
-                try { S.saveDir = await window.showDirectoryPicker({ id: 'fractaloscope-videos', mode: 'readwrite' }); } catch (_) { /* abgebrochen */ }
-                break;
+            case 'folder': dirAsked = true; await pickSaveDir(); break;
             default: return;
         }
         saveQueue(); renderPanel();
@@ -1777,8 +1924,8 @@
             if (v.cancelled) return 'stopped';
             const blob = new Blob([target.buffer], { type: codec.mime });
             const slug = (base.name || t('title')).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'fraktal';
-            job.file = await saveVideoFile(blob, `fractaloscope-${slug}${part > 1 ? '-' + t('part') + part : ''}-${w}x${h}-${fps}fps.${codec.container}`);
-            toast(S.saveDir ? t('qSaved', { name: job.file }) : t('videoDone'));
+            job.file = await saveVideoFile(blob, `fractaloscope-${slug}${part > 1 ? '-' + t('part') + part : ''}-${w}x${h}-${fps}fps.${codec.container}`, job, new Uint8Array(target.buffer));
+            toast(S.collect ? t('qSaved', { name: job.file }) + ' (' + t('qCollected') + ')' : S.saveDir ? t('qSaved', { name: job.file }) : t('videoDone'));
             return 'done';
         } catch (err) {
             v.workers.forEach((wk) => wk.terminate());
