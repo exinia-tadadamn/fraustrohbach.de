@@ -37,9 +37,9 @@
     function lerpPalette(p0, p1, s) {
         if (JSON.stringify(p0) === JSON.stringify(p1)) return p0.map((x) => x.slice());
         const L0 = C.paletteLut(p0), L1 = C.paletteLut(p1), out = [];
-        for (let i = 0; i <= 16; i++) {
-            const j = Math.round(i / 16 * 255) * 3;
-            out.push([i / 16, hex(lerp(L0[j], L1[j], s), lerp(L0[j + 1], L1[j + 1], s), lerp(L0[j + 2], L1[j + 2], s))]);
+        for (let i = 0; i <= 31; i++) { // 32 Punkte: genug auch für vielfarbige Verläufe
+            const j = Math.round(i / 31 * 255) * 3;
+            out.push([i / 31, hex(lerp(L0[j], L1[j], s), lerp(L0[j + 1], L1[j + 1], s), lerp(L0[j + 2], L1[j + 2], s))]);
         }
         return out;
     }
