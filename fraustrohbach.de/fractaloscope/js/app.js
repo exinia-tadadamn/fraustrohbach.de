@@ -32,7 +32,7 @@
             exportTitle: 'Export', exportLockedTitle: 'Export für registrierte Nutzer',
             exportLocked: 'Erschaffen, erkunden und teilen kann jede:r. Hochaufgelöste Bilder speichern können angemeldete Nutzer.',
             login: 'Anmelden', format: 'Format', quality: 'Qualität', qDraft: 'Entwurf', qGood: 'Gut', qBest: 'Höchste',
-            transparent: 'Hintergrund transparent', frameHint: 'Der gestrichelte Rahmen im Bild zeigt den Ausschnitt.',
+            transparent: 'Hintergrund transparent', noBg: 'Kein Hintergrund (transparent)', videoBgNote: 'Videos können keinen durchsichtigen Hintergrund haben – sie nutzen die Hintergrundfarbe {c}.', exportBgNote: 'Gilt auch fürs Bild: ein-/ausschaltbar unter Farbe → Hintergrund.', adminPalEmpty: 'Noch keine Admin-Paletten. Importiere eine JSON-Datei oder speichere den Verlauf unten.', adminPalPh: 'Name der Admin-Palette', adminSave: 'Als Admin-Palette', adminImport: 'JSON importieren', adminExport: 'JSON sichern', adminImported: '{n} Admin-Paletten importiert', adminBadFile: 'Die Datei enthält keine gültigen Paletten.', frameHint: 'Der gestrichelte Rahmen im Bild zeigt den Ausschnitt.',
             start: 'Bild berechnen', cancel: 'Abbrechen', rendering: 'Berechne … {p} %', done: 'Fertig – Download gestartet.',
             linkCopied: 'Link kopiert', exportFailed: 'Export fehlgeschlagen (zu wenig Speicher?). Bitte kleineres Format wählen.',
             maxFrames: 'Höchstens {n} Rahmen', operator: 'Operator',
@@ -103,7 +103,7 @@
             exportTitle: 'Export', exportLockedTitle: 'Export for registered users',
             exportLocked: 'Anyone can create, explore and share. Signed-in users can save high-resolution images.',
             login: 'Sign in', format: 'Format', quality: 'Quality', qDraft: 'Draft', qGood: 'Good', qBest: 'Best',
-            transparent: 'Transparent background', frameHint: 'The dashed frame in the image shows the crop.',
+            transparent: 'Transparent background', noBg: 'No background (transparent)', videoBgNote: 'Videos cannot have a see-through background – they use the background colour {c}.', exportBgNote: 'Also applies to the image: switch it under Colour → Background.', adminPalEmpty: 'No admin palettes yet. Import a JSON file or save the gradient below.', adminPalPh: 'Admin palette name', adminSave: 'As admin palette', adminImport: 'Import JSON', adminExport: 'Back up JSON', adminImported: '{n} admin palettes imported', adminBadFile: 'The file contains no valid palettes.', frameHint: 'The dashed frame in the image shows the crop.',
             start: 'Render image', cancel: 'Cancel', rendering: 'Rendering … {p} %', done: 'Done – download started.',
             linkCopied: 'Link copied', exportFailed: 'Export failed (out of memory?). Please choose a smaller format.',
             maxFrames: 'At most {n} frames', operator: 'Operator',
@@ -168,7 +168,7 @@
 
     // ─── Zustand ───
     const MAX_FRAMES = 8;
-    const S = { recipe: null, sel: 0, history: [], hi: -1, user: null, showFrames: true, tab: 'frames', stopSel: -1, exporting: null, exportFmt: '4k', exportQ: 'good', exportTransparent: false, addingBlock: false };
+    const S = { recipe: null, sel: 0, history: [], hi: -1, user: null, showFrames: true, tab: 'frames', stopSel: -1, exporting: null, exportFmt: '4k', exportQ: 'good', addingBlock: false, adminPalettes: [] };
     const $ = (id) => document.getElementById(id);
     const stage = $('stage'), img = $('img'), ov = $('overlay'), panel = $('panel');
     const ictx = img.getContext('2d'), octx = ov.getContext('2d');
@@ -206,6 +206,8 @@
                 palette: pal,
                 brightness: num(look.brightness, 1.1, 0.2, 4), contrast: num(look.contrast, 2.2, 1, 6),
                 bg: /^#[0-9a-f]{6}$/i.test(look.bg || '') ? look.bg : '#020617', offset: num(look.offset, 0, 0, 1),
+                // nur wenn an, damit bestehende Links und Momente gleich bleiben
+                ...(look.transparent === true ? { transparent: true } : {}),
             },
         };
     }
@@ -275,6 +277,7 @@
         bctx.putImageData(new ImageData(new Uint8ClampedArray(m.pixels), m.w, m.h), 0, 0);
         ictx.imageSmoothingEnabled = true;
         ictx.imageSmoothingQuality = 'high';
+        ictx.clearRect(0, 0, img.width, img.height);
         ictx.drawImage(buf, 0, 0, img.width, img.height);
         $('progress').style.width = (m.done >= m.target ? 0 : Math.round(100 * m.done / m.target)) + '%';
     };
@@ -282,6 +285,7 @@
         const L = S.recipe.look;
         lut = C.paletteLut(L.palette);
         worker.postMessage({ type: 'look', look: L, stops: L.palette });
+        img.classList.toggle('checker', !!L.transparent); // Schachbrett zeigt den durchsichtigen Hintergrund
     }
     function requestRender(fast) {
         pendingFast = !!fast;
@@ -842,13 +846,24 @@
                 </div>
                 <p class="text-[10px] text-slate-500 mt-1.5">${S.user ? t('palettesAccount') : t('palettesLocal')}</p>
             </div>
-            ${S.isAdmin && self.FractalAdminPalettes ? `<div class="pt-3 border-t border-slate-800" id="admin-palettes">
+            ${S.isAdmin ? `<div class="pt-3 border-t border-slate-800" id="admin-palettes">
                 <div class="flex items-baseline justify-between mb-2"><span class="text-[11px] uppercase tracking-widest text-neon-cyan/80">${t('adminPalettes')}</span>
-                    <span class="text-[10px] font-mono text-slate-500">${self.FractalAdminPalettes.length}</span></div>
-                <div class="grid grid-cols-3 gap-2">
-                    ${self.FractalAdminPalettes.map((p) => `<button data-act="palette" data-id="${p.id}" class="text-left border border-slate-800 hover:border-neon-cyan/60 p-1.5">
-                        <span class="block h-4" style="background:${gradCss(p.stops)}"></span>
-                        <span class="block text-[10px] text-slate-400 mt-1 truncate">${esc(p.name[lang])} · ${p.stops.length}</span></button>`).join('')}
+                    <span class="text-[10px] font-mono text-slate-500">${S.adminPalettes.length} / ${MAX_ADMIN_PALETTES}</span></div>
+                ${S.adminPalettes.length ? `<div class="grid grid-cols-3 gap-2">${S.adminPalettes.map((p) => `
+                    <div class="relative group">
+                        <button data-act="palette" data-id="${esc(p.id)}" class="w-full text-left border border-slate-800 hover:border-neon-cyan/60 p-1.5">
+                            <span class="block h-4" style="background:${gradCss(p.stops)}"></span>
+                            <span class="block text-[10px] text-slate-400 mt-1 truncate pr-3">${esc(p.name[lang] || p.name.de)} · ${p.stops.length}</span></button>
+                        <button data-act="admindel" data-id="${esc(p.id)}" class="absolute bottom-1 right-1 text-slate-500 hover:text-neon-rose text-xs" title="${t('remove')}"><i class="ph ph-x"></i></button>
+                    </div>`).join('')}</div>`
+                    : `<p class="text-[11px] text-slate-500 leading-relaxed">${t('adminPalEmpty')}</p>`}
+                <div class="flex gap-2 mt-2">
+                    <input id="admin-pal-name" type="text" maxlength="40" placeholder="${t('adminPalPh')}" class="flex-1 min-w-0 bg-[#020617] border border-slate-800 focus:border-neon-cyan outline-none px-2 py-1.5 text-xs text-white">
+                    <button data-act="adminsave" class="icon-btn shrink-0" ${S.adminPalettes.length >= MAX_ADMIN_PALETTES ? 'disabled' : ''}><i class="ph ph-floppy-disk"></i>${t('adminSave')}</button>
+                </div>
+                <div class="flex gap-2 mt-2">
+                    <label class="icon-btn cursor-pointer"><i class="ph ph-upload-simple"></i>${t('adminImport')}<input id="admin-pal-file" type="file" accept="application/json,.json" class="hidden"></label>
+                    <button data-act="adminexport" class="icon-btn" ${S.adminPalettes.length ? '' : 'disabled'}><i class="ph ph-download-simple"></i>${t('adminExport')}</button>
                 </div>
             </div>` : ''}
             <div class="pt-3 border-t border-slate-800">
@@ -878,9 +893,11 @@
                 ${slider('look.contrast', t('contrast'), L.contrast, 1, 6, 0.05, L.contrast.toFixed(2))}
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-400 mr-auto">${t('background')}</span>
-                    ${['#020617', '#000000', '#0f172a', '#1e1b4b', '#ffffff'].map((c) => `<button data-act="bg" data-c="${c}" class="w-6 h-6 border ${L.bg === c ? 'border-neon-cyan' : 'border-slate-700'}" style="background:${c}" aria-label="${c}"></button>`).join('')}
+                    ${['#020617', '#000000', '#0f172a', '#1e1b4b', '#ffffff'].map((c) => `<button data-act="bg" data-c="${c}" class="w-6 h-6 border ${!L.transparent && L.bg === c ? 'border-neon-cyan' : 'border-slate-700'}" style="background:${c}" aria-label="${c}"></button>`).join('')}
                     <input type="color" data-k="look.bg" value="${L.bg}">
                 </div>
+                <button data-act="bgnone" aria-pressed="${!!L.transparent}" class="w-full flex items-center gap-2 border ${L.transparent ? 'border-neon-cyan text-white bg-neon-cyan/10' : 'border-slate-800 text-slate-400 hover:border-slate-600'} px-2 py-1.5 text-xs">
+                    <span class="w-6 h-6 border border-slate-600 checker shrink-0"></span>${t('noBg')}<i class="ph ${L.transparent ? 'ph-check-square' : 'ph-square'} ml-auto"></i></button>
             </div>`;
     }
 
@@ -923,9 +940,13 @@
     panel.addEventListener('change', (e) => {
         const k = e.target.dataset.k;
         if (!k || k.startsWith('a.')) return;
+        if (k === 'look.bg') delete S.recipe.look.transparent; // eigene Farbe gewählt: wieder mit Hintergrund
         commit();
         if (!k.startsWith('look.') && k !== 'stopcolor' && k !== 'name') requestRender(false);
-        if (k === 'look.bg') renderPanel();
+        if (k === 'look.bg') { sendLook(); renderPanel(); }
+    });
+    panel.addEventListener('change', (e) => {
+        if (e.target.id === 'admin-pal-file' && e.target.files[0]) importAdminPalettes(e.target.files[0]);
     });
     panel.addEventListener('click', (e) => {
         const b = e.target.closest('[data-act]');
@@ -964,7 +985,7 @@
                 S.sel = 0; fitView(); commit(); setTab('frames'); sendLook(); requestRender(false); return;
             }
             case 'palette': {
-                const p = P.PALETTES.concat(S.isAdmin ? self.FractalAdminPalettes || [] : []).find((x) => x.id === b.dataset.id);
+                const p = P.PALETTES.concat(S.isAdmin ? S.adminPalettes : []).find((x) => x.id === b.dataset.id);
                 if (!p) return;
                 r.look.palette = p.stops.map((s) => s.slice()); S.stopSel = -1;
                 commit(); sendLook(); renderPanel(); drawOverlay(); return;
@@ -979,7 +1000,11 @@
                 commit(); sendLook(); renderPanel(); return;
             }
             case 'rmstop': if (r.look.palette.length > 2 && S.stopSel >= 0) { r.look.palette.splice(Math.min(S.stopSel, r.look.palette.length - 1), 1); S.stopSel = -1; commit(); sendLook(); renderPanel(); drawOverlay(); } return;
-            case 'bg': r.look.bg = b.dataset.c; commit(); sendLook(); renderPanel(); return;
+            case 'bg': r.look.bg = b.dataset.c; delete r.look.transparent; commit(); sendLook(); renderPanel(); return;
+            case 'bgnone': if (r.look.transparent) delete r.look.transparent; else r.look.transparent = true; commit(); sendLook(); renderPanel(); return;
+            case 'adminsave': saveAdminPalette(); return;
+            case 'admindel': deleteAdminPalette(b.dataset.id); return;
+            case 'adminexport': exportAdminPalettes(); return;
             case 'mypal': {
                 const p = S.myPalettes.find((x) => x.id === b.dataset.id);
                 if (!p) return;
@@ -1154,7 +1179,7 @@
         firebase.auth().onAuthStateChanged((u) => {
             const changed = (S.user && S.user.uid) !== (u && u.uid);
             S.user = u || null;
-            if (changed) { invalidateGallery(); S.galleryId = null; S.isAdmin = false; }
+            if (changed) { invalidateGallery(); S.galleryId = null; S.isAdmin = false; S.adminPalettes = []; }
             if (u && changed) checkAdmin(u);
             renderAuth();
             if (!$('export-modal').classList.contains('hidden') && !S.exporting) renderExport();
@@ -1207,7 +1232,7 @@
             <div class="flex gap-2 mb-4">
                 ${qs.map(([id, name]) => `<button data-q="${id}" class="flex-1 border ${S.exportQ === id ? 'border-neon-cyan bg-neon-cyan/10 text-white' : 'border-slate-800 text-slate-400 hover:border-slate-600'} py-2 text-xs uppercase tracking-wider">${name}</button>`).join('')}
             </div>
-            <label class="flex items-center gap-2 text-xs text-slate-300 mb-3 cursor-pointer"><input id="exp-transparent" type="checkbox" ${S.exportTransparent ? 'checked' : ''} class="accent-cyan-500"> ${t('transparent')}</label>
+            <label class="flex items-center gap-2 text-xs text-slate-300 mb-3 cursor-pointer"><input id="exp-transparent" type="checkbox" ${S.recipe.look.transparent ? 'checked' : ''} class="accent-cyan-500"> ${t('transparent')}<span class="text-[10px] text-slate-500">· ${t('exportBgNote')}</span></label>
             <p class="text-[11px] text-slate-500 mb-4">${t('frameHint')}</p>
             <div id="exp-progress" class="${busy ? '' : 'hidden'} mb-4">
                 <div class="h-1.5 bg-slate-800"><div id="exp-bar" class="h-full bg-neon-cyan" style="width:0"></div></div>
@@ -1219,7 +1244,7 @@
             </div>`;
         body.querySelectorAll('[data-fmt]').forEach((b) => { b.onclick = () => { S.exportFmt = b.dataset.fmt; setAspect(ASPECT_OF_EXPORT[S.exportFmt]); renderExport(); }; });
         body.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { S.exportQ = b.dataset.q; renderExport(); }; });
-        const tr = $('exp-transparent'); if (tr) tr.onchange = () => { S.exportTransparent = tr.checked; };
+        const tr = $('exp-transparent'); if (tr) tr.onchange = () => { if (tr.checked) S.recipe.look.transparent = true; else delete S.recipe.look.transparent; commit(); sendLook(); renderPanelIf('color'); };
         if ($('exp-start')) $('exp-start').onclick = startExport;
         if ($('exp-cancel')) $('exp-cancel').onclick = cancelExport;
     }
@@ -1258,7 +1283,7 @@
                 const c = hists[k].count, cl = hists[k].col;
                 for (let i = 0; i < c.length; i++) { H.count[i] += c[i]; H.col[i] += cl[i]; }
             }
-            const look = Object.assign({}, recipe.look, { transparent: S.exportTransparent });
+            const look = recipe.look;
             const px = C.tonemap(H, C.paletteLut(look.palette), look);
             const cv = document.createElement('canvas');
             cv.width = w; cv.height = h;
@@ -1322,7 +1347,7 @@
         const hist = C.createHist(w, h);
         C.iterate(C.newState(5), C.compile(r), C.camera(r.view, w, h), hist, w * h * (spp || 16));
         const c = document.createElement('canvas'); c.width = w; c.height = h;
-        c.getContext('2d').putImageData(new ImageData(C.tonemap(hist, C.paletteLut(r.look.palette), r.look), w, h), 0, 0);
+        c.getContext('2d').putImageData(new ImageData(C.tonemap(hist, C.paletteLut(r.look.palette), Object.assign({}, r.look, { transparent: false })), w, h), 0, 0); // JPEG: immer mit Hintergrund
         return c.toDataURL('image/jpeg', 0.75);
     }
     function thumbNow() { return recipeThumb(S.recipe); }
@@ -1381,6 +1406,7 @@
                 <div class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">${t('quality')}</div>
                 <div class="flex gap-2 mb-3">${qs.map(([id, name]) => `<button data-vq="${id}" class="flex-1 border ${pill(A.q === id)} py-1.5 text-xs uppercase tracking-wider">${name}</button>`).join('')}</div>
                 <p class="text-[11px] text-slate-500 mb-3">${t('videoHint')} ${t('frameHint')}</p>
+                ${[S.recipe].concat(A.moments.map((m) => m.recipe)).some((r) => r.look.transparent) ? `<p id="video-bg-note" class="text-[11px] text-amber-300/90 mb-3 flex gap-1.5"><i class="ph ph-info mt-0.5"></i><span>${t('videoBgNote', { c: S.recipe.look.bg })}</span></p>` : ''}
                 <button data-vact="render" class="w-full border border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 py-2.5 uppercase tracking-widest text-xs flex items-center justify-center gap-2"><i class="ph ${queueBusy() ? 'ph-list-plus' : 'ph-film-strip'}"></i>${queueBusy() ? t('queueAdd') : t('renderVideo')} · ${vw} × ${vh}</button>
                 <button data-vact="continue" class="w-full icon-btn justify-center mt-3" ${!(A.moments.length || A.cycles) ? 'disabled' : ''}><i class="ph ph-arrow-bend-down-right"></i>${t('contVideo')}</button>
                 <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${t('contHelp', { n: A.part + 1 })}</p>
@@ -1960,8 +1986,8 @@
             const twoFactor = ['passkey', 'totp'].includes(c.secondFactor);
             S.isAdmin = twoFactor && ((u.email && ADMIN_EMAILS.includes(u.email.toLowerCase())) || c.admin === true);
         } catch (_) { S.isAdmin = false; }
-        // Admin-Paletten nur für Admins nachladen
-        if (S.isAdmin && !self.FractalAdminPalettes) { try { await loadScript('js/admin-palettes.js'); } catch (_) { /* egal */ } }
+        // Admin-Paletten liegen in Firestore und sind nur für Admins lesbar
+        if (S.isAdmin) await loadAdminPalettes(); else S.adminPalettes = [];
         renderPanelIf('start', 'color');
         if (!$('save-modal').classList.contains('hidden')) renderSave();
     }
@@ -2199,6 +2225,74 @@
         try { await storeMyPalettes(); toast(t('paletteDeleted')); }
         catch (_) { S.myPalettes = before; toast(t('saveFailed')); }
         renderPanelIf('color');
+    }
+
+    // ─── Admin-Paletten (nur für Admins; Firestore fraktaloskopAdmin/palettes, siehe firestore.rules) ───
+    const MAX_ADMIN_PALETTES = 200;
+    const adminPalDoc = () => db.collection('fraktaloskopAdmin').doc('palettes');
+    function sanitizeAdminPalettes(list) {
+        const seen = new Set();
+        return (Array.isArray(list) ? list : []).map((p, i) => {
+            const stops = (Array.isArray(p && p.stops) ? p.stops : []).slice(0, MAX_STOPS)
+                .filter((x) => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[1])).map((x) => [num(x[0], 0, 0, 1), x[1].toLowerCase()]);
+            if (stops.length < 2) return null;
+            const nm = p.name && typeof p.name === 'object' ? p.name : { de: p.name, en: p.name };
+            const de = String(nm.de || nm.en || '').slice(0, 40) || t('untitled');
+            let id = typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) ? p.id : 'admin-' + i + Date.now().toString(36);
+            if (seen.has(id)) id += '-' + i;
+            seen.add(id);
+            return { id, name: { de, en: String(nm.en || de).slice(0, 40) }, stops };
+        }).filter(Boolean).slice(0, MAX_ADMIN_PALETTES);
+    }
+    async function loadAdminPalettes() {
+        if (!db || !S.user) return;
+        const uid = S.user.uid;
+        try {
+            const d = await adminPalDoc().get();
+            if (!S.user || S.user.uid !== uid || !S.isAdmin) return;
+            S.adminPalettes = d.exists ? sanitizeAdminPalettes(JSON.parse(d.data().palettes || '[]')) : [];
+        } catch (_) { S.adminPalettes = []; }
+    }
+    async function storeAdminPalettes(next) {
+        const before = S.adminPalettes;
+        S.adminPalettes = next;
+        try { await adminPalDoc().set({ palettes: JSON.stringify(next), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); return true; }
+        catch (_) { S.adminPalettes = before; toast(t('saveFailed')); return false; }
+        finally { renderPanelIf('color'); }
+    }
+    async function saveAdminPalette() {
+        if (!S.isAdmin || S.adminPalettes.length >= MAX_ADMIN_PALETTES) return;
+        const stops = S.recipe.look.palette.slice().sort((a, b) => a[0] - b[0]).map((x) => x.slice());
+        if (S.adminPalettes.some((x) => palKey(x) === palKey({ stops }))) { toast(t('paletteExists')); return; }
+        const name = (($('admin-pal-name') || {}).value || '').trim().slice(0, 40) || `${t('adminPalettes').split(' (')[0]} ${S.adminPalettes.length + 1}`;
+        const p = { id: 'admin-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: { de: name, en: name }, stops };
+        if (await storeAdminPalettes([p].concat(S.adminPalettes))) toast(t('paletteSaved'));
+    }
+    async function deleteAdminPalette(id) {
+        const p = S.adminPalettes.find((x) => x.id === id);
+        if (!p || !window.confirm(t('confirmDeletePalette', { name: p.name[lang] || p.name.de }))) return;
+        if (await storeAdminPalettes(S.adminPalettes.filter((x) => x.id !== id))) toast(t('paletteDeleted'));
+    }
+    // JSON-Datei: eine Liste von Paletten oder { palettes: [...] }; doppelte Verläufe werden übersprungen
+    async function importAdminPalettes(file) {
+        if (!S.isAdmin) return;
+        let list = [];
+        try { const j = JSON.parse(await file.text()); list = sanitizeAdminPalettes(Array.isArray(j) ? j : j && j.palettes); } catch (_) { list = []; }
+        if (!list.length) { toast(t('adminBadFile')); return; }
+        const have = new Set(S.adminPalettes.map(palKey)), ids = new Set(S.adminPalettes.map((p) => p.id));
+        const add = list.filter((p) => !have.has(palKey(p)) && (have.add(palKey(p)), true))
+            .map((p) => (ids.has(p.id) ? Object.assign({}, p, { id: p.id + '-' + Date.now().toString(36) }) : p));
+        const next = S.adminPalettes.concat(add).slice(0, MAX_ADMIN_PALETTES);
+        const n = next.length - S.adminPalettes.length;
+        if (!n) { toast(t('paletteExists')); return; }
+        if (await storeAdminPalettes(next)) toast(t('adminImported', { n }));
+    }
+    function exportAdminPalettes() {
+        const blob = new Blob([JSON.stringify(S.adminPalettes, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'fractaloscope-admin-palettes.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     }
 
     // ─── Start ───

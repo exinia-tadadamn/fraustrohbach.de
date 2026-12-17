@@ -61,7 +61,7 @@ self.onmessage = (e) => {
         if (!stillState) stillState = FlameCore.newState(m.seed || 1);
         const r = m.recipe;
         FlameCore.iterate(stillState, FlameCore.compile(r), FlameCore.camera(r.view, m.w, m.h), stillHist, Math.round(m.w * m.h * m.spp));
-        const px = FlameCore.tonemap(stillHist, FlameCore.paletteLut(r.look.palette), r.look);
+        const px = FlameCore.tonemap(stillHist, FlameCore.paletteLut(r.look.palette), Object.assign({}, r.look, { transparent: false })); // Videos können keinen Alphakanal
         self.postMessage({ type: 'still', id: m.id, idx: m.idx, pixels: px.buffer }, [px.buffer]);
         return;
     }
