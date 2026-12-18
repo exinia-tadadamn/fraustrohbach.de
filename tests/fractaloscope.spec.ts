@@ -15,6 +15,20 @@ async function litFraction(page: Page): Promise<number> {
   });
 }
 
+// Firestore im Speicher (nur was die App beim Anmelden braucht); Startdaten aus window.__fsSeed
+const FAKE_FIRESTORE = `(function () {
+  const store = window.__fs = Object.assign({}, window.__fsSeed || {}); window.__fsReads = [];
+  const docRef = (path) => ({ path,
+    get: async () => { window.__fsReads.push(path); return { exists: path in store, data: () => store[path] }; },
+    set: async (d) => { store[path] = JSON.parse(JSON.stringify(d)); },
+    collection: (n) => col(path + '/' + n) });
+  const col = (p) => ({ doc: (id) => docRef(p + '/' + id), orderBy() { return this; }, limit() { return this; },
+    get: async () => ({ docs: [], size: 0, empty: true, forEach() {} }) });
+  const fs = () => ({ collection: (n) => col(n), useEmulator() {}, runTransaction: async (f) => f({ get: (r) => r.get(), set: (r, d) => r.set(d) }) });
+  fs.FieldValue = { serverTimestamp: () => 'ts', increment: (n) => n };
+  firebase.firestore = fs;
+})();`;
+
 async function stubAuth(page: Page, signedIn: boolean) {
   const user = signedIn ? "{ displayName: 'Testerin' }" : 'null';
   await page.route(/firebase-auth-compat\.js/, (r) => r.fulfill({
@@ -548,40 +562,110 @@ test.describe('Fractaloscope', () => {
     await expect(page.locator('[data-qact="zip"]')).toContainText('2');
   });
 
-  test('Admin-Paletten mit 24+ Farbpunkten nur für Admins', async ({ page }) => {
-    // Admin: Admin-E-Mail und zweiter Faktor im Token (wie checkAdmin es prüft)
+  test('Admin-Paletten: aus Firestore, importieren, speichern, löschen', async ({ page }) => {
+    // Admin: Admin-E-Mail und zweiter Faktor im Token (wie checkAdmin es prüft); Firestore im Speicher nachgebaut
     await page.route(/firebase-auth-compat\.js/, (r) => r.fulfill({
       contentType: 'text/javascript',
-      body: "firebase.auth = () => ({ onAuthStateChanged: (cb) => setTimeout(() => cb({ displayName: 'Admin', email: 'exinia@fraustrohbach.de', getIdTokenResult: async () => ({ claims: { secondFactor: 'passkey' } }) }), 20) });",
+      body: "firebase.auth = () => ({ onAuthStateChanged: (cb) => setTimeout(() => cb({ uid: 'adm', displayName: 'Admin', email: 'exinia@fraustrohbach.de', getIdTokenResult: async () => ({ claims: { secondFactor: 'passkey' } }) }), 20) });",
     }));
+    await page.route(/firebase-firestore-compat\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE_FIRESTORE }));
+    const stops = (n: number, seed: number) => Array.from({ length: n }, (_, i) => [+(i / (n - 1)).toFixed(3), '#' + ((seed * 2654435761 + i * 40503) % 0xffffff).toString(16).padStart(6, '0')]);
+    await page.addInitScript((seed) => { (window as any).__fsSeed = seed; }, {
+      'fraktaloskopAdmin/palettes': { palettes: JSON.stringify([{ id: 'admin-a', name: { de: 'Erste', en: 'First' }, stops: stops(24, 1) }]) },
+    });
+    page.on('dialog', (d) => d.accept());
     await page.goto(URL);
     await page.click('[data-tab="color"]');
-    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(20);
-    await page.locator('#admin-palettes [data-act="palette"]').last().click();
-    const n = await page.locator('#grad-bar [data-stop]').count();
-    expect(n).toBeGreaterThanOrEqual(20);
-    await page.waitForTimeout(800); // Teilen-Link in der Adresszeile ist kurz verzögert
-    // Bleibt nach dem Neuladen erhalten (nicht auf 16 gekürzt)
-    await page.reload();
-    await page.click('[data-tab="color"]');
-    await expect(page.locator('#grad-bar [data-stop]')).toHaveCount(n);
+    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(1);
+    // Import einer JSON-Datei: eine doppelte wird übersprungen, zwei neue kommen dazu
+    const file = JSON.stringify([{ id: 'admin-a', name: { de: 'Erste', en: 'First' }, stops: stops(24, 1) }, { id: 'admin-b', name: 'Zweite', stops: stops(28, 2) }, { id: 'admin-c', name: { de: 'Dritte', en: 'Third' }, stops: stops(26, 3) }]);
+    await page.setInputFiles('#admin-pal-file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(file) });
+    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(3);
+    const stored = await page.evaluate(() => JSON.parse((window as any).__fs['fraktaloskopAdmin/palettes'].palettes));
+    expect(stored.map((p: any) => p.stops.length)).toEqual([24, 28, 26]);
+    // Anwenden: alle Farbpunkte bleiben (nicht auf 16 gekürzt), auch nach dem Neuladen
+    await page.locator('#admin-palettes [data-act="palette"]').nth(1).click();
+    await expect(page.locator('#grad-bar [data-stop]')).toHaveCount(28);
+    // Aktuellen Verlauf ändern und als Admin-Palette speichern
+    await page.click('[data-act="addstop"]');
+    await page.fill('#admin-pal-name', 'Neu');
+    await page.click('[data-act="adminsave"]');
+    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(4);
+    await expect(page.locator('#admin-palettes [data-act="palette"]').first()).toContainText('Neu · 29');
+    await page.locator('#admin-palettes [data-act="admindel"]').first().click();
+    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(3);
+    // Die öffentliche Datei gibt es nicht mehr
+    expect((await page.request.get(URL + 'js/admin-palettes.js')).status()).toBe(404);
   });
 
   test('Admin-Paletten: ohne zweiten Faktor oder als normaler Nutzer unsichtbar', async ({ page }) => {
     await page.route(/firebase-auth-compat\.js/, (r) => r.fulfill({
       contentType: 'text/javascript',
-      body: "firebase.auth = () => ({ onAuthStateChanged: (cb) => setTimeout(() => cb({ displayName: 'A', email: 'exinia@fraustrohbach.de', getIdTokenResult: async () => ({ claims: {} }) }), 20) });",
+      body: "firebase.auth = () => ({ onAuthStateChanged: (cb) => setTimeout(() => cb({ uid: 'a', displayName: 'A', email: 'exinia@fraustrohbach.de', getIdTokenResult: async () => ({ claims: {} }) }), 20) });",
     }));
+    await page.route(/firebase-firestore-compat\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE_FIRESTORE }));
+    await page.addInitScript(() => { (window as any).__fsSeed = { 'fraktaloskopAdmin/palettes': { palettes: '[]' } }; });
     await page.goto(URL);
     await page.click('[data-tab="color"]');
     await page.waitForTimeout(500);
     await expect(page.locator('#admin-palettes')).toHaveCount(0);
-    expect(await page.evaluate(() => !!(window as any).FractalAdminPalettes)).toBe(false);
+    expect(await page.evaluate(() => (window as any).__fsReads.includes('fraktaloskopAdmin/palettes'))).toBe(false);
+  });
+
+  test('Hintergrund komplett entfernen (transparent)', async ({ page }) => {
+    await stubAuth(page, true);
+    await page.goto(URL);
+    await expect.poll(() => litFraction(page), { timeout: 10_000 }).toBeGreaterThan(0.02);
+    const corner = () => page.locator('#img').evaluate((c: HTMLCanvasElement) => Array.from(c.getContext('2d')!.getImageData(1, 1, 1, 1).data));
+    expect((await corner())[3]).toBe(255);
+    await page.click('[data-tab="color"]');
+    await page.click('[data-act="bgnone"]');
+    await expect(page.locator('[data-act="bgnone"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#img')).toHaveClass(/checker/);
+    await expect.poll(async () => (await corner())[3]).toBe(0); // leere Stellen durchsichtig
+    // Teil des Rezepts: bleibt nach dem Neuladen
+    await page.waitForTimeout(800);
+    await page.reload();
+    await page.click('[data-tab="color"]');
+    await expect(page.locator('[data-act="bgnone"]')).toHaveAttribute('aria-pressed', 'true');
+    // Video weist darauf hin, dass es die Hintergrundfarbe nutzt
+    await page.click('[data-tab="video"]');
+    await expect(page.locator('#video-bg-note')).toBeVisible();
+    // Eine Hintergrundfarbe wählen schaltet ihn wieder ein
+    await page.click('[data-tab="color"]');
+    await page.click('[data-act="bg"][data-c="#000000"]');
+    await expect(page.locator('[data-act="bgnone"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#img')).not.toHaveClass(/checker/);
+    await expect.poll(async () => (await corner())[3]).toBe(255);
   });
 
   // Galerie gegen die Firebase-Emulatoren (auth + firestore mit firestore.rules):
   //   firebase emulators:start --only auth,firestore   (Auth auf 9099, Firestore auf 8080)
   //   FRAKTALOSKOP_EMULATOR=1 npx playwright test tests/fractaloscope.spec.ts
+  test('Admin-Paletten in Firestore nur mit zweitem Faktor (Emulator)', async ({ page, request }) => {
+    test.skip(!process.env.FRAKTALOSKOP_EMULATOR, 'nur mit laufenden Firebase-Emulatoren');
+    const AUTH = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
+    const email = 'exinia@fraustrohbach.de';
+    let res = await request.post(`${AUTH}/accounts:signUp?key=fake`, { data: { email, password: 'geheim123', returnSecureToken: true } });
+    if (!res.ok()) res = await request.post(`${AUTH}/accounts:signInWithPassword?key=fake`, { data: { email, password: 'geheim123', returnSecureToken: true } });
+    const { localId } = await res.json();
+    // Zweiter Faktor als Claim (so wie ihn die Cloud Functions nach der Passkey-Prüfung setzen)
+    await request.post(`${AUTH}/projects/demo-fraktal/accounts:update`, { headers: { Authorization: 'Bearer owner' }, data: { localId, customAttributes: JSON.stringify({ secondFactor: 'passkey' }) } });
+    page.on('dialog', (d) => d.accept());
+    await page.goto(URL + '?emulator');
+    await page.evaluate(([e]) => (window as any).firebase.auth().signInWithEmailAndPassword(e, 'geheim123'), [email]);
+    await page.click('[data-tab="color"]');
+    await expect(page.locator('#admin-palettes')).toBeVisible();
+    const before = await page.locator('#admin-palettes [data-act="palette"]').count();
+    const stops = Array.from({ length: 25 }, (_, i) => [i / 24, '#' + (i * 9 + 16).toString(16).padStart(2, '0') + '40c0']);
+    await page.setInputFiles('#admin-pal-file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([{ id: 'admin-emu' + Date.now(), name: 'Emu', stops }])) });
+    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(before + 1);
+    await page.reload();
+    await page.evaluate(([e]) => (window as any).firebase.auth().signInWithEmailAndPassword(e, 'geheim123'), [email]);
+    await page.click('[data-tab="color"]');
+    await expect(page.locator('#admin-palettes [data-act="palette"]')).toHaveCount(before + 1);
+  });
+
   test('Galerie: speichern, öffnen, löschen (Emulator)', async ({ page, request }) => {
     test.skip(!process.env.FRAKTALOSKOP_EMULATOR, 'nur mit laufenden Firebase-Emulatoren');
     const email = `t${Date.now()}@example.com`;
