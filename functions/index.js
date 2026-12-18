@@ -437,3 +437,30 @@ exports.totpDisable = onCall(PUBLIC, async (request) => {
   await writeFactors(uid, { ...factors, totp: false });
   return { ok: true };
 });
+
+// ─── Admin-only apps ───
+// The apps live in functions/admin-apps/, NOT in the public hosting folder, so
+// only an admin (same check as the security rules: second factor + admin email
+// or admin claim) can ever load them. The page fraustrohbach.de/kurzvideo/ is
+// just a loader that asks for the app after sign-in.
+const fs = require('fs');
+const path = require('path');
+const ADMIN_EMAILS = ['exinia@fraustrohbach.de', 'katadvaya@fraustrohbach.de'];
+const ADMIN_APPS = { kurzvideo: 'kurzvideo.html' };
+const adminAppCache = new Map();
+
+function isAdminRequest(request) {
+  const t = request.auth && request.auth.token;
+  if (!t || !FACTORS.includes(t.secondFactor)) return false;
+  return t.admin === true || (typeof t.email === 'string' && ADMIN_EMAILS.includes(t.email.toLowerCase()));
+}
+
+/** adminApp({ id }) → { html } — only for admins signed in with a second factor */
+exports.adminApp = onCall(PUBLIC, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'sign-in-required');
+  if (!isAdminRequest(request)) throw new HttpsError('permission-denied', 'admin-only');
+  const id = String((request.data && request.data.id) || '');
+  if (!Object.prototype.hasOwnProperty.call(ADMIN_APPS, id)) throw new HttpsError('not-found', 'unknown-app');
+  if (!adminAppCache.has(id)) adminAppCache.set(id, fs.readFileSync(path.join(__dirname, 'admin-apps', ADMIN_APPS[id]), 'utf8'));
+  return { html: adminAppCache.get(id) };
+});
