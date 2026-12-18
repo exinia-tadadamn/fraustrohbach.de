@@ -326,46 +326,21 @@ async function changePassword() {
 }
 
 // ─── GALLERY PREVIEW (homepage teaser) ───
-const imageExtensions = ['.JPG', '.jpeg', '.jpg', '.JPEG'];
-const imageFolder = 'imagesTimeMashine/';
-const totalImages = 86;
+// The two teaser images come from gallery-images.json only, so no file names
+// are guessed (guessing produced 404s for missing extensions).
 let previewInterval;
-
-function getRandomImageIndex() {
-    return Math.floor(Math.random() * totalImages) + 1;
-}
-
-function findImageSrc(index, callback, failure) {
-    const tryExtension = (extIndex) => {
-        if (extIndex >= imageExtensions.length) { failure(); return; }
-        const ext = imageExtensions[extIndex];
-        const candidate = `${imageFolder}image${index}${ext}`;
-        const testImg = new Image();
-        testImg.onload = () => callback(candidate);
-        testImg.onerror = () => tryExtension(extIndex + 1);
-        testImg.src = candidate;
-    };
-    tryExtension(0);
-}
-
 let galleryImagesCache = null;
-loadGalleryImages().then(images => { if (images) galleryImagesCache = images; });
+const galleryImagesReady = loadGalleryImages()
+    .then(images => { galleryImagesCache = images || []; })
+    .catch(() => { galleryImagesCache = []; });
 
 function updateGalleryPreviews() {
     const preview1 = document.getElementById('gallery-preview-1');
     const preview2 = document.getElementById('gallery-preview-2');
-    if (!preview1 || !preview2) return;
-    if (galleryImagesCache && galleryImagesCache.length > 0) {
-        const imgs = galleryImagesCache;
-        const r1 = imgs[Math.floor(Math.random() * imgs.length)].src;
-        const r2 = imgs[Math.floor(Math.random() * imgs.length)].src;
-        preview1.src = r1;
-        preview2.src = r2;
-        return;
-    }
-    // fallback while cache loads
-    findImageSrc(getRandomImageIndex(), (src) => { preview1.src = src; }, () => updateGalleryPreviews());
-    findImageSrc(getRandomImageIndex(), (src) => { preview2.src = src; }, () => updateGalleryPreviews());
+    if (!preview1 || !preview2 || !galleryImagesCache || !galleryImagesCache.length) return;
+    const imgs = galleryImagesCache;
+    preview1.src = imgs[Math.floor(Math.random() * imgs.length)].src;
+    preview2.src = imgs[Math.floor(Math.random() * imgs.length)].src;
 }
 
 // ─── GALLERY DATA ───
@@ -568,8 +543,10 @@ function escapeHtml(text) {
 
 // ─── INIT ───
 window.addEventListener('DOMContentLoaded', () => {
-    updateGalleryPreviews();
-    previewInterval = setInterval(updateGalleryPreviews, 2000);
+    galleryImagesReady.then(() => {
+        updateGalleryPreviews();
+        previewInterval = setInterval(updateGalleryPreviews, 2000);
+    });
     renderAdminUI();
 });
 
