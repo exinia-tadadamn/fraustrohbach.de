@@ -2859,7 +2859,7 @@ function afterEdit() {
   for (const [id, v] of VIDS) if (!clipById(id)) { v.pause(); v.removeAttribute('src'); v.load(); VIDS.delete(id) }
   for (const id of HOLD.keys()) if (!clipById(id)) HOLD.delete(id);
   if (sel && !clipById(sel)) sel = null;
-  listMedia(); drawTL(); buildInsp(); edRequest(); snap(); ensureRev(); edResync();
+  listMedia(); buildHeads(); drawTL(); buildInsp(); edRequest(); snap(); ensureRev(); edResync();
 }
 function undo() { if (!hist.length) return; redoL.push(JSON.stringify(proj)); proj = JSON.parse(hist.pop()); updUndo(); afterEdit(); edSay('Rückgängig') }
 function redo() { if (!redoL.length) return; hist.push(JSON.stringify(proj)); proj = JSON.parse(redoL.pop()); updUndo(); afterEdit(); edSay('Wiederholt') }
@@ -3551,7 +3551,11 @@ function buildHeads() {
     d.className = 'hd ' + (v ? 'v' : 'a'); d.style.height = LANE_H[tr[0]] + 'px'; if (tr === 'V1') d.style.borderBottom = '2px solid var(--line)';
     const b = document.createElement('button'); b.textContent = v ? (off ? '◌' : '◉') : (off ? '×' : '♪'); b.setAttribute('aria-pressed', off);
     b.setAttribute('aria-label', (v ? 'Spur ' + tr + (off ? ' einblenden' : ' ausblenden') : 'Spur ' + tr + (off ? ' Ton an' : ' stumm')));
-    b.onclick = () => mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], off: !off } });
+    b.onclick = () => {           // read the state at click time: the button used to remember the old one, so unmuting never worked
+      const now = !!proj.tracks[tr]?.off; mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], off: !now } });
+      edSay('Spur ' + tr + (v ? (now ? ' eingeblendet.' : ' ausgeblendet.') : (now ? ': Ton wieder an.' : ' stumm.')));
+    };
+    b.title = v ? (off ? 'Spur einblenden' : 'Spur ausblenden') : (off ? 'Ton wieder an' : 'Spur stumm schalten');
     const rv = !!proj.tracks[tr]?.rev, rb = document.createElement('button'); rb.textContent = '⇆'; rb.className = 'rvb'; rb.setAttribute('aria-pressed', rv);
     rb.setAttribute('aria-label', 'Spur ' + tr + (rv ? ' wieder vorwärts' : ' rückwärts abspielen')); rb.title = rv ? 'Spur rückwärts – Klick: alle Clips wieder vorwärts' : 'Alle Video- und Tonclips dieser Spur rückwärts abspielen (auch neue)';
     rb.onclick = () => { mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], rev: !rv }; for (const k of proj.clips) if (k.track === tr && (k.kind === 'video' || k.kind === 'audio')) k.rev = !rv }); buildHeads(); edSay('Spur ' + tr + (rv ? ' läuft wieder vorwärts.' : ' läuft rückwärts.')) };
