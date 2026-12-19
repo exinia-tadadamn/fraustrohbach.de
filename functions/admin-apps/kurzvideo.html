@@ -112,6 +112,16 @@ body.editing #tagline,body.editing footer{display:none}
 .ed-lib.drop{outline:2px dashed var(--teal);outline-offset:-4px}
 .ed-view{background:#000!important}
 .ed-screen{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:radial-gradient(ellipse at 50% 40%,#08151f,#000 70%)}
+.fs-on{position:relative;display:flex!important;align-items:center;justify-content:center;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important}
+.fs-fake{position:fixed!important;inset:0;z-index:9999;height:100dvh!important}
+.fs-on canvas#cv{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;box-shadow:none!important}
+.fs-on.idle,.fs-on.idle canvas#cv{cursor:none}
+.fsbar{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(4,14,20,.72);border:1px solid rgba(6,182,212,.35);backdrop-filter:blur(8px);color:#e2f0f8;font:13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;transition:opacity .3s;z-index:2}
+.fs-on .fsbar{display:flex}
+.fs-on.idle .fsbar{opacity:0;pointer-events:none}
+.fsbar button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(6,182,212,.45);background:rgba(6,182,212,.12);color:#e2f0f8;font-size:15px;line-height:1;padding:0;cursor:pointer}
+.fsbar button:hover{background:rgba(6,182,212,.3)}
+.fsbar span{min-width:9ch;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
 .ed-screen canvas#cv{max-height:100%;max-width:100%;width:auto;height:auto;box-shadow:0 0 0 1px var(--line),0 0 28px rgba(6,182,212,.14)}
 .ed-transport{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border-top:1px solid var(--line);background:#0b1222}
 .ed-transport .icon{min-height:36px;width:40px}
@@ -218,6 +228,7 @@ body.editing #tagline,body.editing footer{display:none}
       <span class="time" id="time">0.0 / 0.0 s</span>
       <button class="icon" id="mute" aria-label="Ton aus" aria-pressed="false">♪</button>
       <button class="icon" id="still" aria-label="Standbild exportieren" title="Standbild exportieren: das aktuelle Bild als PNG">📷</button>
+      <button class="icon" id="fsDraft" aria-label="Vollbild (F)" title="Vollbild (F)">⛶</button>
     </div>
     <div class="status" id="status" role="status"></div>
   </section>
@@ -343,6 +354,7 @@ body.editing #tagline,body.editing footer{display:none}
         <span class="tcd" id="edDur">/ 00:00:00</span>
         <button class="icon" id="edMute" aria-label="Ton aus" aria-pressed="false">♪</button>
         <button class="icon" id="edStill" aria-label="Standbild exportieren (S)" title="Standbild exportieren (S): das Bild am Playhead als PNG">📷</button>
+        <button class="icon" id="edFs" aria-label="Vollbild (F)" title="Vollbild (F)">⛶</button>
       </div>
     </section>
     <section class="ed-insp" aria-label="Inspektor">
@@ -3050,8 +3062,12 @@ function hudToggle(k) {
   if (mode === 'edit') edRequest(); else if (board && !playing) render(tPos);
   snap();
 }
+function cvRect() {          // the drawn picture, also when the canvas is letterboxed in full screen
+  const r = cv.getBoundingClientRect(), k = Math.min(r.width / cv.width, r.height / cv.height), w = cv.width * k, h = cv.height * k;
+  return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+}
 function hudCorner(e) {
-  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, ex = .32, ey = W > H ? .16 : .1;
+  const r = cvRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, ex = .32, ey = W > H ? .16 : .1;
   if ((x > ex && x < 1 - ex) || (y > ey && y < 1 - ey)) return null;
   return (y < .5 ? 't' : 'b') + (x < .5 ? 'l' : 'r');
 }
@@ -3624,6 +3640,7 @@ function buildInsp() {
 
 /* ---------- mode switch ---------- */
 function setMode(m) {
+  if (FS.el) exitFs();
   if (m === mode && (m !== 'edit' || edReady)) return;
   mode = m;
   $('mDraft').setAttribute('aria-pressed', m === 'draft'); $('mEdit').setAttribute('aria-pressed', m === 'edit');
@@ -3703,6 +3720,55 @@ function edInit() {
   $('edFromDraft').onclick = fromDraft;
   $('edSound').onclick = () => draftSound(null);
 }
+// ---- full screen preview: the screen that holds the canvas goes full screen, with a small control bar
+const FS = { el: null, bar: null, tick: 0, idle: 0 };
+function fsHost() { return mode === 'edit' ? $('edScreen') : $('draftScreen') }
+function fsActive() { return !!FS.el }
+function fsBar() {
+  if (FS.bar) return FS.bar;
+  const b = document.createElement('div'); b.className = 'fsbar';
+  b.innerHTML = '<button data-a="start" aria-label="Zum Anfang">⏮</button><button data-a="play" aria-label="Abspielen">▶</button><span></span><button data-a="still" aria-label="Standbild exportieren">📷</button><button data-a="exit" aria-label="Vollbild beenden (Esc)" title="Vollbild beenden (Esc)">✕</button>';
+  b.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (!a) return; e.stopPropagation();
+    if (a === 'play') (mode === 'edit' ? $('edPlay') : $('play')).click();
+    else if (a === 'start') { if (mode === 'edit') $('edStart').click(); else { const s = $('seek'); s.value = 0; s.dispatchEvent(new Event('input')) } }
+    else if (a === 'still') exportStill();
+    else exitFs(); fsWake() });
+  return FS.bar = b;
+}
+function fsUpdate() {
+  if (!FS.el) return; const b = FS.bar, pl = mode === 'edit' ? edPlaying : playing;
+  b.querySelector('[data-a=play]').textContent = pl ? '❚❚' : '▶';
+  b.querySelector('span').textContent = mode === 'edit' ? $('edTC').textContent : $('time').textContent;
+  if (pl && performance.now() - FS.idle > 2500) FS.el.classList.add('idle');
+}
+function fsWake() { FS.idle = performance.now(); FS.el && FS.el.classList.remove('idle') }
+function enterFs() {
+  const el = fsHost(); el.append(fsBar()); FS.el = el; el.classList.add('fs-on'); fsWake();
+  FS.tick = setInterval(fsUpdate, 150); fsUpdate();
+  const rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  const fake = () => { el.classList.add('fs-fake'); document.documentElement.style.overflow = 'hidden' };
+  if (!rq) return fake();
+  try { const q = rq.call(el, { navigationUI: 'hide' }); if (q && q.catch) q.catch(fake) } catch (e) { fake() }
+}
+function exitFs() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return }
+  fsClean();
+}
+function fsClean() {
+  if (!FS.el) return; clearInterval(FS.tick); FS.el.classList.remove('fs-on', 'fs-fake', 'idle'); FS.bar.remove(); FS.el = null;
+  document.documentElement.style.overflow = ''; if (mode === 'edit') edRequest(); else if (board && !playing) render(tPos);
+}
+function toggleFs() { fsActive() ? exitFs() : enterFs() }
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) fsClean() });
+for (const ev of ['mousemove', 'pointerdown', 'touchstart']) addEventListener(ev, () => FS.el && fsWake(), { passive: true });
+$('fsDraft').onclick = toggleFs; $('edFs').onclick = toggleFs;
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range' || e.metaKey || e.ctrlKey || e.altKey || fxS) return;
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFs() }
+  else if (FS.el && e.key === 'Escape') { e.preventDefault(); exitFs() }
+  else if (FS.el && e.code === 'Space' && mode === 'draft' && e.target !== document.body) { e.preventDefault(); $('play').click() }
+  if (FS.el) fsWake();
+}, true);
 $('mDraft').onclick = () => setMode('draft');
 $('mEdit').onclick = () => setMode('edit');
 addEventListener('keydown', e => {
