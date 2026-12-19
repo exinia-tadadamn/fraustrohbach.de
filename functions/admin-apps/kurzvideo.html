@@ -217,6 +217,7 @@ body.editing #tagline,body.editing footer{display:none}
       <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Zeit">
       <span class="time" id="time">0.0 / 0.0 s</span>
       <button class="icon" id="mute" aria-label="Ton aus" aria-pressed="false">♪</button>
+      <button class="icon" id="still" aria-label="Standbild exportieren" title="Standbild exportieren: das aktuelle Bild als PNG">📷</button>
     </div>
     <div class="status" id="status" role="status"></div>
   </section>
@@ -341,6 +342,7 @@ body.editing #tagline,body.editing footer{display:none}
         <span class="tc" id="edTC">00:00:00</span>
         <span class="tcd" id="edDur">/ 00:00:00</span>
         <button class="icon" id="edMute" aria-label="Ton aus" aria-pressed="false">♪</button>
+        <button class="icon" id="edStill" aria-label="Standbild exportieren (S)" title="Standbild exportieren (S): das Bild am Playhead als PNG">📷</button>
       </div>
     </section>
     <section class="ed-insp" aria-label="Inspektor">
@@ -3525,7 +3527,7 @@ function buildInsp() {
     box.append(h4('Übersicht'));
     const p = document.createElement('p'); p.className = 'note'; p.textContent = `${proj.clips.length} Clips · ${fmtDur(projEnd())} · ${proj.media.length} Medien`; box.append(p);
     const kb = document.createElement('p'); kb.className = 'note';
-    kb.innerHTML = 'Leertaste Abspielen · B Teilen · Entf Löschen · ⌘Z Rückgängig · N Einrasten · R Abschnitt · I/O Anfang/Ende · ←/→ Bild · ⇧←/→ Sekunde · Q Verbinden · E Anhängen · ⌘+/− Zoom';
+    kb.innerHTML = 'Leertaste Abspielen · B Teilen · Entf Löschen · ⌘Z Rückgängig · N Einrasten · S Standbild · R Abschnitt · I/O Anfang/Ende · ←/→ Bild · ⇧←/→ Sekunde · Q Verbinden · E Anhängen · ⌘+/− Zoom';
     box.append(kb);
     return;
   }
@@ -3649,6 +3651,7 @@ function edInit() {
   $('edSnap').onclick = () => { snapOn = !snapOn; $('edSnap').setAttribute('aria-pressed', snapOn) };
   $('edRange').onclick = () => { rangeTool = !rangeTool; $('edRange').setAttribute('aria-pressed', rangeTool); document.querySelectorAll('#tlLanes .lane').forEach(l => l.classList.toggle('rtool', rangeTool)); edSay(rangeTool ? 'Abschnitt-Werkzeug: über einen Clip ziehen, dann Tempo eintippen.' : '') };
   $('edRec').onclick = edRec;
+  $('edStill').onclick = exportStill;
   $('edRecPause').onclick = edPauseRec;
   $('edThumb').onclick = () => { if (!projEnd()) { edSay('Die Timeline ist leer.'); return } snapReset(); $('edDoneT').textContent = 'YouTube-Thumbnail'; $('edVidBox').hidden = true; $('edDone').hidden = false; makeThumbs($('thumbHostEd')) };
   $('edSave2').onclick = () => edBlob && saveBlob(edBlob, fileName(board && board.title, edExt), (m, err) => { $('edDoneNote').textContent = m; edSay(m, err) });
@@ -3675,6 +3678,7 @@ addEventListener('keydown', e => {
   else if ((e.key === 'Delete' || e.key === 'Backspace') && sel && tag !== 'INPUT') { e.preventDefault(); delSel() }
   else if (key === 'n') $('edSnap').click();
   else if (key === 'r') $('edRange').click();
+  else if (key === 's') { e.preventDefault(); exportStill() }
   else if ((key === 'i' || key === 'o') && sel) { const k = clipById(sel); if (k && (k.kind === 'video' || k.kind === 'audio')) { const q = rngOf(k), p = clamp(edPos, k.start, k.start + k.dur); key === 'i' ? setRng(k, p, q ? q[1] : k.start + k.dur) : setRng(k, q ? q[0] : k.start, p) } }
   else if (key === 'z' && e.shiftKey) { e.preventDefault(); zoomFit() }
   else if (key === 'q' && libSel) placeFromLib(libSel);
@@ -3685,6 +3689,22 @@ addEventListener('keydown', e => {
   else if (e.key === 'End') { e.preventDefault(); edSeek(projEnd()); scrollToT(projEnd()) }
   else if (e.key === 'Escape') { if (selR) setRng(null); else selectClip(null) }
 });
+
+/* ---------- still frames: the picture at the playhead, full resolution, as PNG ---------- */
+async function exportStill() {
+  const ed = mode === 'edit', t = ed ? edPos : tPos, say = ed ? edSay : status;
+  if (ed ? !proj.clips.length : !board) { say('Erst etwas auf die Timeline legen.', true); return }
+  if (ed && !edPlaying) {                 // wait until every video frame under the playhead is really there
+    edRender(t);
+    await new Promise(ok => { const t0 = performance.now(); const chk = () => { const busy = proj.clips.some(k => k.kind === 'video' && t >= k.start && t < k.start + k.dur && !isRev(k) && VIDS.get(k.id) && (VIDS.get(k.id).seeking || VIDS.get(k.id).readyState < 2)); if (!busy || performance.now() - t0 > 2000) ok(); else setTimeout(chk, 50) }; setTimeout(chk, 50) });
+    await new Promise(r => setTimeout(r, 60)); edRender(t);
+  } else if (!ed && !playing) render(t);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  if (!blob) { say('Das Standbild ließ sich nicht erzeugen.', true); return }
+  const cs = Math.round(t * 100), tc = `${pad(cs / 6000)}m${pad(cs / 100 % 60)}s${pad(cs % 100)}`;
+  saveBlob(blob, fileName((board && board.title || 'video') + '-standbild-' + tc, 'png'), (m, err) => say(err ? m : m + ` · ${W}×${H}`, err));
+}
+$('still').onclick = exportStill;
 
 /* ---------- YouTube-Thumbnail: Bilder aus der Aufnahme, ein Satz, der sagt, was passiert ---------- */
 let SNAPS = [], snapNext = 0;
