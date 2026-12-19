@@ -3909,10 +3909,11 @@ const MATRIX_G = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ�
 const subsOf = () => proj.subs || (proj.subs = []);
 function subOcc(L) {                    // where a line plays on the timeline (a medium can be used by several clips)
   if (!L.media) return [{ map: x => x }];
-  const out = [];
-  for (const k of proj.clips) {
-    if (k.media !== L.media || !(k.kind === 'audio' || (k.kind === 'video' && !k.detached)) || proj.tracks[k.track]?.off) continue;
-    const sp = spd(k), rv = isRev(k), a = k.in, b = k.in + k.dur * sp;
+  const out = [], seen = new Set();
+  for (const k of proj.clips) {          // wherever the medium is used (picture or sound, also muted): the line belongs to that speech
+    if (k.media !== L.media || !(k.kind === 'audio' || k.kind === 'video')) continue;
+    const sp = spd(k), rv = isRev(k), a = k.in, b = k.in + k.dur * sp, key = [k.start.toFixed(3), a.toFixed(3), k.dur.toFixed(3), sp, rv].join();
+    if (seen.has(key)) continue; seen.add(key);      // a video and its detached sound show the line once
     out.push({ map: mt => mt < a - 1e-3 || mt > b + 1e-3 ? null : k.start + (rv ? k.dur - (mt - a) / sp : (mt - a) / sp) });
   }
   return out;
@@ -4015,9 +4016,9 @@ function asrRun(pcm, lang, on) {
   const w = asrWorker(), id = ++asrSeq;
   return new Promise((ok, no) => { ASR_JOBS.set(id, { ok, no, on }); w.postMessage({ id, pcm, lang }) });
 }
-async function clipPCM(k, rate = 16000) {
+async function clipPCM(k, rate = 16000, range) {
   const r = MEDIA.get(k.media); if (!r || !r.buffer) throw new Error('nosound');
-  const b = r.buffer, sp = spd(k), a = clamp(k.in, 0, b.duration), e = clamp(k.in + k.dur * sp, a, b.duration);
+  const b = r.buffer, sp = spd(k), a = clamp(range ? range[0] : k.in, 0, b.duration), e = clamp(range ? range[1] : k.in + k.dur * sp, a, b.duration);
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oac = new OAC(1, Math.max(1, Math.ceil((e - a) * rate)), rate), s = oac.createBufferSource();
   s.buffer = b; s.connect(oac.destination); s.start(0, a, e - a);
   return { pcm: (await oac.startRendering()).getChannelData(0), a, e, rate };
@@ -4098,15 +4099,18 @@ async function syncSubs(k) {
   k = k || subClip();
   if (!hasVoice(k)) { subSay('Wähle den Clip mit der Stimme (z. B. dein Video) – oder stell den Playhead darauf.', true); return }
   if (SUBJ) return;
-  const tl0 = k.start, tl1 = k.start + k.dur;
+  // the whole part of this video that is used in the edit (all its pieces), so cut-up videos are not squeezed into one piece
+  const uses = proj.clips.filter(c => c.media === k.media && (c.kind === 'audio' || c.kind === 'video'));
+  const range = [Math.min(...uses.map(c => c.in)), Math.max(...uses.map(c => c.in + c.dur * spd(c)))];
   let lines = subsOf().map(L => ({ L, p: subPlaced(L)[0] }));
-  const inside = lines.filter(x => x.p && x.p.e > tl0 && x.p.s < tl1);
+  const inside = lines.filter(x => x.p && uses.some(c => x.p.e > c.start && x.p.s < c.start + c.dur));
   lines = (inside.length ? inside : lines).sort((x, y) => (x.p ? x.p.s : 1e9) - (y.p ? y.p.s : 1e9));
   if (!lines.length) { subSay('Noch keine Untertitel – erst transkribieren oder Text eingeben.', true); return }
   const toks = lines.flatMap((x, li) => x.L.words.map(w => ({ w: w.w, li })));
   SUBJ = true; $('subGo').disabled = $('subSync').disabled = true; openSubTab();
+  const shownBefore = lines.filter(x => x.p).length;
   try {
-    const { pcm, a, e } = await clipPCM(k);
+    const { pcm, a, e } = await clipPCM(k, 16000, range);
     let times = null;
     if (!ASR_OFF) {
       subProg(-1, 'Höre die Stimme im Clip ab …');
@@ -4131,6 +4135,8 @@ async function syncSubs(k) {
         if (ws.length) { x.L.media = k.media; x.L.words = ws }
       });
     });
+    const shown = lines.filter(x => subPlaced(x.L).length).length;
+    if (shown < shownBefore && shown < lines.length) { undo(); listSubs(); subSay('Die Stimme in „' + (k.name || 'Clip') + '“ passt nicht zu diesen Untertiteln – nichts geändert. Wähle den Clip, in dem der Text gesprochen wird.', true); return }
     listSubs(); subSay(toks.length + ' Wörter ' + how + ' in „' + (k.name || 'Clip') + '“ neu gesetzt. Musik auf anderen Spuren zählt nicht mit.');
   } catch (err) { console.warn(err); subSay('Synchronisieren fehlgeschlagen: ' + (err && err.message || err), true) }
   finally { SUBJ = false; $('subGo').disabled = $('subSync').disabled = false; subProg(null) }
