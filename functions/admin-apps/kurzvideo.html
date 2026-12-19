@@ -322,7 +322,7 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
           </select>
         </div>
         <div>
-          <label for="res">Auflösung</label>
+          <label for="res">Vorschau</label>
           <select id="res">
             <option value="720" selected>720p (flüssig)</option>
             <option value="1080">1080p (schärfer)</option>
@@ -372,9 +372,11 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
         <button id="thumbBtn">Thumbnail erzeugen</button>
       </div>
       <label class="toggle"><input type="checkbox" id="sound" checked> Mit Ton aufnehmen</label>
+      <label for="xq">Export-Qualität (Video und Standbilder)</label>
+      <select id="xq"><option value="2160">4K UHD – für YouTube (empfohlen)</option><option value="1080">1080p Full HD</option><option value="live">Schnell: Echtzeit in Vorschau-Größe</option></select>
       <p class="note" style="margin:10px 0 0">Zähler in den Ecken – an- und abschalten, auch per Klick in die Ecke der Vorschau:</p>
       <div id="hudDraft"></div>
-      <p class="note">Die Aufnahme läuft in Echtzeit: ein 5-Minuten-Video braucht 5 Minuten. Lass den Tab dabei im Vordergrund.</p>
+      <p class="note">In 4K wird jedes Bild einzeln gerechnet und als MP4 (H.264, 40 Mbit/s, 30 fps, Ton 384 kbit/s) gespeichert – das dauert länger als das Video, ruckelt aber nie. „Schnell“ nimmt in Echtzeit auf. Lass den Tab dabei offen.</p>
       <video id="out" controls playsinline hidden></video>
       <div id="thumbHostDraft"></div>
     </div>
@@ -605,8 +607,8 @@ let downloads = null, sample = null;
 /* ---------- buffers ---------- */
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
 let buf, bx, fb, fbx, deco;      // aberration buffer, feedback buffer, static overlay
-function setSize() {
-  const res = +$('res').value, f = $('fmt').value;
+function setSize(r) {
+  const res = +(r || $('res').value), f = $('fmt').value;
   if (f === '9:16') { W = res; H = Math.round(res * 16 / 9) } else if (f === '1:1') { W = H = res } else { H = res; W = Math.round(res * 16 / 9) }
   W -= W % 2; H -= H % 2; S = Math.min(W, H);
   cv.width = W; cv.height = H;
@@ -2401,6 +2403,7 @@ function pickMime(snd) {
 }
 function startRec() {
   if (!board || recording) return;
+  if (xq() !== 'live') { draftHq(); return }
   if (!cv.captureStream || !window.MediaRecorder) { status('Dieser Browser kann keine Videos aufnehmen. Chrome, Edge oder Firefox gehen.', true); return }
   stop(); poster = false; tPos = 0; render(0);
   const snd = $('sound').checked, mime = pickMime(snd); recExt = mime.includes('mp4') ? 'mp4' : 'webm';
@@ -2422,6 +2425,7 @@ function startRec() {
 function finishRec() { recording = false; lock(false); if (recorder && recorder.state !== 'inactive') setTimeout(() => recorder.stop(), 150) }
 let recPaused = false;
 function pauseRec() {
+  if (HQ) { HQ.paused = !HQ.paused; $('recPause').textContent = HQ.paused ? '▶ Weiter' : '❚❚ Pause'; status(HQ.paused ? 'Export pausiert.' : 'Export läuft weiter …'); return }
   if (!recording || !recorder) return;
   recPaused = !recPaused;
   if (recPaused) { playing = false; cancelAnimationFrame(raf); if (audio) audio.ac.suspend(); if (recorder.state === 'recording') recorder.pause(); status('Aufnahme pausiert bei ' + tPos.toFixed(1) + ' s. „Weiter“ setzt genau hier fort.') }
@@ -2431,7 +2435,7 @@ function pauseRec() {
 $('recPause').onclick = pauseRec;
 $('thumbBtn').onclick = () => { snapReset(); makeThumbs($('thumbHostDraft')) };
 addEventListener('keydown', e => { if (recording && mode === 'draft' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); pauseRec() } });
-function lock(on) { recPaused = false; $('recPause').hidden = !on; $('recPause').textContent = '❚❚ Pause'; $('thumbBtn').disabled = on; for (const id of ['gen', 'add', 'addf', 'sound', 'name', 'gestalt', 'gform', 'rec', 'fmt', 'dur', 'res', 'seek', 'play']) $(id).disabled = on; $('rec').textContent = on ? '● Aufnahme läuft …' : '● Video aufnehmen' }
+function lock(on) { recPaused = false; $('recPause').hidden = !on; $('recPause').textContent = '❚❚ Pause'; $('thumbBtn').disabled = on; for (const id of ['gen', 'add', 'addf', 'sound', 'name', 'gestalt', 'gform', 'rec', 'fmt', 'dur', 'res', 'xq', 'seek', 'play']) $(id).disabled = on; $('rec').textContent = on ? '● Aufnahme läuft …' : '● Video aufnehmen' }
 const fileName = (t, ext) => 'exinia-' + (t || 'video').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.' + ext;
 async function saveBlob(blob, name, say) {
   if (downloads) {
@@ -2618,6 +2622,7 @@ $('play').onclick = () => playing ? stop() : play();
 $('seek').oninput = e => board && seekTo(e.target.value / 1000 * board.total);
 $('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed', muted); $('mute').textContent = muted ? '×' : '♪'; $('mute').setAttribute('aria-label', muted ? 'Ton an' : 'Ton aus'); if (playing && !recording) { stop(); play() } };
 $('rec').onclick = startRec;
+$('xq').value = xq(); $('xq').onchange = () => setXq($('xq').value);
 $('save').onclick = save;
 for (const id of ['fmt', 'res']) $(id).onchange = () => { if (!board) return; stop(); setSize(); render(tPos); snap() };
 $('dur').onchange = () => { if (!board) return; stop(); layout(board, +$('dur').value); showPoster(); snap() };
@@ -3368,10 +3373,10 @@ function revSource(k, t) {                // the frame for a reversed clip: prep
 }
 
 /* ---------- audio for the timeline ---------- */
-function edAudioStart(offset, toStream) {
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-  const ac = new AC(), now = ac.currentTime + .06, master = ac.createGain();
-  if (!edMuted) master.connect(ac.destination);
+function edAudioStart(offset, toStream, off) {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC && !off) return null;
+  const ac = off || new AC(), now = off ? 0 : ac.currentTime + .06, master = ac.createGain();
+  if (!edMuted || off) master.connect(ac.destination);
   let dest = null; if (toStream) { dest = ac.createMediaStreamDestination(); master.connect(dest) }
   for (const k of proj.clips) {
     const audible = (k.kind === 'audio' || (k.kind === 'video' && !k.detached)) && !proj.tracks[k.track]?.off && k.vol > 0;
@@ -3450,12 +3455,14 @@ function edSeek(t) {
 /* ---------- export ---------- */
 let edRecorder = null, edChunks = [], edBlob = null, edExt = 'webm';
 async function edRec() {
+  if (HQ) { HQ.abort = true; return }
   if (edRecording) { edStop(); edFinishRec(true); return }
   const pend = [...REVP.values()].filter(P => !P.done && !P.cancel);
   if (pend.length) { edSay('Rückwärts-Clips werden vorbereitet, dann startet der Export …'); $('edRec').disabled = true; await Promise.all(pend.map(P => P.promise)); $('edRec').disabled = false }
   const end = projEnd(); if (!end) { edSay('Die Timeline ist leer.', true); return }
   if (!cv.captureStream || !window.MediaRecorder) { edSay('Dieser Browser kann nicht exportieren. Chrome, Edge oder Firefox gehen.', true); return }
   if (proj.clips.some(k => k.media && MEDIA.get(k.media)?.missing)) edSay('Achtung: fehlende Medien erscheinen als roter Platzhalter.', true);
+  if (xq() !== 'live') { edHq(); return }
   edStop(); edPos = 0; edRender(0);
   const snd = proj.sound !== false, mime = pickMime(snd); edExt = mime.includes('mp4') ? 'mp4' : 'webm';
   edRecording = true; edLock(true); edChunks = []; snapReset();
@@ -3477,6 +3484,7 @@ async function edRec() {
 function edFinishRec(cancel) { edRecording = false; edLock(false); if (cancel) edSay('Export abgebrochen, der Teil bis hier bleibt erhalten.'); if (edRecorder && edRecorder.state !== 'inactive') setTimeout(() => edRecorder.stop(), 150) }
 let edPaused = false;
 function edPauseRec() {
+  if (HQ) { HQ.paused = !HQ.paused; $('edRecPause').textContent = HQ.paused ? '▶ Weiter' : '❚❚ Pause'; $('edRecPause').setAttribute('aria-pressed', HQ.paused); edSay(HQ.paused ? 'Export pausiert.' : 'Export läuft weiter …'); return }
   if (!edRecording || !edRecorder) return;
   edPaused = !edPaused;
   if (edPaused) { edPlaying = false; cancelAnimationFrame(edRaf); if (edAudio) edAudio.ac.suspend(); for (const v of VIDS.values()) if (!v.paused) v.pause(); if (edRecorder.state === 'recording') edRecorder.pause(); edSay('Export pausiert bei ' + fmtTC(edPos) + '.') }
@@ -3842,7 +3850,8 @@ function buildInsp() {
     gs.onchange = () => { if (!board) return; const l = libById(gs.value); if (gs.value === '') board.gestalt = null; else if (l) board.gestalt = { label: l.de, emoji: l.emoji, path: l.path, rule: l.rule, draw: l.draw }; thumbCache.clear(); gestaltOptions($('edSceneG'), true); listScenesLib(); drawTL(); edRequest(); snap() };
     box.append(field('Gestalt', gs, null, true));
     box.append(iSelect('Format', { '9:16': '9:16 Shorts / Reels', '1:1': '1:1 Feed', '16:9': '16:9 YouTube' }, () => $('fmt').value, v => { $('fmt').value = v; setSize(); edBufs(); listScenesLib() }));
-    box.append(iSelect('Auflösung', { 720: '720p (flüssig)', 1080: '1080p (schärfer)' }, () => $('res').value, v => { $('res').value = v; setSize(); edBufs() }));
+    box.append(iSelect('Vorschau', { 720: '720p (flüssig)', 1080: '1080p (schärfer)' }, () => $('res').value, v => { $('res').value = v; setSize(); edBufs() }));
+    { const s = document.createElement('select'); s.setAttribute('aria-label', 'Export-Qualität'); for (const [v, t] of [['2160', '4K UHD – YouTube (empfohlen)'], ['1080', '1080p Full HD'], ['live', 'Schnell: Echtzeit, Vorschau-Größe']]) { const o = document.createElement('option'); o.value = v; o.textContent = t; s.append(o) } s.value = xq(); s.onchange = () => setXq(s.value); box.append(field('Export', s, null, true)) }
     box.append(h4('Look'));
     box.append(iCheck('Rahmen mit f(self)-Zähler', () => proj.frame, v => proj.frame = v));
     if (proj.frame) { const n = document.createElement('p'); n.className = 'note'; n.style.margin = '6px 0 0'; n.textContent = 'Zähler in den Ecken (auch per Klick in die Ecke des Viewers):'; box.append(n, hudBtns()) }
@@ -4705,10 +4714,150 @@ addEventListener('keydown', e => {
   else if (e.key === 'Escape') { if (selR) setRng(null); else selectClip(null) }
 });
 
+/* ---------- 4K export for YouTube: every frame rendered on its own (not in real time) and encoded as H.264 MP4 ---------- */
+const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/+esm';
+let HQ = null;                    // the running export: {abort, paused}
+function xq() { try { return localStorage.getItem('exinia-xq') || '2160' } catch (e) { return '2160' } }
+function setXq(v) { try { localStorage.setItem('exinia-xq', v) } catch (e) { } if ($('xq')) $('xq').value = v }
+const XQN = { 2160: '4K UHD', 1080: '1080p' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function hqSupport(w, h, br) {
+  if (!window.VideoEncoder || !window.VideoFrame) return null;
+  for (const codec of ['avc1.640033', 'avc1.640034', 'avc1.4d0033', 'avc1.42e033']) {
+    try { const c = { codec, width: w, height: h, bitrate: br, framerate: 30, bitrateMode: 'variable', latencyMode: 'quality', avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(c)).supported) return c } catch (e) { }
+  }
+  return null;
+}
+async function hqAudioCodec() {
+  if (!window.AudioEncoder) return null;
+  for (const [codec, mux] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]) {
+    try { const c = { codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 384000 }; if ((await AudioEncoder.isConfigSupported(c)).supported) return { c, mux } } catch (e) { }
+  }
+  return null;
+}
+// o: {dur, frame(t) async: draws the picture at t onto cv, sound(ac) | null: builds the mix into an OfflineAudioContext, say(msg, err), btn}
+async function hqExport(o) {
+  const res = +xq(), fps = 30, keepRes = $('res').value;
+  setSize(res); if (mode === 'edit') edBufs();
+  const w = W, h = H, br = res >= 2160 ? 40e6 : 12e6;          // YouTube: 35–45 Mbit/s for 4K at 30 fps, 8–12 for 1080p
+  const restore = () => { setSize(+keepRes); if (mode === 'edit') { edBufs(); edRender(edPos) } else render(tPos) };
+  const vc = await hqSupport(w, h, br);
+  if (!vc) { restore(); return { fail: 'Dieser Browser kann kein ' + (XQN[res] || res + 'p') + '-H.264 erzeugen. Chrome oder Edge in aktueller Version gehen.' } }
+  let M;
+  try { M = await import(MUXER_URL) } catch (e) { restore(); return { fail: 'Der MP4-Baustein ließ sich nicht laden (Netz?). Versuch es noch einmal.' } }
+  const ac = o.sound ? await hqAudioCodec() : null;
+  const parts = [];
+  const mux = new M.Muxer({
+    target: new M.StreamTarget({ onData: (d, pos) => parts.push([pos, new Blob([d])]) }),
+    video: { codec: 'avc', width: w, height: h, frameRate: fps },
+    audio: ac ? { codec: ac.mux, numberOfChannels: 2, sampleRate: 48000 } : undefined,
+    fastStart: 'fragmented', firstTimestampBehavior: 'offset'
+  });
+  let err = null;
+  const venc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => err = e });
+  venc.configure(vc);
+  let aenc = null, abuf = null, aPos = 0;
+  if (ac) {
+    o.say('Ton wird gemischt …');
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new OAC(2, Math.max(1, Math.ceil(48000 * o.dur)), 48000);
+    o.sound(off); abuf = await off.startRendering();
+    aenc = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => err = e }); aenc.configure(ac.c);
+  }
+  const pushAudio = until => {           // the sound goes in step with the picture, one second ahead
+    if (!aenc) return;
+    const N = abuf.length, stop = Math.min(N, Math.ceil(until * 48000));
+    while (aPos < stop) {
+      const n = Math.min(4800, N - aPos), data = new Float32Array(n * 2);
+      data.set(abuf.getChannelData(0).subarray(aPos, aPos + n), 0); data.set(abuf.getChannelData(Math.min(1, abuf.numberOfChannels - 1)).subarray(aPos, aPos + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(aPos / 48000 * 1e6), data });
+      aenc.encode(ad); ad.close(); aPos += n;
+    }
+  };
+  const total = Math.max(1, Math.round(o.dur * fps)), t0 = performance.now();
+  HQ = { abort: false, paused: false };
+  let i = 0;
+  try {
+    for (; i < total; i++) {
+      while (HQ.paused && !HQ.abort) await sleep(120);
+      if (HQ.abort || err) break;
+      const t = Math.min(o.dur - .001, i / fps);
+      await o.frame(t);
+      pushAudio(t + 1);
+      const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      venc.encode(vf, { keyFrame: i % 15 === 0 }); vf.close();         // closed GOP of half the frame rate, as YouTube asks
+      while (venc.encodeQueueSize > 3) await sleep(4);
+      if (i % 15 === 0) {
+        const done = (i + 1) / total, el = (performance.now() - t0) / 1000, left = el / done - el;
+        o.say((XQN[res] || res + 'p') + '-Export: ' + Math.round(done * 100) + ' %' + (i > 30 ? ' · noch etwa ' + fmtDur(left) : '') + ' – jedes Bild einzeln, Tab bitte offen lassen.');
+        if (o.btn) o.btn.textContent = '■ Abbrechen (' + Math.round(done * 100) + ' %)';
+        await sleep(0);
+      }
+    }
+    if (!err && !HQ.abort) { pushAudio(o.dur + 1); await venc.flush(); if (aenc) await aenc.flush(); mux.finalize() }
+  } catch (e) { err = e }
+  const aborted = HQ.abort; HQ = null;
+  try { venc.close() } catch (e) { } try { aenc && aenc.close() } catch (e) { }
+  restore();
+  if (err) return { fail: 'Export fehlgeschlagen: ' + (err.message || err) };
+  if (aborted) return { fail: 'Export abgebrochen.', aborted: true };
+  parts.sort((a, b) => a[0] - b[0]);
+  return { blob: new Blob(parts.map(p => p[1]), { type: 'video/mp4' }), w, h, snd: !!ac, acodec: ac && ac.mux, secs: (performance.now() - t0) / 1000 };
+}
+async function edWaitVids(t, max = 3000) {  // every video under t shows the right frame
+  const t0 = performance.now();
+  for (;;) {
+    const busy = proj.clips.some(k => k.kind === 'video' && t >= k.start && t < k.start + k.dur && !isRev(k) && !proj.tracks[k.track]?.off && (v => v && (v.seeking || v.readyState < 2))(VIDS.get(k.id)));
+    if (!busy || performance.now() - t0 > max) return; await sleep(4);
+  }
+}
+async function edHq() {
+  const end = projEnd(), snd = proj.sound !== false;
+  edStop(); edRecording = true; edLock(true); snapReset();
+  const r = await hqExport({
+    dur: end, btn: $('edRec'), say: m => edSay(m),
+    sound: snd ? off => edAudioStart(0, false, off) : null,
+    frame: async t => { edPos = t; edRender(t); await edWaitVids(t); edRender(t); prerollVids(t); snapTake(t, end); if ((t * 30 | 0) % 15 === 0) showEdTime() }
+  });
+  edRecording = false; edLock(false); edPos = 0; showEdTime();
+  if (r.fail) { edSay(r.fail, !r.aborted); return }
+  edBlob = r.blob; edExt = 'mp4';
+  const v = $('edOut'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(edBlob);
+  $('edDoneNote').textContent = `${(edBlob.size / 1048576).toFixed(1)} MB, MP4 (H.264), ${r.w}×${r.h}, 30 fps${r.snd ? ', Ton ' + (r.acodec === 'aac' ? 'AAC' : 'Opus') + ' 384 kbit/s' : snd ? ', ohne Ton (Browser kann keinen Ton kodieren)' : ', ohne Ton'} · für YouTube.`;
+  $('edDoneT').textContent = 'Export fertig'; $('edVidBox').hidden = false; $('edDone').hidden = false; $('edSave2').focus(); edSay('Export fertig: ' + r.w + '×' + r.h + ' in ' + fmtDur(r.secs) + '.');
+  makeThumbs($('thumbHostEd'));
+}
+async function draftHq() {
+  const snd = $('sound').checked;
+  stop(); poster = false; closeFx(); recording = true; lock(true); snapReset();
+  $('rec').disabled = false; $('rec').onclick = () => { if (HQ) HQ.abort = true };
+  const r = await hqExport({
+    dur: board.total, btn: $('rec'), say: m => status(m),
+    sound: snd ? off => startAudio(0, false, off) : null,
+    frame: async t => { tPos = t; render(t); snapTake(t, board.total, draftWeak(t)) }
+  });
+  recording = false; lock(false); $('rec').onclick = startRec; tPos = 0; render(0); showTime();
+  if (r.fail) { status(r.fail, !r.aborted); return }
+  recBlob = r.blob; recExt = 'mp4';
+  const v = $('out'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(recBlob); v.hidden = false;
+  $('save').disabled = false; status(`Fertig: ${(recBlob.size / 1048576).toFixed(1)} MB, MP4, ${r.w}×${r.h} – für YouTube. Jetzt speichern.`);
+  makeThumbs($('thumbHostDraft'));
+}
 /* ---------- still frames: the picture at the playhead, full resolution, as PNG ---------- */
 async function exportStill() {
   const ed = mode === 'edit', t = ed ? edPos : tPos, say = ed ? edSay : status;
   if (ed ? !proj.clips.length : !board) { say('Erst etwas auf die Timeline legen.', true); return }
+  if (xq() !== 'live' && !(ed ? edPlaying || edRecording : playing || recording)) {      // in export quality (4K): a few frames before, so trails and echoes are there too
+    const keep = $('res').value; setSize(+xq());
+    try {
+      if (ed) { edBufs(); const sc = VT.some(tr => activeAt(tr, t)?.kind === 'scene'); if (sc) for (let i = 12; i > 0; i--) edRender(Math.max(0, t - i / 30)); edRender(t); await edWaitVids(t, 4000); await sleep(40); edRender(t) }
+      else { for (let i = 12; i > 0; i--) render(Math.max(0, t - i / 30)); render(t) }
+      const blob = await new Promise(ok => cv.toBlob(ok, 'image/png')), w = W, h = H;
+      if (!blob) { say('Das Standbild ließ sich nicht erzeugen.', true); return }
+      const cs = Math.round(t * 100), tc = `${pad(cs / 6000)}m${pad(cs / 100 % 60)}s${pad(cs % 100)}`;
+      saveBlob(blob, fileName((board && board.title || 'video') + '-standbild-' + tc, 'png'), (m, err) => say(err ? m : m + ` · ${w}×${h}`, err));
+    } finally { setSize(+keep); if (ed) { edBufs(); edRender(t) } else render(t) }
+    return;
+  }
   if (ed && !edPlaying) {                 // wait until every video frame under the playhead is really there
     edRender(t);
     await new Promise(ok => { const t0 = performance.now(); const chk = () => { const busy = proj.clips.some(k => k.kind === 'video' && t >= k.start && t < k.start + k.dur && !isRev(k) && VIDS.get(k.id) && (VIDS.get(k.id).seeking || VIDS.get(k.id).readyState < 2)); if (!busy || performance.now() - t0 > 2000) ok(); else setTimeout(chk, 50) }; setTimeout(chk, 50) });
@@ -4739,7 +4888,7 @@ function snapKey(t) {
 }
 function snapTake(t, total, weak) {         // ten pictures spread over the recording
   const n = 10; if (snapNext >= n || t < total * (snapNext + .5) / n) return;
-  const c = mk(W, H); c.getContext('2d').drawImage(cv, 0, 0); SNAPS.push({ t, c, key: snapKey(t), score: frameScore(c) - (weak ? 1 : 0) }); snapNext++;
+  const q = Math.min(1, 1920 / Math.max(W, H)), c = mk(Math.round(W * q), Math.round(H * q)); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); SNAPS.push({ t, c, key: snapKey(t), score: frameScore(c) - (weak ? 1 : 0) }); snapNext++;
 }
 const draftWeak = t => board && (t < board.scenes[0].dur || t > board.total - board.scenes[board.scenes.length - 1].dur);
 async function snapCollect() {             // without a recording: render the frames ourselves
