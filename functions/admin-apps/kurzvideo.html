@@ -405,7 +405,7 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
         <span class="lbl">Sprecher für neue Untertitel</span>
         <div class="spk" id="subSpk" role="radiogroup" aria-label="Sprecher"><button role="radio" data-v="x" class="x">Exinia</button><button role="radio" data-v="w" class="w">Wesen</button><button role="radio" data-v="auto" title="A2 = Wesen, sonst Exinia">nach Spur</button></div>
         <label for="subLang">Sprache</label>
-        <select id="subLang"><option value="">automatisch erkennen</option><option value="german">Deutsch</option><option value="english">Englisch</option></select>
+        <select id="subLang"><option value="german">Deutsch</option><option value="english">Englisch</option><option value="">automatisch erkennen</option></select>
         <div class="row"><button class="go" id="subGo" title="Gewählten Clip transkribieren (T)">Gewählten Clip transkribieren<kbd>T</kbd></button></div>
         <div class="row"><button id="subSync" title="Text bleibt, die Wörter werden neu auf die Stimme im gewählten Clip gelegt (⇧T)">Mit der Stimme synchronisieren<kbd>⇧T</kbd></button></div>
         <div class="subprog" id="subProg" hidden><i></i><span></span></div>
@@ -4120,7 +4120,33 @@ function wsim(a, b) {                   // 1 = same word, 0 = nothing alike (edi
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return 1 - d[a.length][b.length] / Math.max(a.length, b.length);
 }
-function alignToRec(list, rec) {        // your words keep their spelling, the recognised ones lend their times
+function cleanRec(rec, dur) {           // recogniser times can be broken: past the end, many words on one instant, one word 'lasting' through a whole music intro
+  let r = rec.filter(w => w.a >= 0 && w.a < dur - .02).map(w => ({ ...w, b: Math.min(w.b, dur) }));
+  const out = [];
+  for (let i = 0; i < r.length; i++) { let j = i; while (j + 1 < r.length && Math.abs(r[j + 1].a - r[i].a) < .03) j++; if (j - i >= 2) { i = j; continue } out.push(r[i]) }
+  r = [];
+  for (const w of out) { if (w.b - w.a > 1.5) w.a = w.b - .6; if (w.b < w.a + .05) w.b = Math.min(dur, w.a + .05); if (!r.length || w.a >= r[r.length - 1].a - .05) r.push(w) }
+  return r;
+}
+function textLang(list) {               // the language of your own text, so the recogniser does not translate it
+  const t = list.map(normW), c = ws => t.filter(w => ws.includes(w)).length;
+  const de = c(['der', 'die', 'das', 'und', 'ich', 'nicht', 'ist', 'ein', 'eine', 'mit', 'sie', 'wir', 'zu', 'auf', 'den', 'du', 'es', 'mir', 'dich']) + list.filter(w => /[äöüß]/i.test(w)).length;
+  const en = c(['the', 'and', 'is', 'you', 'i', 'to', 'of', 'a', 'it', 'that', 'was', 'in', 'my', 'me', 'they', 'we', 'are', 'this', 'with']);
+  return de > en * 1.3 && de >= 2 ? 'german' : en > de * 1.3 && en >= 2 ? 'english' : null;
+}
+function fillRun(part, lo, hi, segs, dir) {   // words the recogniser missed: lay them on the voice between their neighbours
+  const need = part.length * .32;
+  let sg = segs ? clipSegs(segs, lo, hi) : [];
+  if (dir < 0) { const k = []; let s = 0; for (let i = sg.length - 1; i >= 0 && s < need; i--) { k.unshift(sg[i]); s += sg[i][1] - sg[i][0] } sg = k }
+  else if (dir > 0) { const k = []; let s = 0; for (let i = 0; i < sg.length && s < need; i++) { k.push(sg[i]); s += sg[i][1] - sg[i][0] } sg = k }
+  const tot = sg.reduce((a, g) => a + g[1] - g[0], 0);
+  if (tot < part.length * .12) {          // no voice found there: a calm pace next to the neighbour
+    const L = Math.min(Math.max(.1 * part.length, hi - lo), Math.max(need, .1));
+    sg = dir < 0 ? [[Math.max(lo, hi - L), hi]] : [[lo, Math.min(Math.max(hi, lo + .1), lo + L)]];
+  }
+  return alignWords(part, sg);
+}
+function alignToRec(list, rec, segs, end) {        // your words keep their spelling, the recognised ones lend their times
   const A = list.map(normW), B = rec.map(r => normW(r.w)), n = A.length, m = B.length;
   const D = Array.from({ length: n + 1 }, () => new Float32Array(m + 1)), P = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
   for (let i = 1; i <= n; i++) { D[i][0] = i; P[i][0] = 1 } for (let j = 1; j <= m; j++) { D[0][j] = j * .8; P[0][j] = 2 }
@@ -4131,14 +4157,14 @@ function alignToRec(list, rec) {        // your words keep their spelling, the r
   const hit = new Array(n).fill(null); let i = n, j = m;
   while (i > 0 || j > 0) { const k = i > 0 && j > 0 ? P[i][j] : i > 0 ? 1 : 2; if (k === 0) { hit[i - 1] = rec[j - 1]; i--; j-- } else if (k === 1) i--; else j-- }
   const out = list.map((w, x) => hit[x] ? { w, a: hit[x].a, b: hit[x].b } : null);
-  for (let x = 0; x < n; x++) if (!out[x]) {            // words the recogniser missed: share the time between their neighbours
+  end = end || (rec.length ? rec[rec.length - 1].b + 30 : 30);
+  for (let x = 0; x < n; x++) if (!out[x]) {
     let y = x; while (y < n && !out[y]) y++;
-    const t0 = x > 0 ? out[x - 1].b : (out[y] ? Math.max(rec[0] ? rec[0].a - .35 * (y - x) : 0, out[y].a - .35 * (y - x)) : 0);
-    const t1 = y < n ? out[y].a : t0 + .35 * (y - x);
-    const part = spreadWords(list.slice(x, y), [[t0, Math.max(t0 + .1 * (y - x), t1)]]);
+    const lo = x > 0 ? out[x - 1].b : 0, hi = y < n ? out[y].a : end;
+    const part = fillRun(list.slice(x, y), lo, Math.max(lo, hi), segs, x === 0 && y < n ? -1 : y === n && x > 0 ? 1 : 0);
     part.forEach((p, q) => out[x + q] = p); x = y - 1;
   }
-  for (let x = 1; x < n; x++) if (out[x].a < out[x - 1].a) out[x].a = out[x - 1].a;
+  for (let x = 0; x < n; x++) { const w = out[x]; w.a = clamp(w.a, 0, end - .05); if (x && w.a < out[x - 1].a) w.a = out[x - 1].a; w.b = clamp(Math.max(w.b, w.a + .05), 0, end) }
   return out;
 }
 let ASR_OFF = false;
@@ -4162,19 +4188,22 @@ async function syncSubs(k) {
     if (!ASR_OFF) {
       subProg(-1, 'Höre die Stimme im Clip ab …');
       try {
-        const out = await asrLong(pcm, $('subLang').value || null, d => { if (d.stage === 'run') subProg(-1, 'Erkenne die Stimme … ' + (d.parts > 1 ? 'Abschnitt ' + d.part + ' von ' + d.parts : '(' + fmtDur(e - a) + ')')) });
+        const out = await asrLong(pcm, $('subLang').value || textLang(toks.map(t => t.w)), d => { if (d.stage === 'run') subProg(-1, 'Erkenne die Stimme … ' + (d.parts > 1 ? 'Abschnitt ' + d.part + ' von ' + d.parts : '(' + fmtDur(e - a) + ')')) });
         let rec = (out.chunks || []).map(c => ({ w: String(c.text || '').trim(), a: c.timestamp?.[0], b: c.timestamp?.[1] })).filter(w => w.w && w.a != null);
         rec.forEach((w, i) => { if (w.b == null || w.b <= w.a) w.b = Math.min(rec[i + 1]?.a ?? w.a + .4, w.a + .6) });
-        const on = (await speechSegs(pcm, 16000)).map(g => g[0]);
+        rec = cleanRec(rec, e - a);
+        const vs = await speechSegs(pcm, 16000), on = vs.map(g => g[0]);
         for (const o of on) { let bi = -1, bd = .3; rec.forEach((w, i) => { const d = Math.abs(w.a - o); if (d < bd) { bd = d; bi = i } }); if (bi >= 0 && rec[bi].b > o + .05 && (bi === 0 || rec[bi - 1].a < o)) { rec[bi].a = o; if (bi > 0 && rec[bi - 1].b > o) rec[bi - 1].b = o } }
-        if (rec.length) times = alignToRec(toks.map(t => t.w), rec);
+        if (rec.length >= Math.min(3, toks.length)) times = alignToRec(toks.map(t => t.w), rec, vs, e - a);
       } catch (err) { console.warn(err); asrErr = String(err && err.message || err); if (/fetch|network|import|worker|blocked|Failed|CSP|load/i.test(asrErr)) ASR_OFF = true; times = null }   // any trouble with the model: follow the voice instead
     }
     let how = 'nach der erkannten Stimme';
     if (!times) {                       // no speech model here: follow the rhythm of the voice
       subProg(-1, 'Suche die Stimme im Ton …');
       if (asrErr && !ASR_OFF) how = 'x';
-      let segs = await speechSegs(pcm, 16000); if (!segs.length) segs = [[0, e - a]];
+      let segs = await speechSegs(pcm, 16000), sum = g => g.reduce((s, x) => s + x[1] - x[0], 0);
+      if (sum(segs) < toks.length * .15) { const v = voiced(pcm, 16000); segs = sum(v) > sum(segs) ? v : segs }
+      if (sum(segs) < toks.length * .15) segs = [[0, e - a]];    // hardly any voice found: rather spread over the whole clip than squeeze into one second
       times = alignWords(toks.map(t => t.w), segs); how = how === 'x' ? 'nach den Sprechpausen der Stimme (Sprachmodell: ' + asrErr.slice(0, 60) + ')' : 'nach den Sprechpausen der Stimme';
     }
     mutate(() => {
@@ -4208,7 +4237,8 @@ async function transcribe(k) {
       const TT = Math.max(T, 79e6); if (T > 2e6) subProg(L / TT, 'Sprachmodell wird geladen … ' + Math.round(L / 1e6) + ' von ~' + Math.round(TT / 1e6) + ' MB (nur beim ersten Mal)');
     });
     let words = (out.chunks || []).map(c => ({ w: String(c.text || '').trim(), a: c.timestamp?.[0], b: c.timestamp?.[1] })).filter(w => w.w && w.a != null);
-    words.forEach((w, i) => { if (w.b == null || w.b <= w.a) w.b = Math.min(words[i + 1]?.a ?? w.a + .4, w.a + .6); w.a = a + w.a; w.b = a + w.b });
+    words.forEach((w, i) => { if (w.b == null || w.b <= w.a) w.b = Math.min(words[i + 1]?.a ?? w.a + .4, w.a + .6) });
+    words = cleanRec(words, e - a); words.forEach(w => { w.a = a + w.a; w.b = a + w.b });
     {                                   // Whisper's word starts are often a little early: snap them to where the voice really sets in
       const on = (await speechSegs(pcm, 16000)).map(g => a + g[0]);
       for (const o of on) { let bi = -1, bd = .3; words.forEach((w, i) => { const d = Math.abs(w.a - o); if (d < bd) { bd = d; bi = i } }); if (bi >= 0 && (bi === 0 || words[bi - 1].a < o)) { const w = words[bi]; if (w.b > o + .05) w.a = o; if (bi > 0 && words[bi - 1].b > w.a) words[bi - 1].b = w.a } }
