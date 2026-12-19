@@ -3142,14 +3142,33 @@ function ensureRev() {                    // keep one frame proxy per video that
     const pad = .5; buildRev(m, Math.max(0, Math.min(a, P ? P.t0 : a) - pad), Math.min(m.dur, Math.max(b, P ? P.t1 : b) + pad));
   }
 }
+// JPEG encoding of the proxy frames runs in a worker where the browser allows it, so playback keeps its frame rate
+let REVW = null;
+function revWorker() {
+  if (REVW !== null) return REVW;
+  REVW = (async () => {
+    try {
+      if (!('OffscreenCanvas' in window) || !OffscreenCanvas.prototype.convertToBlob || !window.Worker) return false;
+      const src = "let c,g;onmessage=async e=>{const d=e.data;try{if(!c||c.width!==d.w||c.height!==d.h){c=new OffscreenCanvas(d.w,d.h);g=c.getContext('2d')}g.drawImage(d.bm,0,0,d.w,d.h);d.bm.close();postMessage({id:d.id,b:await c.convertToBlob({type:'image/jpeg',quality:.78})})}catch(x){postMessage({id:d.id,b:null})}}";
+      const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))), cb = new Map(); let id = 0;
+      w.onmessage = e => { const f = cb.get(e.data.id); cb.delete(e.data.id); f && f(e.data.b) };
+      const enc = (bm, ww, hh) => new Promise(ok => { const i = ++id; cb.set(i, ok); w.postMessage({ id: i, bm, w: ww, h: hh }, [bm]) });
+      const test = await Promise.race([createImageBitmap(mk(4, 4)).then(b => enc(b, 4, 4)), new Promise(r => setTimeout(() => r(null), 1500))]);
+      if (!test) { w.terminate(); return false }
+      w.onerror = null; return enc;
+    } catch (e) { return false }
+  })();
+  return REVW;
+}
 function buildRev(m, t0, t1) {
-  // Frames are captured while the video plays forward at double speed, chunk by chunk from the END of the range,
-  // because reversed playback needs the end first. Seeking frame by frame was far too slow for phone videos.
+  // Frames are captured while the video plays forward faster than real time, chunk by chunk from the END of the range
+  // (reversed playback needs the end first). A chunk the playhead is waiting for (P.want) is taken next.
   const old = REVP.get(m.id); if (old) freeRev(old);
   const span = t1 - t0, fps = span <= 40 ? 30 : span <= 150 ? 20 : 12;      // fewer frames for long clips (memory)
-  const P = { fps, t0, t1, n: Math.max(1, Math.ceil(span * fps) + 1), frames: [], bm: new Map(), pending: new Set(), done: false, prog: 0, cancel: false, last: null, have: 0 };
+  const P = { fps, t0, t1, n: Math.max(1, Math.ceil(span * fps) + 1), frames: [], bm: new Map(), pending: new Set(), done: false, prog: 0, cancel: false, last: null, have: 0, want: null };
   REVP.set(m.id, P);
   P.promise = (async () => {
+    const enc = await revWorker();
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = MEDIA.get(m.id).url;
     v.style.cssText = 'position:fixed;left:-10px;top:-10px;width:2px;height:2px;opacity:0;pointer-events:none';   // attached, so every browser decodes and reports frames
     document.body.append(v);
@@ -3157,30 +3176,48 @@ function buildRev(m, t0, t1) {
     try { await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = no; v.load() }) } catch (e) { end(); P.done = true; return }
     const sc = Math.min(1, 640 / Math.max(m.w || v.videoWidth, m.h || v.videoHeight)), w = Math.max(2, Math.round((m.w || v.videoWidth) * sc)), h = Math.max(2, Math.round((m.h || v.videoHeight) * sc)), c = mk(w, h), g = c.getContext('2d');
     const idx = t => clamp(Math.round((t - t0) * fps), 0, P.n - 1);
-    const put = i => { if (P.frames[i] || P.cancel) return; g.drawImage(v, 0, 0, w, h); P.frames[i] = true; c.toBlob(bl => { if (P.cancel) return; P.frames[i] = bl; P.have++; P.prog = P.have / P.n }, 'image/jpeg', .78) };
-    const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
-    const CH = 2;
-    for (let ce = t1; ce > t0 + 1e-4 && !P.cancel; ce -= CH) {
-      const cs = Math.max(t0, ce - CH), i0 = idx(cs), i1 = idx(ce);
-      let played = false;
+    const store = (a, b, bl) => { if (P.cancel) return; for (let j = a; j <= b; j++) { if (bl) { P.frames[j] = bl; P.have++ } else P.frames[j] = undefined } P.prog = Math.min(1, P.have / P.n) };
+    let inflight = 0;
+    const put = (a, b = a) => {              // one encode for frames a..b (frames the decoder skipped share the nearest picture)
+      while (a <= b && P.frames[a]) a++; while (b >= a && P.frames[b]) b--;
+      if (a > b || P.cancel) return;
+      for (let j = a; j <= b; j++) P.frames[j] = true;
+      if (enc) { inflight++; createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }).then(bm => enc(bm, w, h)).then(bl => { inflight--; store(a, b, bl) }, () => { inflight--; store(a, b, null) }) }
+      else { g.drawImage(v, 0, 0, w, h); inflight++; c.toBlob(bl => { inflight--; store(a, b, bl) }, 'image/jpeg', .78) }
+    };
+    const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype, rate = fps >= 30 ? 2 : fps >= 20 ? 3 : 4;
+    const CH = 3, chunks = [];
+    for (let ce = t1; ce > t0 + 1e-4; ce -= CH) chunks.push({ cs: Math.max(t0, ce - CH), ce, done: false });
+    let cur = 0;
+    while (!P.cancel) {
+      let q = -1;
+      if (P.want != null) { const wt = P.want; P.want = null; q = chunks.findIndex(ch => !ch.done && wt >= ch.cs - 1e-6 && wt <= ch.ce + 1e-6) }
+      if (q < 0) for (let z = cur; z < chunks.length; z++) if (!chunks[z].done) { q = z; break }
+      if (q < 0) q = chunks.findIndex(ch => !ch.done);
+      if (q < 0) break;
+      const { cs, ce } = chunks[q], i0 = idx(cs), i1 = idx(ce);
       if (rvfc) {
         await seekV(v, Math.min(m.dur - .001, cs)); put(i0);
-        played = await new Promise(ok => {
-          let last = i0, got = false;
-          const stop = r => { clearTimeout(to); v.pause(); ok(r) };
-          const to = setTimeout(() => stop(got), ((ce - cs) / 2) * 1000 + 2500);
+        await new Promise(ok => {
+          let last = i0;
+          const stop = () => { clearTimeout(to); v.pause(); ok() };
+          const to = setTimeout(stop, ((ce - cs) / rate) * 1000 + 3000);
           const step = (now, meta) => {
-            if (P.cancel) return stop(true);
-            got = true; const i = idx(meta.mediaTime);
-            for (let j = last + 1; j <= Math.min(i, i1); j++) put(j);     // fill frames the decoder skipped with the nearest one
-            last = Math.max(last, i);
-            if (meta.mediaTime >= ce - .5 / fps || v.ended) return stop(true);
+            if (P.cancel) return stop();
+            const i = idx(meta.mediaTime);
+            if (i > last) { put(last + 1, Math.min(i, i1)); last = i }
+            if (meta.mediaTime >= ce - .5 / fps || v.ended || last >= i1) return stop();
             v.requestVideoFrameCallback(step);
           };
-          v.requestVideoFrameCallback(step); v.playbackRate = 2; v.play().catch(() => stop(false));
+          v.requestVideoFrameCallback(step); v.playbackRate = rate; v.play().catch(stop);
         });
       }
-      for (let i = i0; i <= i1 && !P.cancel; i++) if (!P.frames[i]) { await seekV(v, Math.min(m.dur - .001, t0 + i / fps)); put(i) }   // fallback, and any gaps
+      while (inflight > 0 && !P.cancel) await new Promise(r => setTimeout(r, 15));
+      for (let i = i0; i <= i1 && !P.cancel; i++) if (!P.frames[i]) {   // fallback, and any gaps
+        await seekV(v, Math.min(m.dur - .001, t0 + i / fps)); put(i);
+        while (inflight > 0 && !P.cancel) await new Promise(r => setTimeout(r, 5));
+      }
+      chunks[q].done = true; cur = q + 1;
       if (mode === 'edit') { revStatus(); if (!edPlaying) edRequest() }
       await new Promise(r => setTimeout(r, 0));
     }
@@ -3188,6 +3225,32 @@ function buildRev(m, t0, t1) {
     if (!P.cancel) { P.done = true; P.prog = 1; revStatus(); if (mode === 'edit') { drawTL(); edRequest() } }
   })();
 }
+// Before reversed frames are prepared the preview waits (like buffering) instead of running on with a frozen picture
+function revNeed(t, ahead = 1.5) {
+  for (const k of proj.clips) {
+    if (k.kind !== 'video' || !isRev(k) || (proj.tracks[k.track] && proj.tracks[k.track].off)) continue;
+    if (k.start > t + ahead || k.start + k.dur <= t) continue;
+    const P = REVP.get(k.media); if (!P || P.done || P.cancel) continue;
+    for (let dt = 0; dt <= ahead + 1e-6; dt += .2) {
+      const tt = t + dt; if (tt < k.start || tt >= k.start + k.dur) continue;
+      const mt = mediaT(k, tt), i = clamp(Math.round((mt - P.t0) * P.fps), 0, P.n - 1);
+      if (!P.frames[i]) { P.want = mt; return P }
+    }
+  }
+  return null;
+}
+let edWaiting = null;
+function edBuffer() {
+  if (edWaiting) return;
+  edStop(); $('edPlay').textContent = '❚❚'; $('edPlay').setAttribute('aria-label', 'Pause');
+  const say = () => { const P = [...REVP.values()].filter(P => !P.done && !P.cancel); edSay('Rückwärts wird vorbereitet … ' + Math.round((P.length ? P.reduce((a, P) => a + P.prog, 0) / P.length : 1) * 100) + ' % – die Wiedergabe läuft gleich weiter.') };
+  say();
+  edWaiting = setInterval(() => {
+    say(); edRequest();
+    if (!revNeed(edPos, 3)) { edWaitEnd(); edSay('Läuft rückwärts.'); edPlay() }
+  }, 200);
+}
+function edWaitEnd() { if (!edWaiting) return; clearInterval(edWaiting); edWaiting = null; $('edPlay').textContent = '▶'; $('edPlay').setAttribute('aria-label', 'Abspielen') }
 function revPct(k) { const P = REVP.get(k.media); return P && !P.done && k.kind === 'video' ? Math.round(P.prog * 100) + '% · ' : '' }
 function revStatus() {
   const busy = [...REVP.values()].filter(P => !P.done && !P.cancel);
@@ -3202,6 +3265,7 @@ function revSource(k, t) {                // the frame for a reversed clip: prep
       P.pending.add(j); createImageBitmap(P.frames[j]).then(b => { P.pending.delete(j); if (P.cancel) { b.close(); return } P.bm.set(j, b); if (!edPlaying) edRequest() }, () => P.pending.delete(j));
     }
     for (const [j, b] of P.bm) if (Math.abs(j - i) > 45 && b !== P.last) { b.close(); P.bm.delete(j) }
+    if (!P.frames[i] && !P.done) P.want = mt;   // let the preparation jump to where the playhead is
     if (P.frames[i]) {                    // prepared: nearest decoded frame (decoding runs a few frames ahead)
       for (let d = 0; d < 8; d++) { const b = P.bm.get(i + d) || P.bm.get(i - d); if (b) { P.last = b; return b } }
       if (P.last) return P.last;
@@ -3242,6 +3306,8 @@ function followPH() { const sc = $('tlScroll'), x = edPos * pps; if (x > sc.scro
 function scrollToT(t) { const sc = $('tlScroll'), x = t * pps; if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 60) sc.scrollLeft = Math.max(0, x - sc.clientWidth * .3) }
 function edPlay(toStream) {
   if (edPlaying) return;
+  if (!toStream && !edRecording && revNeed(edPos)) { edBuffer(); return }
+  edWaitEnd();
   const end = projEnd(); if (end <= 0) { edSay('Die Timeline ist leer. Zieh Medien oder Szenen hinein.'); return }
   if (edPos >= end - .03) edPos = 0;
   edPlaying = true; $('edPlay').textContent = '❚❚'; $('edPlay').setAttribute('aria-label', 'Pause');
@@ -3252,9 +3318,11 @@ function edFrame() {
   if (!edPlaying) return;
   edPos = (performance.now() - edT0) / 1000; const end = projEnd();
   if (edPos >= end) { edPos = end; edStop(); edRender(Math.max(0, end - .001)); showEdTime(); if (edRecording) edFinishRec(); return }
+  if (!edRecording && revNeed(edPos)) { edBuffer(); return }
   edRender(edPos); if (edRecording) snapTake(edPos, end); prerollVids(edPos); showEdTime(); followPH(); edRaf = requestAnimationFrame(edFrame);
 }
 function edStop() {
+  edWaitEnd();
   if (!edPlaying && !edAudio) return;
   edPlaying = false; cancelAnimationFrame(edRaf); $('edPlay').textContent = '▶'; $('edPlay').setAttribute('aria-label', 'Abspielen');
   if (edAudio) { edAudio.stop(); edAudio = null }
@@ -3703,7 +3771,7 @@ function edInit() {
   grip.ondblclick = () => setLaneK(1);
   grip.onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setLaneK(laneK + (e.key === 'ArrowDown' ? .1 : -.1)) } };
   tlPrefs(true);
-  $('edPlay').onclick = () => edPlaying ? edStop() : edPlay();
+  $('edPlay').onclick = () => edWaiting ? (edWaitEnd(), edSay('Angehalten.')) : edPlaying ? edStop() : edPlay();
   $('edStart').onclick = () => edSeek(0);
   $('edMute').onclick = () => { edMuted = !edMuted; $('edMute').setAttribute('aria-pressed', edMuted); $('edMute').textContent = edMuted ? '×' : '♪'; $('edMute').setAttribute('aria-label', edMuted ? 'Ton an' : 'Ton aus'); if (edPlaying && !edRecording) { edStop(); edPlay() } };
   $('edUndo').onclick = undo; $('edRedo').onclick = redo;
@@ -3736,7 +3804,7 @@ function fsBar() {
   return FS.bar = b;
 }
 function fsUpdate() {
-  if (!FS.el) return; const b = FS.bar, pl = mode === 'edit' ? edPlaying : playing;
+  if (!FS.el) return; const b = FS.bar, pl = mode === 'edit' ? edPlaying || !!edWaiting : playing;
   b.querySelector('[data-a=play]').textContent = pl ? '❚❚' : '▶';
   b.querySelector('span').textContent = mode === 'edit' ? $('edTC').textContent : $('time').textContent;
   if (pl && performance.now() - FS.idle > 2500) FS.el.classList.add('idle');
@@ -3777,7 +3845,7 @@ addEventListener('keydown', e => {
   const t = e.target, tag = t.tagName, typing = tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox');
   if (typing) return;
   const mod = e.metaKey || e.ctrlKey, key = e.key.toLowerCase();
-  if (e.code === 'Space') { e.preventDefault(); if (tag === 'BUTTON' || tag === 'INPUT') t.blur(); edPlaying ? edStop() : edPlay() }
+  if (e.code === 'Space') { e.preventDefault(); if (tag === 'BUTTON' || tag === 'INPUT') t.blur(); $('edPlay').click() }
   else if (mod && key === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo() }
   else if (mod && key === 'y') { e.preventDefault(); redo() }
   else if (mod && (key === '=' || key === '+')) { e.preventDefault(); setZoom(+$('edZoom').value + .08) }
