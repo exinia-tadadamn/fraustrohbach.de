@@ -2935,7 +2935,7 @@ function drawMediaClip(g, k, t) {
   }
   let el = r.el;
   if (m.kind === 'video') {
-    if (isRev(k)) { el = revSource(k, t); if (!el) return false }
+    if (isRev(k)) { el = revSource(k, t); if (!el || (el.tagName === 'VIDEO' && el.readyState < 2)) { el = HOLD.get(k.id); if (!el) return false } else if (el.tagName === 'VIDEO') holdFrame(k, el, m) }
     else { el = vidFor(k); syncVideo(el, k, t); if (el.readyState < 2) { el = HOLD.get(k.id); if (!el) return false } else if (edPlaying) holdFrame(k, el, m) }
   }
   const w = m.w, h = m.h, fit = k.fit === 'contain' ? Math.min(W / w, H / h) : Math.max(W / w, H / h), s = fit * k.scale;
@@ -3127,22 +3127,49 @@ function ensureRev() {                    // keep one frame proxy per video that
   }
 }
 function buildRev(m, t0, t1) {
+  // Frames are captured while the video plays forward at double speed, chunk by chunk from the END of the range,
+  // because reversed playback needs the end first. Seeking frame by frame was far too slow for phone videos.
   const old = REVP.get(m.id); if (old) freeRev(old);
-  const P = { fps: REV_FPS, t0, t1, frames: [], bm: new Map(), pending: new Set(), done: false, prog: 0, cancel: false, last: null };
+  const span = t1 - t0, fps = span <= 40 ? 30 : span <= 150 ? 20 : 12;      // fewer frames for long clips (memory)
+  const P = { fps, t0, t1, n: Math.max(1, Math.ceil(span * fps) + 1), frames: [], bm: new Map(), pending: new Set(), done: false, prog: 0, cancel: false, last: null, have: 0 };
   REVP.set(m.id, P);
   P.promise = (async () => {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = MEDIA.get(m.id).url;
-    try { await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = no; v.load() }) } catch (e) { P.done = true; return }
-    const sc = Math.min(1, 960 / Math.max(m.w, m.h)), w = Math.max(2, Math.round(m.w * sc)), h = Math.max(2, Math.round(m.h * sc)), c = mk(w, h), g = c.getContext('2d');
-    const n = Math.max(1, Math.ceil((t1 - t0) * REV_FPS) + 1); P.n = n;
-    for (let i = 0; i < n && !P.cancel; i++) {
-      await seekV(v, Math.min(m.dur - .001, t0 + i / REV_FPS));
-      g.drawImage(v, 0, 0, w, h);
-      P.frames[i] = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82));
-      P.prog = (i + 1) / n; if (i % 15 === 0 && mode === 'edit') revStatus();
+    v.style.cssText = 'position:fixed;left:-10px;top:-10px;width:2px;height:2px;opacity:0;pointer-events:none';   // attached, so every browser decodes and reports frames
+    document.body.append(v);
+    const end = () => { v.pause(); v.removeAttribute('src'); v.load(); v.remove() };
+    try { await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = no; v.load() }) } catch (e) { end(); P.done = true; return }
+    const sc = Math.min(1, 640 / Math.max(m.w || v.videoWidth, m.h || v.videoHeight)), w = Math.max(2, Math.round((m.w || v.videoWidth) * sc)), h = Math.max(2, Math.round((m.h || v.videoHeight) * sc)), c = mk(w, h), g = c.getContext('2d');
+    const idx = t => clamp(Math.round((t - t0) * fps), 0, P.n - 1);
+    const put = i => { if (P.frames[i] || P.cancel) return; g.drawImage(v, 0, 0, w, h); P.frames[i] = true; c.toBlob(bl => { if (P.cancel) return; P.frames[i] = bl; P.have++; P.prog = P.have / P.n }, 'image/jpeg', .78) };
+    const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+    const CH = 2;
+    for (let ce = t1; ce > t0 + 1e-4 && !P.cancel; ce -= CH) {
+      const cs = Math.max(t0, ce - CH), i0 = idx(cs), i1 = idx(ce);
+      let played = false;
+      if (rvfc) {
+        await seekV(v, Math.min(m.dur - .001, cs)); put(i0);
+        played = await new Promise(ok => {
+          let last = i0, got = false;
+          const stop = r => { clearTimeout(to); v.pause(); ok(r) };
+          const to = setTimeout(() => stop(got), ((ce - cs) / 2) * 1000 + 2500);
+          const step = (now, meta) => {
+            if (P.cancel) return stop(true);
+            got = true; const i = idx(meta.mediaTime);
+            for (let j = last + 1; j <= Math.min(i, i1); j++) put(j);     // fill frames the decoder skipped with the nearest one
+            last = Math.max(last, i);
+            if (meta.mediaTime >= ce - .5 / fps || v.ended) return stop(true);
+            v.requestVideoFrameCallback(step);
+          };
+          v.requestVideoFrameCallback(step); v.playbackRate = 2; v.play().catch(() => stop(false));
+        });
+      }
+      for (let i = i0; i <= i1 && !P.cancel; i++) if (!P.frames[i]) { await seekV(v, Math.min(m.dur - .001, t0 + i / fps)); put(i) }   // fallback, and any gaps
+      if (mode === 'edit') { revStatus(); if (!edPlaying) edRequest() }
+      await new Promise(r => setTimeout(r, 0));
     }
-    v.removeAttribute('src'); v.load();
-    if (!P.cancel) { P.done = true; revStatus(); if (mode === 'edit') { drawTL(); edRequest() } }
+    end();
+    if (!P.cancel) { P.done = true; P.prog = 1; revStatus(); if (mode === 'edit') { drawTL(); edRequest() } }
   })();
 }
 function revPct(k) { const P = REVP.get(k.media); return P && !P.done && k.kind === 'video' ? Math.round(P.prog * 100) + '% · ' : '' }
@@ -3155,17 +3182,17 @@ function revSource(k, t) {                // the frame for a reversed clip: prep
   const mt = mediaT(k, t), P = REVP.get(k.media);
   if (P && mt >= P.t0 - .05 && mt <= P.t1 + .05) {
     const i = clamp(Math.round((mt - P.t0) * P.fps), 0, Math.max(0, (P.n || 1) - 1));
-    for (let j = i + 2; j >= Math.max(0, i - 10); j--) if (P.frames[j] && !P.bm.has(j) && !P.pending.has(j)) {
+    for (let j = i + 2; j >= Math.max(0, i - 10); j--) if (P.frames[j] instanceof Blob && !P.bm.has(j) && !P.pending.has(j)) {
       P.pending.add(j); createImageBitmap(P.frames[j]).then(b => { P.pending.delete(j); if (P.cancel) { b.close(); return } P.bm.set(j, b); if (!edPlaying) edRequest() }, () => P.pending.delete(j));
     }
     for (const [j, b] of P.bm) if (Math.abs(j - i) > 45 && b !== P.last) { b.close(); P.bm.delete(j) }
-    if (P.frames[i]) {
+    if (P.frames[i]) {                    // prepared: nearest decoded frame (decoding runs a few frames ahead)
       for (let d = 0; d < 8; d++) { const b = P.bm.get(i + d) || P.bm.get(i - d); if (b) { P.last = b; return b } }
       if (P.last) return P.last;
     }
   }
-  const v = vidFor(k); if (!v.paused) v.pause(); if (Math.abs(v.currentTime - mt) > .02 && !v.seeking) v.currentTime = mt;
-  return v.readyState >= 2 ? v : null;
+  const v = vidFor(k); if (!v.paused) v.pause(); if (Math.abs(v.currentTime - mt) > .02 && !v.seeking) v.currentTime = mt;   // not prepared yet: seek as a stopgap
+  return v.readyState >= 2 ? v : (P && P.last) || null;
 }
 
 /* ---------- audio for the timeline ---------- */
