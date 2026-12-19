@@ -391,6 +391,7 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
         <label for="subLang">Sprache</label>
         <select id="subLang"><option value="german">Deutsch</option><option value="english">Englisch</option><option value="">automatisch erkennen</option></select>
         <div class="row"><button class="go" id="subGo" title="Gewählten Clip transkribieren (T)">Gewählten Clip transkribieren<kbd>T</kbd></button></div>
+        <div class="row"><button id="subSync" title="Text bleibt, die Wörter werden neu auf die Stimme im gewählten Clip gelegt (⇧T)">Mit der Stimme synchronisieren<kbd>⇧T</kbd></button></div>
         <div class="subprog" id="subProg" hidden><i></i><span></span></div>
         <p class="hint" id="subStat" role="status"></p>
         <details id="subManual"><summary>Text selbst eingeben</summary>
@@ -4038,10 +4039,105 @@ function subProg(v, txt) {
   b.classList.toggle('busy', v < 0); b.querySelector('i').style.width = (v < 0 ? 100 : Math.round(v * 100)) + '%'; b.querySelector('span').textContent = txt;
 }
 let SUBJ = false;
-function subClip() { const k = clipById(sel); return k && (k.kind === 'audio' || (k.kind === 'video' && !k.detached)) ? k : null }
+const hasVoice = k => k && (k.kind === 'audio' || k.kind === 'video') && !!MEDIA.get(k.media)?.buffer;
+function subClip() {                    // the selected clip, else the video with sound under the playhead (the voice, not the music)
+  const k = clipById(sel); if (k && (k.kind === 'audio' || k.kind === 'video')) return k;
+  for (const tr of ['V3', 'V2', 'V1']) { const v = activeAt(tr, edPos); if (hasVoice(v) && !v.detached) return v }
+  const v = proj.clips.filter(c => c.kind === 'video' && !c.detached && hasVoice(c)).sort((a, b) => Math.abs(a.start - edPos) - Math.abs(b.start - edPos))[0];
+  return v || null;
+}
+// voice, not music: speech energy sits in 250–3500 Hz and pulses with the syllables (deep dips several times a second)
+async function speechSegs(pcm, rate) {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oac = new OAC(1, pcm.length, rate);
+  const buf = oac.createBuffer(1, pcm.length, rate); buf.copyToChannel(pcm, 0);
+  const src = oac.createBufferSource(), hp = oac.createBiquadFilter(), lp = oac.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = 250; lp.type = 'lowpass'; lp.frequency.value = 3500;
+  src.buffer = buf; src.connect(hp); hp.connect(lp); lp.connect(oac.destination); src.start();
+  const x = (await oac.startRendering()).getChannelData(0), fr = Math.round(rate * .02), n = Math.floor(x.length / fr), db = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let q = 0; for (let j = i * fr; j < (i + 1) * fr; j++) q += x[j] * x[j]; db[i] = 10 * Math.log10(q / fr + 1e-10) }
+  const srt = [...db].sort((a, b) => a - b), floor = srt[Math.floor(n * .15)], top = srt[Math.floor(n * .95)], thr = Math.max(floor + 6, top - 26);
+  const mod = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let lo = 1e9, hi = -1e9; for (let j = Math.max(0, i - 8); j <= Math.min(n - 1, i + 8); j++) { if (db[j] < lo) lo = db[j]; if (db[j] > hi) hi = db[j] } mod[i] = hi - lo }
+  const seg = []; let s0 = -1;
+  for (let i = 0; i <= n; i++) { const v = i < n && db[i] > thr && mod[i] > 7; if (v && s0 < 0) s0 = i; if (!v && s0 >= 0) { seg.push([s0 * .02, i * .02]); s0 = -1 } }
+  const m = []; for (const g of seg) { const l = m[m.length - 1]; if (l && g[0] - l[1] < .28) l[1] = g[1]; else m.push(g) }
+  const out = m.filter(g => g[1] - g[0] > .1);
+  return out.reduce((a, g) => a + g[1] - g[0], 0) > .4 ? out : voiced(pcm, rate);
+}
+const normW = w => w.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ß]/g, '');
+function wsim(a, b) {                   // 1 = same word, 0 = nothing alike (edit distance)
+  if (a === b) return 1; if (!a || !b) return 0;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - d[a.length][b.length] / Math.max(a.length, b.length);
+}
+function alignToRec(list, rec) {        // your words keep their spelling, the recognised ones lend their times
+  const A = list.map(normW), B = rec.map(r => normW(r.w)), n = A.length, m = B.length;
+  const D = Array.from({ length: n + 1 }, () => new Float32Array(m + 1)), P = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
+  for (let i = 1; i <= n; i++) { D[i][0] = i; P[i][0] = 1 } for (let j = 1; j <= m; j++) { D[0][j] = j * .8; P[0][j] = 2 }
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const sim = wsim(A[i - 1], B[j - 1]), c = [D[i - 1][j - 1] + (sim >= .6 ? 1 - sim : 1.2), D[i - 1][j] + 1, D[i][j - 1] + .8];
+    let k = 0; if (c[1] < c[k]) k = 1; if (c[2] < c[k]) k = 2; D[i][j] = c[k]; P[i][j] = k;
+  }
+  const hit = new Array(n).fill(null); let i = n, j = m;
+  while (i > 0 || j > 0) { const k = i > 0 && j > 0 ? P[i][j] : i > 0 ? 1 : 2; if (k === 0) { hit[i - 1] = rec[j - 1]; i--; j-- } else if (k === 1) i--; else j-- }
+  const out = list.map((w, x) => hit[x] ? { w, a: hit[x].a, b: hit[x].b } : null);
+  for (let x = 0; x < n; x++) if (!out[x]) {            // words the recogniser missed: share the time between their neighbours
+    let y = x; while (y < n && !out[y]) y++;
+    const t0 = x > 0 ? out[x - 1].b : (out[y] ? Math.max(rec[0] ? rec[0].a - .35 * (y - x) : 0, out[y].a - .35 * (y - x)) : 0);
+    const t1 = y < n ? out[y].a : t0 + .35 * (y - x);
+    const part = spreadWords(list.slice(x, y), [[t0, Math.max(t0 + .1 * (y - x), t1)]]);
+    part.forEach((p, q) => out[x + q] = p); x = y - 1;
+  }
+  for (let x = 1; x < n; x++) if (out[x].a < out[x - 1].a) out[x].a = out[x - 1].a;
+  return out;
+}
+let ASR_OFF = false;
+async function syncSubs(k) {
+  k = k || subClip();
+  if (!hasVoice(k)) { subSay('Wähle den Clip mit der Stimme (z. B. dein Video) – oder stell den Playhead darauf.', true); return }
+  if (SUBJ) return;
+  const tl0 = k.start, tl1 = k.start + k.dur;
+  let lines = subsOf().map(L => ({ L, p: subPlaced(L)[0] }));
+  const inside = lines.filter(x => x.p && x.p.e > tl0 && x.p.s < tl1);
+  lines = (inside.length ? inside : lines).sort((x, y) => (x.p ? x.p.s : 1e9) - (y.p ? y.p.s : 1e9));
+  if (!lines.length) { subSay('Noch keine Untertitel – erst transkribieren oder Text eingeben.', true); return }
+  const toks = lines.flatMap((x, li) => x.L.words.map(w => ({ w: w.w, li })));
+  SUBJ = true; $('subGo').disabled = $('subSync').disabled = true; openSubTab();
+  try {
+    const { pcm, a, e } = await clipPCM(k);
+    let times = null;
+    if (!ASR_OFF) {
+      subProg(-1, 'Höre die Stimme im Clip ab …');
+      try {
+        const out = await asrRun(pcm, $('subLang').value || null, d => { if (d.stage === 'run') subProg(-1, 'Erkenne die Stimme … (' + fmtDur(e - a) + ')') });
+        let rec = (out.chunks || []).map(c => ({ w: String(c.text || '').trim(), a: c.timestamp?.[0], b: c.timestamp?.[1] })).filter(w => w.w && w.a != null);
+        rec.forEach((w, i) => { if (w.b == null || w.b <= w.a) w.b = Math.min(rec[i + 1]?.a ?? w.a + .4, w.a + .6) });
+        const on = (await speechSegs(pcm, 16000)).map(g => g[0]);
+        for (const o of on) { let bi = -1, bd = .3; rec.forEach((w, i) => { const d = Math.abs(w.a - o); if (d < bd) { bd = d; bi = i } }); if (bi >= 0 && rec[bi].b > o + .05 && (bi === 0 || rec[bi - 1].a < o)) { rec[bi].a = o; if (bi > 0 && rec[bi - 1].b > o) rec[bi - 1].b = o } }
+        if (rec.length) times = alignToRec(toks.map(t => t.w), rec);
+      } catch (err) { if (/fetch|network|import|worker|blocked|Failed|CSP|load/i.test(String(err && err.message))) ASR_OFF = true; else throw err }
+    }
+    let how = 'nach der erkannten Stimme';
+    if (!times) {                       // no speech model here: follow the rhythm of the voice
+      subProg(-1, 'Suche die Stimme im Ton …');
+      let segs = await speechSegs(pcm, 16000); if (!segs.length) segs = [[0, e - a]];
+      times = alignWords(toks.map(t => t.w), segs); how = 'nach den Sprechpausen der Stimme';
+    }
+    mutate(() => {
+      lines.forEach((x, li) => {
+        const ws = times.map((t, q) => ({ ...t, li: toks[q].li })).filter(t => t.li === li).map(t => ({ w: t.w, a: a + t.a, b: a + Math.max(t.b, t.a + .05) }));
+        if (ws.length) { x.L.media = k.media; x.L.words = ws }
+      });
+    });
+    listSubs(); subSay(toks.length + ' Wörter ' + how + ' in „' + (k.name || 'Clip') + '“ neu gesetzt. Musik auf anderen Spuren zählt nicht mit.');
+  } catch (err) { console.warn(err); subSay('Synchronisieren fehlgeschlagen: ' + (err && err.message || err), true) }
+  finally { SUBJ = false; $('subGo').disabled = $('subSync').disabled = false; subProg(null) }
+}
 async function transcribe(k) {
   k = k || subClip();
-  if (!k) { subSay('Wähle zuerst einen Ton- oder Videoclip auf der Timeline (oder dessen Tonclip).', true); return }
+  if (!k) { subSay('Wähle zuerst einen Ton- oder Videoclip auf der Timeline – oder stell den Playhead auf dein Video.', true); return }
   const r = MEDIA.get(k.media); if (!r || !r.buffer) { subSay('Dieser Clip hat keinen Ton.', true); return }
   if (SUBJ) { subSay('Die Erkennung läuft schon …'); return }
   SUBJ = true; $('subGo').disabled = true; openSubTab();
@@ -4060,7 +4156,7 @@ async function transcribe(k) {
     let words = (out.chunks || []).map(c => ({ w: String(c.text || '').trim(), a: c.timestamp?.[0], b: c.timestamp?.[1] })).filter(w => w.w && w.a != null);
     words.forEach((w, i) => { if (w.b == null || w.b <= w.a) w.b = Math.min(words[i + 1]?.a ?? w.a + .4, w.a + .6); w.a = a + w.a; w.b = a + w.b });
     {                                   // Whisper's word starts are often a little early: snap them to where the voice really sets in
-      const on = voiced(pcm, 16000).map(g => a + g[0]);
+      const on = (await speechSegs(pcm, 16000)).map(g => a + g[0]);
       for (const o of on) { let bi = -1, bd = .3; words.forEach((w, i) => { const d = Math.abs(w.a - o); if (d < bd) { bd = d; bi = i } }); if (bi >= 0 && (bi === 0 || words[bi - 1].a < o)) { const w = words[bi]; if (w.b > o + .05) w.a = o; if (bi > 0 && words[bi - 1].b > w.a) words[bi - 1].b = w.a } }
     }
     if (!words.length) { subSay('Keine Sprache erkannt. Du kannst den Text unten auch selbst eingeben.', true); return }
@@ -4073,7 +4169,7 @@ async function transcribe(k) {
     listSubs(); subSay(words.length + ' Wörter erkannt (' + SUBC[sp].name + '). Text und Sprecher kannst du in der Liste ändern.');
   } catch (err) {
     console.warn(err);
-    const blocked = /fetch|network|import|worker|blocked|Failed|CSP|load/i.test(String(err && err.message));
+    const blocked = /fetch|network|import|worker|blocked|Failed|CSP|load/i.test(String(err && err.message)); if (blocked) ASR_OFF = true;
     subSay(blocked ? 'Das Sprachmodell lässt sich hier nicht laden (kein Zugriff auf huggingface.co – in der Claude-Vorschau gesperrt, auf der Website und lokal geht es). Gib den Text unten selbst ein: die Wörter werden automatisch auf die Sprache verteilt.'
       : 'Die Erkennung ist fehlgeschlagen: ' + (err && err.message || err), true);
     if (blocked) $('subManual').open = true;
@@ -4118,8 +4214,8 @@ function alignWords(list, segs) {       // spread evenly, then let sentence and 
 async function textToSubs() {
   const list = $('subText').value.split(/\s+/).filter(Boolean); if (!list.length) { subSay('Erst den Text eingeben.', true); return }
   const k = subClip(); let words, media = null;
-  if (k && MEDIA.get(k.media)?.buffer) {
-    const { pcm, a, e, rate } = await clipPCM(k, 8000); let segs = voiced(pcm, rate);
+  if (hasVoice(k)) {
+    const { pcm, a, e, rate } = await clipPCM(k, 16000); let segs = await speechSegs(pcm, rate);
     if (segs.reduce((s, g) => s + g[1] - g[0], 0) < .4) segs = [[0, e - a]];
     words = alignWords(list, segs).map(w => ({ w: w.w, a: a + w.a, b: a + w.b })); media = k.media;
   } else words = spreadWords(list, [[edPos, edPos + list.length * .38]]);
@@ -4172,6 +4268,7 @@ function initSubs() {
   const mark = () => spk.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.v === spk.dataset.v));
   spk.querySelectorAll('button').forEach(b => b.onclick = () => { spk.dataset.v = b.dataset.v; mark(); try { localStorage.setItem('exinia-subspk', b.dataset.v) } catch (e) { } }); mark();
   $('subGo').onclick = () => transcribe();
+  $('subSync').onclick = () => syncSubs();
   $('subPlace').onclick = textToSubs;
   $('subOn').onchange = () => mutate(() => proj.subOn = $('subOn').checked);
   $('subSize').oninput = () => { proj.subSize = +$('subSize').value; edRequest() }; $('subSize').onchange = () => { snap() };
@@ -4296,7 +4393,7 @@ $('fsDraft').onclick = toggleFs; $('edFs').onclick = toggleFs;
 const KBD_LIST = [['Leertaste', 'Abspielen / Pause'], ['← →', 'Ein Bild zurück / vor'], ['⇧← ⇧→', 'Eine Sekunde zurück / vor'], ['Pos1 · Ende', 'Zum Anfang / ans Ende'],
   ['B', 'Am Playhead teilen'], ['Entf', 'Ausgewählten Clip löschen'], ['R', 'Abschnitt wählen'], ['I · O', 'Abschnitt-Anfang / -Ende am Playhead'], ['Alt + ziehen', 'Abschnitt über einen Clip ziehen'],
   ['N', 'Einrasten an/aus'], ['Q', 'Gewähltes Medium am Playhead einfügen'], ['E', 'Gewähltes Medium ans Ende'], ['Doppelklick', 'Medium am Playhead einfügen'],
-  ['⌘Z · ⇧⌘Z', 'Rückgängig / Wiederholen'], ['⌘+ · ⌘−', 'Timeline zoomen'], ['⇧Z', 'Ganzes Projekt einpassen'], ['S', 'Standbild exportieren'], ['M', 'Ton aus/an'], ['F', 'Vollbild'], ['Esc', 'Auswahl aufheben / Vollbild beenden'], ['⌥1 · ⌥2 · ⌥3 · ⌥4', 'Mediathek / Viewer / Inspektor / Timeline ein/aus'], ['⌥0', 'Fenster zurücksetzen'], ['T', 'Gewählten Clip transkribieren (Untertitel)'], ['U', 'Untertitel ein/aus'], ['Trenner ziehen', 'Fenster vergrößern, ganz zuziehen blendet aus']];
+  ['⌘Z · ⇧⌘Z', 'Rückgängig / Wiederholen'], ['⌘+ · ⌘−', 'Timeline zoomen'], ['⇧Z', 'Ganzes Projekt einpassen'], ['S', 'Standbild exportieren'], ['M', 'Ton aus/an'], ['F', 'Vollbild'], ['Esc', 'Auswahl aufheben / Vollbild beenden'], ['⌥1 · ⌥2 · ⌥3 · ⌥4', 'Mediathek / Viewer / Inspektor / Timeline ein/aus'], ['⌥0', 'Fenster zurücksetzen'], ['T', 'Gewählten Clip transkribieren (Untertitel)'], ['⇧T', 'Untertitel mit der Stimme im Clip synchronisieren'], ['U', 'Untertitel ein/aus'], ['Trenner ziehen', 'Fenster vergrößern, ganz zuziehen blendet aus']];
 $('edKeys').onclick = e => {
   e.stopPropagation(); let b = $('keysBox');
   if (b) { b.remove(); $('edKeys').setAttribute('aria-expanded', 'false'); return }
@@ -4331,7 +4428,7 @@ addEventListener('keydown', e => {
   else if ((e.key === 'Delete' || e.key === 'Backspace') && sel && tag !== 'INPUT') { e.preventDefault(); delSel() }
   else if (key === 'n') $('edSnap').click();
   else if (key === 'm') $('edMute').click();
-  else if (key === 't') { e.preventDefault(); transcribe() }
+  else if (key === 't') { e.preventDefault(); e.shiftKey ? syncSubs() : transcribe() }
   else if (key === 'u') { e.preventDefault(); mutate(() => proj.subOn = proj.subOn === false); edSay(proj.subOn === false ? 'Untertitel ausgeblendet.' : 'Untertitel eingeblendet.') }
   else if (key === 'r') $('edRange').click();
   else if (key === 's') { e.preventDefault(); exportStill() }
