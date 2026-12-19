@@ -106,11 +106,19 @@ body.editing #tagline,body.editing footer{display:none}
 .item .th.au{background:linear-gradient(180deg,#0a2a14,#020617)}
 .item .nm{display:block;padding:3px 6px 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .du{display:block;padding:0 6px 4px;font:11px "DotGothic16",monospace;color:var(--dim)}
+kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(148,197,210,.35);border-bottom-width:2px;border-radius:4px;font:10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);background:rgba(2,6,23,.5);vertical-align:1px}
+@media (hover:none) and (pointer:coarse){button kbd{display:none}}
+.item .used{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 12px/1 system-ui,sans-serif;color:#021a14;background:#2dd4bf;box-shadow:0 0 0 2px rgba(2,6,23,.85),0 0 10px rgba(45,212,191,.55)}
+.item .used b{position:absolute;right:-7px;bottom:-6px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;font:bold 9px/14px system-ui,sans-serif;color:#e2f0f8;background:#0b3a44;box-shadow:0 0 0 1px rgba(2,6,23,.85)}
+#keysBox{position:absolute;right:8px;top:8px;bottom:56px;z-index:30;width:min(360px,92vw);overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(2,10,18,.96);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13px}
+#keysBox h4{margin:0 0 6px;font-size:13px}
+#keysBox dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0}
+#keysBox dt{white-space:nowrap}#keysBox dt kbd{margin:0 3px 0 0}#keysBox dd{margin:0;color:var(--dim)}
 .item .add{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border-radius:7px;font-size:16px;line-height:1;background:rgba(2,6,23,.8)}
 .item.miss .nm{color:#ff7a9c}
 .hint{font-size:12px;color:var(--dim);margin:0}
 .ed-lib.drop{outline:2px dashed var(--teal);outline-offset:-4px}
-.ed-view{background:#000!important}
+.ed-view{background:#000!important;position:relative}
 .ed-screen{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:radial-gradient(ellipse at 50% 40%,#08151f,#000 70%)}
 .fs-on{position:relative;display:flex!important;align-items:center;justify-content:center;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important}
 .fs-fake{position:fixed!important;inset:0;z-index:9999;height:100dvh!important}
@@ -223,11 +231,11 @@ body.editing #tagline,body.editing footer{display:none}
   <section class="stage" aria-label="Vorschau">
     <div class="screen" id="draftScreen"><canvas id="cv" width="720" height="1280" aria-label="Videovorschau"></canvas></div>
     <div class="transport">
-      <button class="icon" id="play" aria-label="Abspielen">▶</button>
+      <button class="icon" id="play" aria-label="Abspielen" title="Abspielen / Pause (Leertaste)">▶</button>
       <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Zeit">
       <span class="time" id="time">0.0 / 0.0 s</span>
-      <button class="icon" id="mute" aria-label="Ton aus" aria-pressed="false">♪</button>
-      <button class="icon" id="still" aria-label="Standbild exportieren" title="Standbild exportieren: das aktuelle Bild als PNG">📷</button>
+      <button class="icon" id="mute" aria-label="Ton aus" aria-pressed="false" title="Ton aus/an (M)">♪</button>
+      <button class="icon" id="still" aria-label="Standbild exportieren (S)" title="Standbild exportieren (S): das aktuelle Bild als PNG">📷</button>
       <button class="icon" id="fsDraft" aria-label="Vollbild (F)" title="Vollbild (F)">⛶</button>
     </div>
     <div class="status" id="status" role="status"></div>
@@ -348,13 +356,14 @@ body.editing #tagline,body.editing footer{display:none}
     <section class="ed-view" aria-label="Viewer">
       <div class="ed-screen" id="edScreen"></div>
       <div class="ed-transport">
-        <button class="icon" id="edStart" aria-label="Zum Anfang">⏮</button>
-        <button class="icon" id="edPlay" aria-label="Abspielen">▶</button>
+        <button class="icon" id="edStart" aria-label="Zum Anfang (Pos1)" title="Zum Anfang (Pos1) · Ende: Ende-Taste">⏮</button>
+        <button class="icon" id="edPlay" aria-label="Abspielen" title="Abspielen / Pause (Leertaste) · ← → ein Bild, ⇧← ⇧→ eine Sekunde">▶</button>
         <span class="tc" id="edTC">00:00:00</span>
         <span class="tcd" id="edDur">/ 00:00:00</span>
-        <button class="icon" id="edMute" aria-label="Ton aus" aria-pressed="false">♪</button>
+        <button class="icon" id="edMute" aria-label="Ton aus" aria-pressed="false" title="Ton aus/an (M)">♪</button>
         <button class="icon" id="edStill" aria-label="Standbild exportieren (S)" title="Standbild exportieren (S): das Bild am Playhead als PNG">📷</button>
         <button class="icon" id="edFs" aria-label="Vollbild (F)" title="Vollbild (F)">⛶</button>
+        <button class="icon" id="edKeys" aria-label="Tastenkürzel" title="Alle Tastenkürzel" aria-expanded="false">⌨</button>
       </div>
     </section>
     <section class="ed-insp" aria-label="Inspektor">
@@ -366,13 +375,13 @@ body.editing #tagline,body.editing footer{display:none}
     <button class="icon" id="edUndo" aria-label="Rückgängig (⌘Z)" title="Rückgängig (⌘Z)">↶</button>
     <button class="icon" id="edRedo" aria-label="Wiederholen (⇧⌘Z)" title="Wiederholen (⇧⌘Z)">↷</button>
     <span class="sep"></span>
-    <button id="edBlade" title="Am Playhead teilen (B)">✂ Teilen</button>
-    <button id="edDel" title="Löschen (Entf)">Löschen</button>
+    <button id="edBlade" title="Am Playhead teilen (B)">✂ Teilen<kbd>B</kbd></button>
+    <button id="edDel" title="Löschen (Entf)">Löschen<kbd>Entf</kbd></button>
     <button id="edDetach" title="Audio vom Video lösen">Audio lösen</button>
-    <button id="edSnap" aria-pressed="true" title="Einrasten (N)">⧉ Einrasten</button>
-    <button id="edRange" aria-pressed="false" title="Abschnitt wählen (R): über einen Clip ziehen · I/O setzen Anfang/Ende am Playhead">⇔ Abschnitt</button>
+    <button id="edSnap" aria-pressed="true" title="Einrasten (N)">⧉ Einrasten<kbd>N</kbd></button>
+    <button id="edRange" aria-pressed="false" title="Abschnitt wählen (R): über einen Clip ziehen · I/O setzen Anfang/Ende am Playhead">⇔ Abschnitt<kbd>R</kbd></button>
     <span class="sep"></span>
-    <span class="zoom"><button id="edZoomOut" aria-label="Herauszoomen (⌘−)" title="Herauszoomen (⌘−)">−</button><input type="range" id="edZoom" min="0" max="1" step="0.01" value="0.5" aria-label="Timeline-Zoom" title="Zoom · auch ⌘/Strg + Mausrad oder Pinch"><button id="edZoomIn" aria-label="Hineinzoomen (⌘+)" title="Hineinzoomen (⌘+)">+</button><button id="edFit" title="Ganzes Projekt einpassen (⇧Z)">⤢ Einpassen</button></span>
+    <span class="zoom"><button id="edZoomOut" aria-label="Herauszoomen (⌘−)" title="Herauszoomen (⌘−)">−</button><input type="range" id="edZoom" min="0" max="1" step="0.01" value="0.5" aria-label="Timeline-Zoom" title="Zoom · auch ⌘/Strg + Mausrad oder Pinch"><button id="edZoomIn" aria-label="Hineinzoomen (⌘+)" title="Hineinzoomen (⌘+)">+</button><button id="edFit" title="Ganzes Projekt einpassen (⇧Z)">⤢ Einpassen<kbd>⇧Z</kbd></button></span>
     <span class="grow1"></span>
     <span class="status" id="edStatus" role="status"></span>
     <button id="edThumb" title="YouTube-Thumbnail erzeugen">Thumbnail</button>
@@ -2537,6 +2546,11 @@ $('save').onclick = save;
 for (const id of ['fmt', 'res']) $(id).onchange = () => { if (!board) return; stop(); setSize(); render(tPos); snap() };
 $('dur').onchange = () => { if (!board) return; stop(); layout(board, +$('dur').value); showPoster(); snap() };
 addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body && !fxS && mode === 'draft') { e.preventDefault(); $('play').click() } });
+addEventListener('keydown', e => {
+  if (mode !== 'draft' || fxS || recording || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const key = e.key.toLowerCase();
+  if (key === 's') { e.preventDefault(); exportStill() } else if (key === 'm') $('mute').click();
+});
 
 /* =====================================================================
    SCHNITT: a small non-linear editor in the Exinia look
@@ -2594,7 +2608,6 @@ function splitClip(k, t) {               // cut k at timeline time t, return the
 }
 function sectionDo(k, fn) {             // change only the selected section: split there, change the middle piece
   const r = rngOf(k); let mid = k;
-  edStop();
   mutate(() => {
     if (r) {
       if (r[0] > k.start + .02) mid = splitClip(k, r[0]);
@@ -2727,16 +2740,17 @@ function wavOf(buf) {
 }
 
 /* ---------- library ---------- */
-function libItem(name, sub, thumb, cls, payload, miss) {
+function libItem(name, sub, thumb, cls, payload, miss, used) {
   const d = document.createElement('div'); d.className = 'item' + (miss ? ' miss' : '') + (libSel && JSON.stringify(libSel) === JSON.stringify(payload) ? ' sel' : ''); d.tabIndex = 0; d.draggable = !miss;
   let th;
   if (thumb && thumb.length > 6) { th = document.createElement('img'); th.src = thumb; th.alt = '' } else { th = document.createElement('span'); th.textContent = thumb || '' }
   th.className = 'th ' + cls;
   const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name; nm.title = name;
   const du = document.createElement('span'); du.className = 'du'; du.textContent = miss ? 'fehlt: neu importieren' : sub;
-  const add = document.createElement('button'); add.className = 'add'; add.textContent = '+'; add.setAttribute('aria-label', name + ' am Playhead einfügen'); add.disabled = !!miss;
+  const add = document.createElement('button'); add.className = 'add'; add.textContent = '+'; add.setAttribute('aria-label', name + ' am Playhead einfügen (Q)'); add.title = 'Am Playhead einfügen (Q) · E: ans Ende'; add.disabled = !!miss;
   add.onclick = e => { e.stopPropagation(); placeFromLib(payload) };
   d.append(th, nm, du, add);
+  if (used) { const u = document.createElement('span'); u.className = 'used'; u.textContent = '✓'; u.title = used === 1 ? 'Liegt auf einer Spur' : 'Liegt ' + used + '× auf den Spuren'; u.setAttribute('aria-label', u.title); if (used > 1) { const n = document.createElement('b'); n.textContent = used; u.append(n) } d.append(u); d.classList.add('in-use') }
   d.onclick = () => { libSel = payload; document.querySelectorAll('.item.sel').forEach(x => x.classList.remove('sel')); d.classList.add('sel') };
   d.ondblclick = () => !miss && placeFromLib(payload);
   d.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); !miss && placeFromLib(payload) } };
@@ -2746,7 +2760,7 @@ function libItem(name, sub, thumb, cls, payload, miss) {
 }
 function listMedia() {
   const box = $('edMedia'); box.textContent = '';
-  for (const m of proj.media) { const r = MEDIA.get(m.id) || {}; box.append(libItem(m.name, m.kind === 'image' ? 'Bild · ' + m.w + '×' + m.h : fmtDur(m.dur) + (m.kind === 'video' ? (m.audio ? ' · Ton' : ' · stumm') : ''), r.thumb || (m.kind === 'audio' ? '♪' : '▶'), m.kind === 'audio' ? 'au' : 'sym', { t: 'media', id: m.id }, r.missing)) }
+  for (const m of proj.media) { const r = MEDIA.get(m.id) || {}; box.append(libItem(m.name, m.kind === 'image' ? 'Bild · ' + m.w + '×' + m.h : fmtDur(m.dur) + (m.kind === 'video' ? (m.audio ? ' · Ton' : ' · stumm') : ''), r.thumb || (m.kind === 'audio' ? '♪' : '▶'), m.kind === 'audio' ? 'au' : 'sym', { t: 'media', id: m.id }, r.missing, proj.clips.filter(k => k.media === m.id).length)) }
   $('edDropHint').hidden = proj.media.length > 4;
 }
 const thumbCache = new Map();
@@ -2825,12 +2839,12 @@ function afterEdit() {
   for (const [id, v] of VIDS) if (!clipById(id)) { v.pause(); v.removeAttribute('src'); v.load(); VIDS.delete(id) }
   for (const id of HOLD.keys()) if (!clipById(id)) HOLD.delete(id);
   if (sel && !clipById(sel)) sel = null;
-  listMedia(); drawTL(); buildInsp(); edRequest(); snap(); ensureRev();
+  listMedia(); drawTL(); buildInsp(); edRequest(); snap(); ensureRev(); edResync();
 }
-function undo() { if (!hist.length) return; edStop(); redoL.push(JSON.stringify(proj)); proj = JSON.parse(hist.pop()); updUndo(); afterEdit(); edSay('Rückgängig') }
-function redo() { if (!redoL.length) return; edStop(); hist.push(JSON.stringify(proj)); proj = JSON.parse(redoL.pop()); updUndo(); afterEdit(); edSay('Wiederholt') }
+function undo() { if (!hist.length) return; redoL.push(JSON.stringify(proj)); proj = JSON.parse(hist.pop()); updUndo(); afterEdit(); edSay('Rückgängig') }
+function redo() { if (!redoL.length) return; hist.push(JSON.stringify(proj)); proj = JSON.parse(redoL.pop()); updUndo(); afterEdit(); edSay('Wiederholt') }
 function beginEdit() { if (!editSnap) editSnap = JSON.stringify(proj) }
-function endEdit() { if (editSnap) { pushHist(editSnap); editSnap = null; snap() } }
+function endEdit() { if (editSnap) { pushHist(editSnap); editSnap = null; snap(); edResync() } }
 
 /* ---------- editing tools ---------- */
 function blade() {
@@ -3302,7 +3316,7 @@ function showEdTime() {
   $('edTC').textContent = fmtTC(edPos); $('edDur').textContent = '/ ' + fmtTC(projEnd());
   $('tlPH').style.left = edPos * pps + 'px';
 }
-function followPH() { const sc = $('tlScroll'), x = edPos * pps; if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft) sc.scrollLeft = x - 60 }
+function followPH() { if (edPlaying && performance.now() - tlTouched < 4000) return; const sc = $('tlScroll'), x = edPos * pps; if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft) sc.scrollLeft = x - 60 }
 function scrollToT(t) { const sc = $('tlScroll'), x = t * pps; if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 60) sc.scrollLeft = Math.max(0, x - sc.clientWidth * .3) }
 function edPlay(toStream) {
   if (edPlaying) return;
@@ -3321,6 +3335,15 @@ function edFrame() {
   if (!edRecording && revNeed(edPos)) { edBuffer(); return }
   edRender(edPos); if (edRecording) snapTake(edPos, end); prerollVids(edPos); showEdTime(); followPH(); edRaf = requestAnimationFrame(edFrame);
 }
+let edRsT = 0;
+function edResync(now) {          // the arrangement changed while playing: keep going, rebuild the sound from here
+  if (!edPlaying || edRecording) return;
+  for (const v of VIDS.values()) v._jump = 0;
+  clearTimeout(edRsT);
+  const go = () => { if (!edPlaying || edRecording) return; if (edAudio) edAudio.stop(); edAudio = edAudioStart((performance.now() - edT0) / 1000) };
+  if (now) go(); else edRsT = setTimeout(go, 160);
+}
+let tlTouched = 0;               // while you work in the timeline it does not scroll away to follow the playhead
 function edStop() {
   edWaitEnd();
   if (!edPlaying && !edAudio) return;
@@ -3331,7 +3354,7 @@ function edStop() {
 }
 function edSeek(t) {
   edPos = clamp(t, 0, Math.max(projEnd(), 0));
-  if (edPlaying) { edStop(); edPlay() } else edRequest();
+  if (edPlaying) { edT0 = performance.now() - edPos * 1000; edResync() } else edRequest();
   showEdTime();
 }
 
@@ -3434,7 +3457,7 @@ function buildHeads() {
     b.onclick = () => mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], off: !off } });
     const rv = !!proj.tracks[tr]?.rev, rb = document.createElement('button'); rb.textContent = '⇆'; rb.className = 'rvb'; rb.setAttribute('aria-pressed', rv);
     rb.setAttribute('aria-label', 'Spur ' + tr + (rv ? ' wieder vorwärts' : ' rückwärts abspielen')); rb.title = rv ? 'Spur rückwärts – Klick: alle Clips wieder vorwärts' : 'Alle Video- und Tonclips dieser Spur rückwärts abspielen (auch neue)';
-    rb.onclick = () => { edStop(); mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], rev: !rv }; for (const k of proj.clips) if (k.track === tr && (k.kind === 'video' || k.kind === 'audio')) k.rev = !rv }); buildHeads(); edSay('Spur ' + tr + (rv ? ' läuft wieder vorwärts.' : ' läuft rückwärts.')) };
+    rb.onclick = () => { mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], rev: !rv }; for (const k of proj.clips) if (k.track === tr && (k.kind === 'video' || k.kind === 'audio')) k.rev = !rv }); buildHeads(); edSay('Spur ' + tr + (rv ? ' läuft wieder vorwärts.' : ' läuft rückwärts.')) };
     const bs = document.createElement('span'); bs.className = 'hb'; bs.append(rb, b);
     d.append(tr, bs); h.append(d);
   }
@@ -3510,7 +3533,6 @@ function snapMove(s, dur, except) {
   return best == null ? [s, null] : [Math.max(0, best), at];
 }
 function scrub(e) {
-  edStop();
   const go = x => { const [t] = snapPoint(xToT(x)); edSeek(t) };
   const mv = ev => { go(ev.clientX); autoScroll(ev.clientX, ev.clientY, go) };
   go(e.clientX);
@@ -3518,8 +3540,8 @@ function scrub(e) {
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 function rangeDrag(e, k) {
-  edStop(); const a = snapPoint(xToT(e.clientX), k.id)[0];
-  const go = x => { setRng(k, a, snapPoint(xToT(x), k.id)[0], true); edSeek(clamp(xToT(x), k.start, k.start + k.dur - .001)) };
+  const a = snapPoint(xToT(e.clientX), k.id)[0];
+  const go = x => { setRng(k, a, snapPoint(xToT(x), k.id)[0], true); if (!edPlaying) edSeek(clamp(xToT(x), k.start, k.start + k.dur - .001)) };
   const mv = ev => { go(ev.clientX); autoScroll(ev.clientX, ev.clientY, go) };
   const up = () => { stopAutoScroll(); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); buildInsp() };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -3538,7 +3560,7 @@ function clipPointer(e) {
   let moved = false; const sc = $('tlScroll'), sl0 = sc.scrollLeft;
   const mv = ev => {
     if (!moved && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 4) return;
-    if (!moved) { moved = true; edStop() }
+    if (!moved) { moved = true }
     if (!ev.auto) autoScroll(ev.clientX, ev.clientY, (x, y) => mv({ clientX: x, clientY: y, auto: 1 }));
     const dx = (ev.clientX - x0 + sc.scrollLeft - sl0) / pps; let at = null;
     if (how === 'm') {
@@ -3829,7 +3851,21 @@ function fsClean() {
 function toggleFs() { fsActive() ? exitFs() : enterFs() }
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) fsClean() });
 for (const ev of ['mousemove', 'pointerdown', 'touchstart']) addEventListener(ev, () => FS.el && fsWake(), { passive: true });
+for (const ev of ['pointerdown', 'wheel', 'touchstart']) $('tlScroll').addEventListener(ev, () => { tlTouched = performance.now() }, { passive: true });
 $('fsDraft').onclick = toggleFs; $('edFs').onclick = toggleFs;
+const KBD_LIST = [['Leertaste', 'Abspielen / Pause'], ['← →', 'Ein Bild zurück / vor'], ['⇧← ⇧→', 'Eine Sekunde zurück / vor'], ['Pos1 · Ende', 'Zum Anfang / ans Ende'],
+  ['B', 'Am Playhead teilen'], ['Entf', 'Ausgewählten Clip löschen'], ['R', 'Abschnitt wählen'], ['I · O', 'Abschnitt-Anfang / -Ende am Playhead'], ['Alt + ziehen', 'Abschnitt über einen Clip ziehen'],
+  ['N', 'Einrasten an/aus'], ['Q', 'Gewähltes Medium am Playhead einfügen'], ['E', 'Gewähltes Medium ans Ende'], ['Doppelklick', 'Medium am Playhead einfügen'],
+  ['⌘Z · ⇧⌘Z', 'Rückgängig / Wiederholen'], ['⌘+ · ⌘−', 'Timeline zoomen'], ['⇧Z', 'Ganzes Projekt einpassen'], ['S', 'Standbild exportieren'], ['M', 'Ton aus/an'], ['F', 'Vollbild'], ['Esc', 'Auswahl aufheben / Vollbild beenden']];
+$('edKeys').onclick = e => {
+  e.stopPropagation(); let b = $('keysBox');
+  if (b) { b.remove(); $('edKeys').setAttribute('aria-expanded', 'false'); return }
+  b = document.createElement('div'); b.id = 'keysBox'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Tastenkürzel');
+  b.innerHTML = '<h4>Tastenkürzel</h4><dl>' + KBD_LIST.map(([k, d]) => '<dt>' + k.split(' · ').map(x => '<kbd>' + x + '</kbd>').join('') + '</dt><dd>' + d + '</dd>').join('') + '</dl>';
+  $('edScreen').parentElement.append(b); $('edKeys').setAttribute('aria-expanded', 'true');
+  const off = ev => { if (!b.contains(ev.target)) { b.remove(); $('edKeys').setAttribute('aria-expanded', 'false'); removeEventListener('pointerdown', off, true) } };
+  addEventListener('pointerdown', off, true);
+};
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range' || e.metaKey || e.ctrlKey || e.altKey || fxS) return;
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFs() }
@@ -3854,6 +3890,7 @@ addEventListener('keydown', e => {
   else if (key === 'b') { e.preventDefault(); blade() }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && sel && tag !== 'INPUT') { e.preventDefault(); delSel() }
   else if (key === 'n') $('edSnap').click();
+  else if (key === 'm') $('edMute').click();
   else if (key === 'r') $('edRange').click();
   else if (key === 's') { e.preventDefault(); exportStill() }
   else if ((key === 'i' || key === 'o') && sel) { const k = clipById(sel); if (k && (k.kind === 'video' || k.kind === 'audio')) { const q = rngOf(k), p = clamp(edPos, k.start, k.start + k.dur); key === 'i' ? setRng(k, p, q ? q[1] : k.start + k.dur) : setRng(k, q ? q[0] : k.start, p) } }
@@ -3861,7 +3898,7 @@ addEventListener('keydown', e => {
   else if (key === 'q' && libSel) placeFromLib(libSel);
   else if (key === 'e' && libSel) placeFromLib(libSel, null, null, 'append');
   else if (tag === 'INPUT') return;
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); edStop(); edSeek(edPos + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 1 / FPS)); followPH() }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); edSeek(edPos + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 1 / FPS)); followPH() }
   else if (e.key === 'Home') { e.preventDefault(); edSeek(0); scrollToT(0) }
   else if (e.key === 'End') { e.preventDefault(); edSeek(projEnd()); scrollToT(projEnd()) }
   else if (e.key === 'Escape') { if (selR) setRng(null); else selectClip(null) }
