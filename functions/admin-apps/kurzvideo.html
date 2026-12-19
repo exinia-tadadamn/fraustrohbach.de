@@ -418,7 +418,7 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
         </details>
         <label class="toggle"><input type="checkbox" id="subOn" checked> Untertitel im Video zeigen<kbd>U</kbd></label>
         <div class="subopt"><label for="subSize">Größe</label><input type="range" id="subSize" min="0.6" max="1.8" step="0.05" value="1"><label for="subPos">Lage</label><select id="subPos"><option value="low">unten</option><option value="mid">Mitte</option><option value="high">oben</option></select></div>
-        <div class="row"><button id="subSrt" title="Untertitel als SRT-Datei, z. B. für YouTube">SRT speichern</button><button id="subClear">Alle löschen</button></div>
+        <div class="row"><button id="subSrt" title="Untertitel als SRT-Datei, z. B. für YouTube">SRT speichern</button><button id="subCopy" title="Untertitel als SRT-Text in die Zwischenablage">SRT kopieren</button><button id="subClear">Alle löschen</button></div>
         <div id="subList"></div>
       </div>
       <div class="libpane" id="lib-fx" role="tabpanel" hidden>
@@ -2437,10 +2437,13 @@ $('thumbBtn').onclick = () => { snapReset(); makeThumbs($('thumbHostDraft')) };
 addEventListener('keydown', e => { if (recording && mode === 'draft' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); pauseRec() } });
 function lock(on) { recPaused = false; $('recPause').hidden = !on; $('recPause').textContent = '❚❚ Pause'; $('thumbBtn').disabled = on; for (const id of ['gen', 'add', 'addf', 'sound', 'name', 'gestalt', 'gform', 'rec', 'fmt', 'dur', 'res', 'xq', 'seek', 'play']) $(id).disabled = on; $('rec').textContent = on ? '● Aufnahme läuft …' : '● Video aufnehmen' }
 const fileName = (t, ext) => 'exinia-' + (t || 'video').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.' + ext;
-async function saveBlob(blob, name, say) {
+async function saveBlob(blob, name, say, alt) {
   if (downloads) {
     try { await downloads.save({ filename: name, data: blob }); say('Gespeichert: ' + name) }
-    catch (e) { say(e.code === 'declined' ? 'Speichern abgebrochen.' : e.code === 'rate_limited' ? 'Gerade nicht möglich, gleich noch einmal versuchen.' : 'Speichern geht hier nicht. Rechtsklick auf das Video → „Video speichern unter“.', e.code !== 'declined') }
+    catch (e) {
+      if (e.code === 'rejected_extension' && alt) return alt();          // this preview allows only some file endings
+      say(e.code === 'declined' ? 'Speichern abgebrochen.' : e.code === 'rate_limited' ? 'Gerade nicht möglich, gleich noch einmal versuchen.' : 'Speichern geht hier nicht. Rechtsklick auf das Video → „Video speichern unter“.', e.code !== 'declined');
+    }
   } else {
     const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 60000); say('Download gestartet: ' + name);
@@ -4520,13 +4523,24 @@ function subInsp(box, L) {
   n.textContent = 'Auf der UT-Spur: Block ziehen = verschieben (nach oben/unten: Exinia/Wesen), Ränder = kürzen/dehnen, Striche = Wortanfang. Doppelklick auf eine leere Stelle legt eine neue Zeile an. Zeilen hängen an ihrem Clip und wandern mit ihm.';
   box.append(n);
 }
-function subSrt() {
+function subSrtText() {
   const items = []; for (const L of subsOf()) for (const p of subPlaced(L)) items.push(p);
-  if (!items.length) { subSay('Noch keine Untertitel auf der Timeline.', true); return }
+  if (!items.length) return '';
   items.sort((a, b) => a.s - b.s);
   const ts = t => { const ms = Math.round(Math.max(0, t) * 1000), h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1000) % 60; return `${pad(h)}:${pad(m)}:${pad(s)},${String(ms % 1000).padStart(3, '0')}` };
-  const txt = items.map((p, i) => `${i + 1}\n${ts(p.s)} --> ${ts(p.e + .3)}\n${p.L.sp === 'w' ? '– ' : ''}${p.ws.map(w => w.w).join(' ')}\n`).join('\n');
-  saveBlob(new Blob([txt], { type: 'text/plain' }), fileName((board && board.title || 'video') + '-untertitel', 'srt'), (m, err) => subSay(m, err));
+  return items.map((p, i) => `${i + 1}\n${ts(p.s)} --> ${ts(Math.min(p.e + .3, items[i + 1] ? Math.max(p.e, items[i + 1].s - .02) : p.e + .3))}\n${p.L.sp === 'w' ? '– ' : ''}${p.ws.map(w => w.w).join(' ')}\n`).join('\n');
+}
+function subSrt() {
+  const txt = subSrtText(); if (!txt) { subSay('Noch keine Untertitel auf der Timeline.', true); return }
+  const base = (board && board.title || 'video') + '-untertitel', name = fileName(base, 'srt');
+  saveBlob(new Blob([txt], { type: 'text/plain' }), name, (m, err) => subSay(m, err),
+    () => saveBlob(new Blob([txt], { type: 'text/plain' }), name + '.txt', (m, err) => subSay(err ? m : m + ' – diese Vorschau erlaubt keine .srt-Endung. Lösch am Ende „.txt“, dann ist es eine SRT-Datei für YouTube (auf fraustrohbach.de kommt gleich .srt).', err)));
+}
+function subCopy() {
+  const txt = subSrtText(); if (!txt) { subSay('Noch keine Untertitel auf der Timeline.', true); return }
+  const done = () => subSay('SRT-Text kopiert – in einen Texteditor einfügen und als .srt speichern, dann in YouTube Studio unter Untertitel → „Datei hochladen“.');
+  const old = () => { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy') } catch (e) { } t.remove(); ok ? done() : subSay('Kopieren geht hier nicht.', true) };
+  navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).then(done, old) : old();
 }
 function openSubTab() { $('libT-sub').click(); if (!LAY.lib) togglePane('lib', true) }
 function initSubs() {
@@ -4541,7 +4555,7 @@ function initSubs() {
   $('subOn').onchange = () => mutate(() => proj.subOn = $('subOn').checked);
   $('subSize').oninput = () => { proj.subSize = +$('subSize').value; edRequest() }; $('subSize').onchange = () => { snap() };
   $('subPos').onchange = () => mutate(() => proj.subPos = $('subPos').value);
-  $('subSrt').onclick = subSrt;
+  $('subSrt').onclick = subSrt; $('subCopy').onclick = subCopy;
   $('subClear').onclick = () => { if (!subsOf().length) return; mutate(() => proj.subs = []); listSubs(); subSay('Alle Untertitel gelöscht – mit ⌘Z zurückholen.') };
 }
 
