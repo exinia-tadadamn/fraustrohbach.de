@@ -143,7 +143,9 @@ body.editing #tagline,body.editing footer{display:none}
 .clip .rng{position:absolute;top:0;bottom:0;border:2px solid #ffe066;border-radius:5px;background:rgba(255,224,102,.16);pointer-events:none;z-index:3;box-sizing:border-box}
 .lane.rtool .clip{cursor:text}
 .pct{display:flex;gap:6px;align-items:center}.pct input{width:84px;text-align:right}
-.spd{gap:5px;margin:2px 0 6px}.spd button{min-height:0;height:30px;padding:0 9px;font-size:12.5px}
+.rvtog[aria-pressed=true]{border-color:#6b5a1a;background:rgba(255,224,102,.14);color:#ffe066}
+.spd{gap:5px;margin:2px 0 6px}.spd button{min-height:0;height:30px;padding:0 7px;font-size:12.5px;flex:none;white-space:nowrap}
+#insp .tempo .row button{white-space:nowrap;flex:1 0 auto}#insp .spd button{min-height:0;height:30px;padding:0 7px;font-size:12.5px;flex:1 0 auto}
 .spd button[aria-pressed=true]{border-color:var(--teal);background:rgba(6,182,212,.18);color:var(--cyan)}
 .hudb{gap:6px;margin-top:6px}.hudb button{min-height:0;height:30px;padding:0 10px;font-size:12.5px}
 .hudb button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
@@ -154,11 +156,12 @@ body.editing #tagline,body.editing footer{display:none}
 .tl-grip:hover::before,.tl-grip:focus-visible::before{background:var(--teal)}
 .tl-scroll.edge{box-shadow:inset 18px 0 14px -14px rgba(34,211,238,.5),inset -18px 0 14px -14px rgba(34,211,238,.5)}
 .ed-tl{display:flex;border:1px solid var(--line);border-radius:10px;background:#050b18;overflow:hidden;user-select:none;-webkit-user-select:none}
-.tl-heads{flex:none;width:74px;border-right:1px solid var(--line);background:#0b1222}
+.tl-heads{flex:none;width:96px;border-right:1px solid var(--line);background:#0b1222}
 .tl-heads .hd{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:0 4px 0 8px;border-bottom:1px solid #111a2e;font:13px "DotGothic16",monospace;color:var(--dim)}
 .tl-heads .hd.v{color:var(--teal)}.tl-heads .hd.a{color:var(--forest)}
 .tl-heads .hd button{min-height:0;width:26px;height:26px;padding:0;font-size:13px;border-radius:6px;background:transparent}
 .tl-heads .hd button[aria-pressed=true]{color:#ff7a9c;border-color:#5b2333}
+.tl-heads .hb{display:flex;gap:3px}.tl-heads .hd button.rvb[aria-pressed=true]{color:#ffe066;border-color:#6b5a1a;background:rgba(255,224,102,.12)}
 .tl-scroll{flex:1;overflow-x:auto;overflow-y:hidden;position:relative}
 .tl-inner{position:relative;min-width:100%}
 #tlRuler{position:sticky;left:0;display:block;height:28px;cursor:ew-resize;border-bottom:1px solid var(--line)}
@@ -2552,6 +2555,9 @@ const fmtTC = t => { t = Math.max(0, t); const f = Math.floor((t % 1) * FPS + 1e
 const fmtDur = t => !isFinite(t) || !t ? '–' : t < 60 ? t.toFixed(1) + ' s' : `${Math.floor(t / 60)}:${pad(t % 60)} min`;
 const edSay = (msg, err) => { const s = $('edStatus'); s.textContent = msg || ''; s.className = 'status' + (err ? ' err' : ''); s.title = msg || '' };
 const spd = k => (k.kind === 'video' || k.kind === 'audio') && k.speed > 0 ? k.speed : 1;   // playback speed: media seconds per timeline second
+const isRev = k => !!k.rev && (k.kind === 'video' || k.kind === 'audio');     // played backwards
+const mediaT = (k, t) => { const loc = clamp(t - k.start, 0, k.dur); return k.in + (isRev(k) ? k.dur - loc : loc) * spd(k) };
+const subIn = (k, s, e) => isRev(k) ? k.in + (k.start + k.dur - e) * spd(k) : k.in + (s - k.start) * spd(k);   // 'in' of the piece [s, e] of k
 const SPEEDS = [.25, .5, .75, 1, 1.25, 1.5, 2, 3, 4];
 const fmtSpd = v => Math.round(v * 100) + ' %';
 /* the selected section: tempo applies only there (I/O keys, the ⇔ tool, or the fields in the inspector) */
@@ -2569,10 +2575,10 @@ function drawRng() {
 }
 const rngLabel = k => { const r = rngOf(k); return r ? `${r[0].toFixed(2).replace('.', ',')} s – ${r[1].toFixed(2).replace('.', ',')} s (${(r[1] - r[0]).toFixed(2).replace('.', ',')} s)` : 'ganzer Clip' };
 function splitClip(k, t) {               // cut k at timeline time t, return the right part
-  const cut = t - k.start, y = JSON.parse(JSON.stringify(k)); y.id = uid(); y.start = t; y.dur = k.dur - cut; y.in = k.in + cut * spd(k);
-  y.fadeIn = 0; k.dur = cut; k.fadeOut = 0; proj.clips.push(y); return y;
+  const cut = t - k.start, y = JSON.parse(JSON.stringify(k)); y.id = uid(); y.start = t; y.dur = k.dur - cut; y.in = subIn(k, t, k.start + k.dur);
+  y.fadeIn = 0; k.in = subIn(k, k.start, t); k.dur = cut; k.fadeOut = 0; proj.clips.push(y); return y;
 }
-function tempoSection(k, ns) {          // speed for the selected section only: split there, retime the middle, later clips follow
+function sectionDo(k, fn) {             // change only the selected section: split there, change the middle piece
   const r = rngOf(k); let mid = k;
   edStop();
   mutate(() => {
@@ -2580,11 +2586,19 @@ function tempoSection(k, ns) {          // speed for the selected section only: 
       if (r[0] > k.start + .02) mid = splitClip(k, r[0]);
       if (r[1] < mid.start + mid.dur - .02) splitClip(mid, r[1]);
     }
-    setSpeed(mid, ns);
+    fn(mid);
   });
   if (r) selR = { id: mid.id, a: mid.start, b: mid.start + mid.dur };
   sel = mid.id; markSel(); buildInsp(); drawRng();
+  return [mid, r];
+}
+function tempoSection(k, ns) {          // later clips on the track follow
+  const [mid, r] = sectionDo(k, x => setSpeed(x, ns));
   edSay(`Tempo ${fmtSpd(spd(mid))} ${r ? 'für den Abschnitt' : 'für den ganzen Clip'} · jetzt ${fmtDur(mid.dur)}`);
+}
+function reverseSection(k, on) {
+  const [mid, r] = sectionDo(k, x => { x.rev = on });
+  edSay((on ? 'Läuft rückwärts' : 'Läuft wieder vorwärts') + (r ? ' – nur der Abschnitt.' : ' – der ganze Clip.'));
 }
 function setSpeed(k, ns, base) {          // keep the same piece of media, so the clip gets longer or shorter; later clips on the track move along
   const b = base || { dur: k.dur, sp: spd(k), after: proj.clips.filter(x => x.track === k.track && x.id !== k.id && x.start >= k.start + k.dur - 1e-6).map(x => [x, x.start]) };
@@ -2686,7 +2700,7 @@ async function restoreMedia() {
   }
   const keep = await mediaInUse(), keys = await idbKeys();
   if (keep && keys) for (const k of keys) if (!keep.has(k)) idbDel(k);
-  listMedia(); drawTL(); edRequest();
+  listMedia(); drawTL(); edRequest(); ensureRev();
   if (proj.media.some(m => MEDIA.get(m.id)?.missing)) edSay('Einige Medien fehlen. Importiere dieselben Dateien noch einmal, dann sind sie wieder da.', true);
 }
 function wavOf(buf) {
@@ -2758,8 +2772,8 @@ function overwrite(tr, a, b, except) {    // the new clip wins: whatever lies un
     const xa = x.start, xb = x.start + x.dur;
     if (xb <= a + 1e-6 || xa >= b - 1e-6) continue;
     if (xa >= a - 1e-6 && xb <= b + 1e-6) { proj.clips.splice(proj.clips.indexOf(x), 1); continue }
-    if (xa < a && xb > b) { const y = JSON.parse(JSON.stringify(x)); y.id = uid(); y.start = b; y.dur = xb - b; y.in = x.in + (b - xa) * spd(x); x.dur = a - xa; proj.clips.push(y); continue }
-    if (xa < a) x.dur = a - xa; else { const cut = b - xa; x.start = b; x.in += cut * spd(x); x.dur -= cut }
+    if (xa < a && xb > b) { const y = JSON.parse(JSON.stringify(x)); y.id = uid(); y.start = b; y.dur = xb - b; y.in = subIn(x, b, xb); x.in = subIn(x, xa, a); x.dur = a - xa; proj.clips.push(y); continue }
+    if (xa < a) { x.in = subIn(x, xa, a); x.dur = a - xa } else { x.in = subIn(x, b, xb); x.start = b; x.dur = xb - b }
   }
 }
 function clipFromPayload(p) {
@@ -2783,6 +2797,7 @@ function placeFromLib(p, track, start, how) {
       k.track = order.find(tr => !overlapsAt(tr, k.start, k.start + k.dur)) || order[0];
     }
   }
+  if (proj.tracks[k.track]?.rev && (k.kind === 'video' || k.kind === 'audio')) k.rev = true;
   mutate(() => { overwrite(k.track, k.start, k.start + k.dur, k.id); proj.clips.push(k) });
   selectClip(k.id); scrollToT(k.start);
   return k;
@@ -2795,7 +2810,7 @@ function mutate(fn) { const s = JSON.stringify(proj); fn(); pushHist(s); afterEd
 function afterEdit() {
   for (const [id, v] of VIDS) if (!clipById(id)) { v.pause(); v.removeAttribute('src'); v.load(); VIDS.delete(id) }
   if (sel && !clipById(sel)) sel = null;
-  listMedia(); drawTL(); buildInsp(); edRequest(); snap();
+  listMedia(); drawTL(); buildInsp(); edRequest(); snap(); ensureRev();
 }
 function undo() { if (!hist.length) return; edStop(); redoL.push(JSON.stringify(proj)); proj = JSON.parse(hist.pop()); updUndo(); afterEdit(); edSay('Rückgängig') }
 function redo() { if (!redoL.length) return; edStop(); hist.push(JSON.stringify(proj)); proj = JSON.parse(redoL.pop()); updUndo(); afterEdit(); edSay('Wiederholt') }
@@ -2808,7 +2823,7 @@ function blade() {
   let ts = sel ? [clipById(sel)].filter(k => k && inside(k)) : [];
   if (!ts.length) ts = proj.clips.filter(inside);
   if (!ts.length) { edSay('Am Playhead liegt kein Clip zum Teilen.'); return }
-  mutate(() => ts.forEach(k => { const cut = t - k.start, y = JSON.parse(JSON.stringify(k)); y.id = uid(); y.start = t; y.dur = k.dur - cut; y.in = k.in + cut * spd(k); if (k.kind === 'scene' && !k.span) k.span = y.span = k.dur; k.dur = cut; proj.clips.push(y) }));
+  mutate(() => ts.forEach(k => { const cut = t - k.start, y = JSON.parse(JSON.stringify(k)); y.id = uid(); y.start = t; y.dur = k.dur - cut; y.in = subIn(k, t, k.start + k.dur); if (k.kind === 'scene' && !k.span) k.span = y.span = k.dur; k.in = subIn(k, k.start, t); k.dur = cut; proj.clips.push(y) }));
   edSay(ts.length > 1 ? ts.length + ' Clips geteilt' : 'Clip geteilt');
 }
 function delSel() { if (!sel) return; mutate(() => { proj.clips = proj.clips.filter(k => k.id !== sel) }); sel = null; buildInsp() }
@@ -2822,7 +2837,7 @@ function detach() {
   const m = mediaById(k.media); if (!m || !m.audio) { edSay('Dieser Clip hat keinen Ton.'); return }
   if (k.detached) { edSay('Der Ton ist schon gelöst.'); return }
   const tr = overlapsAt('A1', k.start, k.start + k.dur) ? (overlapsAt('A2', k.start, k.start + k.dur) ? 'A1' : 'A2') : 'A1';
-  mutate(() => { const a = newClip('audio', { media: k.media, name: k.name + ' · Ton', start: k.start, dur: k.dur, in: k.in, speed: spd(k), vol: k.vol, fadeIn: k.fadeIn, fadeOut: k.fadeOut, track: tr }); overwrite(tr, a.start, a.start + a.dur, a.id); proj.clips.push(a); k.detached = true });
+  mutate(() => { const a = newClip('audio', { media: k.media, name: k.name + ' · Ton', start: k.start, dur: k.dur, in: k.in, speed: spd(k), rev: isRev(k), vol: k.vol, fadeIn: k.fadeIn, fadeOut: k.fadeOut, track: tr }); overwrite(tr, a.start, a.start + a.dur, a.id); proj.clips.push(a); k.detached = true });
   edSay('Ton liegt jetzt auf ' + tr + '.');
 }
 function fromDraft() {
@@ -2874,7 +2889,7 @@ function vidFor(k) {
   return v;
 }
 function syncVideo(v, k, t) {
-  const s = spd(k), want = clamp(k.in + (t - k.start) * s, 0, (mediaById(k.media)?.dur || 1e9) - .02);
+  const s = spd(k), want = clamp(mediaT(k, t), 0, (mediaById(k.media)?.dur || 1e9) - .02);
   if (v.playbackRate !== s) v.playbackRate = s;
   if (edPlaying) {
     if (v.paused) { if (Math.abs(v.currentTime - want) > .04) v.currentTime = want; v.play().catch(() => { }) }
@@ -2886,7 +2901,7 @@ function prerollVids(t) {
     if (k.kind !== 'video') continue;
     const on = t >= k.start && t < k.start + k.dur, v = VIDS.get(k.id);
     if (!on && v && !v.paused) v.pause();
-    if (!on && k.start > t && k.start - t < 1.5 && !MEDIA.get(k.media)?.missing) { const w = vidFor(k); if (Math.abs(w.currentTime - k.in) > .05 && !w.seeking) w.currentTime = k.in }
+    if (!on && k.start > t && k.start - t < 1.5 && !MEDIA.get(k.media)?.missing) { if (isRev(k)) continue; const w = vidFor(k); if (Math.abs(w.currentTime - k.in) > .05 && !w.seeking) w.currentTime = k.in }
   }
 }
 function look(g, x, y, w, h, k) {    // Exinia grade: hue from forest to teal to cyan, blacks lifted to void blue
@@ -2904,7 +2919,7 @@ function drawMediaClip(g, k, t) {
     g.fillText('MEDIUM FEHLT', W / 2, H / 2); g.font = `${S * .026}px ${DOTF}`; g.fillText((m && m.name || '').slice(0, 40), W / 2, H / 2 + S * .06); return true;
   }
   let el = r.el;
-  if (m.kind === 'video') { el = vidFor(k); syncVideo(el, k, t); if (el.readyState < 2) return false }
+  if (m.kind === 'video') { if (isRev(k)) { el = revSource(k, t); if (!el) return false } else { el = vidFor(k); syncVideo(el, k, t); if (el.readyState < 2) return false } }
   const w = m.w, h = m.h, fit = k.fit === 'contain' ? Math.min(W / w, H / h) : Math.max(W / w, H / h), s = fit * k.scale;
   g.save(); g.translate(W / 2 + k.x * W / 2, H / 2 + k.y * H / 2); g.rotate(k.rot * Math.PI / 180);
   g.drawImage(el, -w * s / 2, -h * s / 2, w * s, h * s);
@@ -3073,6 +3088,68 @@ function edRender(t) {
 let edReq = false;
 function edRequest() { if (edReq || edPlaying || mode !== 'edit') return; edReq = true; requestAnimationFrame(() => { edReq = false; edRender(edPos) }) }
 
+/* ---------- reverse: video frames prepared once (browsers cannot play video backwards), audio flipped ---------- */
+const REVP = new Map(), REVA = new Map(), REV_FPS = 30;
+function revBuffer(id, b) {
+  let r = REVA.get(id); if (r && r.src === b) return r.buf;
+  const out = new AudioBuffer({ length: b.length, numberOfChannels: b.numberOfChannels, sampleRate: b.sampleRate });
+  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c).slice().reverse(); out.copyToChannel(d, c) }
+  REVA.set(id, { src: b, buf: out }); return out;
+}
+function freeRev(P) { P.cancel = true; for (const b of P.bm.values()) b.close(); P.bm.clear(); P.frames.length = 0 }
+function ensureRev() {                    // keep one frame proxy per video that covers every reversed clip of it
+  const need = new Map();
+  for (const k of proj.clips) if (isRev(k) && k.kind === 'video') { const a = k.in, b = k.in + k.dur * spd(k), n = need.get(k.media); need.set(k.media, n ? [Math.min(n[0], a), Math.max(n[1], b)] : [a, b]) }
+  for (const [id, P] of REVP) if (!need.has(id)) { freeRev(P); REVP.delete(id) }
+  for (const [id, [a, b]] of need) {
+    const P = REVP.get(id), m = mediaById(id), r = MEDIA.get(id);
+    if (!m || !r || r.missing || !r.url) continue;
+    if (P && P.t0 <= a + 1e-3 && P.t1 >= b - 1e-3) continue;
+    const pad = .5; buildRev(m, Math.max(0, Math.min(a, P ? P.t0 : a) - pad), Math.min(m.dur, Math.max(b, P ? P.t1 : b) + pad));
+  }
+}
+function buildRev(m, t0, t1) {
+  const old = REVP.get(m.id); if (old) freeRev(old);
+  const P = { fps: REV_FPS, t0, t1, frames: [], bm: new Map(), pending: new Set(), done: false, prog: 0, cancel: false, last: null };
+  REVP.set(m.id, P);
+  P.promise = (async () => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = MEDIA.get(m.id).url;
+    try { await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = no; v.load() }) } catch (e) { P.done = true; return }
+    const sc = Math.min(1, 960 / Math.max(m.w, m.h)), w = Math.max(2, Math.round(m.w * sc)), h = Math.max(2, Math.round(m.h * sc)), c = mk(w, h), g = c.getContext('2d');
+    const n = Math.max(1, Math.ceil((t1 - t0) * REV_FPS) + 1); P.n = n;
+    for (let i = 0; i < n && !P.cancel; i++) {
+      await seekV(v, Math.min(m.dur - .001, t0 + i / REV_FPS));
+      g.drawImage(v, 0, 0, w, h);
+      P.frames[i] = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82));
+      P.prog = (i + 1) / n; if (i % 15 === 0 && mode === 'edit') revStatus();
+    }
+    v.removeAttribute('src'); v.load();
+    if (!P.cancel) { P.done = true; revStatus(); if (mode === 'edit') { drawTL(); edRequest() } }
+  })();
+}
+function revPct(k) { const P = REVP.get(k.media); return P && !P.done && k.kind === 'video' ? Math.round(P.prog * 100) + '% · ' : '' }
+function revStatus() {
+  const busy = [...REVP.values()].filter(P => !P.done && !P.cancel);
+  if (busy.length) edSay('Rückwärts wird vorbereitet … ' + Math.round(busy.reduce((a, P) => a + P.prog, 0) / busy.length * 100) + ' %');
+  else if (/^Rückwärts wird/.test($('edStatus').textContent)) edSay('Rückwärts-Clips sind bereit.');
+}
+function revSource(k, t) {                // the frame for a reversed clip: prepared bitmap, else a seek as stopgap
+  const mt = mediaT(k, t), P = REVP.get(k.media);
+  if (P && mt >= P.t0 - .05 && mt <= P.t1 + .05) {
+    const i = clamp(Math.round((mt - P.t0) * P.fps), 0, Math.max(0, (P.n || 1) - 1));
+    for (let j = i + 2; j >= Math.max(0, i - 10); j--) if (P.frames[j] && !P.bm.has(j) && !P.pending.has(j)) {
+      P.pending.add(j); createImageBitmap(P.frames[j]).then(b => { P.pending.delete(j); if (P.cancel) { b.close(); return } P.bm.set(j, b); if (!edPlaying) edRequest() }, () => P.pending.delete(j));
+    }
+    for (const [j, b] of P.bm) if (Math.abs(j - i) > 45 && b !== P.last) { b.close(); P.bm.delete(j) }
+    if (P.frames[i]) {
+      for (let d = 0; d < 8; d++) { const b = P.bm.get(i + d) || P.bm.get(i - d); if (b) { P.last = b; return b } }
+      if (P.last) return P.last;
+    }
+  }
+  const v = vidFor(k); if (!v.paused) v.pause(); if (Math.abs(v.currentTime - mt) > .02 && !v.seeking) v.currentTime = mt;
+  return v.readyState >= 2 ? v : null;
+}
+
 /* ---------- audio for the timeline ---------- */
 function edAudioStart(offset, toStream) {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -3083,14 +3160,14 @@ function edAudioStart(offset, toStream) {
     const audible = (k.kind === 'audio' || (k.kind === 'video' && !k.detached)) && !proj.tracks[k.track]?.off && k.vol > 0;
     const r = audible && MEDIA.get(k.media); if (!r || !r.buffer) continue;
     if (k.start + k.dur <= offset) continue;
-    const sp = spd(k), skip = Math.max(0, offset - k.start), when = now + Math.max(0, k.start - offset), t0 = when - skip, srcOff = k.in + skip * sp;
-    if (srcOff >= r.buffer.duration) continue;
+    const sp = spd(k), rv = isRev(k), buf = rv ? revBuffer(k.media, r.buffer) : r.buffer, skip = Math.max(0, offset - k.start), when = now + Math.max(0, k.start - offset), t0 = when - skip, srcOff = rv ? buf.duration - (k.in + k.dur * sp) + skip * sp : k.in + skip * sp;
+    if (srcOff >= buf.duration) continue;
     const env = lt => k.vol * Math.min(k.fadeIn > 0 ? clamp(lt / k.fadeIn) : 1, k.fadeOut > 0 ? clamp((k.dur - lt) / k.fadeOut) : 1);
-    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = r.buffer; src.playbackRate.value = sp;
+    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; src.playbackRate.value = sp;
     g.gain.setValueAtTime(env(skip), when);
     if (k.fadeIn > 0 && skip < k.fadeIn) g.gain.linearRampToValueAtTime(env(k.fadeIn), t0 + k.fadeIn);
     if (k.fadeOut > 0) { const fs = Math.max(skip, k.dur - k.fadeOut); g.gain.setValueAtTime(env(fs), t0 + fs); g.gain.linearRampToValueAtTime(0, t0 + k.dur) }
-    src.connect(g); g.connect(master); src.start(when, srcOff, Math.min((k.dur - skip) * sp, r.buffer.duration - srcOff));
+    src.connect(g); g.connect(master); src.start(when, Math.max(0, srcOff), Math.min((k.dur - skip) * sp, buf.duration - Math.max(0, srcOff)));
   }
   return { ac, dest, stop() { try { ac.close() } catch (e) { } } };
 }
@@ -3131,8 +3208,10 @@ function edSeek(t) {
 
 /* ---------- export ---------- */
 let edRecorder = null, edChunks = [], edBlob = null, edExt = 'webm';
-function edRec() {
+async function edRec() {
   if (edRecording) { edStop(); edFinishRec(true); return }
+  const pend = [...REVP.values()].filter(P => !P.done && !P.cancel);
+  if (pend.length) { edSay('Rückwärts-Clips werden vorbereitet, dann startet der Export …'); $('edRec').disabled = true; await Promise.all(pend.map(P => P.promise)); $('edRec').disabled = false }
   const end = projEnd(); if (!end) { edSay('Die Timeline ist leer.', true); return }
   if (!cv.captureStream || !window.MediaRecorder) { edSay('Dieser Browser kann nicht exportieren. Chrome, Edge oder Firefox gehen.', true); return }
   if (proj.clips.some(k => k.media && MEDIA.get(k.media)?.missing)) edSay('Achtung: fehlende Medien erscheinen als roter Platzhalter.', true);
@@ -3223,8 +3302,12 @@ function buildHeads() {
     d.className = 'hd ' + (v ? 'v' : 'a'); d.style.height = LANE_H[tr[0]] + 'px'; if (tr === 'V1') d.style.borderBottom = '2px solid var(--line)';
     const b = document.createElement('button'); b.textContent = v ? (off ? '◌' : '◉') : (off ? '×' : '♪'); b.setAttribute('aria-pressed', off);
     b.setAttribute('aria-label', (v ? 'Spur ' + tr + (off ? ' einblenden' : ' ausblenden') : 'Spur ' + tr + (off ? ' Ton an' : ' stumm')));
-    b.onclick = () => mutate(() => { proj.tracks[tr] = { off: !off } });
-    d.append(tr, b); h.append(d);
+    b.onclick = () => mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], off: !off } });
+    const rv = !!proj.tracks[tr]?.rev, rb = document.createElement('button'); rb.textContent = '⇆'; rb.className = 'rvb'; rb.setAttribute('aria-pressed', rv);
+    rb.setAttribute('aria-label', 'Spur ' + tr + (rv ? ' wieder vorwärts' : ' rückwärts abspielen')); rb.title = rv ? 'Spur rückwärts – Klick: alle Clips wieder vorwärts' : 'Alle Video- und Tonclips dieser Spur rückwärts abspielen (auch neue)';
+    rb.onclick = () => { edStop(); mutate(() => { proj.tracks[tr] = { ...proj.tracks[tr], rev: !rv }; for (const k of proj.clips) if (k.track === tr && (k.kind === 'video' || k.kind === 'audio')) k.rev = !rv }); buildHeads(); edSay('Spur ' + tr + (rv ? ' läuft wieder vorwärts.' : ' läuft rückwärts.')) };
+    const bs = document.createElement('span'); bs.className = 'hb'; bs.append(rb, b);
+    d.append(tr, bs); h.append(d);
   }
 }
 function drawRuler() {
@@ -3245,7 +3328,7 @@ function waveCanvas(k, px) {
   const r = MEDIA.get(k.media); if (!r || !r.peaks) return null;
   const c = document.createElement('canvas'), w = Math.max(1, Math.min(4000, Math.round(px))), h = 30; c.width = w; c.height = h;
   const g = c.getContext('2d'), P = r.peaks; g.fillStyle = k.kind === 'audio' ? 'rgba(111,191,115,.85)' : 'rgba(34,211,238,.6)';
-  for (let x = 0; x < w; x++) { const t = k.in + x / w * k.dur * spd(k), v = (P[Math.floor(t * 50)] || 0) * k.vol, hh = Math.max(1, Math.min(h, v * h)); g.fillRect(x, h - hh, 1, hh) }
+  for (let x = 0; x < w; x++) { const t = k.in + (isRev(k) ? 1 - x / w : x / w) * k.dur * spd(k), v = (P[Math.floor(t * 50)] || 0) * k.vol, hh = Math.max(1, Math.min(h, v * h)); g.fillRect(x, h - hh, 1, hh) }
   return c;
 }
 function drawTL() {
@@ -3267,7 +3350,7 @@ function drawTL() {
       if (th) bg.style.backgroundImage = `url(${th})`;
       el.append(bg);
       if (k.kind === 'audio' || (k.kind === 'video' && !k.detached && mediaById(k.media)?.audio && px > 30)) { const w = waveCanvas(k, px); if (w) { if (k.kind === 'video') w.style.height = '30%'; el.append(w) } }
-      const lb = document.createElement('div'); lb.className = 'lb'; lb.textContent = (miss ? '⚠ ' : '') + (spd(k) !== 1 ? '⏱ ' + Math.round(spd(k) * 100) + '% · ' : '') + (k.name || KINDN[k.kind]); el.append(lb);
+      const lb = document.createElement('div'); lb.className = 'lb'; lb.textContent = (miss ? '⚠ ' : '') + (isRev(k) ? '⇆ ' + (revPct(k) || '') : '') + (spd(k) !== 1 ? '⏱ ' + Math.round(spd(k) * 100) + '% · ' : '') + (k.name || KINDN[k.kind]); el.append(lb);
       if (k.fx && k.fx !== 'none' && k.kind !== 'adjust') { const b = document.createElement('span'); b.className = 'fxb'; b.textContent = FXSYM[k.fx]; el.append(b) }
       for (const side of ['l', 'r']) { const hd = document.createElement('div'); hd.className = 'h ' + side; el.append(hd) }
       ln.append(el);
@@ -3334,14 +3417,14 @@ function clipPointer(e) {
       const tr = laneAt(ev.clientY); if (tr && isV(tr) === isV(o.track)) k.track = tr;
     } else if (how === 'l') {
       let [ns, a2] = snapPoint(o.start + dx, k.id); at = a2;
-      const minS = Math.max(prevEnd, k.kind === 'video' || k.kind === 'audio' ? o.start - o.in / spd(k) : 0);
+      const minS = Math.max(prevEnd, k.kind === 'video' || k.kind === 'audio' ? (isRev(k) ? o.start - ((m ? m.dur : 1e9) - o.in - o.dur * spd(k)) / spd(k) : o.start - o.in / spd(k)) : 0);
       ns = clamp(ns, minS, o.start + o.dur - .1); const d = ns - o.start;
       k.start = ns; k.dur = o.dur - d;
-      if (k.kind === 'scene') { const ni = o.in + d; if (ni < 0) { k.in = 0; k.span = o.span - ni } else { k.in = ni; k.span = o.span } } else if (k.kind !== 'image') k.in = o.in + d * spd(k);
+      if (k.kind === 'scene') { const ni = o.in + d; if (ni < 0) { k.in = 0; k.span = o.span - ni } else { k.in = ni; k.span = o.span } } else if (k.kind !== 'image') k.in = isRev(k) ? o.in : o.in + d * spd(k);
     } else {
       let [ne, a2] = snapPoint(o.start + o.dur + dx, k.id); at = a2;
-      const maxE = Math.min(nextStart, m && m.kind !== 'image' ? o.start + (m.dur - o.in) / spd(k) : Infinity);
-      ne = clamp(ne, o.start + .1, maxE); k.dur = ne - o.start;
+      const maxE = Math.min(nextStart, m && m.kind !== 'image' ? (isRev(k) ? o.start + o.dur + o.in / spd(k) : o.start + (m.dur - o.in) / spd(k)) : Infinity);
+      ne = clamp(ne, o.start + .1, maxE); k.dur = ne - o.start; if (isRev(k)) k.in = Math.max(0, o.in - (k.dur - o.dur) * spd(k));
       if (k.kind === 'scene') k.span = Math.max(o.span, k.in + k.dur);
     }
     const keepW = $('tlInner').style.width; drawTL(); if (parseFloat(keepW) > parseFloat($('tlInner').style.width)) $('tlInner').style.width = keepW;
@@ -3373,7 +3456,7 @@ function iSelect(label, opts, get, set) {
 }
 function tempoBox(k) {           // tempo in percent, for the selected section (or the whole clip)
   const d = document.createElement('div'); d.className = 'tempo';
-  d.append(h4('Tempo'));
+  d.append(h4('Tempo und Richtung'));
   const ab = document.createElement('p'); ab.className = 'note'; ab.style.margin = '0 0 6px';
   const sp = document.createElement('b'); sp.id = 'rngTxt'; sp.textContent = rngLabel(k);
   ab.append('Abschnitt: ', sp); d.append(ab);
@@ -3392,11 +3475,17 @@ function tempoBox(k) {           // tempo in percent, for the selected section (
   go.onclick = apply;
   const lb = document.createElement('label'); lb.htmlFor = 'spdPct'; lb.textContent = 'Tempo'; lb.style.margin = '0';
   row.append(lb, i, '%', go); d.append(row);
+  const rvb = document.createElement('button'); rvb.className = 'rvtog'; rvb.setAttribute('aria-pressed', isRev(k) && !r);
+  rvb.textContent = isRev(k) && !r ? '⇆ Rückwärts: an' : '⇆ Rückwärts abspielen'; rvb.title = 'Für den gewählten Abschnitt oder den ganzen Clip';
+  rvb.onclick = () => reverseSection(k, r ? true : !isRev(k));
+  const rr = document.createElement('div'); rr.className = 'row'; rr.style.margin = '8px 0 2px'; rr.append(rvb);
+  if (r && isRev(k)) { const fw = document.createElement('button'); fw.textContent = 'Abschnitt vorwärts'; fw.onclick = () => reverseSection(k, false); rr.append(fw) }
+  d.append(rr);
   const pr = document.createElement('div'); pr.className = 'row spd'; pr.setAttribute('role', 'group'); pr.setAttribute('aria-label', 'Tempo-Stufen');
   for (const v of SPEEDS) { const b = document.createElement('button'); b.textContent = fmtSpd(v); b.setAttribute('aria-pressed', !r && Math.abs(spd(k) - v) < .001); b.onclick = () => tempoSection(k, v); pr.append(b) }
   d.append(pr);
   const n = document.createElement('p'); n.className = 'note'; n.style.margin = '4px 0 0';
-  n.textContent = 'Abschnitt wählen: mit ⇔ Abschnitt (R) oder Alt über den Clip ziehen, oder I/O am Playhead. Ohne Abschnitt gilt das Tempo für den ganzen Clip. ' + ((m => m && m.audio || k.kind === 'audio' ? 'Schneller klingt höher, langsamer tiefer. ' : '')(mediaById(k.media))) + 'Spätere Clips rücken mit.';
+  n.textContent = 'Abschnitt wählen: mit ⇔ Abschnitt (R) oder Alt über den Clip ziehen, oder I/O am Playhead. Ohne Abschnitt gelten Tempo und Rückwärts für den ganzen Clip; ⇆ am Spurkopf dreht die ganze Spur um. ' + ((m => m && m.audio || k.kind === 'audio' ? 'Schneller klingt höher, langsamer tiefer. ' : '')(mediaById(k.media))) + 'Spätere Clips rücken mit.';
   d.append(n); return d;
 }
 function iNum(label, get, set, min, max) {
