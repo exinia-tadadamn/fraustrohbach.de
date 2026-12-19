@@ -3368,7 +3368,7 @@ function edAudioStart(offset, toStream) {
     if (k.fadeOut > 0) { const fs = Math.max(skip, k.dur - k.fadeOut); g.gain.setValueAtTime(env(fs), t0 + fs); g.gain.linearRampToValueAtTime(0, t0 + k.dur) }
     src.connect(g); g.connect(master); src.start(when, Math.max(0, srcOff), Math.min((k.dur - skip) * sp, buf.duration - Math.max(0, srcOff)));
   }
-  return { ac, dest, stop() { try { ac.close() } catch (e) { } } };
+  return { ac, dest, at: now, off: offset, stop() { try { ac.close() } catch (e) { } } };
 }
 
 /* ---------- transport ---------- */
@@ -3388,9 +3388,20 @@ function edPlay(toStream) {
   edAudio = edAudioStart(edPos, toStream);
   edT0 = performance.now() - edPos * 1000; edRaf = requestAnimationFrame(edFrame);
 }
+function edClock() {               // the picture follows the sound: what you hear is the clock, minus the speaker latency
+  const a = edAudio, wall = (performance.now() - edT0) / 1000;
+  if (!a || !a.ac || a.ac.state !== 'running' || a.at == null) return wall;
+  let ct = a.ac.currentTime;
+  // when exporting, the recorded sound has no speaker delay
+  if (!a.dest && a.ac.getOutputTimestamp) { const o = a.ac.getOutputTimestamp(); if (o && o.contextTime > 0 && o.performanceTime > 0) ct = o.contextTime + (performance.now() - o.performanceTime) / 1000 }
+  const lat = a.dest || edMuted ? 0 : (a.ac.outputLatency || a.ac.baseLatency || 0);
+  const t = a.off + Math.max(0, ct - a.at - (!a.dest && a.ac.getOutputTimestamp ? 0 : lat));
+  edT0 = performance.now() - t * 1000;     // keep the wall clock in step, for edits and seeks
+  return t;
+}
 function edFrame() {
   if (!edPlaying) return;
-  edPos = (performance.now() - edT0) / 1000; const end = projEnd();
+  edPos = edClock(); const end = projEnd();
   if (edPos >= end) { edPos = end; edStop(); edRender(Math.max(0, end - .001)); showEdTime(); if (edRecording) edFinishRec(); return }
   if (!edRecording && revNeed(edPos)) { edBuffer(); return }
   edRender(edPos); if (edRecording) snapTake(edPos, end); prerollVids(edPos); showEdTime(); followPH(); edRaf = requestAnimationFrame(edFrame);
@@ -3414,7 +3425,7 @@ function edStop() {
 }
 function edSeek(t) {
   edPos = clamp(t, 0, Math.max(projEnd(), 0));
-  if (edPlaying) { edT0 = performance.now() - edPos * 1000; edResync() } else edRequest();
+  if (edPlaying) { edT0 = performance.now() - edPos * 1000; if (edAudio) edAudio.at = null; edResync() } else edRequest();
   showEdTime();
 }
 
@@ -3890,7 +3901,7 @@ function setMode(m) {
 /* ---------- subtitles: speech to text, every word lights up while it is spoken ---------- */
 // Exinia speaks in forest green, the beings who answer in violet: dark at rest, very bright while spoken.
 const SUBC = {
-  x: { name: 'Exinia', base: '#2c7343', hi: '#d2ffc2', glow: '#4dff66' },
+  x: { name: 'Exinia', base: '#1d5530', hi: '#d2ffc2', glow: '#4dff66' },
   w: { name: 'Wesen', base: '#55308f', hi: '#ecd2ff', glow: '#b877ff' }
 };
 const MATRIX_G = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789:=*+<>';
@@ -4048,6 +4059,10 @@ async function transcribe(k) {
     });
     let words = (out.chunks || []).map(c => ({ w: String(c.text || '').trim(), a: c.timestamp?.[0], b: c.timestamp?.[1] })).filter(w => w.w && w.a != null);
     words.forEach((w, i) => { if (w.b == null || w.b <= w.a) w.b = Math.min(words[i + 1]?.a ?? w.a + .4, w.a + .6); w.a = a + w.a; w.b = a + w.b });
+    {                                   // Whisper's word starts are often a little early: snap them to where the voice really sets in
+      const on = voiced(pcm, 16000).map(g => a + g[0]);
+      for (const o of on) { let bi = -1, bd = .3; words.forEach((w, i) => { const d = Math.abs(w.a - o); if (d < bd) { bd = d; bi = i } }); if (bi >= 0 && (bi === 0 || words[bi - 1].a < o)) { const w = words[bi]; if (w.b > o + .05) w.a = o; if (bi > 0 && words[bi - 1].b > w.a) words[bi - 1].b = w.a } }
+    }
     if (!words.length) { subSay('Keine Sprache erkannt. Du kannst den Text unten auch selbst eingeben.', true); return }
     const sp = subSpeaker(k);
     mutate(() => {
