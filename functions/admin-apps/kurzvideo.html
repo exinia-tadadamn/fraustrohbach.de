@@ -4014,7 +4014,30 @@ function asrWorker() {
 }
 function asrRun(pcm, lang, on) {
   const w = asrWorker(), id = ++asrSeq;
-  return new Promise((ok, no) => { ASR_JOBS.set(id, { ok, no, on }); w.postMessage({ id, pcm, lang }) });
+  return new Promise((ok, no) => {
+    let dog = 0; const pet = () => { clearTimeout(dog); dog = setTimeout(() => { ASR_JOBS.delete(id); no(new Error('timeout')) }, 120000) };   // no sign of life for 2 minutes: give up
+    ASR_JOBS.set(id, { ok: v => { clearTimeout(dog); ok(v) }, no: e => { clearTimeout(dog); no(e) }, on: d => { pet(); on && on(d) } }); pet();
+    w.postMessage({ id, pcm, lang });
+  });
+}
+// long recordings are recognised in pieces of at most 28 s, cut in speech pauses; every piece keeps its own time offset
+async function asrLong(pcm, lang, on) {
+  const R = 16000, max = 28 * R;
+  if (pcm.length <= max) return asrRun(pcm, lang, on);
+  const segs = await speechSegs(pcm, R), cuts = [0];
+  while (pcm.length - cuts[cuts.length - 1] > max) {
+    const st = cuts[cuts.length - 1], want = st + 24 * R; let best = st + max, bd = 1e12;
+    for (let i = 0; i + 1 < segs.length; i++) { const mid = Math.round((segs[i][1] + segs[i + 1][0]) / 2 * R); if (mid > st + 12 * R && mid < st + max && Math.abs(mid - want) < bd) { bd = Math.abs(mid - want); best = mid } }
+    cuts.push(best);
+  }
+  cuts.push(pcm.length);
+  const all = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const off = cuts[i] / R, n = cuts.length - 1;
+    const out = await asrRun(pcm.slice(cuts[i], cuts[i + 1]), lang, d => on && on(d.stage === 'run' ? { ...d, part: i + 1, parts: n } : d));
+    for (const c of out.chunks || []) if (c.timestamp && c.timestamp[0] != null) all.push({ text: c.text, timestamp: [c.timestamp[0] + off, c.timestamp[1] != null ? c.timestamp[1] + off : null] });
+  }
+  return { text: all.map(c => c.text).join(''), chunks: all };
 }
 async function clipPCM(k, rate = 16000, range) {
   const r = MEDIA.get(k.media); if (!r || !r.buffer) throw new Error('nosound');
@@ -4067,7 +4090,7 @@ async function speechSegs(pcm, rate) {
 }
 const normW = w => w.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ß]/g, '');
 function wsim(a, b) {                   // 1 = same word, 0 = nothing alike (edit distance)
-  if (a === b) return 1; if (!a || !b) return 0;
+  if (a === b) return 1; if (!a || !b || Math.abs(a.length - b.length) > Math.max(a.length, b.length) * .5) return 0;
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
@@ -4104,30 +4127,31 @@ async function syncSubs(k) {
   const range = [Math.min(...uses.map(c => c.in)), Math.max(...uses.map(c => c.in + c.dur * spd(c)))];
   let lines = subsOf().map(L => ({ L, p: subPlaced(L)[0] }));
   const inside = lines.filter(x => x.p && uses.some(c => x.p.e > c.start && x.p.s < c.start + c.dur));
-  lines = (inside.length ? inside : lines).sort((x, y) => (x.p ? x.p.s : 1e9) - (y.p ? y.p.s : 1e9));
+  lines = inside.length ? inside : lines;     // in the order they were made: that is the order of the text, even if earlier timings are scrambled
   if (!lines.length) { subSay('Noch keine Untertitel – erst transkribieren oder Text eingeben.', true); return }
   const toks = lines.flatMap((x, li) => x.L.words.map(w => ({ w: w.w, li })));
   SUBJ = true; $('subGo').disabled = $('subSync').disabled = true; openSubTab();
   const shownBefore = lines.filter(x => x.p).length;
   try {
     const { pcm, a, e } = await clipPCM(k, 16000, range);
-    let times = null;
+    let times = null, asrErr = '';
     if (!ASR_OFF) {
       subProg(-1, 'Höre die Stimme im Clip ab …');
       try {
-        const out = await asrRun(pcm, $('subLang').value || null, d => { if (d.stage === 'run') subProg(-1, 'Erkenne die Stimme … (' + fmtDur(e - a) + ')') });
+        const out = await asrLong(pcm, $('subLang').value || null, d => { if (d.stage === 'run') subProg(-1, 'Erkenne die Stimme … ' + (d.parts > 1 ? 'Abschnitt ' + d.part + ' von ' + d.parts : '(' + fmtDur(e - a) + ')')) });
         let rec = (out.chunks || []).map(c => ({ w: String(c.text || '').trim(), a: c.timestamp?.[0], b: c.timestamp?.[1] })).filter(w => w.w && w.a != null);
         rec.forEach((w, i) => { if (w.b == null || w.b <= w.a) w.b = Math.min(rec[i + 1]?.a ?? w.a + .4, w.a + .6) });
         const on = (await speechSegs(pcm, 16000)).map(g => g[0]);
         for (const o of on) { let bi = -1, bd = .3; rec.forEach((w, i) => { const d = Math.abs(w.a - o); if (d < bd) { bd = d; bi = i } }); if (bi >= 0 && rec[bi].b > o + .05 && (bi === 0 || rec[bi - 1].a < o)) { rec[bi].a = o; if (bi > 0 && rec[bi - 1].b > o) rec[bi - 1].b = o } }
         if (rec.length) times = alignToRec(toks.map(t => t.w), rec);
-      } catch (err) { if (/fetch|network|import|worker|blocked|Failed|CSP|load/i.test(String(err && err.message))) ASR_OFF = true; else throw err }
+      } catch (err) { console.warn(err); asrErr = String(err && err.message || err); if (/fetch|network|import|worker|blocked|Failed|CSP|load/i.test(asrErr)) ASR_OFF = true; times = null }   // any trouble with the model: follow the voice instead
     }
     let how = 'nach der erkannten Stimme';
     if (!times) {                       // no speech model here: follow the rhythm of the voice
       subProg(-1, 'Suche die Stimme im Ton …');
+      if (asrErr && !ASR_OFF) how = 'x';
       let segs = await speechSegs(pcm, 16000); if (!segs.length) segs = [[0, e - a]];
-      times = alignWords(toks.map(t => t.w), segs); how = 'nach den Sprechpausen der Stimme';
+      times = alignWords(toks.map(t => t.w), segs); how = how === 'x' ? 'nach den Sprechpausen der Stimme (Sprachmodell: ' + asrErr.slice(0, 60) + ')' : 'nach den Sprechpausen der Stimme';
     }
     mutate(() => {
       lines.forEach((x, li) => {
@@ -4151,8 +4175,8 @@ async function transcribe(k) {
   subProg(0, 'Sprachmodell wird geladen …');
   try {
     const { pcm, a, e } = await clipPCM(k);
-    const out = await asrRun(pcm, $('subLang').value || null, d => {
-      if (d.stage === 'run') { ran = true; subProg(-1, 'Erkenne Sprache … (' + fmtDur(e - a) + ' Ton)'); return }
+    const out = await asrLong(pcm, $('subLang').value || null, d => {
+      if (d.stage === 'run') { ran = true; subProg(-1, 'Erkenne Sprache … ' + (d.parts > 1 ? 'Abschnitt ' + d.part + ' von ' + d.parts : '(' + fmtDur(e - a) + ' Ton)')); return }
       const p = d.p; if (!p || ran || !p.file) return;
       if (p.total) files[p.file] = [p.loaded || 0, p.total];
       if (p.status === 'done' && files[p.file]) files[p.file][0] = files[p.file][1];
