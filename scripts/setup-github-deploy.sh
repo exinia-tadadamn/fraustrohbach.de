@@ -5,6 +5,7 @@ set -euo pipefail
 PROJECT_ID=website-7c871
 PROJECT_NUMBER=371207772629
 REPO=exinia-tadadamn/fraustrohbach.de
+DEPLOY_BRANCH=live-online
 SA=github-deploy@${PROJECT_ID}.iam.gserviceaccount.com
 COMPUTE_SA=${PROJECT_NUMBER}-compute@developer.gserviceaccount.com
 
@@ -37,7 +38,7 @@ done
 gcloud iam service-accounts add-iam-policy-binding "$COMPUTE_SA" \
   --member="serviceAccount:$COMPUTE_SA" --role="roles/iam.serviceAccountTokenCreator" >/dev/null
 
-# GitHub OIDC → Google (only this repository, only the main branch)
+# GitHub OIDC → Google (only this repository, only the live-online branch)
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
 gcloud iam workload-identity-pools providers describe fraustrohbach --location=global --workload-identity-pool=github >/dev/null 2>&1 || \
@@ -45,8 +46,12 @@ gcloud iam workload-identity-pools providers describe fraustrohbach --location=g
     --workload-identity-pool=github --display-name="fraustrohbach.de" \
     --issuer-uri="https://token.actions.githubusercontent.com" \
     --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-    --attribute-condition="assertion.repository=='${REPO}' && assertion.ref=='refs/heads/main'"
+    --attribute-condition="assertion.repository=='${REPO}' && assertion.ref=='refs/heads/${DEPLOY_BRANCH}'"
+# Keep the condition current if the provider already existed (e.g. after switching the deploy branch)
+gcloud iam workload-identity-pools providers update-oidc fraustrohbach --location=global \
+  --workload-identity-pool=github \
+  --attribute-condition="assertion.repository=='${REPO}' && assertion.ref=='refs/heads/${DEPLOY_BRANCH}'" >/dev/null
 gcloud iam service-accounts add-iam-policy-binding "$SA" --role="roles/iam.workloadIdentityUser" \
   --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/${REPO}" >/dev/null
 
-echo "Done. GitHub Actions on ${REPO}@main can now deploy as ${SA}."
+echo "Done. GitHub Actions on ${REPO}@${DEPLOY_BRANCH} can now deploy as ${SA}."

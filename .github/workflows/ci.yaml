@@ -3,7 +3,7 @@ name: Deploy to Firebase
 on:
   push:
     branches:
-      - main # Der Branch, bei dem deployed werden soll
+      - live-online # Der Branch, bei dem deployed werden soll (die echte Website)
 
 # Keyless login to Google Cloud (Workload Identity Federation): GitHub's OIDC
 # token is exchanged for the github-deploy service account. No JSON key needed.

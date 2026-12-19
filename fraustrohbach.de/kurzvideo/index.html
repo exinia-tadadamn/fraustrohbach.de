@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kurzvideo-Studio · EXINIA</title>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-functions-compat.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #020617; color: #e2e8f0; font: 15px/1.6 Inter, system-ui, sans-serif }
+  #gate { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box }
+  .box { max-width: 460px; border: 1px solid #1e293b; padding: 28px; text-align: center }
+  h1 { margin: 0 0 10px; font: 700 22px "Space Grotesk", system-ui, sans-serif; letter-spacing: .12em; color: #22d3ee }
+  p { margin: 0 0 14px; color: #94a3b8 }
+  a { color: #22d3ee }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #020617 }
+</style>
+</head>
+<body>
+<!-- Nur für Admins: Die App selbst liegt nicht hier, sondern wird nach der Anmeldung
+     (Admin + zweiter Faktor) von der Cloud Function adminApp geliefert. -->
+<div id="gate" role="main"><div class="box">
+  <h1>KURZVIDEO-STUDIO</h1>
+  <p id="msg" role="status" aria-live="polite">Prüfe Anmeldung …</p>
+  <p id="links" hidden><a href="../blog.html#auth-terminal">Anmelden</a> · <a href="../index.html">Zur Startseite</a></p>
+</div></div>
+<iframe id="app" title="Exinia Kurzvideo-Studio" allow="fullscreen; autoplay; clipboard-write"></iframe>
+<script>
+(function () {
+  firebase.initializeApp({
+    apiKey: "AIzaSyCzS5TxVpbnxOruWWIVpxnz9SPQ1uZ0B2w",
+    authDomain: "website-7c871.firebaseapp.com",
+    projectId: "website-7c871",
+    storageBucket: "website-7c871.firebasestorage.app",
+    messagingSenderId: "371207772629",
+    appId: "1:371207772629:web:b1b7782d37df9b72a3055c",
+    measurementId: "G-STDL59VZFS"
+  });
+  var auth = firebase.auth(), functions = firebase.functions();
+  try {   // local testing against the emulators, like js/main.js
+    if (new URLSearchParams(location.search).has('emulator')) sessionStorage.setItem('gp_emulator', '1');
+    if (['localhost', '127.0.0.1'].includes(location.hostname) && sessionStorage.getItem('gp_emulator') === '1') {
+      auth.useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
+      functions.useEmulator('127.0.0.1', 5001);
+    }
+  } catch (_) { /* ignore */ }
+
+  var msg = document.getElementById('msg'), links = document.getElementById('links'), frame = document.getElementById('app'), loaded = false;
+  function say(text, showLinks) { msg.textContent = text; links.hidden = !showLinks }
+
+  auth.onIdTokenChanged(function (user) {
+    if (loaded) { if (!user) location.reload(); return }      // signed out while open: close the app
+    if (!user) { say('Das Kurzvideo-Studio ist nur für Admins. Bitte melde dich als Admin an.', true); return }
+    say('Lade das Kurzvideo-Studio …', false);
+    functions.httpsCallable('adminApp')({ id: 'kurzvideo' }).then(function (r) {
+      loaded = true;
+      frame.srcdoc = r.data.html;
+      frame.style.display = 'block';
+      document.getElementById('gate').hidden = true;
+      frame.focus();
+    }).catch(function (e) {
+      var code = String(e && e.code || '');
+      if (/permission-denied/.test(code)) say('Nur für Admins, angemeldet mit zweitem Faktor (Passkey oder Authenticator-App). Melde dich ab und mit zweitem Faktor wieder an.', true);
+      else if (/unauthenticated/.test(code)) say('Bitte melde dich an.', true);
+      else say('Das Studio ließ sich gerade nicht laden. Versuche es gleich noch einmal.', true);
+    });
+  });
+})();
+</script>
+</body>
+</html>
