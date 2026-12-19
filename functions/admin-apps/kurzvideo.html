@@ -2811,6 +2811,7 @@ function pushHist(s) { if (s === JSON.stringify(proj)) return; hist.push(s); if 
 function mutate(fn) { const s = JSON.stringify(proj); fn(); pushHist(s); afterEdit() }
 function afterEdit() {
   for (const [id, v] of VIDS) if (!clipById(id)) { v.pause(); v.removeAttribute('src'); v.load(); VIDS.delete(id) }
+  for (const id of HOLD.keys()) if (!clipById(id)) HOLD.delete(id);
   if (sel && !clipById(sel)) sel = null;
   listMedia(); drawTL(); buildInsp(); edRequest(); snap(); ensureRev();
 }
@@ -2892,17 +2893,29 @@ function vidFor(k) {
 }
 function syncVideo(v, k, t) {
   const s = spd(k), want = clamp(mediaT(k, t), 0, (mediaById(k.media)?.dur || 1e9) - .02);
-  if (v.playbackRate !== s) v.playbackRate = s;
   if (edPlaying) {
-    if (v.paused) { if (Math.abs(v.currentTime - want) > .04) v.currentTime = want; v.play().catch(() => { }) }
-    else if (Math.abs(v.currentTime - want) > .3 * Math.max(1, s)) v.currentTime = want;
-  } else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > .015 && !v.seeking) v.currentTime = want }
+    if (v.paused) { if (Math.abs(v.currentTime - want) > .04 && !v.seeking) v.currentTime = want; v.playbackRate = s; v.play().catch(() => { }); return }
+    if (v.seeking) return;
+    // Keep in step softly: nudge the rate. Jumping on every small drift made big or long videos seek over and over
+    // and never show a frame again (black screen after a few minutes). Jump only when far off, at most every 2.5 s.
+    const d = want - v.currentTime, now = performance.now();
+    if (Math.abs(d) > Math.max(1, s) && now - (v._jump || 0) > 2500) { v._jump = now; v.currentTime = Math.min(want + .12 * s, (mediaById(k.media)?.dur || 1e9) - .02); return }
+    const r = s * clamp(1 + d * .6, .85, 1.15);
+    if (Math.abs(v.playbackRate - r) > .004) v.playbackRate = r;
+  } else { if (v.playbackRate !== s) v.playbackRate = s; if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > .015 && !v.seeking) v.currentTime = want }
+}
+const HOLD = new Map();          // clip id -> canvas with its last good frame, shown while the decoder catches up
+function holdFrame(k, el, m) {
+  const sc = Math.min(1, 640 / Math.max(m.w, m.h)), w = Math.max(2, Math.round(m.w * sc)), h = Math.max(2, Math.round(m.h * sc));
+  let c = HOLD.get(k.id); if (!c || c.width !== w || c.height !== h) { c = mk(w, h); HOLD.set(k.id, c) }
+  c.getContext('2d').drawImage(el, 0, 0, w, h);
 }
 function prerollVids(t) {
   for (const k of proj.clips) {
     if (k.kind !== 'video') continue;
     const on = t >= k.start && t < k.start + k.dur, v = VIDS.get(k.id);
     if (!on && v && !v.paused) v.pause();
+    if (v && (k.start - t > 12 || t - (k.start + k.dur) > 4)) { v.removeAttribute('src'); v.load(); VIDS.delete(k.id); HOLD.delete(k.id) }   // browsers allow only so many open videos
     if (!on && k.start > t && k.start - t < 1.5 && !MEDIA.get(k.media)?.missing) { if (isRev(k)) continue; const w = vidFor(k); if (Math.abs(w.currentTime - k.in) > .05 && !w.seeking) w.currentTime = k.in }
   }
 }
@@ -2921,7 +2934,10 @@ function drawMediaClip(g, k, t) {
     g.fillText('MEDIUM FEHLT', W / 2, H / 2); g.font = `${S * .026}px ${DOTF}`; g.fillText((m && m.name || '').slice(0, 40), W / 2, H / 2 + S * .06); return true;
   }
   let el = r.el;
-  if (m.kind === 'video') { if (isRev(k)) { el = revSource(k, t); if (!el) return false } else { el = vidFor(k); syncVideo(el, k, t); if (el.readyState < 2) return false } }
+  if (m.kind === 'video') {
+    if (isRev(k)) { el = revSource(k, t); if (!el) return false }
+    else { el = vidFor(k); syncVideo(el, k, t); if (el.readyState < 2) { el = HOLD.get(k.id); if (!el) return false } else if (edPlaying) holdFrame(k, el, m) }
+  }
   const w = m.w, h = m.h, fit = k.fit === 'contain' ? Math.min(W / w, H / h) : Math.max(W / w, H / h), s = fit * k.scale;
   g.save(); g.translate(W / 2 + k.x * W / 2, H / 2 + k.y * H / 2); g.rotate(k.rot * Math.PI / 180);
   g.drawImage(el, -w * s / 2, -h * s / 2, w * s, h * s);
