@@ -91,6 +91,21 @@ body.editing #tagline,body.editing footer{display:none}
 .ed-top>section{background:#0b1222;border:1px solid var(--line);border-radius:10px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:1020px){.ed-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:auto}.ed-view{grid-column:1/-1;order:-1;height:56vh}.ed-lib,.ed-insp{max-height:46vh}}
 @media(max-width:640px){.ed-top{grid-template-columns:minmax(0,1fr)}}
+.ed-split{cursor:ew-resize;touch-action:none;position:relative;border-radius:4px}
+.ed-split::before,.ed-hsplit::before{content:'';position:absolute;border-radius:2px;background:var(--line);transition:background .15s}
+.ed-split::before{left:50%;top:50%;width:4px;height:46px;transform:translate(-50%,-50%)}
+.ed-hsplit{height:8px;margin:-3px 0;cursor:ns-resize;touch-action:none;position:relative}
+.ed-hsplit::before{left:50%;top:50%;width:54px;height:4px;transform:translate(-50%,-50%)}
+.ed-split:hover::before,.ed-split:focus-visible::before,.ed-split.drag::before,.ed-hsplit:hover::before,.ed-hsplit:focus-visible::before,.ed-hsplit.drag::before{background:var(--teal)}
+.ed-split.drag,.ed-split:hover{background:rgba(45,212,191,.08)}
+.ed-split.gone,.ed-hsplit.gone,.ed-top>section.gone,.ed-tl.gone,.tl-grip.gone,.ed-top.gone{display:none!important}
+.ed-split.closing::before{background:#f59e0b}
+body.resizing,body.resizing *{cursor:inherit!important;user-select:none!important}
+.panes{display:flex;gap:2px}
+.ed-bar .panes button{width:34px;padding:0;font-size:15px;opacity:.55}
+.ed-bar .panes button[aria-pressed=true]{opacity:1;color:var(--teal);border-color:rgba(45,212,191,.5)}
+.ed-bar .panes button[data-pane=reset]{opacity:.8}
+@media(max-width:1020px){.ed-split,.ed-hsplit{display:none!important}}
 .seg{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line)}
 .seg button{flex:1;min-height:34px;padding:0 6px;font-size:13px;border:0;background:transparent;color:var(--dim)}
 .seg button[aria-selected=true]{background:rgba(6,182,212,.14);color:var(--cyan)}
@@ -353,6 +368,7 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
         <div class="items" id="edFxList"></div>
       </div>
     </section>
+    <div class="ed-split" id="splitL" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Breite der Mediathek (ziehen oder Pfeiltasten)" title="Ziehen: Breite ändern · ganz zuziehen: ausblenden · Doppelklick: Standardgröße"></div>
     <section class="ed-view" aria-label="Viewer">
       <div class="ed-screen" id="edScreen"></div>
       <div class="ed-transport">
@@ -366,11 +382,13 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
         <button class="icon" id="edKeys" aria-label="Tastenkürzel" title="Alle Tastenkürzel" aria-expanded="false">⌨</button>
       </div>
     </section>
+    <div class="ed-split" id="splitR" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Breite des Inspektors (ziehen oder Pfeiltasten)" title="Ziehen: Breite ändern · ganz zuziehen: ausblenden · Doppelklick: Standardgröße"></div>
     <section class="ed-insp" aria-label="Inspektor">
       <div class="insp-head"><h3 id="inspTitle">Projekt</h3><span id="inspKind"></span></div>
       <div id="insp"></div>
     </section>
   </div>
+  <div class="ed-hsplit" id="splitH" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Höhe des oberen Bereichs (ziehen oder Pfeiltasten)" title="Ziehen: Höhe von Viewer, Mediathek und Inspektor · Doppelklick: Standardgröße"></div>
   <div class="ed-bar" role="toolbar" aria-label="Werkzeuge">
     <button class="icon" id="edUndo" aria-label="Rückgängig (⌘Z)" title="Rückgängig (⌘Z)">↶</button>
     <button class="icon" id="edRedo" aria-label="Wiederholen (⇧⌘Z)" title="Wiederholen (⇧⌘Z)">↷</button>
@@ -382,6 +400,8 @@ kbd{display:inline-block;margin-left:6px;padding:1px 4px;border:1px solid rgba(1
     <button id="edRange" aria-pressed="false" title="Abschnitt wählen (R): über einen Clip ziehen · I/O setzen Anfang/Ende am Playhead">⇔ Abschnitt<kbd>R</kbd></button>
     <span class="sep"></span>
     <span class="zoom"><button id="edZoomOut" aria-label="Herauszoomen (⌘−)" title="Herauszoomen (⌘−)">−</button><input type="range" id="edZoom" min="0" max="1" step="0.01" value="0.5" aria-label="Timeline-Zoom" title="Zoom · auch ⌘/Strg + Mausrad oder Pinch"><button id="edZoomIn" aria-label="Hineinzoomen (⌘+)" title="Hineinzoomen (⌘+)">+</button><button id="edFit" title="Ganzes Projekt einpassen (⇧Z)">⤢ Einpassen<kbd>⇧Z</kbd></button></span>
+    <span class="sep"></span>
+    <span class="panes" role="group" aria-label="Fenster ein- und ausblenden"><button data-pane="lib" title="Mediathek ein/aus (⌥1)" aria-label="Mediathek ein/aus">▤</button><button data-pane="view" title="Viewer ein/aus (⌥2)" aria-label="Viewer ein/aus">▣</button><button data-pane="insp" title="Inspektor ein/aus (⌥3)" aria-label="Inspektor ein/aus">☰</button><button data-pane="tl" title="Timeline ein/aus (⌥4)" aria-label="Timeline ein/aus">═</button><button data-pane="reset" title="Fenster zurücksetzen (⌥0)" aria-label="Fenster zurücksetzen">↺</button></span>
     <span class="grow1"></span>
     <span class="status" id="edStatus" role="status"></span>
     <button id="edThumb" title="YouTube-Thumbnail erzeugen">Thumbnail</button>
@@ -3413,6 +3433,83 @@ function setZoom(z, anchorX) {           // keep the time under anchorX (or the 
   $('edZoom').value = clamp(z); drawTL(); sc.scrollLeft = Math.max(0, t * pps - ax); drawRuler(); tlPrefs();
 }
 function zoomFit() { const sc = $('tlScroll'), end = Math.max(projEnd(), 1); $('edZoom').value = ppsToZ((sc.clientWidth - 30) / end); drawTL(); sc.scrollLeft = 0; drawRuler(); tlPrefs() }
+/* ---------- window layout: every pane can be resized with the mouse, or hidden ---------- */
+const LAY_DEF = { wl: 260, wr: 290, ht: 0, lib: true, view: true, insp: true, tl: true };
+const LAY = { ...LAY_DEF };
+try { Object.assign(LAY, JSON.parse(localStorage.getItem('exinia-layout') || '{}')) } catch (e) { }
+const PANE_N = { lib: 'Mediathek', view: 'Viewer', insp: 'Inspektor', tl: 'Timeline' };
+function saveLayout() { try { localStorage.setItem('exinia-layout', JSON.stringify(LAY)) } catch (e) { } }
+function defHt() { return clamp(innerHeight * .5, 300, 620) }
+function applyLayout() {
+  const top = document.querySelector('.ed-top'), wide = innerWidth > 1020;
+  const lib = document.querySelector('.ed-lib'), view = document.querySelector('.ed-view'), insp = document.querySelector('.ed-insp');
+  lib.classList.toggle('gone', !LAY.lib); view.classList.toggle('gone', !LAY.view); insp.classList.toggle('gone', !LAY.insp);
+  const anyTop = LAY.lib || LAY.view || LAY.insp;
+  top.classList.toggle('gone', !anyTop);
+  $('edTL').classList.toggle('gone', !LAY.tl); $('tlGrip').classList.toggle('gone', !LAY.tl);
+  const flex = LAY.view ? 'view' : LAY.insp ? 'insp' : 'lib';
+  const showL = LAY.lib && (LAY.view || LAY.insp), showR = LAY.insp && LAY.view;
+  $('splitL').classList.toggle('gone', !showL); $('splitR').classList.toggle('gone', !showR);
+  $('splitH').classList.toggle('gone', !anyTop || !LAY.tl);
+  if (wide) {
+    const maxSide = Math.max(200, innerWidth - 360);
+    LAY.wl = clamp(LAY.wl, 160, maxSide); LAY.wr = clamp(LAY.wr, 180, maxSide);
+    const col = n => n === flex ? 'minmax(0,1fr)' : (n === 'lib' ? LAY.wl : LAY.wr) + 'px', c = [];
+    if (LAY.lib) c.push(col('lib')); if (showL) c.push('10px');
+    if (LAY.view) c.push(col('view')); if (showR) c.push('10px');
+    if (LAY.insp) c.push(col('insp'));
+    top.style.gridTemplateColumns = c.join(' '); top.style.gap = '0';
+    let h = LAY.ht || defHt();
+    if (!LAY.tl) h = Math.max(h, innerHeight - top.getBoundingClientRect().top - 90);
+    top.style.height = clamp(h, 160, Math.max(220, innerHeight - 120)) + 'px';
+  } else { top.style.gridTemplateColumns = ''; top.style.gap = ''; top.style.height = '' }
+  document.querySelectorAll('.panes button[data-pane]').forEach(b => { if (b.dataset.pane !== 'reset') b.setAttribute('aria-pressed', !!LAY[b.dataset.pane]) });
+  if (mode === 'edit' && edReady) { drawTL(); edRequest() }
+}
+function togglePane(n, on) {
+  if (n === 'reset') { Object.assign(LAY, LAY_DEF); applyLayout(); saveLayout(); edSay('Fenster zurückgesetzt.'); return }
+  LAY[n] = on == null ? !LAY[n] : on;
+  if (!LAY.lib && !LAY.view && !LAY.insp && !LAY.tl) LAY[n] = true;      // never hide everything
+  applyLayout(); saveLayout();
+  edSay(PANE_N[n] + (LAY[n] ? ' eingeblendet.' : ' ausgeblendet – über ' + { lib: '▤', view: '▣', insp: '☰', tl: '═' }[n] + ' in der Werkzeugleiste wieder einblenden.'));
+}
+function splitDrag(el, onMove, onEnd) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; e.preventDefault(); el.setPointerCapture?.(e.pointerId);
+    el.classList.add('drag'); document.body.classList.add('resizing'); document.body.style.cursor = getComputedStyle(el).cursor;
+    const x0 = e.clientX, y0 = e.clientY;
+    const mv = ev => onMove(ev.clientX - x0, ev.clientY - y0);
+    const up = () => { el.classList.remove('drag', 'closing'); document.body.classList.remove('resizing'); document.body.style.cursor = ''; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); onEnd && onEnd(); saveLayout() };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+}
+function initLayout() {
+  const side = (id, key, pane, sign) => {
+    const el = $(id); let w0 = 0, closing = false;
+    el.addEventListener('pointerdown', () => { w0 = LAY[key] }, true);
+    splitDrag(el, dx => {
+      const w = w0 + sign * dx; closing = w < 110; el.classList.toggle('closing', closing);
+      LAY[key] = Math.max(160, w); applyLayout();
+    }, () => { if (closing) { LAY[key] = Math.max(160, w0); togglePane(pane, false) } });
+    el.ondblclick = () => { LAY[key] = LAY_DEF[key]; applyLayout(); saveLayout() };
+    el.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); LAY[key] += sign * (e.key === 'ArrowRight' ? 20 : -20); applyLayout(); saveLayout() } };
+  };
+  side('splitL', 'wl', 'lib', 1);
+  // the right splitter sizes the inspector; with the viewer hidden the left one sizes the library
+  side('splitR', 'wr', 'insp', -1);
+  const hs = $('splitH'); let h0 = 0;
+  hs.addEventListener('pointerdown', () => { h0 = document.querySelector('.ed-top').getBoundingClientRect().height }, true);
+  splitDrag(hs, (dx, dy) => { LAY.ht = Math.round(clamp(h0 + dy, 160, innerHeight - 120)); applyLayout() });
+  hs.ondblclick = () => { LAY.ht = 0; applyLayout(); saveLayout() };
+  hs.onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); LAY.ht = Math.round(clamp((LAY.ht || defHt()) + (e.key === 'ArrowDown' ? 30 : -30), 160, innerHeight - 120)); applyLayout(); saveLayout() } };
+  document.querySelectorAll('.panes button[data-pane]').forEach(b => b.onclick = () => togglePane(b.dataset.pane));
+  addEventListener('keydown', e => {
+    if (mode !== 'edit' || !e.altKey || e.metaKey || e.ctrlKey) return;
+    const n = { Digit1: 'lib', Digit2: 'view', Digit3: 'insp', Digit4: 'tl', Digit0: 'reset' }[e.code]; if (!n) return;
+    e.preventDefault(); togglePane(n);
+  });
+  applyLayout();
+}
 function setLaneK(k) {
   laneK = clamp(k, .55, 2.4); LANE_H.V = Math.round(56 * laneK); LANE_H.A = Math.round(44 * laneK);
   const tl = $('edTL'); tl.style.setProperty('--lv', LANE_H.V + 'px'); tl.style.setProperty('--la', LANE_H.A + 'px');
@@ -3739,6 +3836,7 @@ function setMode(m) {
   if (m === 'edit') {
     stop(); closeFx(); $('edScreen').append(cv);
     if (!edReady) edInit();
+    else applyLayout();
     gestaltOptions($('edSceneG'), true); $('edSceneG').value = board && board.gestalt ? 'main' : '';
     drawTL(); buildInsp(); edRender(edPos); showEdTime();
   } else { edStop(); $('draftScreen').append(cv); if (board) render(tPos) }
@@ -3774,7 +3872,8 @@ function edInit() {
     if (p) placeFromLib(p, tr, t);
   });
   $('tlScroll').addEventListener('scroll', drawRuler);
-  addEventListener('resize', () => { if (mode === 'edit') drawTL() });
+  addEventListener('resize', () => { if (mode === 'edit') { applyLayout(); drawTL() } });
+  initLayout();
   $('edZoom').oninput = () => setZoom(+$('edZoom').value);
   $('edZoomIn').onclick = () => setZoom(+$('edZoom').value + .08);
   $('edZoomOut').onclick = () => setZoom(+$('edZoom').value - .08);
@@ -3833,6 +3932,7 @@ function fsUpdate() {
 }
 function fsWake() { FS.idle = performance.now(); FS.el && FS.el.classList.remove('idle') }
 function enterFs() {
+  if (mode === 'edit' && !LAY.view) togglePane('view', true);
   const el = fsHost(); el.append(fsBar()); FS.el = el; el.classList.add('fs-on'); fsWake();
   FS.tick = setInterval(fsUpdate, 150); fsUpdate();
   const rq = el.requestFullscreen || el.webkitRequestFullscreen;
@@ -3856,7 +3956,7 @@ $('fsDraft').onclick = toggleFs; $('edFs').onclick = toggleFs;
 const KBD_LIST = [['Leertaste', 'Abspielen / Pause'], ['← →', 'Ein Bild zurück / vor'], ['⇧← ⇧→', 'Eine Sekunde zurück / vor'], ['Pos1 · Ende', 'Zum Anfang / ans Ende'],
   ['B', 'Am Playhead teilen'], ['Entf', 'Ausgewählten Clip löschen'], ['R', 'Abschnitt wählen'], ['I · O', 'Abschnitt-Anfang / -Ende am Playhead'], ['Alt + ziehen', 'Abschnitt über einen Clip ziehen'],
   ['N', 'Einrasten an/aus'], ['Q', 'Gewähltes Medium am Playhead einfügen'], ['E', 'Gewähltes Medium ans Ende'], ['Doppelklick', 'Medium am Playhead einfügen'],
-  ['⌘Z · ⇧⌘Z', 'Rückgängig / Wiederholen'], ['⌘+ · ⌘−', 'Timeline zoomen'], ['⇧Z', 'Ganzes Projekt einpassen'], ['S', 'Standbild exportieren'], ['M', 'Ton aus/an'], ['F', 'Vollbild'], ['Esc', 'Auswahl aufheben / Vollbild beenden']];
+  ['⌘Z · ⇧⌘Z', 'Rückgängig / Wiederholen'], ['⌘+ · ⌘−', 'Timeline zoomen'], ['⇧Z', 'Ganzes Projekt einpassen'], ['S', 'Standbild exportieren'], ['M', 'Ton aus/an'], ['F', 'Vollbild'], ['Esc', 'Auswahl aufheben / Vollbild beenden'], ['⌥1 · ⌥2 · ⌥3 · ⌥4', 'Mediathek / Viewer / Inspektor / Timeline ein/aus'], ['⌥0', 'Fenster zurücksetzen'], ['Trenner ziehen', 'Fenster vergrößern, ganz zuziehen blendet aus']];
 $('edKeys').onclick = e => {
   e.stopPropagation(); let b = $('keysBox');
   if (b) { b.remove(); $('edKeys').setAttribute('aria-expanded', 'false'); return }
