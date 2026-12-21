@@ -350,7 +350,7 @@
                     <a href="index.html#videos" class="text-slate-400 hover:text-neon-cyan transition-colors">Recordings</a>
                     <a href="index.html#books" class="text-slate-400 hover:text-neon-cyan transition-colors">Fragments</a>
                     <a href="blog.html" class="text-neon-cyan transition-colors">Blog</a>
-                    <a href="planer/" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-1"><i class="ph ph-list-checks"></i>Planner</a>
+                    <a href="latex/" data-signedin-only class="hidden text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-1"><i class="ph ph-function"></i>LaTeX</a>
                     <!-- More: dropdown -->
                     <div class="relative group">
                         <button type="button" class="flex items-center gap-1 uppercase tracking-widest text-slate-400 hover:text-neon-cyan transition-colors" aria-haspopup="true">More <i class="ph ph-caret-down text-xs transition-transform group-hover:rotate-180 group-focus-within:rotate-180"></i></button>
@@ -361,6 +361,9 @@
                                 <a href="vent/index.html" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-atom"></i>Vénta</a>
                                 <a href="fractaloscope/" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-spiral"></i>Fractaloscope</a>
                                 <a href="chronogenese/" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-hourglass"></i>Chronogenese</a>
+                                <a href="planer/" data-admin-only class="hidden px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-list-checks"></i>Planner</a>
+                                <a href="echostudio/" data-admin-only class="hidden px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-film-strip"></i>EchoStudio</a>
+                                <a href="drakenjager/" data-admin-only class="hidden px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-rocket-launch"></i>Drakenjager</a>
                             </div>
                         </div>
                     </div>
@@ -379,7 +382,7 @@
                 <a href="index.html#videos" class="text-slate-400 hover:text-neon-cyan transition-colors">Recordings</a>
                 <a href="index.html#books" class="text-slate-400 hover:text-neon-cyan transition-colors">Fragments</a>
                 <a href="blog.html" class="text-neon-cyan transition-colors">Blog</a>
-                <a href="planer/" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-2"><i class="ph ph-list-checks"></i>Gegenwartsplaner</a>
+                <a href="latex/" data-signedin-only class="hidden text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-2"><i class="ph ph-function"></i>LaTeX</a>
                 <details class="group">
                     <summary class="list-none cursor-pointer text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-2">More <i class="ph ph-caret-down text-xs transition-transform group-open:rotate-180"></i></summary>
                     <div class="flex flex-col gap-4 pl-4 mt-4 ml-1 border-l border-slate-800">
@@ -388,6 +391,9 @@
                         <a href="vent/index.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Vénta</a>
                         <a href="fractaloscope/" class="text-slate-400 hover:text-neon-cyan transition-colors">Fractaloscope</a>
                         <a href="chronogenese/" class="text-slate-400 hover:text-neon-cyan transition-colors">Chronogenese</a>
+                        <a href="planer/" data-admin-only class="hidden text-slate-400 hover:text-neon-cyan transition-colors">Planner</a>
+                        <a href="echostudio/" data-admin-only class="hidden text-slate-400 hover:text-neon-cyan transition-colors">EchoStudio</a>
+                        <a href="drakenjager/" data-admin-only class="hidden text-slate-400 hover:text-neon-cyan transition-colors">Drakenjager</a>
                     </div>
                 </details>
                 <div id="mobile-auth-links" class="pt-4 border-t border-slate-800 flex flex-col gap-3">
@@ -487,6 +493,9 @@
                     </div>
                     <button onclick="handleNicknameLogin()" class="w-full border border-neon-cyan bg-neon-cyan/10 text-neon-cyan py-3 uppercase tracking-widest text-xs hover:bg-neon-cyan/20 transition-all">
                         <i class="ph ph-key mr-2"></i> Authenticate
+                    </button>
+                    <button type="button" onclick="ExiniaAuth.openPasswordReset(document.getElementById('login-nickname').value.trim())" class="w-full text-center text-xs uppercase tracking-widest text-slate-400 hover:text-neon-cyan transition-colors font-mono">
+                        Forgot password?
                     </button>
                 </div>
 
@@ -739,6 +748,17 @@
                         </button>
                     </div>
 
+                    <!-- Email -->
+                    <div class="border-t border-slate-800 pt-6 space-y-4">
+                        <h4 class="text-white font-display text-sm uppercase tracking-widest flex items-center gap-2">
+                            <i class="ph ph-envelope-simple text-neon-cyan"></i> Email
+                        </h4>
+                        <p id="profile-email-current" class="text-sm text-slate-400 font-mono break-all"></p>
+                        <button onclick="ExiniaAuth.openEmailChange()" class="w-full border border-slate-600 text-white py-3 uppercase tracking-widest text-xs hover:border-neon-cyan hover:bg-neon-cyan/10 transition-all">
+                            <i class="ph ph-pencil-simple mr-2"></i> Change email
+                        </button>
+                    </div>
+
                     <!-- Second Factor -->
                     <div class="border-t border-slate-800 pt-6 space-y-4">
                         <h4 class="text-white font-display text-sm uppercase tracking-widest flex items-center gap-2">
@@ -793,5 +813,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <script src="js/exinia-auth.js"></script>
     <script src="js/blog.js"></script>
+    <script src="js/admin-nav.js"></script>
 </body>
 </html>

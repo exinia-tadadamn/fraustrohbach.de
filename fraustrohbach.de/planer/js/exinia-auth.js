@@ -49,6 +49,21 @@
             confirmRemove: 'Remove this second factor?',
             generic: 'Something went wrong. Please try again.',
             adminHint: 'Admin rights require signing in with a second factor.',
+            forgotTitle: 'Forgot password',
+            forgotLead: 'Enter your callsign or email. If an account exists, we send a link to reset the password to its email address.',
+            forgotField: 'Callsign or email',
+            forgotSend: 'Send reset link',
+            forgotSent: 'If this account exists, the email is on its way. Check your inbox and spam folder.',
+            emailTitle: 'Change email',
+            emailLead: 'We send a confirmation link to the new address. The change takes effect once you open it; until then your current address stays active.',
+            emailCurrent: 'Current email',
+            emailNew: 'New email',
+            emailSend: 'Send confirmation link',
+            emailSent: 'Confirmation link sent to {email}. Open it to finish the change, then sign in again.',
+            emailInvalid: 'Please enter a valid email address.',
+            emailSame: 'That is already your email address.',
+            emailInUse: 'This email address is already used by another account.',
+            emailRecent: 'For security, please sign out, sign in again (with your second factor) and then change the email within 5 minutes.',
         },
         de: {
             verifyTitle: 'Zweiter Faktor',
@@ -86,6 +101,21 @@
             confirmRemove: 'Diesen zweiten Faktor entfernen?',
             generic: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.',
             adminHint: 'Admin-Rechte gibt es nur nach Anmeldung mit zweitem Faktor.',
+            forgotTitle: 'Passwort vergessen',
+            forgotLead: 'Gib dein Callsign oder deine E-Mail ein. Wenn es das Konto gibt, schicken wir einen Link zum Zurücksetzen an seine E-Mail-Adresse.',
+            forgotField: 'Callsign oder E-Mail',
+            forgotSend: 'Link senden',
+            forgotSent: 'Falls es dieses Konto gibt, ist die E-Mail unterwegs. Schau auch im Spam-Ordner nach.',
+            emailTitle: 'E-Mail ändern',
+            emailLead: 'Wir schicken einen Bestätigungslink an die neue Adresse. Die Änderung gilt, sobald du ihn öffnest; bis dahin bleibt deine bisherige Adresse aktiv.',
+            emailCurrent: 'Aktuelle E-Mail',
+            emailNew: 'Neue E-Mail',
+            emailSend: 'Bestätigungslink senden',
+            emailSent: 'Bestätigungslink an {email} gesendet. Öffne ihn, um die Änderung abzuschließen, und melde dich danach neu an.',
+            emailInvalid: 'Bitte eine gültige E-Mail-Adresse eingeben.',
+            emailSame: 'Das ist bereits deine E-Mail-Adresse.',
+            emailInUse: 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.',
+            emailRecent: 'Aus Sicherheitsgründen: bitte ab- und wieder anmelden (mit zweitem Faktor) und die E-Mail dann innerhalb von 5 Minuten ändern.',
         },
     };
 
@@ -313,6 +343,92 @@
         load();
     }
 
+
+    // ─── PASSWORD RESET ───
+    function openPasswordReset(prefill) {
+        const m = openModal(t('forgotTitle'));
+        m.body.innerHTML = `
+            <p class="text-[#94a3b8] text-sm leading-relaxed">${esc(t('forgotLead'))}</p>
+            <form data-reset class="space-y-3">
+                <label class="block text-xs uppercase tracking-widest text-[#94a3b8]" style="${MONO}">${esc(t('forgotField'))}</label>
+                <input name="id" autocomplete="username" class="${INPUT}" style="${MONO}" value="${esc(prefill || '')}">
+                <button type="submit" class="${BTN_PRIMARY} w-full"><i class="ph ph-envelope-simple text-lg"></i>${esc(t('forgotSend'))}</button>
+            </form>
+            <p data-msg role="status" aria-live="polite"></p>`;
+        const form = m.body.querySelector('[data-reset]'), msg = m.body.querySelector('[data-msg]');
+        form.id.focus();
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const id = form.id.value.trim();
+            if (!id) { form.id.focus(); return; }
+            const btn = form.querySelector('button'); btn.disabled = true;
+            try { await call('requestPasswordReset', { identifier: id }); } catch (_) { /* same message either way */ }
+            message(msg, t('forgotSent'), true);
+        });
+    }
+
+    // ─── CHANGE EMAIL ───
+    // Firebase sends a link to the new address; the change happens when it is opened.
+    async function changeEmail(newEmail) {
+        const user = auth.currentUser;
+        const email = String(newEmail || '').trim();
+        if (!user) throw Object.assign(new Error('signed-out'), { code: 'signed-out' });
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Object.assign(new Error(t('emailInvalid')), { code: 'invalid' });
+        if (user.email && user.email.toLowerCase() === email.toLowerCase()) throw Object.assign(new Error(t('emailSame')), { code: 'same' });
+        try {
+            await user.verifyBeforeUpdateEmail(email);
+        } catch (e) {
+            const code = (e && e.code) || '';
+            if (/requires-recent-login/.test(code)) throw Object.assign(new Error(t('emailRecent')), { code: 'recent' });
+            if (/email-already-in-use/.test(code)) throw Object.assign(new Error(t('emailInUse')), { code: 'in-use' });
+            if (/invalid-email/.test(code)) throw Object.assign(new Error(t('emailInvalid')), { code: 'invalid' });
+            throw Object.assign(new Error(t('generic')), { code: 'generic' });
+        }
+        return t('emailSent').replace('{email}', email);
+    }
+
+    function openEmailChange() {
+        const user = auth && auth.currentUser;
+        if (!user) return;
+        const m = openModal(t('emailTitle'));
+        m.body.innerHTML = `
+            <p class="text-[#94a3b8] text-sm leading-relaxed">${esc(t('emailLead'))}</p>
+            <div>
+                <p class="text-xs uppercase tracking-widest text-[#94a3b8] mb-1" style="${MONO}">${esc(t('emailCurrent'))}</p>
+                <p class="text-white break-all" style="${MONO}">${esc(user.email || '—')}</p>
+            </div>
+            <form data-email class="space-y-3">
+                <label class="block text-xs uppercase tracking-widest text-[#94a3b8]" style="${MONO}">${esc(t('emailNew'))}</label>
+                <input name="email" type="email" autocomplete="email" class="${INPUT}" style="${MONO}">
+                <button type="submit" class="${BTN_PRIMARY} w-full"><i class="ph ph-envelope-simple text-lg"></i>${esc(t('emailSend'))}</button>
+            </form>
+            <p data-msg role="status" aria-live="polite"></p>`;
+        const form = m.body.querySelector('[data-email]'), msg = m.body.querySelector('[data-msg]');
+        form.email.focus();
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = form.querySelector('button'); btn.disabled = true;
+            try { message(msg, await changeEmail(form.email.value), true); }
+            catch (err) { message(msg, err.message || t('generic')); btn.disabled = false; }
+        });
+    }
+
+    // ─── ADMIN ───
+    // Admin = account with the custom claim admin:true (or, as before, an operator
+    // email) AND signed in with a second factor. The security rules decide; this
+    // only steers what the pages show.
+    const ADMIN_EMAILS = ['exinia@fraustrohbach.de', 'katadvaya@fraustrohbach.de'];
+    async function isAdmin(user) {
+        user = user || (auth && auth.currentUser);
+        if (!user) return false;
+        try {
+            const r = await user.getIdTokenResult();
+            const factor = ['passkey', 'totp'].includes(r.claims.secondFactor);
+            const flagged = r.claims.admin === true || (!!user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
+            return factor && flagged;
+        } catch (_) { return false; }
+    }
+
     async function secondFactor() {
         const user = auth && auth.currentUser;
         if (!user) return null;
@@ -323,5 +439,6 @@
     window.ExiniaAuth = {
         init(opts) { auth = opts.auth; functions = opts.functions; if (opts.lang) langFn = opts.lang; },
         signIn, openSecurity, secondFactor, text: t,
+        openPasswordReset, openEmailChange, changeEmail, isAdmin,
     };
 })();

@@ -41,6 +41,8 @@ function set(status, error = '') { sync.status = status; sync.error = error; emi
 
 function loadScript(src) {
   return new Promise((resolve, reject) => {
+    // The website's admin check already loaded some of these (index.html)
+    if ([...document.scripts].some(x => x.src === new URL(src, location.href).href)) return resolve();
     const s = document.createElement('script');
     s.src = src; s.async = false;
     s.onload = resolve; s.onerror = () => reject(new Error('Laden fehlgeschlagen: ' + src));

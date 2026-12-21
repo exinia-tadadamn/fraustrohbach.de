@@ -42,5 +42,12 @@ jobs:
       - name: Deploy Functions
         run: npx --yes firebase-tools@14.27.0 deploy --only functions --force --non-interactive --project website-7c871
 
+      # Admin rights belong to the account (custom claim), not to its email.
+      # Runs before the rules so a failure never leaves admins locked out.
+      - name: Set admin claims
+        run: node scripts/set-admin-claims.js
+        env:
+          GCLOUD_PROJECT: website-7c871
+
       - name: Deploy Rules and Hosting
         run: npx --yes firebase-tools@14.27.0 deploy --only firestore:rules,storage,hosting --non-interactive --project website-7c871

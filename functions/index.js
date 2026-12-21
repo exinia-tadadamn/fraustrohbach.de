@@ -76,16 +76,17 @@ function normalizeCallsign(value) {
   return callsign;
 }
 
+// The callsign's own doc wins (it follows the account even after an email
+// change); the operator aliases are only a fallback for accounts without one.
 async function emailForCallsign(callsign) {
-  if (OPERATOR_ALIASES[callsign]) return OPERATOR_ALIASES[callsign];
   const snap = await db.collection('nicknames').doc(callsign).get();
-  if (!snap.exists || !snap.data().uid) return null;
-  try {
-    const user = await admin.auth().getUser(snap.data().uid);
-    return user.email || null;
-  } catch (_) {
-    return null;
+  if (snap.exists && snap.data().uid) {
+    try {
+      const user = await admin.auth().getUser(snap.data().uid);
+      if (user.email) return user.email;
+    } catch (_) { /* fall through */ }
   }
+  return OPERATOR_ALIASES[callsign] || null;
 }
 
 async function emailForIdentifier(identifier) {
@@ -225,6 +226,30 @@ exports.resolveCallsign = onCall(PUBLIC, async (request) => {
   const email = await emailForCallsign(callsign);
   if (!email || !(await passwordIsValid(email, password))) throw denied();
   return { email };
+});
+
+/**
+ * requestPasswordReset({ identifier }) → { ok: true }
+ * identifier = callsign or email. Firebase sends its reset email to the
+ * account's address. The answer is always the same, so nobody can find out
+ * whether a callsign or address exists.
+ */
+exports.requestPasswordReset = onCall(PUBLIC, async (request) => {
+  let email = null;
+  try { email = await emailForIdentifier((request.data || {}).identifier); } catch (_) { email = null; }
+  if (email) {
+    const host = process.env.FIREBASE_AUTH_EMULATOR_HOST
+      ? `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com`
+      : 'https://identitytoolkit.googleapis.com';
+    try {
+      await fetch(`${host}/v1/accounts:sendOobCode?key=${WEB_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Referer: SITE_ORIGIN },
+        body: JSON.stringify({ requestType: 'PASSWORD_RESET', email }),
+      });
+    } catch (_) { /* same answer either way */ }
+  }
+  return { ok: true };
 });
 
 /** checkCallsign({ callsign }) → { available } — nothing else is returned. */

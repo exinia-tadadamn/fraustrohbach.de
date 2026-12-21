@@ -29,6 +29,7 @@ const storage = firebase.storage();
 // Sign-in with second factor (passkey / authenticator app), see js/exinia-auth.js
 ExiniaAuth.init({ auth, functions });
 let currentSecondFactor = null;
+let currentAdminClaim = false; // custom claim admin:true (account-based, survives email changes)
 
 // ─── STATE ───
 let currentUser = null;
@@ -39,6 +40,7 @@ let galleryLoaded = false;
 auth.onIdTokenChanged(async (user) => {
     currentUser = user;
     currentSecondFactor = user ? await ExiniaAuth.secondFactor().catch(() => null) : null;
+    currentAdminClaim = user ? await user.getIdTokenResult().then(r => r.claims.admin === true).catch(() => false) : false;
     render2faStatus();
     renderNavAuth();
     renderMobileAuth();
@@ -48,6 +50,7 @@ auth.onIdTokenChanged(async (user) => {
 // Admin rights need a sign-in with a second factor (enforced by the rules too).
 function isAdminEmail() {
     const user = auth.currentUser;
+    if (user && currentAdminClaim) return true;
     if (!user || !user.email) return false;
     const email = user.email.toLowerCase();
     return email === 'exinia@fraustrohbach.de' || email === 'katadvaya@fraustrohbach.de';
@@ -58,6 +61,8 @@ function isAdmin() {
 }
 
 function render2faStatus() {
+    const mail = document.getElementById('profile-email-current');
+    if (mail) mail.textContent = (auth.currentUser && auth.currentUser.email) || '';
     const el = document.getElementById('profile-2fa-status');
     if (!el) return;
     el.textContent = currentSecondFactor
