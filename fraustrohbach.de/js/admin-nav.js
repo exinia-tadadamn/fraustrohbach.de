@@ -2,7 +2,10 @@
 // Admin-only parts of the website
 //  - every element with [data-admin-only] stays hidden unless the visitor is
 //    an admin signed in with a second factor (menu items, sections)
-//  - a page with #ex-gate (EchoStudio) shows its content only to admins
+//  - every element with [data-signedin-only] stays hidden unless someone is
+//    signed in (any account)
+//  - a page with #ex-gate shows its content only to admins (EchoStudio), or,
+//    with #ex-gate[data-gate="signedin"], to anyone signed in (LaTeX)
 //
 // Needs firebase-app-compat and firebase-auth-compat on the page. Uses the
 // app the page already set up, or sets one up itself (about, Vénta, tools).
@@ -41,12 +44,18 @@
 
     function apply(admin, user) {
         document.querySelectorAll('[data-admin-only]').forEach(el => el.classList.toggle('hidden', !admin));
+        document.querySelectorAll('[data-signedin-only]').forEach(el => el.classList.toggle('hidden', !user));
         const gate = document.getElementById('ex-gate');
         if (!gate) return;
-        document.documentElement.classList.toggle('ex-ok', admin);
-        gate.hidden = admin;
+        const signedInGate = gate.dataset.gate === 'signedin';
+        const ok = signedInGate ? !!user : admin;
+        document.documentElement.classList.toggle('ex-ok', ok);
+        gate.hidden = ok;
         const state = gate.querySelector('[data-gate-state]');
-        if (state) state.textContent = user ? 'Signed in, but this tool is for admins signed in with a second factor.' : 'Please sign in as an admin.';
+        if (state) {
+            state.textContent = signedInGate ? 'Please sign in to use this tool.'
+                : user ? 'Signed in, but this tool is for admins signed in with a second factor.' : 'Please sign in as an admin.';
+        }
         gate.querySelectorAll('[data-gate-signedout]').forEach(el => { el.hidden = !!user; });
         gate.querySelectorAll('[data-gate-signedin]').forEach(el => { el.hidden = !user; });
     }
