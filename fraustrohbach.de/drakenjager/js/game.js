@@ -2,6 +2,11 @@
 import { S, save, lessonState } from './state.js';
 import { LEVELS, LESSON, LEVEL } from './content.js';
 import { fx, toast, floatText, shuffle, pick, ICON } from './ui.js';
+import { gearStats } from './avatar.js';
+
+// Maximale Rüstung = Grundwert + angelegte Rüstungsteile
+export function armorCap() { return S.maxArmor + gearStats(S.inv.eq).def; }
+export function stats() { return gearStats(S.inv.eq); }
 
 export const BOOST_MS = 15000;
 export const STREAK_FOR_BOOST = 3;
@@ -22,13 +27,13 @@ export function startBoost(manual = false) {
 
 export const xpNeed = lvl => 100 + (lvl - 1) * 50;
 
-function addXp(n) {
+export function addXp(n) {
   S.xp += n;
   while (S.xp >= xpNeed(S.lvl)) {
     S.xp -= xpNeed(S.lvl);
     S.lvl++;
     S.maxHp += 5; S.hp = S.maxHp;
-    S.armor = Math.min(S.maxArmor, S.armor + 10);
+    S.armor = Math.min(armorCap(), S.armor + 10);
     fx('level');
     toast(`${ICON.star} <b>Level ${S.lvl}!</b> Max-HP +5, HP voll, +10 Rüstung`, 'level');
   }
@@ -53,11 +58,11 @@ export function bonus(points, label) {
 export function correct({ base = 10, anchor, key } = {}) {
   S.correct++; S.streak++; S.best = Math.max(S.best, S.streak);
   S.hp = Math.min(S.maxHp, S.hp + 2);
-  const p = gain(base, anchor);
+  const p = gain(base + stats().pts, anchor);   // Waffen-Bonus
   fx('ok');
   if (S.streak % STREAK_FOR_BOOST === 0) startBoost();
   if (S.streak % 10 === 0) {
-    const add = Math.min(5, S.maxArmor - S.armor);
+    const add = Math.min(5, armorCap() - S.armor);
     if (add > 0) { S.armor += add; toast(`${ICON.shield} ${S.streak} in Folge! +${add} Rüstung`, 'armor'); }
   }
   if (key && S.review[key]) { S.review[key].ok++; if (S.review[key].ok >= 2) delete S.review[key]; }
@@ -80,13 +85,27 @@ export function wrong({ dmg = 10, penalty = 5, anchor, key } = {}) {
   return S.hp <= 0;
 }
 
+// Bei 0 HP: Notlandung. Level, XP, Lektionen, Karten und gekaufte Sachen bleiben IMMER erhalten.
+// Mit Rettungskapsel: volle HP, kein Verlust. Sonst: HP auf 50 %, max. 25 Sternenstaub Reparaturkosten.
 export function emergencyHeal() {
+  if ((S.inv.revive || 0) > 0) {
+    S.inv.revive--;
+    S.hp = S.maxHp;
+    save(); hud();
+    return { lost: 0, capsule: true };
+  }
   S.hp = Math.ceil(S.maxHp / 2);
   const lost = Math.min(S.points, 25);
   S.points -= lost;
   save(); hud();
-  return lost;
+  return { lost, capsule: false };
 }
+
+// Kritischer Treffer gegen Drachen (Waffe)
+export function dragonHit() { return Math.random() * 100 < stats().crit ? 2 : 1; }
+
+// Rüstung nicht über die (evtl. gesunkene) Obergrenze
+export function clampArmor() { S.armor = Math.min(S.armor, armorCap()); }
 
 // ---- Freischaltung ----
 export function levelUnlocked(levelId) {

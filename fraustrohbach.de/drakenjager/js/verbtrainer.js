@@ -201,7 +201,7 @@ function renderTask(view) {
     } else {
       run.wrong++; conj[v.id] = Math.max(0, (conj[v.id] || 0) - 1);
       const dead = G.wrong({ dmg: 5, penalty: 5, anchor: $('.konj-q') });
-      if (dead) { const lost = G.emergencyHeal(); toast(`Notlandung! HP auf 50 % – −${lost} Sternenstaub`, 'warn'); }
+      if (dead) { const r = G.emergencyHeal(); toast(r.capsule ? 'Notlandung! Rettungskapsel: HP voll, Fortschritt bleibt.' : `Notlandung! HP auf 50 %${r.lost ? ` – ${r.lost} Sternenstaub Reparatur` : ''}. Dein Fortschritt bleibt.`, 'warn'); }
       $('#kfb').innerHTML = `<p class="bad-txt">Richtig wäre: <b>${esc(acc.full)}</b></p>${verbTable(v, { mini: true })}`;
     }
     save();

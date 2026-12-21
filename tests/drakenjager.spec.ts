@@ -71,4 +71,39 @@ test.describe('Drakenjager', () => {
     await expect(page.locator('#kfb')).toContainText('Richtig wäre');
     expect(errors).toEqual([]);
   });
+
+  test('Shop: Gekauftes bleibt, Waffe/Rüstung kaufbar, bei 0 HP bleibt der Fortschritt', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, lvl: 3, xp: 40, points: 1000, hp: 5, armor: 0,
+        inv: { hint: 0, boost: 0, owned: ['outfit:space', 'hat:crown'], eq: { fur: 'orange', outfit: 'space', hat: 'crown' } } }));
+    });
+    await page.goto('/drakenjager/#/shop/armor');
+    await page.locator('[data-buy="helm|titan"]').click();
+    await page.goto('/drakenjager/#/shop/weapon');
+    await page.locator('[data-buy="weapon|saberBlue"]').click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').inv?.eq?.weapon)).toBe('saberBlue');
+    const inv = await page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').inv);
+    expect(inv.owned).toEqual(expect.arrayContaining(['outfit:space', 'hat:crown', 'helm:titan', 'weapon:saberBlue']));
+    expect(inv.eq.hat).toBeNull();
+    expect(inv.eq.weapon).toBe('saberBlue');
+    // Falsche Antworten bis 0 HP (Titanhelm fängt zuerst 10 ab)
+    await page.goto('/drakenjager/#/quest/a0-1');
+    for (let n = 0; n < 40 && !(await page.locator('.modal h2', { hasText: 'Notlandung' }).count()); n++) {
+      const wrong = page.locator('.qgap:not(.solved) .qopt:not([disabled])').last();
+      await wrong.click();
+    }
+    await expect(page.locator('.modal h2', { hasText: 'Notlandung' })).toBeVisible();
+    await expect(page.locator('.modal')).toContainText('Fortschritt bleibt erhalten');
+    await page.locator('.modal [data-close]').click();
+    await expect(page).toHaveURL(/quest\/a0-1/);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').hp)).toBeGreaterThan(0);
+    const s = await page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}'));
+    expect(s.lvl).toBe(3);
+    expect(s.hp).toBeGreaterThan(0);
+    expect(s.inv.owned).toContain('weapon:saberBlue');
+    expect(errors).toEqual([]);
+  });
 });

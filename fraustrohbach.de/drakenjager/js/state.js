@@ -12,8 +12,8 @@ export function fresh() {
     points: 0, earned: 0, streak: 0, best: 0, correct: 0, wrong: 0, seconds: 0,
     inv: {
       owned: ['fur:orange', 'outfit:suit'],
-      eq: { fur: 'orange', outfit: 'suit', hat: null, glasses: null, wig: null, cape: null },
-      hint: 2, boost: 1
+      eq: { fur: 'orange', outfit: 'suit', hat: null, glasses: null, wig: null, cape: null, weapon: 'lance', helm: null, chest: null, shoulders: null, gloves: null, boots: null, shield: null, pet: null, aura: null },
+      hint: 2, boost: 1, revive: 0
     },
     lessons: {},
     bosses: {},

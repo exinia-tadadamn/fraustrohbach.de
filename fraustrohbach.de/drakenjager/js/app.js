@@ -342,7 +342,7 @@ function renderItem(s) {
     let dead = false;
     if (ok) {
       G.correct({ base: 10, anchor: btn, key: it.key });
-      if (s.mode === 'boss') { s.dragonHp--; fx('hit'); const d = $('.boss-ava'); if (d) { d.classList.add('hit'); } $('.bar.dragon i') && ($('.bar.dragon i').style.width = `${100 * s.dragonHp / s.dragonMax}%`); }
+      if (s.mode === 'boss') { const hit = G.dragonHit(); s.dragonHp = Math.max(0, s.dragonHp - hit); if (hit > 1) floatText('Kritisch! ×2', 'boost', $('.boss-ava')); fx('hit'); const d = $('.boss-ava'); if (d) { d.classList.add('hit'); } $('.bar.dragon i') && ($('.bar.dragon i').style.width = `${100 * s.dragonHp / s.dragonMax}%`); }
     } else dead = G.wrong({ dmg, anchor: btn, key: it.key });
     showFeedback(s, it, ok, dead);
   };
@@ -441,19 +441,20 @@ function showFeedback(s, it, ok, dead, practice = false) {
   next.focus({ preventScroll: true });
   next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   next.onclick = () => {
-    if (dead) return emergency(s);
+    if (dead) return emergency(() => { s.i++; renderItem(s); });
     s.i++; renderItem(s);
   };
 }
 
-function emergency(s) {
-  const lost = G.emergencyHeal();
-  current = null;
+// HP auf 0: Notlandung – der Fortschritt bleibt komplett erhalten, die Übung geht weiter.
+function emergency(cont) {
+  const r = G.emergencyHeal();
   modal(`<div class="center">${avatarSVG(S.inv.eq, { size: 110, mood: 'hurt' })}
     <h2>Notlandung!</h2>
-    <p>Deine HP sind auf 0 gefallen. Das Raumschiff wurde repariert (HP ${S.hp}/${S.maxHp})${lost ? `, das kostete ${lost} Sternenstaub` : ''}.</p>
-    <p class="muted">Tipp: Rüstung aus dem Shop schützt deine HP. Und jede richtige Antwort heilt +2 HP.</p>
-    <button class="btn primary" data-close>Zurück zur Basis</button></div>`, { onClose: () => { location.hash = s.lessonId ? '#/lektion/' + s.lessonId : '#/karte'; } });
+    <p>Deine HP sind auf 0 gefallen. ${r.capsule ? `Deine <b>Rettungskapsel</b> hat dich vollständig geheilt (HP ${S.hp}/${S.maxHp}) – ohne Kosten.` : `Das Raumschiff wurde repariert: HP ${S.hp}/${S.maxHp}${r.lost ? `, Reparaturkosten ${r.lost} Sternenstaub` : ''}.`}</p>
+    <p><b>Dein Fortschritt bleibt erhalten:</b> Level, Erfahrung, Lektionen, Karteikarten, Antworten dieser Übung und alles Gekaufte.</p>
+    <p class="muted">Tipp: Rüstungsteile und Rettungskapseln aus dem Shop schützen dich. Jede richtige Antwort heilt +2 HP.</p>
+    <button class="btn primary" data-close>Weiterfliegen</button></div>`, { onClose: () => { renderHud(); if (cont) cont(); } });
 }
 
 function finishSession(s) {
@@ -477,7 +478,7 @@ function finishSession(s) {
       title = 'Prüfung bestanden!';
       if (firstPass) {
         G.bonus(100, 'Prüfung bestanden');
-        S.armor = Math.min(S.maxArmor, S.armor + 10);
+        S.armor = Math.min(G.armorCap(), S.armor + 10);
         toast(`${ICON.shield} +10 Rüstung für die bestandene Prüfung`, 'armor');
         extra = summaryCard(s.lessonId, true);
       }
@@ -490,7 +491,7 @@ function finishSession(s) {
       title = `${DRAGONS[s.level].name} besiegt!`;
       if (first) {
         G.bonus(300, 'Drache besiegt');
-        S.armor = Math.min(S.maxArmor, S.armor + 25); S.inv.hint++; S.inv.boost++;
+        S.armor = Math.min(G.armorCap(), S.armor + 25); S.inv.hint++; S.inv.boost++;
         toast(`${ICON.gem} +25 Rüstung, +1 Hinweis-Kristall, +1 Booster-Zünder`, 'armor');
       }
       extra = levelCard(s.level);
@@ -579,7 +580,7 @@ function questView(id) {
       g.tried++;
       b.disabled = true; b.classList.add('wrong');
       const dead = G.wrong({ dmg: 5, penalty: 5, anchor: b });
-      if (dead) emergency({ lessonId: id });
+      if (dead) emergency();
     }
   });
 }
@@ -638,58 +639,97 @@ function kitView() {
 }
 
 // ---------- Shop ----------
+const SHOP_TABS = [['look', 'Aussehen'], ['weapon', 'Waffen'], ['armor', 'Rüstung'], ['gear', 'Vorräte']];
+function shopItemCount() { return Object.keys(FUR).length + Object.values(SHOP).reduce((n, c) => n + Object.keys(c.items).length, 0); }
 function shopView(tab = 'look') {
-  const owned = k => S.inv.owned.includes(k);
+  if (!SHOP_TABS.some(([t]) => t === tab)) tab = 'look';
   const eq = S.inv.eq;
-  const preview = (slot, id) => avatarSVG({ ...eq, [slot]: id }, { size: 74 });
-  const lookItem = (slot, id, it) => {
-    const key = `${slot}:${id}`, has = owned(key) || it.price === 0, on = eq[slot] === id;
+  const owned = (slot, id, it) => it.price === 0 || S.inv.owned.includes(`${slot}:${id}`);
+  const st = G.stats();
+  const badge = it => [it.def ? `${ICON.shield} +${it.def}` : '', it.crit ? `Krit ${it.crit} %` : '', it.pts ? `+${it.pts} ${ICON.coin}` : ''].filter(Boolean).join(' · ');
+  const preview = (slot, id) => {
+    const e = { ...eq, [slot]: id };
+    const ex = slot !== 'fur' && SHOP[slot].excludes; if (ex) e[ex] = null;
+    return avatarSVG(e, { size: 74 });
+  };
+  const item = (slot, id, it) => {
+    const has = owned(slot, id, it), on = (eq[slot] || (slot === 'weapon' ? 'lance' : null)) === id;
+    const must = slot === 'fur' || SHOP[slot]?.must;
+    const b = badge(it);
     return `<div class="shop-item ${on ? 'on' : ''}">
       <div class="prev">${preview(slot, id)}</div>
-      <b>${esc(it.name)}</b>
-      ${has ? `<button class="btn sm ${on ? '' : 'primary'}" data-eq="${slot}|${id}">${on ? (slot === 'fur' || slot === 'outfit' ? 'Getragen' : 'Ablegen') : 'Anlegen'}</button>`
+      <b>${esc(it.name)}</b>${b ? `<span class="stat-badge">${b}</span>` : ''}
+      ${has ? `<button class="btn sm ${on ? '' : 'primary'}" data-eq="${slot}|${id}" ${on && must ? 'disabled' : ''}>${on ? (must ? 'Ausgerüstet' : 'Ablegen') : 'Anlegen'}</button>`
         : `<button class="btn sm" data-buy="${slot}|${id}" ${S.points < it.price ? 'disabled' : ''}>${ICON.coin} ${it.price}</button>`}
     </div>`;
   };
-  const look = `
-    <section><h2>Fell</h2><div class="shop-grid">${Object.entries(FUR).map(([id, f]) => lookItem('fur', id, f)).join('')}</div></section>
-    ${Object.entries(SHOP).map(([slot, cat]) => `<section><h2>${esc(cat.label)}</h2><div class="shop-grid">${Object.entries(cat.items).map(([id, it]) => lookItem(slot, id, it)).join('')}</div></section>`).join('')}`;
-  const gear = `<div class="gear-list">${Object.entries(GEAR).map(([id, g]) => `
-    <div class="gear"><div><b>${esc(g.name)}</b><p class="muted">${esc(g.desc)}${id === 'hint' ? ` · Vorrat: ${S.inv.hint}` : id === 'boost' ? ` · Vorrat: ${S.inv.boost}` : ''}</p></div>
-    <button class="btn" data-gear="${id}" ${S.points < g.price ? 'disabled' : ''}>${ICON.coin} ${g.price}</button></div>`).join('')}
-    ${S.inv.boost > 0 ? `<div class="gear use"><div><b>Booster-Zünder benutzen</b><p class="muted">15 s doppelte Punkte, jetzt sofort (Vorrat ${S.inv.boost})</p></div><button class="btn primary" id="use-boost">${ICON.bolt} Zünden</button></div>` : ''}</div>`;
+  const section = slot => { const cat = SHOP[slot];
+    const n = Object.entries(cat.items).filter(([id, it]) => owned(slot, id, it)).length;
+    return `<section><h2>${esc(cat.label)} <span class="muted tiny">${n}/${Object.keys(cat.items).length} im Besitz</span></h2>
+      ${cat.excludes ? `<p class="muted tiny">${slot === 'helm' ? 'Ein Helm ersetzt den Hut.' : 'Ein Hut ersetzt den Helm.'}</p>` : ''}
+      <div class="shop-grid">${Object.entries(cat.items).map(([id, it]) => item(slot, id, it)).join('')}</div></section>`; };
+  const slotsOf = kind => Object.keys(SHOP).filter(k => SHOP[k].kind === kind);
+  const stock = { hint: S.inv.hint, hint3: S.inv.hint, boost: S.inv.boost, boost3: S.inv.boost, revive: S.inv.revive || 0 };
+  const body = {
+    look: `<section><h2>Fell</h2><div class="shop-grid">${Object.entries(FUR).map(([id, f]) => item('fur', id, f)).join('')}</div></section>${slotsOf('look').map(section).join('')}`,
+    weapon: `<p class="notice info">Waffen wirken im Kampf: <b>Krit-Chance</b> = Chance auf doppelten Treffer gegen den Drachen, <b>+${ICON.coin}</b> = mehr Sternenstaub pro richtiger Antwort.</p>${section('weapon')}`,
+    armor: `<p class="notice info">Jedes Rüstungsteil erhöht deine <b>maximale Rüstung</b>, solange es angelegt ist. Rüstung fängt Schaden ab, bevor HP verloren gehen. Beim Kauf wird die neue Rüstung sofort aufgeladen.</p>${slotsOf('armor').map(section).join('')}`,
+    gear: `<div class="gear-list">${Object.entries(GEAR).map(([id, g]) => `
+      <div class="gear"><div><b>${esc(g.name)}</b><p class="muted">${esc(g.desc)}${id in stock ? ` · Vorrat: ${stock[id]}` : ''}</p></div>
+      <button class="btn" data-gear="${id}" ${S.points < g.price ? 'disabled' : ''}>${ICON.coin} ${g.price}</button></div>`).join('')}
+      ${S.inv.boost > 0 ? `<div class="gear use"><div><b>Booster-Zünder benutzen</b><p class="muted">15 s doppelte Punkte, jetzt sofort (Vorrat ${S.inv.boost})</p></div><button class="btn primary" id="use-boost">${ICON.bolt} Zünden</button></div>` : ''}</div>`
+  }[tab];
   view.innerHTML = `
-    <header class="lv-head shop-head"><div>${avatarSVG(eq, { size: 120 })}</div><div><p class="eyebrow">Raumhafen-Shop</p><h1>${ICON.coin} ${S.points}</h1><p class="muted">Sternenstaub verdienst du mit richtigen Antworten.</p></div></header>
-    <div class="tabs"><button class="tab ${tab === 'look' ? 'on' : ''}" data-go="#/shop/look">Aussehen</button><button class="tab ${tab === 'gear' ? 'on' : ''}" data-go="#/shop/gear">Ausrüstung</button></div>
-    ${tab === 'gear' ? gear : look}`;
+    <header class="lv-head shop-head"><div>${avatarSVG(eq, { size: 120 })}</div><div><p class="eyebrow">Raumhafen-Shop · ${shopItemCount() + Object.keys(GEAR).length} Angebote</p><h1>${ICON.coin} ${S.points}</h1>
+      <div class="stat-panel">
+        <span>${ICON.heart} HP <b>${S.hp}/${S.maxHp}</b></span>
+        <span>${ICON.shield} Rüstung <b>${S.armor}/${G.armorCap()}</b>${st.def ? ` <small>(+${st.def} durch Teile)</small>` : ''}</span>
+        <span>Krit <b>${st.crit} %</b></span>
+        <span>${ICON.coin} pro Antwort <b>+${10 + st.pts}</b></span>
+        <span>Rettungskapseln <b>${S.inv.revive || 0}</b></span>
+      </div></div></header>
+    <div class="tabs">${SHOP_TABS.map(([t, l]) => `<button class="tab ${tab === t ? 'on' : ''}" data-go="#/shop/${t}">${l}</button>`).join('')}</div>
+    ${body}`;
+  const done = msg => { if (msg) { fx('coin'); toast(msg, 'coin'); } save(); renderHud(); const y = scrollY; shopView(tab); scrollTo(0, y); };
+  const wear = (slot, id) => {
+    S.inv.eq[slot] = id;
+    const ex = slot !== 'fur' && SHOP[slot].excludes; if (ex) S.inv.eq[ex] = null;
+    G.clampArmor();
+  };
   view.onclick = e => {
     const buy = e.target.closest('[data-buy]'), eqb = e.target.closest('[data-eq]'), gb = e.target.closest('[data-gear]');
     if (buy) {
       const [slot, id] = buy.dataset.buy.split('|');
       const it = slot === 'fur' ? FUR[id] : SHOP[slot].items[id];
-      if (S.points < it.price) return;
-      S.points -= it.price; S.inv.owned.push(`${slot}:${id}`); S.inv.eq[slot] = id;
-      fx('coin'); toast(`Gekauft: ${esc(it.name)}`, 'coin'); save(); renderHud(); shopView(tab);
+      if (S.points < it.price || S.inv.owned.includes(`${slot}:${id}`)) return;
+      S.points -= it.price; S.inv.owned.push(`${slot}:${id}`); wear(slot, id);
+      if (it.def) S.armor = Math.min(G.armorCap(), S.armor + it.def);
+      done(`Gekauft und angelegt: ${esc(it.name)}`);
     } else if (eqb) {
       const [slot, id] = eqb.dataset.eq.split('|');
-      if (S.inv.eq[slot] === id) { if (slot !== 'fur' && slot !== 'outfit') S.inv.eq[slot] = null; }
-      else S.inv.eq[slot] = id;
-      save(); renderHud(); shopView(tab);
+      const must = slot === 'fur' || SHOP[slot].must;
+      if (S.inv.eq[slot] === id) { if (!must) { S.inv.eq[slot] = null; G.clampArmor(); } }
+      else wear(slot, id);
+      done();
     } else if (gb) {
       const id = gb.dataset.gear, g = GEAR[id];
       if (S.points < g.price) return;
-      const full = { armor20: S.armor >= S.maxArmor, armor50: S.armor >= S.maxArmor, repair: S.hp >= S.maxHp, fullrepair: S.hp >= S.maxHp }[id];
+      const cap = G.armorCap();
+      const full = { shieldcell: S.armor >= cap, armor20: S.armor >= cap, armor50: S.armor >= cap, medkit: S.hp >= S.maxHp, repair: S.hp >= S.maxHp, fullrepair: S.hp >= S.maxHp }[id];
       if (full) { toast('Schon voll – spar dir den Sternenstaub!'); return; }
       S.points -= g.price;
-      if (id === 'armor20') S.armor = Math.min(S.maxArmor, S.armor + 20);
-      if (id === 'armor50') S.armor = Math.min(S.maxArmor, S.armor + 50);
-      if (id === 'repair') S.hp = Math.min(S.maxHp, S.hp + 50);
-      if (id === 'fullrepair') S.hp = S.maxHp;
-      if (id === 'hint') S.inv.hint++;
-      if (id === 'boost') S.inv.boost++;
-      if (id === 'maxhp') { S.maxHp += 10; S.hp += 10; }
-      if (id === 'maxarmor') S.maxArmor += 25;
-      fx('coin'); toast(`${esc(g.name)} gekauft`, 'coin'); save(); renderHud(); shopView(tab);
+      const addArmor = n => { S.armor = Math.min(G.armorCap(), S.armor + n); };
+      const addHp = n => { S.hp = Math.min(S.maxHp, S.hp + n); };
+      ({
+        shieldcell: () => addArmor(10), armor20: () => addArmor(20), armor50: () => addArmor(50),
+        medkit: () => addHp(25), repair: () => addHp(50), fullrepair: () => { S.hp = S.maxHp; },
+        revive: () => { S.inv.revive = (S.inv.revive || 0) + 1; },
+        hint: () => { S.inv.hint++; }, hint3: () => { S.inv.hint += 3; },
+        boost: () => { S.inv.boost++; }, boost3: () => { S.inv.boost += 3; },
+        maxhp: () => { S.maxHp += 10; S.hp += 10; }, maxarmor: () => { S.maxArmor += 25; },
+        xpchip: () => G.addXp(50)
+      })[id]?.();
+      done(`${esc(g.name)} gekauft`);
     } else if (e.target.closest('#use-boost')) {
       S.inv.boost--; save(); G.startBoost(true); shopView(tab);
     }
@@ -741,7 +781,7 @@ function katerView() {
       <ul class="rules">
         <li>${ICON.coin}<span>Richtig: <b>+10</b> Sternenstaub (Quest-Lücke +15) und gleich viele XP. Falsch: <b>−5</b>.</span></li>
         <li>${ICON.bolt}<span><b>3 richtige in Folge</b> zünden den Booster: 15 Sekunden doppelte Punkte und XP. Jede weitere 3er-Serie verlängert ihn.</span></li>
-        <li>${ICON.heart}<span>Fehler kosten HP (10, beim Drachen 15). Richtige Antworten heilen +2. Bei 0 HP: Notlandung.</span></li>
+        <li>${ICON.heart}<span>Fehler kosten HP (10, beim Drachen 15). Richtige Antworten heilen +2. Bei 0 HP: Notlandung – HP wieder auf 50 % (höchstens 25 Sternenstaub Reparatur, mit Rettungskapsel gratis und voll). Level, Lektionen, Karten und Gekauftes bleiben immer erhalten, die Übung geht weiter.</span></li>
         <li>${ICON.shield}<span>Rüstung fängt Schaden ab, bevor HP verloren gehen. Du bekommst sie für 10er-Serien, Level-ups, bestandene Prüfungen, Drachensiege – oder im Shop.</span></li>
         <li>${ICON.map}<span>Jede Station deckt ein Kartenfragment auf. Bestandene Prüfung = ganze Sternkarte im Atlas.</span></li>
         <li>${ICON.flag}<span>Alle Planeten eines Sektors erobert → Drachenprüfung. Sieg schaltet den nächsten Sektor frei. B2 und C1 öffnen nach dem B1-Drachen.</span></li>

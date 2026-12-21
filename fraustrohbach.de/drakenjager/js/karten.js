@@ -279,7 +279,7 @@ function renderCard(view) {
     run.wrong++;
     if (!run.again.includes(c)) run.again.push(c);
     const dead = G.wrong({ dmg: 5, penalty: 5, anchor: $('#flip') });
-    if (dead) { const lost = G.emergencyHeal(); toast(`Notlandung! HP auf 50 % – −${lost} Sternenstaub`, 'warn'); }
+    if (dead) { const r = G.emergencyHeal(); toast(r.capsule ? 'Notlandung! Rettungskapsel: HP voll, Fortschritt bleibt.' : `Notlandung! HP auf 50 %${r.lost ? ` – ${r.lost} Sternenstaub Reparatur` : ''}. Dein Fortschritt bleibt.`, 'warn'); }
     $('#flip').classList.add('flipped');
     $$('#mic, #self-ok, #tf button, #dunno').forEach(b => b && (b.disabled = true));
     $('#tr').disabled = true;
