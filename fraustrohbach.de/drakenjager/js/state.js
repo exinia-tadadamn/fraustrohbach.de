@@ -6,7 +6,7 @@ const BACKUP = 'drakenjager.save.backup';
 
 export function fresh() {
   return {
-    v: 1, created: Date.now(), updated: Date.now(),
+    v: 1, created: Date.now(), updated: Date.now(), epoch: 0,
     name: 'Kater',
     xp: 0, lvl: 1, hp: 100, maxHp: 100, armor: 0, maxArmor: 50,
     points: 0, earned: 0, streak: 0, best: 0, correct: 0, wrong: 0, seconds: 0,
@@ -44,6 +44,8 @@ export function load() {
 
 export const S = load();
 let saveTimer = null;
+const savedHooks = new Set();
+export function onSaved(fn) { savedHooks.add(fn); }
 let lastBackup = 0;
 
 export function save(now = false) {
@@ -54,6 +56,7 @@ export function save(now = false) {
       localStorage.setItem(KEY, json);
       if (Date.now() - lastBackup > 60_000) { localStorage.setItem(BACKUP, json); lastBackup = Date.now(); }
     } catch (e) { console.warn('Speichern fehlgeschlagen', e); }
+    savedHooks.forEach(fn => fn());
   };
   clearTimeout(saveTimer);
   if (now) write(); else saveTimer = setTimeout(write, 120);
@@ -88,6 +91,14 @@ export function importCode(code) {
   save(true);
 }
 
+// Ganzen Spielstand ersetzen (z. B. nach Abgleich mit dem Konto)
+export function replaceState(data) {
+  const merged = merge(fresh(), data);
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, merged);
+  save(true);
+}
+
 export function exportFile() {
   const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -102,6 +113,6 @@ export function resetAll() {
   const keepSettings = S.settings;
   const f = fresh();
   for (const k of Object.keys(S)) delete S[k];
-  Object.assign(S, f, { settings: keepSettings });
+  Object.assign(S, f, { settings: keepSettings, epoch: Date.now() });
   save(true);
 }

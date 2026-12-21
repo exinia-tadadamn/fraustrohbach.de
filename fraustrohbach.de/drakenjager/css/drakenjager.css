@@ -312,3 +312,12 @@ body[data-page=spiel] .nav { display: none; }
   .nl-text { font-size: 19px; }
   .v-row { grid-template-columns: 30px 1fr 30px; } .v-de { grid-column: 2; grid-row: 2; }
 }
+
+/* Diagnose Sprachausgabe & Konto */
+.diag { margin: .8rem 0; border: 1px solid var(--line-strong); padding: .6rem .8rem; }
+.diag summary { cursor: pointer; font-weight: 600; }
+.diag-list { margin: .6rem 0; padding-left: 1.1rem; font-size: .9rem; line-height: 1.5; }
+.diag .notice { font-size: .9rem; }
+.diag code { font-family: 'Share Tech Mono', monospace; }
+.k-form { margin-top: .6rem; }
+.k-form input { width: 100%; padding: 10px; background: var(--void); border: 1px solid var(--line-strong); color: var(--ink-bright); font: inherit; }

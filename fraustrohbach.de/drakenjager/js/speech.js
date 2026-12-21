@@ -5,6 +5,16 @@ const synth = window.speechSynthesis || null;
 let voices = [];
 let chosen = null;
 let prefs = { voiceURI: null, rate: 0.9 };
+let current = null, lastError = null, lastOk = 0, unlocked = false;
+
+// iPhone/iPad: Sprachausgabe muss einmal direkt durch einen Fingertipp „entsperrt“ werden,
+// sonst bleiben spätere (automatische) Wiedergaben stumm.
+function unlock() {
+  if (unlocked || !synth) return;
+  unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (_) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
 const listeners = new Set();
 
 function isDutch(v) { return /^nl([-_]|$)/i.test(v.lang); }
@@ -33,23 +43,42 @@ export const speech = {
   voice() { return chosen; },
   hasDutch() { return !!chosen; },
 
-  stop() { if (synth) synth.cancel(); },
+  stop() { if (synth && (synth.speaking || synth.pending)) synth.cancel(); },
 
-  say(text, { rate = 1, onend } = {}) {
+  // Für die Diagnose in den Einstellungen
+  diag() {
+    return {
+      supported: !!synth,
+      all: synth ? synth.getVoices().length : 0,
+      dutch: voices.map(v => `${v.name} (${v.lang}${v.localService ? ', offline' : ', online'})`),
+      chosen: chosen ? chosen.name : null,
+      lastError, lastOk, unlocked
+    };
+  },
+
+  say(text, { rate = 1, onend, voice = true } = {}) {
     if (!synth || !text) return Promise.resolve();
-    synth.cancel();
     return new Promise(resolve => {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = chosen ? chosen.lang : 'nl-NL';
-      if (chosen) u.voice = chosen;
-      u.rate = Math.max(0.4, Math.min(1.4, prefs.rate * rate));
-      u.pitch = 1;
-      let done = false;
-      const fin = () => { if (!done) { done = true; onend && onend(); resolve(); } };
-      u.onend = fin; u.onerror = fin;
-      // Sicherheitsnetz, falls ein Browser onend verschluckt
-      setTimeout(fin, 1500 + text.length * 180 / u.rate);
-      synth.speak(u);
+      const busy = synth.speaking || synth.pending;
+      if (busy) synth.cancel();
+      // iOS/Android verschlucken manchmal ein speak() direkt nach cancel() – kurz warten
+      const go = () => {
+        const u = new SpeechSynthesisUtterance(text);
+        current = u; // Referenz halten: sonst räumt Chrome das Objekt weg und onend kommt nie
+        u.lang = (chosen ? chosen.lang : 'nl-NL').replace('_', '-');
+        if (chosen && voice) u.voice = chosen;
+        u.rate = Math.max(0.4, Math.min(1.4, prefs.rate * rate));
+        u.pitch = 1; u.volume = 1;
+        let done = false;
+        const fin = () => { if (!done) { done = true; onend && onend(); resolve(); } };
+        u.onstart = () => { lastOk = Date.now(); lastError = null; };
+        u.onend = fin;
+        u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') lastError = e.error || 'error'; fin(); };
+        setTimeout(fin, 2500 + text.length * 180 / u.rate);
+        if (synth.paused) synth.resume();
+        synth.speak(u);
+      };
+      if (busy) setTimeout(go, 80); else go();
     });
   },
 
