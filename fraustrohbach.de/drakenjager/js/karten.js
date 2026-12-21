@@ -101,6 +101,30 @@ export function checkTranslation(de, typed) {
   return { ok, exact: best === 0 };
 }
 
+// Niederländisch eintippen (Richtung Deutsch → Niederländisch)
+const normNl = s => String(s).toLowerCase().normalize('NFC').replace(/[’‘`]/g, "'").replace(/[.!?¿¡,;:„“"()]/g, ' ').replace(/\s+/g, ' ').trim();
+const ART = /^(de|het|een) /;
+export function checkDutch(nl, typed) {
+  const t = normNl(typed);
+  if (!t) return { ok: false };
+  const variants = new Set([nl]);
+  nl.split(/\s*[\/,;]\s*/).forEach(v => v && variants.add(v));
+  let best = { ok: false, exact: false, note: '' };
+  for (const v of [...variants].map(normNl).filter(Boolean)) {
+    const art = (v.match(ART) || [])[1], bare = v.replace(ART, '');
+    const tArt = (t.match(ART) || [])[1], tBare = t.replace(ART, '');
+    const near = (a, b) => a === b ? 0 : lev(a, b);
+    const d = near(bare, tBare), tol = bare.length >= 6 ? 1 : 0;
+    if (d > tol) continue;
+    if (art && tArt && art !== tArt && art !== 'een' && tArt !== 'een') return { ok: false, wrongArt: true, note: `Artikel falsch: es heißt <b>${art}</b> ${bare}` };
+    const note = (art && !tArt && art !== 'een') ? `Merk dir den Artikel: <b>${art}</b> ${bare}` : d ? 'Kleiner Tippfehler' : '';
+    const r = { ok: true, exact: d === 0 && !note, note };
+    if (r.exact) return r;
+    if (!best.ok) best = r;
+  }
+  return best;
+}
+
 // ---------- Ansicht ----------
 let run = null;   // laufende Runde
 
@@ -156,7 +180,7 @@ export function kartenView(view, arg) {
   view.innerHTML = `
     ${tabs('')}
     <header class="lv-head"><p class="eyebrow">Karteikarten</p><h1>Wörter-Training</h1>
-      <p class="muted">Vorne Niederländisch, hinten Deutsch. Eine Karte wird erst abgehakt, wenn du sie <b>richtig aussprichst</b> und die <b>Übersetzung eintippst</b>. Gewusste Karten wandern ins nächste Fach und kommen später wieder – falsche sofort zurück nach vorne.</p></header>
+      <p class="muted">Gefragt wird in beide Richtungen: mal steht <b>Niederländisch</b> vorne und du tippst die deutsche Übersetzung, mal steht <b>Deutsch</b> vorne und du tippst das niederländische Wort. Eine Karte wird erst abgehakt, wenn du sie <b>richtig aussprichst</b> und die <b>Übersetzung eintippst</b>. Gewusste Karten wandern ins nächste Fach und kommen später wieder – falsche sofort zurück nach vorne.</p></header>
 
     <article class="card">
       <label class="field">Stapel
@@ -164,6 +188,8 @@ export function kartenView(view, arg) {
           <optgroup label="Sammlungen">${opts.map(([v, t]) => `<option value="${attr(v)}" ${v === filter ? 'selected' : ''}>${esc(t)}</option>`).join('')}</optgroup>
           <optgroup label="Einzelne Lektion">${lessonOpts.map(([v, t]) => `<option value="${attr(v)}" ${v === filter ? 'selected' : ''}>${esc(t)}</option>`).join('')}</optgroup>
         </select></label>
+      <label class="field">Richtung
+        <select id="dir">${[['mix', 'Gemischt (beide Richtungen)'], ['nl', 'Niederländisch → Deutsch'], ['de', 'Deutsch → Niederländisch']].map(([v, t]) => `<option value="${v}" ${(S.cardDir || 'mix') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <div class="big-stats four">
         <div><b>${st.due}</b><span>fällig</span></div>
         <div><b>${st.neu}</b><span>neu</span></div>
@@ -189,12 +215,13 @@ export function kartenView(view, arg) {
     </article>`;
 
   $('#deck').onchange = e => { S.cardDeck = e.target.value; save(); kartenView(view); };
+  $('#dir').onchange = e => { S.cardDir = e.target.value; save(); };
   const q = $('#card-q');
   q.oninput = () => { const t = q.value.toLowerCase().trim(); $$('.card-row').forEach(r => r.hidden = t && !r.dataset.s.includes(t)); };
   const start = $('#start');
   if (start) start.onclick = () => {
     const cards = buildRound(list);
-    run = { cards, i: 0, done: 0, wrong: 0, again: [], startedAt: Date.now() };
+    run = { cards, i: 0, done: 0, wrong: 0, again: [], startedAt: Date.now(), dirs: new Map() };
     location.hash = '#/karten/runde';
   };
 }
@@ -208,6 +235,12 @@ function renderCard(view) {
   const st = cardState(c.id);
   const micOk = listen.available();
   const t = { spoken: false, typed: false, listened: false, tries: 0 };
+  // Richtung: nl = Niederländisch vorne (Deutsch eintippen), de = Deutsch vorne (Niederländisch eintippen)
+  const mode = S.cardDir || 'mix';
+  const last = run.dirs.get(c.id);
+  const dir = mode !== 'mix' ? mode : last ? (last === 'nl' ? 'de' : 'nl') : (Math.random() < 0.5 ? 'nl' : 'de');
+  run.dirs.set(c.id, dir);
+  const toNl = dir === 'de';
 
   view.innerHTML = `
     <div class="sess-head">
@@ -217,8 +250,22 @@ function renderCard(view) {
 
     <div class="flip" id="flip">
       <div class="flip-in">
+        ${toNl ? `
         <article class="card face front">
+          <p class="eyebrow">Deutsch → wie heißt das auf Niederländisch?</p>
+          <p class="fc-word de">${esc(c.de)}</p>
+          <p class="muted tiny center">${c.verb ? 'Ein Verb – gesucht ist die Grundform (Infinitiv).' : /^(de|het) /.test(c.nl) ? 'Ein Nomen – mit Artikel (de/het) tippen.' : '&nbsp;'}</p>
+        </article>
+        <article class="card face back">
           <p class="eyebrow">Niederländisch</p>
+          <div class="fc-word">${words(c.nl)}</div>
+          <div class="row center"><button class="btn" id="play">${ICON.play} Anhören</button><button class="btn" id="slow">${ICON.slow} Langsam</button></div>
+          <p class="fc-sub">${esc(c.de)}</p>
+          ${c.verb ? verbTable(c.verb, { mini: true }) : ''}
+          <p class="muted tiny center">aus: ${esc(c.title || '')} (${esc(c.level)})</p>
+        </article>` : `
+        <article class="card face front">
+          <p class="eyebrow">Niederländisch → was heißt das auf Deutsch?</p>
           <div class="fc-word">${words(c.nl)}</div>
           <div class="row center"><button class="btn" id="play">${ICON.play} Anhören</button><button class="btn" id="slow">${ICON.slow} Langsam</button></div>
           <p class="muted tiny center">Tipp: Wort antippen → Lese-Lupe mit Silben und Betonung.</p>
@@ -229,22 +276,23 @@ function renderCard(view) {
           <p class="fc-sub">${esc(c.nl)} <button class="say mini" data-say="${attr(c.nl)}" aria-label="Abspielen">${ICON.play}</button></p>
           ${c.verb ? verbTable(c.verb, { mini: true }) : ''}
           <p class="muted tiny center">aus: ${esc(c.title || '')} (${esc(c.level)})</p>
-        </article>
+        </article>`}
       </div>
     </div>
 
-    <article class="card tasks">
+    <article class="card tasks ${toNl ? 'to-nl' : ''}">
       <div class="task" id="t-speak">
-        <h3><span class="tick">1</span> Aussprechen</h3>
+        <h3><span class="tick">${toNl ? 2 : 1}</span> Aussprechen</h3>
+        ${toNl ? '<p class="muted tiny wait-type">Erst das Wort eintippen – dann wird die Karte umgedreht und du sprichst es nach.</p>' : ''}
         <div id="speak-ui">${micOk
           ? `<button class="btn primary" id="mic">${ICON.mic} Jetzt sprechen</button>`
           : `<p class="muted tiny">Mikrofon-Prüfung nicht verfügbar. Hör dir das Wort an, sprich es laut nach und bestätige ehrlich.</p><button class="btn" id="self-ok" disabled>${ICON.check} Laut &amp; richtig ausgesprochen</button>`}</div>
         <div id="heard"></div>
       </div>
       <div class="task" id="t-type">
-        <h3><span class="tick">2</span> Übersetzung eintippen</h3>
+        <h3><span class="tick">${toNl ? 1 : 2}</span> ${toNl ? 'Niederländisch eintippen' : 'Übersetzung eintippen'}</h3>
         <form id="tf" class="row nowrap" autocomplete="off">
-          <input id="tr" class="tr-input" placeholder="Deutsch …" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Übersetzung">
+          <input id="tr" class="tr-input" placeholder="${toNl ? 'Nederlands …' : 'Deutsch …'}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Übersetzung">
           <button class="btn primary" type="submit">Prüfen</button>
         </form>
         <div id="tfb"></div>
@@ -256,7 +304,16 @@ function renderCard(view) {
   const play = rate => { t.listened = true; const so = $('#self-ok'); if (so) so.disabled = false; return speech.say(c.nl, { rate }); };
   $('#play').onclick = () => play(1);
   $('#slow').onclick = () => play(0.6);
-  if (S.settings.autoplay) setTimeout(() => play(1), 250);
+  if (S.settings.autoplay && !toNl) setTimeout(() => play(1), 250);
+  // Deutsch → Niederländisch: Sprechen erst nach dem Eintippen (sonst verrät der Ton die Lösung)
+  const speakUi = $('#speak-ui');
+  if (toNl) { speakUi.hidden = true; setTimeout(() => $('#tr').focus(), 50); }
+  const revealNl = () => {
+    if (!toNl) return;
+    $('#flip').classList.add('flipped');
+    speakUi.hidden = false; const w = $('.wait-type'); if (w) w.remove();
+    play(1);
+  };
 
   $('#quit').onclick = () => { run = null; location.hash = '#/karten'; };
 
@@ -310,7 +367,7 @@ function renderCard(view) {
       if (best >= SPEAK_OK) {
         t.spoken = true; fx('ok'); markTask('t-speak', true); mic.remove();
         $('#heard').innerHTML = `<p class="ok-txt">Gehört: <b>${esc(alts[0])}</b> · ${pct}% ✓</p>`;
-        $('#tr').focus(); maybeDone();
+        if (!toNl) $('#tr').focus(); maybeDone();
       } else {
         t.tries++;
         mic.disabled = false; mic.innerHTML = `${ICON.mic} Nochmal sprechen`;
@@ -332,7 +389,7 @@ function renderCard(view) {
       if (!t.listened) { toast('Erst anhören, dann nachsprechen.'); return; }
       t.spoken = true; markTask('t-speak', true); so.remove();
       $('#heard').innerHTML = '<p class="muted tiny">Selbst bestätigt.</p>';
-      $('#tr').focus(); maybeDone();
+      if (!toNl) $('#tr').focus(); maybeDone();
     };
   };
   bindSelf(false);
@@ -342,21 +399,23 @@ function renderCard(view) {
     e.preventDefault();
     const v = $('#tr').value;
     if (!v.trim()) return;
-    const r = checkTranslation(c.de, v);
+    const r = toNl ? checkDutch(c.nl, v) : checkTranslation(c.de, v);
+    const sol = toNl ? c.nl : c.de;
     if (r.ok) {
       t.typed = true; markTask('t-type', true);
       $('#tr').disabled = true; $('#tf button').remove();
-      $('#tfb').innerHTML = `<p class="ok-txt">${r.exact ? 'Richtig!' : `Fast richtig – genau: <b>${esc(c.de)}</b>`}</p>`;
+      $('#tfb').innerHTML = `<p class="ok-txt">${r.exact ? 'Richtig!' : `Fast richtig – genau: <b>${esc(sol)}</b>`}</p>${r.note ? `<p class="muted tiny">${r.note}</p>` : ''}`;
       if (!t.spoken) { fx('ok'); $('#tfb').innerHTML += '<p class="muted tiny">Jetzt noch aussprechen.</p>'; }
+      revealNl();
       maybeDone();
     } else {
       markTask('t-type', false);
-      $('#tfb').innerHTML = `<p>Deine Antwort: <s>${esc(v)}</s> · richtig: <b>${esc(c.de)}</b></p>`;
-      fail('Übersetzung falsch.');
+      $('#tfb').innerHTML = `<p>Deine Antwort: <s>${esc(v)}</s> · richtig: <b>${esc(sol)}</b></p>${r.note ? `<p class="muted tiny">${r.note}</p>` : ''}`;
+      fail(r.wrongArt ? 'Falscher Artikel.' : 'Übersetzung falsch.');
     }
   };
   $('#dunno').onclick = () => {
-    $('#tfb').innerHTML = `<p>Richtig wäre: <b>${esc(c.de)}</b></p>`;
+    $('#tfb').innerHTML = `<p>Richtig wäre: <b>${esc(toNl ? c.nl : c.de)}</b></p>`;
     fail('Kein Problem – jetzt merken.');
   };
 }
@@ -375,7 +434,7 @@ function finish(view) {
     </article>`;
   $('#again').onclick = () => {
     const list = deckCards(S.cardDeck || 'frei');
-    run = { cards: buildRound(list), i: 0, done: 0, wrong: 0, again: [], startedAt: Date.now() };
+    run = { cards: buildRound(list), i: 0, done: 0, wrong: 0, again: [], startedAt: Date.now(), dirs: new Map() };
     renderCard(view);
   };
 }

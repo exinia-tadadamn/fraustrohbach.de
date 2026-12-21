@@ -6,6 +6,7 @@ import { $, $$, esc, attr, ICON, modal, toast } from './ui.js';
 import { WORDS, wordUnlocked, CORE_LEVELS } from './wortschatz.js';
 import { conjugate, PRONOUNS, TENSES } from './verben.js';
 import * as G from './game.js';
+import { rulesCard, ruleFor, stepsFor } from './regeln.js';
 
 const VERB_WORDS = WORDS.filter(w => w.verb);
 const ROUND = 10;
@@ -78,17 +79,13 @@ export function verbenView(view, arg, tabs) {
       <p class="muted">${VERB_WORDS.filter(w => CORE_LEVELS.includes(w.level)).length} wichtige Verben bis B1 – mit allen Formen, Beispielsatz und Regel. Tippe ein Verb an für die ganze Tabelle.</p></header>
 
     <article class="card">
-      <p class="eyebrow">So funktioniert’s</p>
-      <ul class="rules-mini">
-        <li><b>Präsens:</b> ik = Stamm ([[werk]]), jij/hij = Stamm + t ([[werkt]]), Mehrzahl = Infinitiv ([[werken]]). Fragen mit jij: ohne t ([[Werk jij?]]).</li>
-        <li><b>Imperfekt (regelmäßig):</b> Endlaut im Wort <b>’t kofschip</b> (t, k, f, s, ch, p) → -te/-ten, sonst -de/-den.</li>
-        <li><b>Perfekt:</b> hebben/zijn + ge-Stamm-t/d. Bewegung zum Ziel & Veränderung → zijn.</li>
-        <li><b>Trennbar:</b> [[ik bel je op]] · [[opgebeld]]. <b>Modalverb</b> + Infinitiv am Ende: [[Ik wil koffie drinken.]]</li>
-      </ul>
+      <p class="eyebrow">Training</p>
       <div class="big-stats"><div><b>${unlocked.length}</b><span>freigeschaltet</span></div><div><b>${sure}</b><span>sicher konjugiert</span></div><div><b>${VERB_WORDS.length}</b><span>Verben gesamt</span></div></div>
       <button class="btn primary big" id="konj" ${unlocked.length ? '' : 'disabled'}>${ICON.repeat} Konjugieren üben (${ROUND} Aufgaben)</button>
-      <p class="muted tiny">Welche Zeiten abgefragt werden, richtet sich nach deinem Stand: Präsens ab A1, Perfekt ab A2, Imperfekt & Zukunft ab B1.</p>
+      <p class="muted tiny">Welche Zeiten abgefragt werden, richtet sich nach deinem Stand: Präsens ab A1, Perfekt ab A2, Imperfekt & Zukunft ab B1. Bei jeder Aufgabe steht die Regel dabei, und „Tipp“ rechnet sie dir Schritt für Schritt vor.</p>
     </article>
+
+    ${rulesCard()}
 
     <article class="card">
       <div class="chips-row">${['alle', ...CORE_LEVELS].map(l => `<button class="chip-btn ${l === lv ? 'on' : ''}" data-vl="${attr(l)}">${l === 'alle' ? 'A1.0–B1' : esc(l)}</button>`).join('')}</div>
@@ -177,13 +174,23 @@ function renderTask(view) {
       <p class="eyebrow">${esc(TENSES[tense])}</p>
       <p class="konj-q"><span class="pron">${esc(PRONOUNS[person])}</span> + <span class="nl-t">${esc(v.inf)}</span> ${say(v.inf)}</p>
       <p class="muted center">${esc(v.de)}</p>
+      <p class="konj-rule"><span class="eyebrow">Regel</span> ${esc(ruleFor(tense))}</p>
+      <div id="ktip"></div>
       <form id="kf" class="row nowrap" autocomplete="off">
         <span class="pron-pre">${esc(PRONOUNS[person])}</span>
         <input id="ka" class="tr-input" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Form eintippen …" aria-label="Verbform">
         <button class="btn primary" type="submit">Prüfen</button>
       </form>
+      <div class="row"><button class="btn ghost sm" id="tipb">Tipp: Schritt für Schritt</button><button class="btn ghost sm" id="cheat">Spickzettel</button></div>
       <div id="kfb"></div>
     </article>`;
+  let tipUsed = false;
+  $('#tipb').onclick = () => {
+    tipUsed = true; $('#tipb').remove();
+    $('#ktip').innerHTML = `<ol class="rt-steps tip">${stepsFor(v, tense, person).map(x => `<li>${x}</li>`).join('')}</ol>`;
+    input.focus();
+  };
+  $('#cheat').onclick = () => modal(`${rulesCard(tense)}<button class="btn ghost" data-close>Schließen</button>`, { cls: 'm-rules' });
   $('#quit').onclick = () => { run = null; location.hash = '#/karten/verben'; };
   const input = $('#ka');
   setTimeout(() => input.focus(), 50);
@@ -196,13 +203,13 @@ function renderTask(view) {
     input.disabled = true; $('#kf button').remove();
     if (ok) {
       run.ok++; conj[v.id] = (conj[v.id] || 0) + 1;
-      G.correct({ base: 10, anchor: $('.konj-q') });
+      G.correct({ base: tipUsed ? 5 : 10, anchor: $('.konj-q') });
       $('#kfb').innerHTML = `<p class="ok-txt">${ICON.check} Richtig: <b>${esc(acc.full)}</b></p>`;
     } else {
       run.wrong++; conj[v.id] = Math.max(0, (conj[v.id] || 0) - 1);
       const dead = G.wrong({ dmg: 5, penalty: 5, anchor: $('.konj-q') });
       if (dead) { const r = G.emergencyHeal(); toast(r.capsule ? 'Notlandung! Rettungskapsel: HP voll, Fortschritt bleibt.' : `Notlandung! HP auf 50 %${r.lost ? ` – ${r.lost} Sternenstaub Reparatur` : ''}. Dein Fortschritt bleibt.`, 'warn'); }
-      $('#kfb').innerHTML = `<p class="bad-txt">Richtig wäre: <b>${esc(acc.full)}</b></p>${verbTable(v, { mini: true })}`;
+      $('#kfb').innerHTML = `<p class="bad-txt">Richtig wäre: <b>${esc(acc.full)}</b></p>${tipUsed ? '' : `<ol class="rt-steps tip">${stepsFor(v, tense, person).map(x => `<li>${x}</li>`).join('')}</ol>`}${verbTable(v, { mini: true })}`;
     }
     save();
     speech.say(acc.full.replace('hij/zij', 'hij'), { rate: 0.9 });

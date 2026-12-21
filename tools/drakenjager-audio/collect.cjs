@@ -46,6 +46,9 @@ const fs = require('fs');
     }
     for (const line of LEX) add(line.split('|')[0]);
     ['Goedemorgen! Ik ben een drakenjager en ik leer Nederlands. Het is heel gezellig!', 'Hallo, ik ben je nieuwe stem.', 'Hallo! Kun je mij horen?', 'Welkom! Veel succes, drakenjager!'].forEach(add);
+    // Beispiele im Spickzettel (Konjugationsregeln)
+    const R = await import(base + 'js/regeln.js');
+    for (const [, , h] of R.RULE_SECTIONS) for (const m of h.matchAll(/data-say="([^"]+)"/g)) add(m[1].replace(/&amp;/g, '&'));
     // Einzelwörter (Lese-Lupe + Ersatz für zusammengesetzte Sätze) und Silben
     for (const t of texts) for (const m of t.matchAll(/[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ’'-]*/g)) words.add(m[0]);
     for (const w of words) { try { const a = analyzeWord(w); if (a.syllables.length > 1) a.syllables.forEach(s => syl.add(s.text)); } catch (_) {} }

@@ -36,7 +36,7 @@ test.describe('Drakenjager', () => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => {
-      localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false } }));
+      localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, cardDir: 'nl', settings: { autoplay: false } }));
       class FakeSR { onresult: any; onend: any; start() { setTimeout(() => { this.onresult({ results: [[{ transcript: 'de man' }]] }); this.onend?.(); }, 20); } stop() {} }
       (window as any).SpeechRecognition = FakeSR; (window as any).webkitSpeechRecognition = FakeSR;
     });
@@ -54,7 +54,7 @@ test.describe('Drakenjager', () => {
   test('Lese-Lupe zeigt immer eine Übersetzung; Verben lassen sich konjugieren', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.addInitScript(() => localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false } })));
+    await page.addInitScript(() => localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, cardDir: 'nl', settings: { autoplay: false } })));
     await page.goto('/drakenjager/#/lernen/a0-1');
     const ws = page.locator('#view .w');
     const n = Math.min(await ws.count(), 12);
@@ -104,6 +104,32 @@ test.describe('Drakenjager', () => {
     expect(s.lvl).toBe(3);
     expect(s.hp).toBeGreaterThan(0);
     expect(s.inv.owned).toContain('weapon:saberBlue');
+    expect(errors).toEqual([]);
+  });
+
+  test('Karteikarte Deutsch → Niederländisch und Konjugationsregeln mit Tipp', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => {
+      localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, cardDir: 'de', cardDeck: 'L:a1-1', settings: { autoplay: false, free: true }, bosses: { 'A1.0': true } }));
+      (window as any).SpeechRecognition = undefined; (window as any).webkitSpeechRecognition = undefined;
+    });
+    await page.goto('/drakenjager/#/karten');
+    await page.locator('#start').click();
+    await expect(page.locator('.face.front .eyebrow')).toContainText('Deutsch');
+    await expect(page.locator('#speak-ui')).toBeHidden();
+    const nl = await page.evaluate(() => document.querySelector('.face.back .fc-word')!.textContent!);
+    await page.locator('#tr').fill(nl);
+    await page.locator('#tf button').click();
+    await expect(page.locator('#tfb')).toContainText('Richtig');
+    await expect(page.locator('#flip')).toHaveClass(/flipped/);
+    await expect(page.locator('#speak-ui')).toBeVisible();
+    await page.goto('/drakenjager/#/karten/verben');
+    await expect(page.locator('.conj-rules')).toContainText('Konjugationsregeln');
+    await page.locator('#konj').click();
+    await expect(page.locator('.konj-rule')).toBeVisible();
+    await page.locator('#tipb').click();
+    await expect(page.locator('#ktip li').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
