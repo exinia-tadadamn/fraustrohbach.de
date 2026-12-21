@@ -91,9 +91,13 @@ test.describe('Drakenjager', () => {
     expect(inv.eq.weapon).toBe('saberBlue');
     // Falsche Antworten bis 0 HP (Titanhelm fängt zuerst 10 ab)
     await page.goto('/drakenjager/#/quest/a0-1');
-    for (let n = 0; n < 40 && !(await page.locator('.modal h2', { hasText: 'Notlandung' }).count()); n++) {
-      const wrong = page.locator('.qgap:not(.solved) .qopt:not([disabled])').last();
-      await wrong.click();
+    // nur falsche Optionen anklicken (richtige würden heilen)
+    const right: string[] = await page.evaluate(async () => (await import('./js/content.js')).LESSON['a0-1'].quest.text.flatMap((p: string) => [...p.matchAll(/\{\{(.+?)\}\}/g)].map(m => m[1].split('|')[0])));
+    for (let n = 0; n < 20 && !(await page.locator('.modal h2', { hasText: 'Notlandung' }).count()); n++) {
+      const opts = page.locator('.qgap .qopt:not([disabled])');
+      const all = await opts.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.o));
+      const k = all.findIndex(o => !right.includes(o!));
+      await opts.nth(k).click();
     }
     await expect(page.locator('.modal h2', { hasText: 'Notlandung' })).toBeVisible();
     await expect(page.locator('.modal')).toContainText('Fortschritt bleibt erhalten');
