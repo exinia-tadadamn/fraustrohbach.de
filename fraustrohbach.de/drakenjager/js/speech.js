@@ -5,14 +5,15 @@ const synth = window.speechSynthesis || null;
 let voices = [];
 let chosen = null;
 let prefs = { voiceURI: null, rate: 0.9 };
-let current = null, lastError = null, lastOk = 0, unlocked = false;
+let current = null, lastError = null, lastOk = 0, unlocked = false, failHook = null;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 // iPhone/iPad: Sprachausgabe muss einmal direkt durch einen Fingertipp „entsperrt“ werden,
 // sonst bleiben spätere (automatische) Wiedergaben stumm.
 function unlock() {
   if (unlocked || !synth) return;
   unlocked = true;
-  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (_) {}
+  try { const u = new SpeechSynthesisUtterance(''); u.volume = 0; synth.speak(u); } catch (_) {}
 }
 ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
 const listeners = new Set();
@@ -38,6 +39,7 @@ if (synth) {
 export const speech = {
   supported: !!synth,
   onChange(fn) { listeners.add(fn); },
+  onFail(fn) { failHook = fn; },
   setPrefs(p) { prefs = { ...prefs, ...p }; refresh(); },
   voices() { return voices; },
   voice() { return chosen; },
@@ -71,14 +73,21 @@ export const speech = {
         u.pitch = 1; u.volume = 1;
         let done = false;
         const fin = () => { if (!done) { done = true; onend && onend(); resolve(); } };
-        u.onstart = () => { lastOk = Date.now(); lastError = null; };
+        let started = false;
+        u.onstart = () => { started = true; lastOk = Date.now(); lastError = null; };
+        // Startet die Ausgabe gar nicht, melden wir das (statt still nichts zu tun)
+        setTimeout(() => { if (!started && !done && current === u) { lastError = lastError || 'kein Start'; failHook && failHook(lastError); } }, 2500);
         u.onend = fin;
-        u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') lastError = e.error || 'error'; fin(); };
+        u.onerror = e => {
+          if (e.error !== 'interrupted' && e.error !== 'canceled') { lastError = e.error || 'error'; failHook && failHook(lastError); }
+          fin();
+        };
         setTimeout(fin, 2500 + text.length * 180 / u.rate);
         if (synth.paused) synth.resume();
         synth.speak(u);
       };
-      if (busy) setTimeout(go, 80); else go();
+      // iOS: sofort sprechen (sonst geht der Fingertipp verloren); Chrome/Android: kurz warten
+      if (busy && !IOS) setTimeout(go, 80); else go();
     });
   },
 

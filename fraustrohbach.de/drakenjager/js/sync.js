@@ -56,7 +56,16 @@ export function start() {
   if (navigator.onLine === false) { set('offline'); return Promise.resolve(); }
   set('loading');
   loading = (async () => {
-    for (const src of SCRIPTS) await loadScript(src);
+    for (const src of SCRIPTS) {
+      // Die Admin-Sperre der Seite hat Firebase evtl. schon geladen – nicht doppelt laden
+      const fb = window.firebase;
+      if (fb && /firebase-app-compat/.test(src)) continue;
+      if (fb && fb.auth && /firebase-auth-compat/.test(src)) continue;
+      if (fb && fb.firestore && /firebase-firestore-compat/.test(src)) continue;
+      if (fb && fb.functions && /firebase-functions-compat/.test(src)) continue;
+      if (window.ExiniaAuth && /exinia-auth/.test(src)) continue;
+      await loadScript(src);
+    }
     const fb = window.firebase;
     const app = fb.apps.length ? fb.app() : fb.initializeApp(CONFIG);
     auth = fb.auth(app); db = fb.firestore(app); functions = fb.functions(app);

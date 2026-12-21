@@ -4,7 +4,7 @@ import { LEVELS, LESSONS, LESSON, LEVEL, PHRASES, CORE_COUNT } from './content.j
 import { speech, listen, similarity, voiceHelp, micReason } from './speech.js';
 import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
-import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal } from './ui.js';
+import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal, audioState } from './ui.js';
 import * as G from './game.js';
 import { kartenView } from './karten.js';
 
@@ -775,6 +775,8 @@ function speechDiag() {
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const tips = [];
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (ios && standalone && !d.lastOk) tips.push('Als Home-Bildschirm-App bleibt die Stimme auf manchen iOS-Versionen stumm. Öffne <b>fraustrohbach.de/drakenjager</b> testweise direkt in <b>Safari</b> – dein Spielstand ist mit Konto auch dort.');
   if (!d.supported) tips.push('Dieser Browser hat keine Sprachausgabe. Nimm Safari (iPhone) oder Chrome (Android).');
   if (ios) tips.push('<b>iPhone/iPad:</b> Ist der <b>Stumm-Schalter</b> an der Seite aktiv (orange), bleibt die Sprachausgabe im Browser still – Schalter umlegen und Lautstärke hoch.');
   if (ios && !/Safari/.test(ua)) tips.push('In manchen Apps (z. B. Instagram-/Mail-Vorschau) fehlt die Sprachausgabe – Seite in Safari öffnen.');
@@ -785,9 +787,13 @@ function speechDiag() {
     <li>Sprachausgabe: <b>${d.supported ? 'vorhanden' : 'fehlt'}</b> · Stimmen gesamt: <b>${d.all}</b></li>
     <li>Niederländisch: <b>${d.dutch.length ? esc(d.dutch.join(', ')) : 'keine'}</b></li>
     <li>Gewählt: <b>${esc(d.chosen || '– (Gerät entscheidet)')}</b>${d.lastOk ? ' · zuletzt erfolgreich gesprochen ✓' : ''}</li>
-  </ul>${tips.map(t => `<p class="notice">${t}</p>`).join('')}`;
+    <li>Audio: <b>${esc(audioState())}</b> · Modus: <b>${standalone ? 'App (Home-Bildschirm)' : 'Browser'}</b>${navigator.audioSession ? ` · Audio-Sitzung: <b>${esc(navigator.audioSession.type)}</b>` : ''}</li>
+  </ul>
+  <div class="row"><button class="btn" id="beep">Piepton testen</button></div>
+  <p class="muted tiny">Hörst du den <b>Piepton</b> nicht, ist das Handy stumm (Stumm-Schalter / Lautstärke / Bluetooth-Kopfhörer). Hörst du den Piepton, aber keine Stimme, liegt es an der Sprachausgabe – siehe Hinweise.</p>${tips.map(t => `<p class="notice">${t}</p>`).join('')}`;
 }
 function katerBindDiag() {
+  const bp = $('#beep'); if (bp) bp.onclick = () => fx('level', true);
   const sd = $('#say-default');
   if (sd) sd.onclick = async () => {
     await speech.say('Hallo! Kun je mij horen?', { voice: false });
@@ -830,6 +836,11 @@ function bindKonto() {
   const ko = $('#k-out'); if (ko) ko.onclick = async () => { await signOut(); toast('Abgemeldet. Der Spielstand bleibt auf diesem Gerät.'); rerenderKonto(); };
 }
 onSaved(schedulePush);
+let failShown = false;
+speech.onFail(code => {
+  if (failShown) return; failShown = true;
+  toast(`Die Sprachausgabe startet nicht (${esc(code)}). <a href="#/kater">Diagnose öffnen</a>`, 'warn');
+});
 sync.onChange(rerenderKonto);
 window.addEventListener('dj-sync-loaded', e => {
   renderHud();

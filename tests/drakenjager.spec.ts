@@ -2,6 +2,13 @@ import { test, expect } from '@playwright/test';
 
 // Smoke-Tests für das Niederländisch-Lernspiel unter /drakenjager/
 test.describe('Drakenjager', () => {
+  // Die Seite ist hinter der Admin-Sperre; für die Tests die Sperre überspringen
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('ex-ok'));
+    });
+    await page.route(/admin-nav\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+  });
   test('Karte lädt ohne Fehler, Lernstation und Lese-Lupe funktionieren, Spielstand wird gespeichert', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));

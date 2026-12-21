@@ -74,10 +74,32 @@ export const pick = (a, n) => shuffle(a).slice(0, n);
 
 // ---- Sound-Effekte (WebAudio, ohne Dateien) ----
 let ac = null;
-export function fx(kind) {
-  if (!S.settings.fx) return;
+// iPhone: Ohne diese Einstellung schaltet der Stumm-Schalter Web-Audio stumm (Safari 16.4+/iOS 17).
+export function setAudioSession() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (_) {}
+}
+// Audio muss auf Handys im Rahmen eines Fingertipps gestartet werden – sonst bleibt es stumm.
+function unlockAudio() {
+  setAudioSession();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!ac) {
+      ac = new AC();
+      const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource();
+      src.buffer = b; src.connect(ac.destination); src.start(0);
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+  } catch (_) {}
+}
+['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+export function audioState() { return ac ? ac.state : 'noch nicht gestartet'; }
+
+export function fx(kind, force = false) {
+  if (!S.settings.fx && !force) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume().catch(() => {});
     const seq = {
       ok: [[660, 0, .08], [990, .08, .12]],
       bad: [[200, 0, .18], [140, .12, .2]],
