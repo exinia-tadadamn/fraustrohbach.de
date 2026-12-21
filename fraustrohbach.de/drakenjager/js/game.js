@@ -55,7 +55,10 @@ export function bonus(points, label) {
   save(); hud();
 }
 
+const tell = ok => { try { window.dispatchEvent(new CustomEvent('dj-answer', { detail: { ok } })); } catch (_) {} };
+
 export function correct({ base = 10, anchor, key } = {}) {
+  tell(true);
   S.correct++; S.streak++; S.best = Math.max(S.best, S.streak);
   S.hp = Math.min(S.maxHp, S.hp + 2);
   const p = gain(base + stats().pts, anchor);   // Waffen-Bonus
@@ -71,6 +74,7 @@ export function correct({ base = 10, anchor, key } = {}) {
 }
 
 export function wrong({ dmg = 10, penalty = 5, anchor, key } = {}) {
+  tell(false);
   S.wrong++; S.streak = 0;
   const lost = Math.min(S.points, penalty);
   S.points -= lost;
