@@ -88,7 +88,51 @@ const IRR = `
 </table>
 <p class="rt-note"><b>Starke Verben</b> (wie im Deutschen „gehen – ging – gegangen“) ändern im Imperfekt und Partizip den Vokal und müssen gelernt werden: gaan – ging – gegaan, eten – at – gegeten, zien – zag – gezien. Die Verbliste zeigt bei jedem Verb alle Formen.</p>`;
 
+// Die zwei wichtigsten Verben: alle Personen mit Deutsch
+const HZ = {
+  hebben: { de: 'haben', rows: [
+    ['ik', 'heb', 'ich habe', 'had', 'ich hatte', 'heb gehad', 'ich habe gehabt'],
+    ['jij / je', 'hebt', 'du hast', 'had', 'du hattest', 'hebt gehad', 'du hast gehabt'],
+    ['u', 'heeft', 'Sie haben', 'had', 'Sie hatten', 'heeft gehad', 'Sie haben gehabt'],
+    ['hij / zij / het', 'heeft', 'er / sie / es hat', 'had', 'er hatte', 'heeft gehad', 'er hat gehabt'],
+    ['wij / we', 'hebben', 'wir haben', 'hadden', 'wir hatten', 'hebben gehad', 'wir haben gehabt'],
+    ['jullie', 'hebben', 'ihr habt', 'hadden', 'ihr hattet', 'hebben gehad', 'ihr habt gehabt'],
+    ['zij / ze', 'hebben', 'sie haben', 'hadden', 'sie hatten', 'hebben gehad', 'sie haben gehabt']
+  ], note: 'Achtung: <b>hij heeft</b> (nicht „hebt“) und <b>u heeft</b>. Fragen: <b>Heb jij?</b> – das t fällt weg.' },
+  zijn: { de: 'sein', rows: [
+    ['ik', 'ben', 'ich bin', 'was', 'ich war', 'ben geweest', 'ich bin gewesen'],
+    ['jij / je', 'bent', 'du bist', 'was', 'du warst', 'bent geweest', 'du bist gewesen'],
+    ['u', 'bent', 'Sie sind', 'was', 'Sie waren', 'bent geweest', 'Sie sind gewesen'],
+    ['hij / zij / het', 'is', 'er / sie / es ist', 'was', 'er war', 'is geweest', 'er ist gewesen'],
+    ['wij / we', 'zijn', 'wir sind', 'waren', 'wir waren', 'zijn geweest', 'wir sind gewesen'],
+    ['jullie', 'zijn', 'ihr seid', 'waren', 'ihr wart', 'zijn geweest', 'ihr seid gewesen'],
+    ['zij / ze', 'zijn', 'sie sind', 'waren', 'sie waren', 'zijn geweest', 'sie sind gewesen']
+  ], note: 'Fragen: <b>Ben jij moe?</b> – bei jij hinter dem Verb kein t. <b>zijn</b> ist auch das Hilfsverb für Bewegung: ik ben gegaan.' }
+};
+const first = p => p.split(' / ')[0];
+function hzTable(verb) {
+  const v = HZ[verb];
+  return `<div class="hz">
+    <h3>${nl(verb)} <span class="muted">= ${v.de}</span></h3>
+    <table class="rt hz-t">
+      <thead><tr><th>Person</th><th>Präsens <small>jetzt</small></th><th>Imperfekt <small>früher</small></th><th>Perfekt</th></tr></thead>
+      <tbody>${v.rows.map(([p, pr, prDe, im, imDe, pf, pfDe]) => `<tr>
+        <td><span class="hz-p">${say(first(p) + ' ' + pr)}${esc(p)}</span></td>
+        <td><b class="hl">${esc(pr)}</b><small>${esc(prDe)}</small></td>
+        <td><b>${esc(im)}</b><small>${esc(imDe)}</small></td>
+        <td><b>${esc(pf)}</b><small>${esc(pfDe)}</small></td></tr>`).join('')}</tbody>
+    </table>
+    <p class="rt-note">${v.note}</p></div>`;
+}
+export function hebbenZijnCard() {
+  return `<article class="card hz-card"><p class="eyebrow">Die zwei wichtigsten Verben</p><h2>hebben &amp; zijn</h2>
+    <p class="muted">Diese beiden brauchst du in fast jedem Satz – und für das Perfekt aller anderen Verben. Einfach auswendig lernen.</p>
+    <div class="hz-grid">${hzTable('hebben')}${hzTable('zijn')}</div></article>`;
+}
+const HZ_HTML = () => hzTable('hebben') + hzTable('zijn');
+
 export const RULE_SECTIONS = [
+  ['hz', 'hebben & zijn – ich habe, ich bin', HZ_HTML()],
   ['present', 'Präsens – jetzt', `${PRES}<h4>So findest du den Stamm</h4>${STEM}`],
   ['perfect', 'Perfekt – ich habe gemacht', `${PERF}<h4>Das Partizip bilden</h4>${KOF}`],
   ['past', 'Imperfekt – ich machte', KOF],

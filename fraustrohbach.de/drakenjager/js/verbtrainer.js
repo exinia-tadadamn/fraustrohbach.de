@@ -6,7 +6,7 @@ import { $, $$, esc, attr, ICON, modal, toast } from './ui.js';
 import { WORDS, wordUnlocked, CORE_LEVELS } from './wortschatz.js';
 import { conjugate, PRONOUNS, TENSES } from './verben.js';
 import * as G from './game.js';
-import { rulesCard, ruleFor, stepsFor } from './regeln.js';
+import { rulesCard, ruleFor, stepsFor, hebbenZijnCard } from './regeln.js';
 
 const VERB_WORDS = WORDS.filter(w => w.verb);
 const ROUND = 10;
@@ -86,6 +86,8 @@ export function verbenView(view, arg, tabs) {
     </article>
 
     <article class="card jp-teaser"><div><p class="eyebrow">Mini-Spiel</p><h2>Jetpack-Flug: starke Verben</h2><p class="muted">gaan – ging – gegaan im Flug auswendig lernen.</p></div><a class="btn primary" href="#/karten/jetpack">${ICON.plane} Abheben</a></article>
+
+    ${hebbenZijnCard()}
 
     ${rulesCard()}
 
