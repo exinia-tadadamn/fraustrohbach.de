@@ -24,7 +24,7 @@ export function fresh() {
     checks: [],
     verbLevel: 'alle',
     checkScope: 'frei',
-    settings: { voiceURI: null, rate: 0.9, fx: true, autoplay: true, free: false },
+    settings: { voiceURI: null, rate: 0.9, source: 'auto', fx: true, autoplay: true, free: false },
     tab: 'A1.0',
     seenIntro: false
   };

@@ -424,3 +424,4 @@ body[data-page=spiel] .nav { display: none; }
 .stat-panel span { display: inline-flex; gap: 4px; align-items: center; }
 .stat-panel svg { width: 14px; height: 14px; color: var(--teal); }
 .stat-panel small { color: var(--muted, #94a3b8); }
+.notice.next-sector { border-color: var(--teal); justify-content: space-between; }

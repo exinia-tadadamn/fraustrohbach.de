@@ -6,13 +6,14 @@ import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal, audioState } from './ui.js';
 import * as G from './game.js';
+import { cacheAll, cachedCount } from './audio.js';
 import { kartenView, vocabProgress } from './karten.js';
 import { GOAL_B1 } from './wortschatz.js';
 import { gloss } from './wortschatz.js';
 import { openVerb, verbTable } from './verbtrainer.js';
 
 const view = $('#view');
-speech.setPrefs({ voiceURI: S.settings.voiceURI, rate: S.settings.rate });
+speech.setPrefs({ voiceURI: S.settings.voiceURI, rate: S.settings.rate, source: S.settings.source || 'auto' });
 
 // ---------- HUD ----------
 function renderHud() {
@@ -49,7 +50,7 @@ document.addEventListener('click', e => {
 });
 
 function playBtn(btn, text, rate = 1) {
-  if (!speech.hasDutch()) noVoiceHint();
+  if (S.settings.source === 'device' && !speech.hasDutch()) noVoiceHint();
   btn.classList.add('playing');
   speech.say(text, { rate }).then(() => btn.classList.remove('playing'));
 }
@@ -174,7 +175,8 @@ function mapView(levelArg) {
       <p class="muted">${esc(lv.sub)} · ${passed}/${lessons.length} Planeten erobert${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
       ${vocabLine(lv.id)}
     </header>
-    ${speech.supported && !speech.hasDutch() ? `<div class="notice warn"><b>Keine niederländische Stimme auf diesem Gerät.</b> ${esc(voiceHelp())}</div>` : ''}
+    ${beaten && nextLevel(lv.id) ? `<div class="notice next-sector"><span>${ICON.star} Sektor ${lv.id} ist geschafft! <b>Sektor ${nextLevel(lv.id).id}</b> ist offen.</span><button class="btn primary sm" data-go="#/karte/${nextLevel(lv.id).id}">Weiter zu ${nextLevel(lv.id).id}</button></div>` : ''}
+    ${S.settings.source === 'device' && !speech.hasDutch() ? `<div class="notice warn"><b>Keine niederländische Stimme auf diesem Gerät.</b> ${esc(voiceHelp())}</div>` : ''}
     <div class="quick">
       <button class="btn" id="q-review" ${nRev ? '' : 'disabled'}>${ICON.repeat} Fehler-Wiederholung <span class="pill">${nRev}</span></button>
       <button class="btn" id="q-flight">${ICON.plane} Flug-Training</button>
@@ -506,7 +508,7 @@ function finishSession(s) {
       <div class="big-stats"><div><b>${pct}%</b><span>richtig</span></div><div><b>+${earned}</b><span>Sternenstaub</span></div><div><b>${S.best}</b><span>Bestserie</span></div></div>
       ${extra}
       ${mistakes.length ? `<h2>Das solltest du dir merken</h2><ul class="mistakes">${mistakes.map(r => `<li>${r.it.t === 'order' || r.it.t === 'gap' || r.it.oNl || r.it.t === 'listen' ? chip(r.it.t === 'order' ? r.it.nl : r.it.t === 'gap' ? r.it.nl.replace('___', r.it.a) : r.it.a) : `${r.it.nl ? chip(r.it.nl) + ' = ' : ''}<b>${esc(r.it.a)}</b>`}${r.it.why ? `<p class="muted">${md(r.it.why)}</p>` : ''}</li>`).join('')}</ul><p class="muted tiny">Diese Aufgaben landen in deiner Fehler-Wiederholung.</p>` : '<p class="muted">Keine Fehler – stark!</p>'}
-      <div class="row">${s.lessonId ? `<button class="btn primary" data-go="#/lektion/${s.lessonId}">Zum Planeten</button>` : ''}<button class="btn ${s.lessonId ? '' : 'primary'}" data-go="#/karte/${s.level || LESSON[s.lessonId]?.level || S.tab}">Zur Karte</button></div>
+      <div class="row">${s.lessonId ? `<button class="btn primary" data-go="#/lektion/${s.lessonId}">Zum Planeten</button>` : ''}${nextSectorBtn(s)}<button class="btn ${s.lessonId || nextSectorBtn(s) ? '' : 'primary'}" data-go="#/karte/${s.level || LESSON[s.lessonId]?.level || S.tab}">Zur Karte</button></div>
     </article>`;
   current = null;
 }
@@ -516,6 +518,18 @@ function summaryCard(id, fresh = false) {
   return `<section class="frag reveal ${fresh ? 'fresh' : ''}"><div class="frag-head"><p class="eyebrow">Sternkarte entdeckt · ${esc(L.planet)}</p></div>
     <h2>Die wichtigsten Konzepte</h2><ul class="summary">${L.summary.map(s => `<li>${md(s)}</li>`).join('')}</ul></section>`;
 }
+// Nach dem Drachen: direkt in den nächsten Sektor
+function nextLevel(levelId) {
+  const i = LEVELS.findIndex(l => l.id === levelId);
+  const n = LEVELS[i + 1];
+  return n && G.levelUnlocked(n.id) ? n : null;
+}
+function nextSectorBtn(s) {
+  if (s.mode !== 'boss' || !S.bosses[s.level]) return '';
+  const n = nextLevel(s.level);
+  return n ? `<button class="btn primary" data-go="#/karte/${n.id}">${ICON.plane} Weiter zu Sektor ${n.id}</button>` : '';
+}
+
 function levelCard(levelId) {
   const lv = LEVEL[levelId];
   return `<section class="frag reveal fresh"><p class="eyebrow">${esc(lv.overview.title)}</p><h2>Sektor ${levelId} kartiert</h2>
@@ -747,10 +761,14 @@ function katerView() {
       <p class="muted">Level ${S.lvl} · ${S.correct} richtig · ${S.wrong} falsch · Bestserie ${S.best} · Lernzeit ${h} h ${mi} min · ${passed}/${CORE_COUNT} Kernlektionen</p></div></header>
 
     <article class="card"><p class="eyebrow">Aussprache</p><h2>Stimme</h2>
-      ${!speech.supported ? '<p class="notice warn">Dieser Browser kann keine Sprache ausgeben.</p>' : vs.length ? `
+      <label class="field">Tonquelle
+        <select id="source"><option value="auto" ${S.settings.source !== 'device' ? 'selected' : ''}>Eingebaute Aufnahmen (empfohlen – klingt auf jedem Gerät)</option><option value="device" ${S.settings.source === 'device' ? 'selected' : ''}>Stimme des Geräts</option></select></label>
+      <p class="muted tiny">Alle Wörter und Sätze der App sind als Aufnahme eingebaut. Die Gerätestimme springt nur ein, wenn etwas nicht aufgenommen ist.</p>
+      <div class="row"><button class="btn" id="dl-audio">${ICON.plane} Aufnahmen für den Flug speichern</button> <span class="muted tiny" id="dl-audio-st"></span></div>
+      ${!speech.deviceSupported ? '<p class="notice warn">Dieser Browser hat keine eigene Sprachausgabe – die eingebauten Aufnahmen funktionieren trotzdem.</p>' : vs.length ? `
       <label class="field">Niederländische Stimme
         <select id="voice">${vs.map(v => `<option value="${attr(v.voiceURI)}" ${speech.voice() && speech.voice().voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})${v.localService ? ' · offline' : ' · nur online'}</option>`).join('')}</select></label>
-      <p class="muted tiny">Für den Flug eine Stimme mit „offline“ wählen.</p>` : `<p class="notice warn"><b>Keine niederländische Stimme gefunden.</b> ${esc(voiceHelp())}</p>`}
+      <p class="muted tiny">Gilt für die Gerätestimme. Für den Flug eine Stimme mit „offline“ wählen.</p>` : `<p class="muted tiny">Das Gerät hat keine niederländische Stimme – kein Problem, die eingebauten Aufnahmen übernehmen.</p>`}
       <label class="field">Sprechtempo: <b id="rate-v">${S.settings.rate.toFixed(2)}</b><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
       <button class="btn" data-say="Goedemorgen! Ik ben een drakenjager en ik leer Nederlands. Het is heel gezellig!">${ICON.play} Stimme testen</button>
       <details class="diag"><summary>Kein Ton? Diagnose</summary>${speechDiag()}
@@ -791,6 +809,18 @@ function katerView() {
   bindKonto();
   katerBindDiag();
   $('#name').onchange = e => { S.name = e.target.value.trim() || 'Kater'; save(); };
+  $('#source').onchange = e => { S.settings.source = e.target.value; speech.setPrefs({ source: e.target.value }); save(); speech.say('Hallo, ik ben je nieuwe stem.'); };
+  const dl = $('#dl-audio'), dst = $('#dl-audio-st');
+  if (dl) {
+    cachedCount().then(n => { if (n && dst) dst.textContent = `${n} Aufnahmen offline gespeichert`; });
+    dl.onclick = async () => {
+      if (!navigator.onLine) { toast('Dafür brauchst du Internet.', 'warn'); return; }
+      dl.disabled = true;
+      const r = await cacheAll((d, t) => { dst.textContent = `${d}/${t} gespeichert …`; });
+      dst.textContent = r.failed ? `${r.total - r.failed}/${r.total} gespeichert – bitte nochmal tippen` : `Alle ${r.total} Aufnahmen offline gespeichert ✓`;
+      dl.disabled = false;
+    };
+  }
   const vsel = $('#voice');
   if (vsel) vsel.onchange = e => { S.settings.voiceURI = e.target.value; speech.setPrefs({ voiceURI: e.target.value }); save(); speech.say('Hallo, ik ben je nieuwe stem.'); };
   $('#rate').oninput = e => { S.settings.rate = +e.target.value; $('#rate-v').textContent = S.settings.rate.toFixed(2); speech.setPrefs({ rate: S.settings.rate }); save(); };
@@ -804,7 +834,7 @@ function katerView() {
   };
   $('#file').onclick = () => exportFile();
   const doImport = txt => {
-    try { importCode(txt); speech.setPrefs({ voiceURI: S.settings.voiceURI, rate: S.settings.rate }); toast('Spielstand importiert!'); renderHud(); katerView(); }
+    try { importCode(txt); speech.setPrefs({ voiceURI: S.settings.voiceURI, rate: S.settings.rate, source: S.settings.source || 'auto' }); toast('Spielstand importiert!'); renderHud(); katerView(); }
     catch (err) { toast('Import fehlgeschlagen: ' + esc(err.message), 'warn'); }
   };
   $('#do-imp').onclick = () => doImport($('#imp').value);
@@ -826,14 +856,15 @@ function speechDiag() {
   const tips = [];
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (ios && standalone && !d.lastOk) tips.push('Als Home-Bildschirm-App bleibt die Stimme auf manchen iOS-Versionen stumm. Öffne <b>fraustrohbach.de/drakenjager</b> testweise direkt in <b>Safari</b> – dein Spielstand ist mit Konto auch dort.');
-  if (!d.supported) tips.push('Dieser Browser hat keine Sprachausgabe. Nimm Safari (iPhone) oder Chrome (Android).');
+  if (!speech.deviceSupported) tips.push('Dieser Browser hat keine Sprachausgabe. Nimm Safari (iPhone) oder Chrome (Android).');
   if (ios) tips.push('<b>iPhone/iPad:</b> Ist der <b>Stumm-Schalter</b> an der Seite aktiv (orange), bleibt die Sprachausgabe im Browser still – Schalter umlegen und Lautstärke hoch.');
   if (ios && !/Safari/.test(ua)) tips.push('In manchen Apps (z. B. Instagram-/Mail-Vorschau) fehlt die Sprachausgabe – Seite in Safari öffnen.');
   if (/Android/.test(ua)) tips.push('<b>Android:</b> Einstellungen → System → Sprachen → Text-in-Sprache: „Sprachdienst von Google“ wählen und dort <b>Niederländisch</b> herunterladen. Firefox auf Android spricht oft gar nicht – Chrome nehmen.');
-  if (d.supported && !d.dutch.length) tips.push(esc(voiceHelp()));
+  if (speech.deviceSupported && !d.dutch.length) tips.push(esc(voiceHelp()));
   if (d.lastError) tips.push(`Letzter Fehler der Sprachausgabe: <code>${esc(d.lastError)}</code>${d.lastError === 'not-allowed' ? ' – der Browser wollte ohne Fingertipp nicht sprechen. Einmal irgendwo tippen, dann ▶ drücken.' : ''}`);
   return `<ul class="diag-list">
-    <li>Sprachausgabe: <b>${d.supported ? 'vorhanden' : 'fehlt'}</b> · Stimmen gesamt: <b>${d.all}</b></li>
+    <li>Eingebaute Aufnahmen: <b>${d.clips.count ? d.clips.count + ' geladen' : 'noch nicht geladen'}</b>${d.clips.lastOk ? ' · zuletzt erfolgreich abgespielt ✓' : ''}${d.clips.lastError ? ` · Fehler: <code>${esc(d.clips.lastError)}</code>` : ''} · Tonquelle: <b>${d.source === 'device' ? 'Gerätestimme' : 'Aufnahmen'}</b></li>
+    <li>Sprachausgabe des Geräts: <b>${speech.deviceSupported ? 'vorhanden' : 'fehlt'}</b> · Stimmen gesamt: <b>${d.all}</b></li>
     <li>Niederländisch: <b>${d.dutch.length ? esc(d.dutch.join(', ')) : 'keine'}</b></li>
     <li>Gewählt: <b>${esc(d.chosen || '– (Gerät entscheidet)')}</b>${d.lastOk ? ' · zuletzt erfolgreich gesprochen ✓' : ''}</li>
     <li>Audio: <b>${esc(audioState())}</b> · Modus: <b>${standalone ? 'App (Home-Bildschirm)' : 'Browser'}</b>${navigator.audioSession ? ` · Audio-Sitzung: <b>${esc(navigator.audioSession.type)}</b>` : ''}</li>
@@ -845,7 +876,7 @@ function katerBindDiag() {
   const bp = $('#beep'); if (bp) bp.onclick = () => fx('level', true);
   const sd = $('#say-default');
   if (sd) sd.onclick = async () => {
-    await speech.say('Hallo! Kun je mij horen?', { voice: false });
+    await speech.say('Hallo! Kun je mij horen?', { voice: false, device: true });
     const d = $('.diag');
     if (d) { d.innerHTML = `<summary>Kein Ton? Diagnose</summary>${speechDiag()}<button class="btn" id="say-default">${ICON.play} Test mit Standardstimme des Geräts</button>`; katerBindDiag(); }
   };

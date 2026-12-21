@@ -1,10 +1,12 @@
 // Aussprache: Sprachausgabe (nl-NL) über die Stimmen des Geräts und
 // optional Spracherkennung zum Nachsprechen (nur online, nicht überall).
 
+import { clipsFor, playText, stopClip, ready as clipsReady, audioDiag } from './audio.js';
+
 const synth = window.speechSynthesis || null;
 let voices = [];
 let chosen = null;
-let prefs = { voiceURI: null, rate: 0.9 };
+let prefs = { voiceURI: null, rate: 0.9, source: 'auto' };   // source: auto = eingebaute Aufnahmen zuerst, device = nur Gerätestimme
 let current = null, lastError = null, lastOk = 0, unlocked = false, failHook = null;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
@@ -37,7 +39,9 @@ if (synth) {
 }
 
 export const speech = {
-  supported: !!synth,
+  supported: true,
+  deviceSupported: !!synth,
+  clips: () => clipsReady(),
   onChange(fn) { listeners.add(fn); },
   onFail(fn) { failHook = fn; },
   setPrefs(p) { prefs = { ...prefs, ...p }; refresh(); },
@@ -45,7 +49,7 @@ export const speech = {
   voice() { return chosen; },
   hasDutch() { return !!chosen; },
 
-  stop() { if (synth && (synth.speaking || synth.pending)) synth.cancel(); },
+  stop() { stopClip(); if (synth && (synth.speaking || synth.pending)) synth.cancel(); },
 
   // Für die Diagnose in den Einstellungen
   diag() {
@@ -54,12 +58,26 @@ export const speech = {
       all: synth ? synth.getVoices().length : 0,
       dutch: voices.map(v => `${v.name} (${v.lang}${v.localService ? ', offline' : ', online'})`),
       chosen: chosen ? chosen.name : null,
-      lastError, lastOk, unlocked
+      lastError, lastOk, unlocked, source: prefs.source, clips: audioDiag()
     };
   },
 
-  say(text, { rate = 1, onend, voice = true } = {}) {
-    if (!synth || !text) return Promise.resolve();
+  say(text, { rate = 1, onend, voice = true, device = false } = {}) {
+    if (!text) return Promise.resolve();
+    // 1. Eingebaute Aufnahme (funktioniert auf jedem Handy, auch ohne niederländische Stimme)
+    if (!device && prefs.source !== 'device' && clipsFor(text)) {
+      if (synth && (synth.speaking || synth.pending)) synth.cancel();
+      return playText(text, prefs.rate * rate / 0.9).then(ok => {
+        if (ok) { onend && onend(); return; }
+        return this.deviceSay(text, { rate, onend, voice });
+      });
+    }
+    return this.deviceSay(text, { rate, onend, voice });
+  },
+
+  // 2. Sprachausgabe des Geräts
+  deviceSay(text, { rate = 1, onend, voice = true } = {}) {
+    if (!synth || !text) { onend && onend(); return Promise.resolve(); }
     return new Promise(resolve => {
       const busy = synth.speaking || synth.pending;
       if (busy) synth.cancel();
