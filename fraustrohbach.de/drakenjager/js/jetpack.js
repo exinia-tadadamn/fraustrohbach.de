@@ -119,7 +119,7 @@ function play(view, tabs, list) {
   const cv = $('#jp'), ctx = cv.getContext('2d');
   const g = game = {
     alive: true, list, lives: LIVES, score: 0, dust: 0, combo: 0, okN: 0, badN: 0, mistakes: [], seen: new Map(),
-    y: 0, vy: 0, thrust: false, t: 0, speed: 150, wall: null, rocks: [], stars: [], inv: 0, flash: null, msg: 0, last: null, started: false
+    y: 0, vy: 0, thrust: false, t: 0, speed: 105, wall: null, rocks: [], stars: [], inv: 0, flash: null, msg: 0, last: null, started: false
   };
   window.__jetpack = g;   // für automatische Tests
   // Sprite des Katers mit Jetpack
@@ -159,7 +159,7 @@ function play(view, tabs, list) {
 
   function nextWall() {
     const q = makeQuestion(pickVerb(list, g.wall && g.wall.q.x.v));
-    const lead = Math.max(2.8, 4.6 - g.okN * 0.08);      // Sekunden zum Lesen
+    const lead = Math.max(3.8, 5.6 - g.okN * 0.06);      // Sekunden zum Lesen
     g.wall = { q, x: catX() + g.speed * lead + 40, done: false };
     // Asteroiden zwischen den Toren (erst nach ein paar Treffern)
     g.rocks = g.okN >= 3 ? Array.from({ length: Math.min(3, 1 + Math.floor(g.okN / 8)) }, (_, i) => ({
@@ -176,7 +176,7 @@ function play(view, tabs, list) {
   function showMsg(html, kind) {
     const m = $('#jp-msg'); if (!m) return;
     m.className = 'jp-msg ' + kind; m.innerHTML = html; m.hidden = false;
-    clearTimeout(g.msgT); g.msgT = setTimeout(() => { const n = $('#jp-msg'); if (n) n.hidden = true; }, kind === 'bad' ? 2600 : 1100);
+    clearTimeout(g.msgT); g.msgT = setTimeout(() => { const n = $('#jp-msg'); if (n) n.hidden = true; }, kind === 'bad' ? 3800 : 2200);
   }
 
   function passWall() {
@@ -188,16 +188,16 @@ function play(view, tabs, list) {
       g.okN++; g.combo++; s.ok++;
       const pts = 10 * Math.min(5, g.combo);
       g.score += pts; g.dust += 3;
-      g.speed = Math.min(300, g.speed + 5);
+      g.speed = Math.min(210, g.speed + 3);
       g.flash = { c: '74,222,128', t: 0.35 };
       fx('ok');
-      showMsg(`+${pts}${g.combo > 1 ? ` · Serie ×${Math.min(5, g.combo)}` : ''}`, 'ok');
+      showMsg(`+${pts}${g.combo > 1 ? ` · Serie ×${Math.min(5, g.combo)}` : ''}<br><span class="jp-tr"><b>${esc(w.q.right)}</b> – ${esc(v.inf)} = ${esc(w.q.x.w.de)} <small>(${esc(w.q.label)})</small></span>`, 'ok');
       speech.say(w.q.right);
     } else {
       g.badN++; s.bad++;
       g.flash = { c: '244,63,94', t: 0.5 };
       if (!g.mistakes.includes(v)) g.mistakes.push(v);
-      hurt(`<b>${esc(v.inf)}</b> → <b class="ok-txt">${esc(w.q.right)}</b><br><small>${esc(strongRow(v))}</small>`);
+      hurt(`<b>${esc(v.inf)}</b> <span class="jp-de">= ${esc(w.q.x.w.de)}</span><br>${esc(w.q.label)} → <b class="ok-txt">${esc(w.q.right)}</b><br><small>${esc(strongRow(v))}</small>`);
       const f = strongForms(v);
       speech.say(`${v.inf}, ${f.sg}, ${f.perf || f.pl}`, { rate: 0.9 });
     }
@@ -215,8 +215,8 @@ function play(view, tabs, list) {
 
   function step(dt) {
     g.t += dt;
-    g.vy += (g.thrust ? -1900 : 1100) * dt;
-    g.vy = Math.max(-420, Math.min(460, g.vy));
+    g.vy += (g.thrust ? -1450 : 820) * dt;
+    g.vy = Math.max(-320, Math.min(350, g.vy));
     g.y += g.vy * dt;
     if (g.y < TOP + R) { g.y = TOP + R; g.vy = 0; }
     if (g.y > H - R) { g.y = H - R; g.vy = 0; }

@@ -7,7 +7,7 @@ import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal, audioState } from './ui.js';
 import * as G from './game.js';
 import { cacheAll, cachedCount } from './audio.js';
-import { startBuddy, setBuddy } from './buddy.js';
+import { startBuddy, setBuddy, resetBuddyPos } from './buddy.js';
 import { kartenView, vocabProgress } from './karten.js';
 import { GOAL_B1 } from './wortschatz.js';
 import { gloss } from './wortschatz.js';
@@ -783,6 +783,7 @@ function katerView() {
       <label class="switch"><input type="checkbox" id="s-auto" ${S.settings.autoplay ? 'checked' : ''}> Niederländisch automatisch vorlesen</label>
       <label class="switch"><input type="checkbox" id="s-fx" ${S.settings.fx ? 'checked' : ''}> Sound-Effekte</label>
       <label class="switch"><input type="checkbox" id="s-buddy" ${S.settings.buddy !== false ? 'checked' : ''}> Begleiter-Kater mit Jetpack am Bildschirm</label>
+      <p class="muted tiny">Den Begleiter kannst du mit Maus oder Finger überall hinziehen. <button class="btn ghost sm" id="buddy-home">Zurück in die Ecke</button></p>
       <label class="switch"><input type="checkbox" id="s-free" ${S.settings.free ? 'checked' : ''}> Freier Flug: alle Lektionen A1.0–B1 offen (B2/C1 bleiben bis zum B1-Drachen gesperrt)</label>
     </article>
 
@@ -829,6 +830,7 @@ function katerView() {
   $('#s-auto').onchange = e => { S.settings.autoplay = e.target.checked; save(); };
   $('#s-fx').onchange = e => { S.settings.fx = e.target.checked; save(); };
   $('#s-buddy').onchange = e => setBuddy(e.target.checked);
+  $('#buddy-home').onclick = () => resetBuddyPos();
   $('#s-free').onchange = e => { S.settings.free = e.target.checked; save(); };
   $('#copy').onclick = async () => {
     const code = exportCode();
