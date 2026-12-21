@@ -372,8 +372,8 @@ body[data-page=spiel] .nav { display: none; }
 
 
 /* ---------- Karten-Reiter, Ziel, Verben, Check ---------- */
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-strong); margin: 0 0 16px; }
-.seg a { padding: 10px 6px; text-align: center; color: var(--ink-muted); text-decoration: none; font: 600 12px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; border-right: 1px solid var(--line); }
+.seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; border: 1px solid var(--line-strong); margin: 0 0 16px; }
+.seg a { padding: 10px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: var(--ink-muted); text-decoration: none; font: 600 12px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; border-right: 1px solid var(--line); }
 .seg a:last-child { border-right: 0; }
 .seg a.on { background: var(--teal-wash); color: var(--teal-bright); box-shadow: inset 0 -2px 0 var(--teal); }
 .goal h2 { margin: 4px 0 10px; }
@@ -447,3 +447,18 @@ body[data-page=spiel] .nav { display: none; }
 .konj-rule { text-align: center; font-size: 14px; margin: 4px 0 8px; }
 .konj-rule .eyebrow { display: inline; margin-right: 6px; }
 .m-rules .card.conj-rules { border: 0; padding: 0; background: none; box-shadow: none; }
+
+/* Jetpack-Flug */
+.jp-wrap { position: relative; margin: 0 -16px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.jp-wrap canvas { display: block; width: 100%; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.jp-quit { position: absolute; top: 70px; left: 8px; }
+.jp-msg { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); max-width: 88%; padding: 8px 14px; text-align: center; font-size: 15px; background: rgba(5, 8, 22, .9); border: 1px solid var(--teal); pointer-events: none; }
+.jp-msg.bad { border-color: var(--rose); }
+.jp-msg.ok { color: var(--forest-text); font-weight: 700; }
+.jp-msg small { color: var(--ink-muted); }
+.jp-start { text-align: center; }
+.jp-ava { display: grid; place-items: center; }
+.jp-how { text-align: left; font-size: 14px; line-height: 1.55; padding-left: 18px; }
+.jp-teaser { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.jp-teaser h2 { margin: 2px 0; }
+.jp-row .nl small { display: block; font: 400 12px var(--font-mono); color: var(--ink-faint); }

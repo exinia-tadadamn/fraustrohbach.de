@@ -85,6 +85,8 @@ export function verbenView(view, arg, tabs) {
       <p class="muted tiny">Welche Zeiten abgefragt werden, richtet sich nach deinem Stand: Präsens ab A1, Perfekt ab A2, Imperfekt & Zukunft ab B1. Bei jeder Aufgabe steht die Regel dabei, und „Tipp“ rechnet sie dir Schritt für Schritt vor.</p>
     </article>
 
+    <article class="card jp-teaser"><div><p class="eyebrow">Mini-Spiel</p><h2>Jetpack-Flug: starke Verben</h2><p class="muted">gaan – ging – gegaan im Flug auswendig lernen.</p></div><a class="btn primary" href="#/karten/jetpack">${ICON.plane} Abheben</a></article>
+
     ${rulesCard()}
 
     <article class="card">

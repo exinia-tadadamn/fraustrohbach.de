@@ -136,4 +136,19 @@ test.describe('Drakenjager', () => {
     await expect(page.locator('#ktip li').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('Jetpack-Flug: richtiges Tor gibt Punkte, Ergebnis wird gespeichert', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false } })));
+    await page.goto('/drakenjager/#/karten/jetpack');
+    await page.locator('#jp-go').click();
+    await page.locator('#jp').click();
+    await page.evaluate(() => { const g = (window as any).__jetpack; (window as any).__bot = setInterval(() => { if (!g.wall) return; const idx = g.wall.q.opts.indexOf(g.wall.q.right); const ty = g.TOP + (idx + 0.5) * (g.H - g.TOP) / 3; g.thrust = g.y > ty; }, 20); });
+    await expect.poll(() => page.evaluate(() => (window as any).__jetpack.okN), { timeout: 20000 }).toBeGreaterThanOrEqual(2);
+    await page.locator('#jp-quit').click();
+    await expect(page.locator('#jp-again')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').jetpack?.best || 0)).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
 });

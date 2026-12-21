@@ -8,6 +8,7 @@ import { LEVELS, LESSONS } from './content.js';
 import { WORDS, wordUnlocked, CORE_LEVELS, GOAL_B1, conjugate } from './wortschatz.js';
 import { verbenView, verbTable } from './verbtrainer.js';
 import { checkView } from './wortcheck.js';
+import { jetpackView } from './jetpack.js';
 import { speech, listen, similarity, micReason } from './speech.js';
 import { $, $$, esc, attr, ICON, words, fx, toast, modal } from './ui.js';
 import * as G from './game.js';
@@ -130,7 +131,7 @@ let run = null;   // laufende Runde
 
 // Reiter oben im Karten-Bereich
 export function tabs(active) {
-  const t = [['', 'Wörter'], ['verben', 'Verben'], ['check', 'Check']];
+  const t = [['', 'Wörter'], ['verben', 'Verben'], ['jetpack', 'Jetpack'], ['check', 'Check']];
   return `<nav class="seg" aria-label="Karten-Bereiche">${t.map(([k, label]) => `<a href="#/karten${k ? '/' + k : ''}" class="${k === active ? 'on' : ''}">${label}</a>`).join('')}</nav>`;
 }
 
@@ -163,6 +164,7 @@ export function kartenView(view, arg) {
   if (arg === 'runde' && run) return renderCard(view);
   run = null;
   if (arg === 'verben' || arg === 'konjugieren') return verbenView(view, arg, tabs);
+  if (arg === 'jetpack') return jetpackView(view, tabs);
   if (arg === 'check') return checkView(view, { tabs, vocabProgress, checkTranslation });
   const filter = S.cardDeck || 'frei';
   const list = deckCards(filter);

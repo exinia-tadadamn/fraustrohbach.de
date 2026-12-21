@@ -21,6 +21,8 @@ export function fresh() {
     cards: {},
     cardDeck: 'frei',
     conj: {},
+    strong: {},                 // Jetpack-Flug: richtig/falsch pro starkem Verb
+    jetpack: { best: 0, runs: 0 },
     checks: [],
     verbLevel: 'alle',
     checkScope: 'frei',
