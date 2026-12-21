@@ -48,7 +48,17 @@
         const gate = document.getElementById('ex-gate');
         if (!gate) return;
         const signedInGate = gate.dataset.gate === 'signedin';
-        const ok = signedInGate ? !!user : admin;
+        let ok = signedInGate ? !!user : admin;
+        // Offline apps (Drakenjager): remember the last successful check, so the
+        // game still opens in flight mode, when the account cannot be checked.
+        const key = gate.dataset.remember ? 'ex-gate-ok:' + gate.dataset.remember : '';
+        if (key) {
+            try {
+                if (ok) localStorage.setItem(key, '1');
+                else if (navigator.onLine) localStorage.removeItem(key);
+                else if (localStorage.getItem(key) === '1') ok = true;
+            } catch (_) { /* ignore */ }
+        }
         document.documentElement.classList.toggle('ex-ok', ok);
         gate.hidden = ok;
         const state = gate.querySelector('[data-gate-state]');
