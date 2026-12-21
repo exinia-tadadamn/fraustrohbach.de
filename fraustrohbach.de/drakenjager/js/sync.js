@@ -121,6 +121,10 @@ export function mergeSaves(a, b) {
   out.bosses = { ...(other.bosses || {}), ...(out.bosses || {}) };
   out.inv.owned = [...new Set([...(out.inv.owned || []), ...((other.inv && other.inv.owned) || [])])];
   out.review = { ...(other.review || {}), ...(out.review || {}) };
+  out.conj = { ...(out.conj || {}) };
+  for (const [id, n] of Object.entries(other.conj || {})) out.conj[id] = Math.max(out.conj[id] || 0, n);
+  const seenChecks = new Set((out.checks || []).map(c => c.t));
+  out.checks = [...(out.checks || []), ...((other.checks || []).filter(c => !seenChecks.has(c.t)))].sort((x, y) => x.t - y.t).slice(-30);
   out.cards = { ...(out.cards || {}) };
   for (const [id, c] of Object.entries(other.cards || {})) {
     const m = out.cards[id];

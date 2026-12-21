@@ -6,18 +6,13 @@ import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal, audioState } from './ui.js';
 import * as G from './game.js';
-import { kartenView } from './karten.js';
+import { kartenView, vocabProgress } from './karten.js';
+import { GOAL_B1 } from './wortschatz.js';
+import { gloss } from './wortschatz.js';
+import { openVerb, verbTable } from './verbtrainer.js';
 
 const view = $('#view');
 speech.setPrefs({ voiceURI: S.settings.voiceURI, rate: S.settings.rate });
-
-// ---------- Wörterbuch für die Lese-Lupe ----------
-const DICT = new Map();
-for (const L of LESSONS) for (const [nl, de] of L.vocab) {
-  const k = nl.toLowerCase().replace(/^(de|het|een) /, '');
-  if (!DICT.has(k)) DICT.set(k, de);
-}
-for (const c of PHRASES) for (const [nl, de] of c.items) if (!nl.includes(' ')) DICT.set(nl.toLowerCase(), de);
 
 // ---------- HUD ----------
 function renderHud() {
@@ -73,14 +68,16 @@ function openLupe(raw) {
   const a = analyzeWord(raw);
   if (!a) return;
   const word = a.word;
-  const meaning = DICT.get(word.toLowerCase());
+  const g = gloss(word);
   const sylText = a.syllables.map(s => `<span class="syl ${s.stressed && a.syllables.length > 1 ? 'stress' : ''}">${s.segs.map(g => `<span class="g k-${g.kind}" title="${attr(g.label)}">${esc(g.g)}</span>`).join('')}</span>`).join('<span class="dot">·</span>');
   const parts = a.syllables.map(s => s.text);
   const m = modal(`
     <div class="lupe">
       <p class="eyebrow">Lese-Lupe</p>
       <div class="lupe-word">${sylText}</div>
-      <p class="lupe-syl">${esc(sylString(a))}${meaning ? ` · <span class="muted">${esc(meaning)}</span>` : ''}</p>
+      <p class="lupe-syl">${esc(sylString(a))}</p>
+      <div class="lupe-de">${g ? `<b>${esc(g.de)}</b>${g.note ? `<span class="muted tiny">${esc(g.note)}</span>` : ''}` : '<span class="muted">Keine Übersetzung hinterlegt (Name oder Sonderwort).</span>'}</div>
+      ${g && g.verb ? `<div class="lupe-verb">${verbTable(g.verb, { mini: true })}<button class="btn sm" id="lupe-verb">Alle Formen von „${esc(g.verb.inf)}“</button></div>` : ''}
       <div class="lupe-btns">
         <button class="btn primary" data-say="${attr(word)}">${ICON.play} Normal</button>
         <button class="btn" data-say="${attr(word)}" data-rate="0.55">${ICON.slow} Langsam</button>
@@ -91,7 +88,18 @@ function openLupe(raw) {
       <p class="tiny muted">Faustregel-Analyse: deckt die regelmäßigen Fälle ab. Im Zweifel gilt, was die Stimme sagt.</p>
       <button class="btn ghost" data-close>Schließen</button>
     </div>`, { cls: 'm-lupe' });
+  const lv = $('#lupe-verb', m.el);
+  if (lv) lv.onclick = () => { m.close(); openVerb(g.verb); };
   speech.say(word);
+}
+
+// Wortschatz-Stand pro Sektor (auf der Karte)
+function vocabLine(levelId) {
+  const p = vocabProgress();
+  const l = p.perLevel.find(x => x.lv === levelId);
+  if (!l) return '';
+  const goal = levelId === 'B1' ? ` · Ziel bis B1: <b>${p.sure}/${GOAL_B1}</b>` : '';
+  return `<p class="vocab-line"><a href="#/karten">${ICON.book} Wortschatz ${esc(levelId)}: <b>${l.sure}/${l.total}</b> sicher${goal}</a></p>`;
 }
 
 // ---------- Router ----------
@@ -164,6 +172,7 @@ function mapView(levelArg) {
       <p class="eyebrow">Sektor ${lv.id}${lv.bonus ? ' · Bonus' : ''}</p>
       <h1>${esc(lv.name)}</h1>
       <p class="muted">${esc(lv.sub)} · ${passed}/${lessons.length} Planeten erobert${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
+      ${vocabLine(lv.id)}
     </header>
     ${speech.supported && !speech.hasDutch() ? `<div class="notice warn"><b>Keine niederländische Stimme auf diesem Gerät.</b> ${esc(voiceHelp())}</div>` : ''}
     <div class="quick">

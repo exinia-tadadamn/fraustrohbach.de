@@ -51,4 +51,24 @@ test.describe('Drakenjager', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1')!).cards?.['de man']?.box)).toBe(1);
     expect(errors).toEqual([]);
   });
+  test('Lese-Lupe zeigt immer eine Übersetzung; Verben lassen sich konjugieren', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false } })));
+    await page.goto('/drakenjager/#/lernen/a0-1');
+    const ws = page.locator('#view .w');
+    const n = Math.min(await ws.count(), 12);
+    for (let i = 0; i < n; i++) {
+      await ws.nth(i).click();
+      await expect(page.locator('.lupe-de')).not.toContainText('Keine Übersetzung');
+      await page.locator('.modal [data-close]').last().click();
+    }
+    await page.goto('/drakenjager/#/karten/verben');
+    await expect(page.locator('.verb-row').first()).toBeVisible();
+    await page.locator('#konj').click();
+    await page.locator('#ka').fill('falsch');
+    await page.locator('#kf button').click();
+    await expect(page.locator('#kfb')).toContainText('Richtig wäre');
+    expect(errors).toEqual([]);
+  });
 });

@@ -1,9 +1,9 @@
 // Drakenjager service worker: hält die ganze App offline verfügbar (Flugmodus).
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften: Cache zuerst.
-const CACHE = 'drakenjager-v5';
+const CACHE = 'drakenjager-v6';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/drakenjager.css',
-  'js/app.js', 'js/ui.js', 'js/game.js', 'js/state.js', 'js/speech.js', 'js/lesen.js', 'js/avatar.js', 'js/content.js', 'js/sync.js', 'js/karten.js',
+  'js/app.js', 'js/ui.js', 'js/game.js', 'js/state.js', 'js/speech.js', 'js/lesen.js', 'js/avatar.js', 'js/content.js', 'js/sync.js', 'js/karten.js', 'js/verben.js', 'js/wortschatz.js', 'js/verbtrainer.js', 'js/wortcheck.js', 'js/data/verbs.js', 'js/data/woorden.js', 'js/data/lexikon.js',
   'js/data/a0.js', 'js/data/a1.js', 'js/data/a2.js', 'js/data/b1.js', 'js/data/b2c1.js', 'js/data/phrases.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   '../js/admin-nav.js'

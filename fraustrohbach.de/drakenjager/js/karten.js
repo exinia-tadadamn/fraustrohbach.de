@@ -5,6 +5,9 @@
 
 import { S, save } from './state.js';
 import { LEVELS, LESSONS } from './content.js';
+import { WORDS, wordUnlocked, CORE_LEVELS, GOAL_B1, conjugate } from './wortschatz.js';
+import { verbenView, verbTable } from './verbtrainer.js';
+import { checkView } from './wortcheck.js';
 import { speech, listen, similarity, micReason } from './speech.js';
 import { $, $$, esc, attr, ICON, words, fx, toast, modal } from './ui.js';
 import * as G from './game.js';
@@ -19,22 +22,17 @@ const SPEAK_OK = 0.72;
 const ICON_CARDS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="1" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 4h13v13" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
 
 // ---------- Kartenstapel ----------
-const ALL = (() => {
-  const seen = new Map();
-  for (const L of LESSONS) for (const [nl, de] of L.vocab) {
-    const k = nl.toLowerCase();
-    if (!seen.has(k)) seen.set(k, { id: k, nl, de, lesson: L.id, level: L.level, title: L.title });
-  }
-  return [...seen.values()];
-})();
+const ALL = WORDS;
 
 function cardState(id) { return (S.cards || {})[id]; }
 function setCard(id, st) { (S.cards || (S.cards = {}))[id] = st; }
 
 function deckCards(filter) {
   let list;
-  if (filter === 'frei') list = ALL.filter(c => G.lessonUnlocked(c.lesson));
+  if (filter === 'frei') list = ALL.filter(wordUnlocked);
   else if (filter === 'alle') list = ALL;
+  else if (filter === 'verben') list = ALL.filter(c => c.verb && wordUnlocked(c));
+  else if (filter === 'basis') list = ALL.filter(c => c.src === 'basis' && wordUnlocked(c));
   else if (filter.startsWith('L:')) list = ALL.filter(c => c.lesson === filter.slice(2));
   else list = ALL.filter(c => c.level === filter);
   return list;
@@ -106,14 +104,49 @@ export function checkTranslation(de, typed) {
 // ---------- Ansicht ----------
 let run = null;   // laufende Runde
 
+// Reiter oben im Karten-Bereich
+export function tabs(active) {
+  const t = [['', 'Wörter'], ['verben', 'Verben'], ['check', 'Check']];
+  return `<nav class="seg" aria-label="Karten-Bereiche">${t.map(([k, label]) => `<a href="#/karten${k ? '/' + k : ''}" class="${k === active ? 'on' : ''}">${label}</a>`).join('')}</nav>`;
+}
+
+// „sicher“ = mindestens Fach 3 (nach 1 h noch gewusst)
+export function vocabProgress() {
+  const core = ALL.filter(w => CORE_LEVELS.includes(w.level));
+  const st = w => (S.cards || {})[w.id];
+  const sure = core.filter(w => st(w) && st(w).box >= 3).length;
+  const master = core.filter(w => st(w) && st(w).box >= 5).length;
+  const seen = core.filter(w => st(w)).length;
+  const verbs = core.filter(w => w.verb);
+  const verbsSure = verbs.filter(w => st(w) && st(w).box >= 3).length;
+  return { total: core.length, sure, master, seen, verbs: verbs.length, verbsSure,
+    perLevel: CORE_LEVELS.map(lv => { const ws = core.filter(w => w.level === lv); return { lv, total: ws.length, sure: ws.filter(w => st(w) && st(w).box >= 3).length }; }) };
+}
+
+function goalCard() {
+  const p = vocabProgress();
+  const pct = Math.min(100, 100 * p.sure / GOAL_B1);
+  return `<article class="card goal">
+    <p class="eyebrow">Ziel bis B1</p>
+    <h2>${p.sure} von ${GOAL_B1} Wörtern sicher</h2>
+    <div class="bar goalbar"><i style="width:${pct}%"></i></div>
+    <p class="muted tiny">Im Kurs stecken <b>${p.total}</b> Wörter bis B1, davon <b>${p.verbs} Verben</b> (${p.verbsSure} sicher). „Sicher“ = mindestens dreimal richtig ausgesprochen und übersetzt (Fach „8 h“ oder höher).</p>
+    <div class="lv-bars">${p.perLevel.map(l => `<div><span>${esc(l.lv)}</span><div class="bar"><i style="width:${l.total ? 100 * l.sure / l.total : 0}%"></i></div><b>${l.sure}/${l.total}</b></div>`).join('')}</div>
+  </article>`;
+}
+
 export function kartenView(view, arg) {
   if (arg === 'runde' && run) return renderCard(view);
   run = null;
+  if (arg === 'verben' || arg === 'konjugieren') return verbenView(view, arg, tabs);
+  if (arg === 'check') return checkView(view, { tabs, vocabProgress, checkTranslation });
   const filter = S.cardDeck || 'frei';
   const list = deckCards(filter);
   const st = stats(list);
   const opts = [
     ['frei', 'Alle freigeschalteten Lektionen'],
+    ['verben', 'Nur Verben (freigeschaltet)'],
+    ['basis', 'Grundwortschatz (freigeschaltet)'],
     ['alle', 'Alle Wörter (auch gesperrte)'],
     ...LEVELS.map(l => [l.id, `Sektor ${l.id} – ${l.name}`])
   ];
@@ -121,6 +154,7 @@ export function kartenView(view, arg) {
   const boxes = [0, 1, 2, 3, 4, 5].map(b => list.filter(c => { const s = cardState(c.id); return s && s.box === b; }).length);
 
   view.innerHTML = `
+    ${tabs('')}
     <header class="lv-head"><p class="eyebrow">Karteikarten</p><h1>Wörter-Training</h1>
       <p class="muted">Vorne Niederländisch, hinten Deutsch. Eine Karte wird erst abgehakt, wenn du sie <b>richtig aussprichst</b> und die <b>Übersetzung eintippst</b>. Gewusste Karten wandern ins nächste Fach und kommen später wieder – falsche sofort zurück nach vorne.</p></header>
 
@@ -141,6 +175,8 @@ export function kartenView(view, arg) {
         : '<p class="notice">In diesem Stapel sind noch keine Wörter freigeschaltet.</p>'}
       <p class="muted tiny">${listen.available() ? `${ICON.mic} Aussprache wird per Mikrofon geprüft.` : `${ICON.mic} Mikrofon-Prüfung gerade nicht verfügbar${listen.blocked() ? ` (${esc(listen.blocked())})` : navigator.onLine === false ? ' (offline)' : ''} – du hörst dir das Wort an, sprichst laut nach und bestätigst selbst.`}</p>
     </article>
+
+    ${goalCard()}
 
     <article class="card"><p class="eyebrow">Wörter im Stapel</p>
       <input class="search" id="card-q" type="search" placeholder="Suchen …" aria-label="Wörter durchsuchen">
@@ -191,7 +227,8 @@ function renderCard(view) {
           <p class="eyebrow">Deutsch</p>
           <p class="fc-word de">${esc(c.de)}</p>
           <p class="fc-sub">${esc(c.nl)} <button class="say mini" data-say="${attr(c.nl)}" aria-label="Abspielen">${ICON.play}</button></p>
-          <p class="muted tiny center">aus: ${esc(c.title)} (${esc(c.level)})</p>
+          ${c.verb ? verbTable(c.verb, { mini: true }) : ''}
+          <p class="muted tiny center">aus: ${esc(c.title || '')} (${esc(c.level)})</p>
         </article>
       </div>
     </div>
