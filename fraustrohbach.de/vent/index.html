@@ -58,7 +58,6 @@
                 <a href="../index.html" class="text-2xl font-display font-bold text-white tracking-widest glow-text">EXINIA.</a>
                 <div class="hidden md:flex items-center space-x-8 text-sm font-medium uppercase tracking-widest">
                     <a href="../index.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Home</a>
-                    <a href="../planer/" class="text-slate-400 hover:text-neon-cyan transition-colors">Planner</a>
                     <!-- More: dropdown -->
                     <div class="relative group">
                         <button type="button" class="flex items-center gap-1 uppercase tracking-widest text-neon-cyan transition-colors" aria-haspopup="true">More <i class="ph ph-caret-down text-xs transition-transform group-hover:rotate-180 group-focus-within:rotate-180"></i></button>
@@ -69,6 +68,8 @@
                                 <a href="../vent/index.html" class="px-5 py-3 text-neon-cyan transition-colors flex items-center gap-2"><i class="ph ph-atom"></i>Vénta</a>
                                 <a href="../fractaloscope/" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-spiral"></i>Fractaloscope</a>
                                 <a href="../chronogenese/" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-hourglass"></i>Chronogenese</a>
+                                <a href="../planer/" data-admin-only class="hidden px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-list-checks"></i>Planner</a>
+                                <a href="../echostudio/" data-admin-only class="hidden px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-film-strip"></i>EchoStudio</a>
                             </div>
                         </div>
                     </div>
@@ -1176,5 +1177,9 @@
     </footer>
 
     <script src="app.js"></script>
+    <!-- Admin-only menu items (Planner, EchoStudio) -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+    <script src="../js/admin-nav.js"></script>
 </body>
 </html>

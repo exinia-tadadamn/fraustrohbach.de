@@ -191,12 +191,18 @@ async function saveOrder(ids) {
 }
 
 // ─── AUTH ───
-auth.onAuthStateChanged(user => {
+// The planner is for admins only (account flagged admin + signed in with a
+// second factor). Others who sign in see a short notice; the rules block them too.
+auth.onIdTokenChanged(async user => {
+    const admin = user ? await ExiniaAuth.isAdmin(user) : false;
+    const unchanged = state.user && user && state.user.uid === user.uid && state.admin === admin;
     state.user = user;
+    state.admin = admin;
+    if (unchanged) { renderHeader(); return; }
     state.nodes = new Map();
     if (state.unsub) { state.unsub(); state.unsub = null; }
     closeTask();
-    if (user) listen();
+    if (user && admin) listen();
     render();
 });
 
@@ -286,12 +292,13 @@ function renderHeader() {
                     <span class="text-[13px] sm:text-xl md:text-2xl font-display font-bold text-white tracking-normal sm:tracking-widest glow-text truncate">GEGENWARTSPLANER</span>
                 </a>
                 <div class="flex items-center gap-3 sm:gap-5 md:gap-8 text-xs md:text-sm font-medium uppercase tracking-widest">
-                    ${user ? navLink('#/', t('navLists'), state.route.view !== 'calendar', 'list-checks') : ''}
-                    ${user ? navLink('#/calendar', t('navCalendar'), state.route.view === 'calendar', 'calendar-blank') : ''}
+                    ${user && state.admin ? navLink('#/', t('navLists'), state.route.view !== 'calendar', 'list-checks') : ''}
+                    ${user && state.admin ? navLink('#/calendar', t('navCalendar'), state.route.view === 'calendar', 'calendar-blank') : ''}
                     <div class="flex items-center font-mono text-xs" role="group" aria-label="Language">${langBtn('en')}<span class="text-slate-700">/</span>${langBtn('de')}</div>
                     ${user ? `
                     <div class="flex items-center gap-3 pl-3 md:pl-6 border-l border-slate-800">
                         <span class="text-neon-cyan font-mono text-xs hidden lg:inline glow-text normal-case">${esc(user.displayName || 'Operator')}</span>
+                        ${state.admin ? `<button data-action="email" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center" title="${esc(t('changeEmail'))}" aria-label="${esc(t('changeEmail'))}"><i class="ph ph-envelope-simple text-lg"></i></button>` : ''}
                         <button data-action="security" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center" title="${esc(t('security'))}" aria-label="${esc(t('security'))}"><i class="ph ph-shield-check text-lg"></i></button>
                         <button data-action="logout" class="text-slate-400 hover:text-signal-rose transition-colors flex items-center gap-1" title="${esc(t('logout'))}">
                             <i class="ph ph-sign-out text-lg"></i><span class="hidden md:inline">${esc(t('logout'))}</span>
@@ -305,6 +312,7 @@ function renderHeader() {
 function renderMain() {
     const app = $('#app');
     if (!state.user) { app.innerHTML = viewAuth(); bindAuth(); return; }
+    if (!state.admin) { app.innerHTML = viewLocked(); return; }
     if (!state.ready) {
         app.innerHTML = `<div class="max-w-7xl mx-auto px-6 py-32 text-center font-mono text-sm text-neon-cyan uppercase tracking-widest"><span class="inline-block w-2 h-2 rounded-full bg-neon-cyan animate-pulse mr-2"></span>${esc(t('loading'))}</div>`;
         return;
@@ -337,7 +345,7 @@ function viewAuth() {
             <p class="text-slate-400 text-center mb-10">${esc(t('authLead'))}</p>
             <div class="bg-[#020617] border border-slate-800">
                 <div class="flex gap-8 px-6 pt-5 border-b border-slate-800 text-xs uppercase tracking-widest">
-                    ${tabBtn('login', t('tabLogin'))}${tabBtn('register', t('tabRegister'))}
+                    ${tabBtn('login', t('tabLogin'))}
                 </div>
                 <form id="auth-form" class="p-6 space-y-5" novalidate>
                     ${tab === 'login'
@@ -346,10 +354,26 @@ function viewAuth() {
                     <button type="submit" class="w-full inline-flex justify-center items-center gap-2 bg-neon-cyan text-black px-6 py-3 font-bold uppercase tracking-widest text-xs hover:bg-neon-bright transition-colors">
                         <i class="ph ph-${tab === 'login' ? 'key' : 'user-plus'} text-lg"></i>${esc(tab === 'login' ? t('signIn') : t('createAccount'))}
                     </button>
+                    <button type="button" data-action="forgot" class="w-full text-center text-xs uppercase tracking-widest text-slate-400 hover:text-neon-cyan transition-colors font-mono">${esc(t('forgotPassword'))}</button>
                     <p id="auth-msg" role="status" aria-live="polite" class="text-center text-xs font-mono uppercase tracking-wider ${msg && msg.type === 'error' ? 'text-signal-rose' : 'text-forest-text'}">${msg ? esc(msg.text) : ''}</p>
                 </form>
             </div>
             <p class="mt-8 text-center text-xs uppercase tracking-widest"><a href="https://fraustrohbach.de/" class="text-slate-500 hover:text-neon-cyan transition-colors">← ${esc(t('backToSite'))}</a></p>
+        </div>
+    </section>`;
+}
+
+function viewLocked() {
+    return `
+    <section class="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-20 fade-in">
+        <div class="w-full max-w-md text-center border border-slate-800 bg-[#020617] p-8">
+            <i class="ph ph-lock-key text-4xl text-neon-cyan"></i>
+            <h1 class="mt-4 text-2xl font-display font-bold text-white">${esc(t('lockedTitle'))}</h1>
+            <p class="mt-3 text-slate-400 leading-relaxed">${esc(t('lockedLead'))}</p>
+            <div class="mt-6 flex flex-col gap-3">
+                <button data-action="logout" class="inline-flex justify-center items-center gap-2 border border-slate-600 text-white px-6 py-3 uppercase tracking-widest text-xs hover:border-neon-cyan">${esc(t('logout'))}</button>
+                <a href="https://fraustrohbach.de/" class="text-xs uppercase tracking-widest text-slate-500 hover:text-neon-cyan">← ${esc(t('backToSite'))}</a>
+            </div>
         </div>
     </section>`;
 }
@@ -1018,6 +1042,8 @@ document.addEventListener('click', async e => {
         case 'save-task': saveDrawer(); break;
         case 'style': openStyleDialog(id); break;
         case 'security': ExiniaAuth.openSecurity(); break;
+        case 'email': ExiniaAuth.openEmailChange(); break;
+        case 'forgot': ExiniaAuth.openPasswordReset(($('#auth-id') || {}).value || ''); break;
         case 'toggle': {
             const n = state.nodes.get(id);
             if (n) { n.done = !n.done; render(); if (state.openTaskId === id) renderDrawer(); updateNode(id, { done: n.done }).catch(() => toast(t('errGeneric'), 'error')); }

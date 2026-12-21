@@ -20,7 +20,9 @@ service cloud.firestore {
         || !exists(/databases/$(database)/documents/mfa/$(request.auth.uid));
     }
 
-    // Admin rights always require a sign-in with a second factor.
+    // Admin rights always require a sign-in with a second factor. Admins are
+    // recognised by the custom claim admin:true (set per account, survives an
+    // email change; see scripts/set-admin-claims.js) or, as before, by email.
     function isAdmin() {
       return request.auth != null
         && hasSecondFactor()
@@ -79,12 +81,13 @@ service cloud.firestore {
     // by the Cloud Functions; no match block means clients are always denied.
 
     // Gegenwartsplaner: every signed-in user owns exactly their own planner.
+    // The Gegenwartsplaner is for admins only (signed in with a second factor).
     match /planner/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid && secondFactorOk();
+      allow read, write: if request.auth != null && request.auth.uid == uid && isAdmin();
 
       match /nodes/{nodeId} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid && secondFactorOk();
-        allow create, update: if request.auth != null && request.auth.uid == uid && secondFactorOk()
+        allow read, delete: if request.auth != null && request.auth.uid == uid && isAdmin();
+        allow create, update: if request.auth != null && request.auth.uid == uid && isAdmin()
           && request.resource.data.kind in ['list', 'task']
           // Tasks always live inside a list; the top level only holds lists.
           && (request.resource.data.kind == 'list' || request.resource.data.parentId is string)

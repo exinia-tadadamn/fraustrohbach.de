@@ -84,7 +84,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <a href="index.html#videos" class="text-slate-400 hover:text-neon-cyan transition-colors">Recordings</a>
                     <a href="index.html#books" class="text-slate-400 hover:text-neon-cyan transition-colors">Fragments</a>
                     <a href="blog.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Blog</a>
-                    <a href="planer/" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-1"><i class="ph ph-list-checks"></i>Planner</a>
                     <!-- More: dropdown -->
                     <div class="relative group">
                         <button type="button" class="flex items-center gap-1 uppercase tracking-widest text-neon-cyan transition-colors" aria-haspopup="true">More <i class="ph ph-caret-down text-xs transition-transform group-hover:rotate-180 group-focus-within:rotate-180"></i></button>
@@ -95,6 +94,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 <a href="vent/index.html" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-atom"></i>Vénta</a>
                                 <a href="fractaloscope/" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-spiral"></i>Fractaloscope</a>
                                 <a href="chronogenese/" class="px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-hourglass"></i>Chronogenese</a>
+                                <a href="planer/" data-admin-only class="hidden px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-list-checks"></i>Planner</a>
+                                <a href="echostudio/" data-admin-only class="hidden px-5 py-3 text-slate-400 hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors flex items-center gap-2"><i class="ph ph-film-strip"></i>EchoStudio</a>
                             </div>
                         </div>
                     </div>
@@ -110,7 +111,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <a href="index.html#videos" class="text-slate-400 hover:text-neon-cyan transition-colors">Recordings</a>
                 <a href="index.html#books" class="text-slate-400 hover:text-neon-cyan transition-colors">Fragments</a>
                 <a href="blog.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Blog</a>
-                <a href="planer/" class="text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-2"><i class="ph ph-list-checks"></i>Gegenwartsplaner</a>
                 <details class="group">
                     <summary class="list-none cursor-pointer text-slate-400 hover:text-neon-cyan transition-colors flex items-center gap-2">More <i class="ph ph-caret-down text-xs transition-transform group-open:rotate-180"></i></summary>
                     <div class="flex flex-col gap-4 pl-4 mt-4 ml-1 border-l border-slate-800">
@@ -119,6 +119,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <a href="vent/index.html" class="text-slate-400 hover:text-neon-cyan transition-colors">Vénta</a>
                         <a href="fractaloscope/" class="text-slate-400 hover:text-neon-cyan transition-colors">Fractaloscope</a>
                         <a href="chronogenese/" class="text-slate-400 hover:text-neon-cyan transition-colors">Chronogenese</a>
+                        <a href="planer/" data-admin-only class="hidden text-slate-400 hover:text-neon-cyan transition-colors">Planner</a>
+                        <a href="echostudio/" data-admin-only class="hidden text-slate-400 hover:text-neon-cyan transition-colors">EchoStudio</a>
                     </div>
                 </details>
             </div>
@@ -299,5 +301,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <footer class="bg-black border-t border-slate-800 py-12 text-center text-slate-500 text-sm">
         <p>&copy; 2026 Exinia [Null.Null] / Ksenia Strohbach. Transmission ended.</p>
     </footer>
+    <!-- Admin-only menu items (Planner, EchoStudio) -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+    <script src="js/admin-nav.js"></script>
 </body>
 </html>
