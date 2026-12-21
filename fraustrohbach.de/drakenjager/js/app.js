@@ -1,6 +1,6 @@
 import { S, save, lessonState, exportCode, importCode, exportFile, resetAll } from './state.js';
 import { LEVELS, LESSONS, LESSON, LEVEL, PHRASES, CORE_COUNT } from './content.js';
-import { speech, listen, similarity, voiceHelp } from './speech.js';
+import { speech, listen, similarity, voiceHelp, micReason } from './speech.js';
 import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal } from './ui.js';
@@ -63,6 +63,8 @@ function noVoiceHint() {
   warnedVoice = true;
   toast(`Keine niederländische Stimme gefunden – es klingt evtl. falsch. <a href="#/kater">So installierst du eine</a>`, 'warn');
 }
+
+const MIC_TIP = 'Zuverlässig klappt das Nachsprechen in Safari auf iPhone/iPad/Mac (Diktierfunktion an), in Google Chrome auf Android und in Google Chrome oder Microsoft Edge am Computer – jeweils online.';
 
 // ---------- Lese-Lupe ----------
 function openLupe(raw) {
@@ -394,7 +396,8 @@ function renderItem(s) {
         if (!heard) { mic.disabled = false; mic.classList.remove('rec'); mic.innerHTML = `${ICON.mic} Nochmal sprechen`; $('#heard').innerHTML = '<p class="muted">Nichts gehört – nochmal versuchen.</p>'; return; }
         done(ok, `<p>Gehört: <b>${esc(heard)}</b> · Übereinstimmung ${pct}%</p>`);
       } catch (err) {
-        $('#heard').innerHTML = `<p class="muted">Mikrofon nicht verfügbar (${esc(err.message)}). Bewerte dich selbst:</p><div class="row"><button class="btn primary" id="self-ok2">${ICON.check} Klang gut</button></div>`;
+        $('#heard').innerHTML = `<div class="notice warn"><b>Mikrofon-Prüfung nicht möglich (${esc(err.message)}).</b> ${esc(micReason(err.message))} ${MIC_TIP}</div><p>Sprich den Satz trotzdem laut nach und bewerte dich selbst:</p><div class="row"><button class="btn primary" id="self-ok2">${ICON.check} Klang gut</button><button class="btn" id="self-again2">Nochmal anhören</button></div>`;
+        $('#self-again2').onclick = () => speech.say(it.nl, { rate: 0.7 });
         mic.remove();
         $('#self-ok2').onclick = () => done(null, '');
       }
@@ -698,7 +701,9 @@ function katerView() {
       <p class="muted tiny">Für den Flug eine Stimme mit „offline“ wählen.</p>` : `<p class="notice warn"><b>Keine niederländische Stimme gefunden.</b> ${esc(voiceHelp())}</p>`}
       <label class="field">Sprechtempo: <b id="rate-v">${S.settings.rate.toFixed(2)}</b><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
       <button class="btn" data-say="Goedemorgen! Ik ben een drakenjager en ik leer Nederlands. Het is heel gezellig!">${ICON.play} Stimme testen</button>
-      <p class="muted tiny">Spracherkennung zum Nachsprechen: ${listen.available() ? 'verfügbar (online)' : 'nicht verfügbar – du bewertest dich dann selbst'}.</p>
+      <p class="muted tiny">Spracherkennung zum Nachsprechen: ${listen.available() ? 'verfügbar (online)' : listen.blocked() ? `ausgefallen (${esc(listen.blocked())}) – ${esc(micReason(listen.blocked()))}` : 'nicht verfügbar – du bewertest dich dann selbst'}.</p>
+      ${listen.blocked() ? `<button class="btn" id="mic-retry">${ICON.mic} Mikrofon erneut versuchen</button>` : ''}
+      <p class="muted tiny">${MIC_TIP}</p>
     </article>
 
     <article class="card"><p class="eyebrow">Spiel</p><h2>Einstellungen</h2>
@@ -726,6 +731,7 @@ function katerView() {
         <li>${ICON.flag}<span>Alle Planeten eines Sektors erobert → Drachenprüfung. Sieg schaltet den nächsten Sektor frei. B2 und C1 öffnen nach dem B1-Drachen.</span></li>
       </ul>
     </article>`;
+  const mr = $('#mic-retry'); if (mr) mr.onclick = () => { listen.unblock(); katerView(); toast('Mikrofon wird bei der nächsten Sprechübung wieder angeboten.'); };
   $('#name').onchange = e => { S.name = e.target.value.trim() || 'Kater'; save(); };
   const vsel = $('#voice');
   if (vsel) vsel.onchange = e => { S.settings.voiceURI = e.target.value; speech.setPrefs({ voiceURI: e.target.value }); save(); speech.say('Hallo, ik ben je nieuwe stem.'); };

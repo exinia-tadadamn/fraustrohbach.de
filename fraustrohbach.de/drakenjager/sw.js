@@ -1,6 +1,6 @@
 // Drakenjager service worker: hält die ganze App offline verfügbar (Flugmodus).
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften: Cache zuerst.
-const CACHE = 'drakenjager-v1';
+const CACHE = 'drakenjager-v2';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/drakenjager.css',
   'js/app.js', 'js/ui.js', 'js/game.js', 'js/state.js', 'js/speech.js', 'js/lesen.js', 'js/avatar.js', 'js/content.js',

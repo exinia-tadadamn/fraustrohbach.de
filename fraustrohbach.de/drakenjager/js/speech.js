@@ -64,8 +64,24 @@ export const speech = {
 // ---- Spracherkennung ----
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+// Fällt die Erkennung mit einem Dienst-Fehler aus (z. B. „network“), bieten wir das
+// Mikrofon in dieser Sitzung nicht mehr an, statt bei jeder Übung erneut zu scheitern.
+let blocked = null;
+
+const REASONS = {
+  network: 'Der Browser erreicht seinen Spracherkennungs-Dienst nicht. Chrome, Edge und Co. schicken die Aufnahme an einen Server (bei Chrome: Google). Das scheitert offline, mit VPN, Werbe-/Tracking-Blocker oder in Browsern ohne diesen Dienst (z. B. Brave, Opera, Vivaldi, Chromium).',
+  'not-allowed': 'Der Mikrofon-Zugriff wurde abgelehnt. Erlaube ihn in den Website-Einstellungen des Browsers (Schloss-Symbol neben der Adresse) bzw. in den Systemeinstellungen.',
+  'service-not-allowed': 'Der Browser erlaubt die Spracherkennung hier nicht (z. B. als installierte App oder ohne Siri/Diktierfunktion auf dem iPhone).',
+  'audio-capture': 'Es wurde kein Mikrofon gefunden oder ein anderes Programm benutzt es gerade.',
+  'language-not-supported': 'Der Browser kennt Niederländisch für die Spracherkennung nicht.',
+  unsupported: 'Dieser Browser hat keine Spracherkennung.'
+};
+export function micReason(code) { return REASONS[code] || `Unbekannter Fehler (${code}).`; }
+
 export const listen = {
-  available() { return !!SR && navigator.onLine !== false; },
+  available() { return !!SR && navigator.onLine !== false && !blocked; },
+  blocked() { return blocked; },
+  unblock() { blocked = null; },
   once(lang = 'nl-NL') {
     return new Promise((resolve, reject) => {
       if (!SR) return reject(new Error('unsupported'));
@@ -78,7 +94,12 @@ export const listen = {
         for (const res of e.results) for (const a of res) alts.push(a.transcript);
         resolve(alts);
       };
-      r.onerror = e => { if (!got) reject(new Error(e.error || 'error')); };
+      r.onerror = e => {
+        if (got) return;
+        const code = e.error || 'error';
+        if (code in REASONS) blocked = code;
+        reject(new Error(code));
+      };
       r.onend = () => { if (!got) resolve([]); };
       try { r.start(); } catch (err) { reject(err); }
       setTimeout(() => { try { r.stop(); } catch (_) {} }, 8000);
