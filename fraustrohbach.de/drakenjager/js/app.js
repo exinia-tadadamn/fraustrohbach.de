@@ -6,6 +6,7 @@ import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal } from './ui.js';
 import * as G from './game.js';
+import { kartenView } from './karten.js';
 
 const view = $('#view');
 speech.setPrefs({ voiceURI: S.settings.voiceURI, rate: S.settings.rate });
@@ -111,6 +112,7 @@ function route() {
     case 'quest': return questView(arg);
     case 'spiel': return current ? current.render() : (location.hash = '#/karte');
     case 'atlas': return atlasView(arg);
+    case 'karten': return kartenView(view, arg);
     case 'kit': return kitView();
     case 'shop': return shopView(arg);
     case 'kater': return katerView();

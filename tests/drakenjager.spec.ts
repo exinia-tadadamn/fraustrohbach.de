@@ -25,4 +25,23 @@ test.describe('Drakenjager', () => {
     await page.locator('.qgap').first().locator('.qopt', { hasText: /^naam$/ }).click();
     await expect(page.locator('.qgap.solved')).toHaveCount(1);
   });
+  test('Karteikarte wird erst nach Aussprache und Übersetzung abgehakt', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => {
+      localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false } }));
+      class FakeSR { onresult: any; onend: any; start() { setTimeout(() => { this.onresult({ results: [[{ transcript: 'de man' }]] }); this.onend?.(); }, 20); } stop() {} }
+      (window as any).SpeechRecognition = FakeSR; (window as any).webkitSpeechRecognition = FakeSR;
+    });
+    await page.goto('/drakenjager/#/karten');
+    await page.locator('#start').click();
+    await expect(page.locator('.front .fc-word')).toHaveText('de man');
+    await page.locator('#tr').fill('Mann');
+    await page.locator('#tf button').click();
+    await expect(page.locator('#flip')).not.toHaveClass(/won/);
+    await page.locator('#mic').click();
+    await expect(page.locator('#flip')).toHaveClass(/won/);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1')!).cards?.['de man']?.box)).toBe(1);
+    expect(errors).toEqual([]);
+  });
 });
