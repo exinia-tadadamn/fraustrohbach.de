@@ -50,11 +50,11 @@ a { color: var(--teal-bright); }
 .bar i { position: absolute; inset: 0 auto 0 0; background: var(--teal); transition: width .4s; }
 .bar.xp i { background: linear-gradient(90deg, var(--teal), var(--violet)); }
 .hpbar { height: 5px; } .hpbar i { background: var(--rose); } .hpbar s { position: absolute; inset: 0 auto 0 0; background: rgba(34, 211, 238, .55); border-right: 1px solid var(--teal-bright); text-decoration: none; transition: width .4s; }
-.boost { flex: none; width: 0; overflow: hidden; transition: width .2s; }
-.boost.on { position: relative; width: 66px; height: 44px; display: grid; grid-template-columns: 18px 1fr; align-items: center; padding: 4px 6px; background: rgba(249, 168, 37, .15); border: 1px solid var(--amber); color: var(--amber); animation: boostglow 1s infinite alternate; }
-.boost svg { width: 18px; height: 18px; }
-.boost span { font: 700 16px/1 var(--font-display); } .boost em { grid-column: 1 / -1; font: 400 11px/1 var(--font-mono); font-style: normal; color: var(--ink); }
-.boost i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--amber); }
+.hud .boost { flex: none; width: 0; overflow: hidden; transition: width .2s; }
+.hud .boost.on { position: relative; width: 66px; height: 44px; display: grid; grid-template-columns: 18px 1fr; align-items: center; padding: 4px 6px; background: rgba(249, 168, 37, .15); border: 1px solid var(--amber); color: var(--amber); animation: boostglow 1s infinite alternate; }
+.hud .boost svg { width: 18px; height: 18px; }
+.hud .boost span { font: 700 16px/1 var(--font-display); } .hud .boost em { grid-column: 1 / -1; font: 400 11px/1 var(--font-mono); font-style: normal; color: var(--ink); }
+.hud .boost i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--amber); }
 @keyframes boostglow { to { box-shadow: 0 0 18px rgba(249, 168, 37, .5); } }
 body.hit .hud { animation: shake .35s; }
 @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
@@ -312,3 +312,12 @@ body[data-page=spiel] .nav { display: none; }
   .nl-text { font-size: 19px; }
   .v-row { grid-template-columns: 30px 1fr 30px; } .v-de { grid-column: 2; grid-row: 2; }
 }
+
+/* Diagnose Sprachausgabe & Konto */
+.diag { margin: .8rem 0; border: 1px solid var(--line-strong); padding: .6rem .8rem; }
+.diag summary { cursor: pointer; font-weight: 600; }
+.diag-list { margin: .6rem 0; padding-left: 1.1rem; font-size: .9rem; line-height: 1.5; }
+.diag .notice { font-size: .9rem; }
+.diag code { font-family: 'Share Tech Mono', monospace; }
+.k-form { margin-top: .6rem; }
+.k-form input { width: 100%; padding: 10px; background: var(--void); border: 1px solid var(--line-strong); color: var(--ink-bright); font: inherit; }

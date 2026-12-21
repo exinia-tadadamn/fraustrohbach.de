@@ -80,6 +80,16 @@ service cloud.firestore {
     // Second-factor data (mfa, mfaSecrets, passkeys, mfaTickets) is only touched
     // by the Cloud Functions; no match block means clients are always denied.
 
+    // Drakenjager (Niederländisch-Spiel): one save document per user, owner only.
+    match /drakenjager/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid && secondFactorOk();
+      allow create, update: if request.auth != null && request.auth.uid == uid && secondFactorOk()
+        && request.resource.data.keys().hasOnly(['save', 'updated', 'updatedAt'])
+        && request.resource.data.save is string
+        && request.resource.data.save.size() <= 500000
+        && request.resource.data.updated is int;
+    }
+
     // Gegenwartsplaner: every signed-in user owns exactly their own planner.
     // The Gegenwartsplaner is for admins only (signed in with a second factor).
     match /planner/{uid} {

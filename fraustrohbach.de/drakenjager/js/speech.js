@@ -5,6 +5,16 @@ const synth = window.speechSynthesis || null;
 let voices = [];
 let chosen = null;
 let prefs = { voiceURI: null, rate: 0.9 };
+let current = null, lastError = null, lastOk = 0, unlocked = false;
+
+// iPhone/iPad: Sprachausgabe muss einmal direkt durch einen Fingertipp „entsperrt“ werden,
+// sonst bleiben spätere (automatische) Wiedergaben stumm.
+function unlock() {
+  if (unlocked || !synth) return;
+  unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (_) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
 const listeners = new Set();
 
 function isDutch(v) { return /^nl([-_]|$)/i.test(v.lang); }
@@ -33,23 +43,42 @@ export const speech = {
   voice() { return chosen; },
   hasDutch() { return !!chosen; },
 
-  stop() { if (synth) synth.cancel(); },
+  stop() { if (synth && (synth.speaking || synth.pending)) synth.cancel(); },
 
-  say(text, { rate = 1, onend } = {}) {
+  // Für die Diagnose in den Einstellungen
+  diag() {
+    return {
+      supported: !!synth,
+      all: synth ? synth.getVoices().length : 0,
+      dutch: voices.map(v => `${v.name} (${v.lang}${v.localService ? ', offline' : ', online'})`),
+      chosen: chosen ? chosen.name : null,
+      lastError, lastOk, unlocked
+    };
+  },
+
+  say(text, { rate = 1, onend, voice = true } = {}) {
     if (!synth || !text) return Promise.resolve();
-    synth.cancel();
     return new Promise(resolve => {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = chosen ? chosen.lang : 'nl-NL';
-      if (chosen) u.voice = chosen;
-      u.rate = Math.max(0.4, Math.min(1.4, prefs.rate * rate));
-      u.pitch = 1;
-      let done = false;
-      const fin = () => { if (!done) { done = true; onend && onend(); resolve(); } };
-      u.onend = fin; u.onerror = fin;
-      // Sicherheitsnetz, falls ein Browser onend verschluckt
-      setTimeout(fin, 1500 + text.length * 180 / u.rate);
-      synth.speak(u);
+      const busy = synth.speaking || synth.pending;
+      if (busy) synth.cancel();
+      // iOS/Android verschlucken manchmal ein speak() direkt nach cancel() – kurz warten
+      const go = () => {
+        const u = new SpeechSynthesisUtterance(text);
+        current = u; // Referenz halten: sonst räumt Chrome das Objekt weg und onend kommt nie
+        u.lang = (chosen ? chosen.lang : 'nl-NL').replace('_', '-');
+        if (chosen && voice) u.voice = chosen;
+        u.rate = Math.max(0.4, Math.min(1.4, prefs.rate * rate));
+        u.pitch = 1; u.volume = 1;
+        let done = false;
+        const fin = () => { if (!done) { done = true; onend && onend(); resolve(); } };
+        u.onstart = () => { lastOk = Date.now(); lastError = null; };
+        u.onend = fin;
+        u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') lastError = e.error || 'error'; fin(); };
+        setTimeout(fin, 2500 + text.length * 180 / u.rate);
+        if (synth.paused) synth.resume();
+        synth.speak(u);
+      };
+      if (busy) setTimeout(go, 80); else go();
     });
   },
 
@@ -64,8 +93,24 @@ export const speech = {
 // ---- Spracherkennung ----
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+// Fällt die Erkennung mit einem Dienst-Fehler aus (z. B. „network“), bieten wir das
+// Mikrofon in dieser Sitzung nicht mehr an, statt bei jeder Übung erneut zu scheitern.
+let blocked = null;
+
+const REASONS = {
+  network: 'Der Browser erreicht seinen Spracherkennungs-Dienst nicht. Chrome, Edge und Co. schicken die Aufnahme an einen Server (bei Chrome: Google). Das scheitert offline, mit VPN, Werbe-/Tracking-Blocker oder in Browsern ohne diesen Dienst (z. B. Brave, Opera, Vivaldi, Chromium).',
+  'not-allowed': 'Der Mikrofon-Zugriff wurde abgelehnt. Erlaube ihn in den Website-Einstellungen des Browsers (Schloss-Symbol neben der Adresse) bzw. in den Systemeinstellungen.',
+  'service-not-allowed': 'Der Browser erlaubt die Spracherkennung hier nicht (z. B. als installierte App oder ohne Siri/Diktierfunktion auf dem iPhone).',
+  'audio-capture': 'Es wurde kein Mikrofon gefunden oder ein anderes Programm benutzt es gerade.',
+  'language-not-supported': 'Der Browser kennt Niederländisch für die Spracherkennung nicht.',
+  unsupported: 'Dieser Browser hat keine Spracherkennung.'
+};
+export function micReason(code) { return REASONS[code] || `Unbekannter Fehler (${code}).`; }
+
 export const listen = {
-  available() { return !!SR && navigator.onLine !== false; },
+  available() { return !!SR && navigator.onLine !== false && !blocked; },
+  blocked() { return blocked; },
+  unblock() { blocked = null; },
   once(lang = 'nl-NL') {
     return new Promise((resolve, reject) => {
       if (!SR) return reject(new Error('unsupported'));
@@ -78,7 +123,12 @@ export const listen = {
         for (const res of e.results) for (const a of res) alts.push(a.transcript);
         resolve(alts);
       };
-      r.onerror = e => { if (!got) reject(new Error(e.error || 'error')); };
+      r.onerror = e => {
+        if (got) return;
+        const code = e.error || 'error';
+        if (code in REASONS) blocked = code;
+        reject(new Error(code));
+      };
       r.onend = () => { if (!got) resolve([]); };
       try { r.start(); } catch (err) { reject(err); }
       setTimeout(() => { try { r.stop(); } catch (_) {} }, 8000);

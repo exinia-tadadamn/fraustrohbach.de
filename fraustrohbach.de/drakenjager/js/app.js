@@ -1,6 +1,7 @@
-import { S, save, lessonState, exportCode, importCode, exportFile, resetAll } from './state.js';
+import { S, save, lessonState, exportCode, importCode, exportFile, resetAll, onSaved } from './state.js';
+import { sync, start as startSync, signIn, signOut, schedulePush, forcePush, syncNow } from './sync.js';
 import { LEVELS, LESSONS, LESSON, LEVEL, PHRASES, CORE_COUNT } from './content.js';
-import { speech, listen, similarity, voiceHelp } from './speech.js';
+import { speech, listen, similarity, voiceHelp, micReason } from './speech.js';
 import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal } from './ui.js';
@@ -63,6 +64,8 @@ function noVoiceHint() {
   warnedVoice = true;
   toast(`Keine niederländische Stimme gefunden – es klingt evtl. falsch. <a href="#/kater">So installierst du eine</a>`, 'warn');
 }
+
+const MIC_TIP = 'Zuverlässig klappt das Nachsprechen in Safari auf iPhone/iPad/Mac (Diktierfunktion an), in Google Chrome auf Android und in Google Chrome oder Microsoft Edge am Computer – jeweils online.';
 
 // ---------- Lese-Lupe ----------
 function openLupe(raw) {
@@ -394,7 +397,8 @@ function renderItem(s) {
         if (!heard) { mic.disabled = false; mic.classList.remove('rec'); mic.innerHTML = `${ICON.mic} Nochmal sprechen`; $('#heard').innerHTML = '<p class="muted">Nichts gehört – nochmal versuchen.</p>'; return; }
         done(ok, `<p>Gehört: <b>${esc(heard)}</b> · Übereinstimmung ${pct}%</p>`);
       } catch (err) {
-        $('#heard').innerHTML = `<p class="muted">Mikrofon nicht verfügbar (${esc(err.message)}). Bewerte dich selbst:</p><div class="row"><button class="btn primary" id="self-ok2">${ICON.check} Klang gut</button></div>`;
+        $('#heard').innerHTML = `<div class="notice warn"><b>Mikrofon-Prüfung nicht möglich (${esc(err.message)}).</b> ${esc(micReason(err.message))} ${MIC_TIP}</div><p>Sprich den Satz trotzdem laut nach und bewerte dich selbst:</p><div class="row"><button class="btn primary" id="self-ok2">${ICON.check} Klang gut</button><button class="btn" id="self-again2">Nochmal anhören</button></div>`;
+        $('#self-again2').onclick = () => speech.say(it.nl, { rate: 0.7 });
         mic.remove();
         $('#self-ok2').onclick = () => done(null, '');
       }
@@ -698,7 +702,11 @@ function katerView() {
       <p class="muted tiny">Für den Flug eine Stimme mit „offline“ wählen.</p>` : `<p class="notice warn"><b>Keine niederländische Stimme gefunden.</b> ${esc(voiceHelp())}</p>`}
       <label class="field">Sprechtempo: <b id="rate-v">${S.settings.rate.toFixed(2)}</b><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
       <button class="btn" data-say="Goedemorgen! Ik ben een drakenjager en ik leer Nederlands. Het is heel gezellig!">${ICON.play} Stimme testen</button>
-      <p class="muted tiny">Spracherkennung zum Nachsprechen: ${listen.available() ? 'verfügbar (online)' : 'nicht verfügbar – du bewertest dich dann selbst'}.</p>
+      <details class="diag"><summary>Kein Ton? Diagnose</summary>${speechDiag()}
+        <button class="btn" id="say-default">${ICON.play} Test mit Standardstimme des Geräts</button></details>
+      <p class="muted tiny">Spracherkennung zum Nachsprechen: ${listen.available() ? 'verfügbar (online)' : listen.blocked() ? `ausgefallen (${esc(listen.blocked())}) – ${esc(micReason(listen.blocked()))}` : 'nicht verfügbar – du bewertest dich dann selbst'}.</p>
+      ${listen.blocked() ? `<button class="btn" id="mic-retry">${ICON.mic} Mikrofon erneut versuchen</button>` : ''}
+      <p class="muted tiny">${MIC_TIP}</p>
     </article>
 
     <article class="card"><p class="eyebrow">Spiel</p><h2>Einstellungen</h2>
@@ -707,8 +715,10 @@ function katerView() {
       <label class="switch"><input type="checkbox" id="s-free" ${S.settings.free ? 'checked' : ''}> Freier Flug: alle Lektionen A1.0–B1 offen (B2/C1 bleiben bis zum B1-Drachen gesperrt)</label>
     </article>
 
+    <article class="card" id="konto">${kontoCard()}</article>
+
     <article class="card"><p class="eyebrow">Spielstand</p><h2>Speichern & Umziehen</h2>
-      <p class="muted">Dein Fortschritt wird nach jeder Antwort automatisch auf diesem Gerät gespeichert – auch offline. Um auf ein anderes Gerät (Handy ↔ Laptop) umzuziehen, kopiere den Code bzw. die Datei und importiere sie dort.</p>
+      <p class="muted">Dein Fortschritt wird nach jeder Antwort automatisch auf diesem Gerät gespeichert – auch offline. Mit Konto wandert er von selbst mit. Ohne Konto: Code bzw. Datei kopieren und auf dem anderen Gerät importieren.</p>
       <div class="row"><button class="btn primary" id="copy">Spielstand-Code kopieren</button><button class="btn" id="file">Als Datei sichern</button></div>
       <label class="field">Code oder Datei-Inhalt einfügen<textarea id="imp" rows="3" placeholder="DJ1.…"></textarea></label>
       <div class="row"><button class="btn" id="do-imp">Importieren</button><label class="btn">Datei wählen<input type="file" id="imp-file" accept=".json,application/json" hidden></label></div>
@@ -726,6 +736,9 @@ function katerView() {
         <li>${ICON.flag}<span>Alle Planeten eines Sektors erobert → Drachenprüfung. Sieg schaltet den nächsten Sektor frei. B2 und C1 öffnen nach dem B1-Drachen.</span></li>
       </ul>
     </article>`;
+  const mr = $('#mic-retry'); if (mr) mr.onclick = () => { listen.unblock(); katerView(); toast('Mikrofon wird bei der nächsten Sprechübung wieder angeboten.'); };
+  bindKonto();
+  katerBindDiag();
   $('#name').onchange = e => { S.name = e.target.value.trim() || 'Kater'; save(); };
   const vsel = $('#voice');
   if (vsel) vsel.onchange = e => { S.settings.voiceURI = e.target.value; speech.setPrefs({ voiceURI: e.target.value }); save(); speech.say('Hallo, ik ben je nieuwe stem.'); };
@@ -747,12 +760,82 @@ function katerView() {
   $('#imp-file').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(doImport); };
   $('#reset').onclick = () => {
     const m = modal(`<h2>Wirklich alles zurücksetzen?</h2><p>Level, Punkte, Fortschritt und gekaufte Sachen werden gelöscht. Tipp: vorher „Als Datei sichern“.</p><div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn danger" id="yes">Zurücksetzen</button></div>`);
-    $('#yes', m.el).onclick = () => { resetAll(); m.close(); renderHud(); location.hash = '#/karte'; };
+    $('#yes', m.el).onclick = () => { resetAll(); if (sync.user) forcePush(); m.close(); renderHud(); location.hash = '#/karte'; };
   };
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => {
     const el = $('#sw-state'); if (el) el.textContent = r && r.active ? 'Offline-Modus aktiv: Die App funktioniert auch ohne Internet (Flugmodus).' : 'Offline-Modus wird beim ersten Laden eingerichtet …';
   });
 }
+
+// ---------- Diagnose Sprachausgabe ----------
+function speechDiag() {
+  const d = speech.diag();
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const tips = [];
+  if (!d.supported) tips.push('Dieser Browser hat keine Sprachausgabe. Nimm Safari (iPhone) oder Chrome (Android).');
+  if (ios) tips.push('<b>iPhone/iPad:</b> Ist der <b>Stumm-Schalter</b> an der Seite aktiv (orange), bleibt die Sprachausgabe im Browser still – Schalter umlegen und Lautstärke hoch.');
+  if (ios && !/Safari/.test(ua)) tips.push('In manchen Apps (z. B. Instagram-/Mail-Vorschau) fehlt die Sprachausgabe – Seite in Safari öffnen.');
+  if (/Android/.test(ua)) tips.push('<b>Android:</b> Einstellungen → System → Sprachen → Text-in-Sprache: „Sprachdienst von Google“ wählen und dort <b>Niederländisch</b> herunterladen. Firefox auf Android spricht oft gar nicht – Chrome nehmen.');
+  if (d.supported && !d.dutch.length) tips.push(esc(voiceHelp()));
+  if (d.lastError) tips.push(`Letzter Fehler der Sprachausgabe: <code>${esc(d.lastError)}</code>${d.lastError === 'not-allowed' ? ' – der Browser wollte ohne Fingertipp nicht sprechen. Einmal irgendwo tippen, dann ▶ drücken.' : ''}`);
+  return `<ul class="diag-list">
+    <li>Sprachausgabe: <b>${d.supported ? 'vorhanden' : 'fehlt'}</b> · Stimmen gesamt: <b>${d.all}</b></li>
+    <li>Niederländisch: <b>${d.dutch.length ? esc(d.dutch.join(', ')) : 'keine'}</b></li>
+    <li>Gewählt: <b>${esc(d.chosen || '– (Gerät entscheidet)')}</b>${d.lastOk ? ' · zuletzt erfolgreich gesprochen ✓' : ''}</li>
+  </ul>${tips.map(t => `<p class="notice">${t}</p>`).join('')}`;
+}
+function katerBindDiag() {
+  const sd = $('#say-default');
+  if (sd) sd.onclick = async () => {
+    await speech.say('Hallo! Kun je mij horen?', { voice: false });
+    const d = $('.diag');
+    if (d) { d.innerHTML = `<summary>Kein Ton? Diagnose</summary>${speechDiag()}<button class="btn" id="say-default">${ICON.play} Test mit Standardstimme des Geräts</button>`; katerBindDiag(); }
+  };
+}
+
+// ---------- Konto ----------
+function kontoCard() {
+  const when = sync.lastSync ? new Date(sync.lastSync).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : '–';
+  const st = { offline: 'offline – wird abgeglichen, sobald du wieder online bist', loading: 'verbinde …', 'signed-out': 'nicht angemeldet', syncing: 'gleiche ab …', synced: 'synchron ✓', error: 'Fehler' }[sync.status] || sync.status;
+  if (sync.user) return `<p class="eyebrow">Konto</p><h2>Mit Konto verbunden</h2>
+    <p>Angemeldet als <b>${esc(sync.user.name)}</b>. Dein Fortschritt wird nach jeder Antwort ins Konto geschrieben und auf allen Geräten zusammengeführt.</p>
+    <p class="muted tiny">Status: ${esc(st)}${sync.error ? ` – ${esc(sync.error)}` : ''} · zuletzt: ${esc(when)}</p>
+    <div class="row"><button class="btn primary" id="k-sync">Jetzt synchronisieren</button><button class="btn ghost" id="k-out">Abmelden</button></div>`;
+  return `<p class="eyebrow">Konto</p><h2>Fortschritt ans Konto binden</h2>
+    <p class="muted">Melde dich mit deinem Konto von fraustrohbach.de an (Rufname oder E-Mail, 2FA wird unterstützt). Danach ist dein Spielstand auf Handy und Laptop derselbe – offline wird weiter lokal gespeichert und später abgeglichen.</p>
+    ${sync.status === 'offline' ? '<p class="notice">Gerade offline – Anmeldung geht nur mit Internet.</p>' : ''}
+    ${sync.error ? `<p class="notice warn">${esc(sync.error)}</p>` : ''}
+    <form id="k-form" class="k-form">
+      <label class="field">Rufname oder E-Mail<input id="k-id" autocomplete="username" required></label>
+      <label class="field">Passwort<input id="k-pw" type="password" autocomplete="current-password" required></label>
+      <div class="row"><button class="btn primary" type="submit" id="k-in">Anmelden</button><a class="btn ghost" href="../planer/" target="_blank" rel="noopener">Konto anlegen</a></div>
+    </form>`;
+}
+function rerenderKonto() { const el = $('#konto'); if (el && !(sync.user === null && el.contains(document.activeElement) && $('#k-form', el))) { el.innerHTML = kontoCard(); bindKonto(); } }
+function bindKonto() {
+  const f = $('#k-form');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const b = $('#k-in'); b.disabled = true; b.textContent = 'Melde an …';
+    try { await signIn($('#k-id').value.trim(), $('#k-pw').value); toast('Angemeldet – Spielstand wird abgeglichen.'); }
+    catch (err) {
+      const msg = err.code === 'invalid' ? 'Rufname/E-Mail oder Passwort stimmt nicht.' : err.code === 'cancelled' ? 'Anmeldung abgebrochen.' : (err.message || 'Anmeldung fehlgeschlagen.');
+      toast(esc(msg), 'warn'); b.disabled = false; b.textContent = 'Anmelden';
+    }
+  };
+  const ks = $('#k-sync'); if (ks) ks.onclick = async () => { ks.disabled = true; await syncNow(); rerenderKonto(); toast(sync.status === 'synced' ? 'Synchronisiert.' : 'Abgleich fehlgeschlagen: ' + esc(sync.error), sync.status === 'synced' ? '' : 'warn'); };
+  const ko = $('#k-out'); if (ko) ko.onclick = async () => { await signOut(); toast('Abgemeldet. Der Spielstand bleibt auf diesem Gerät.'); rerenderKonto(); };
+}
+onSaved(schedulePush);
+sync.onChange(rerenderKonto);
+window.addEventListener('dj-sync-loaded', e => {
+  renderHud();
+  if (current) return; // laufende Übung nicht unterbrechen
+  const page = (location.hash || '#/karte').split('/')[1];
+  if (page !== 'kater') route();
+  if (!(e.detail && e.detail.quiet)) toast('Spielstand vom Konto geladen und zusammengeführt.');
+});
 
 // ---------- Start ----------
 function intro() {
@@ -768,6 +851,7 @@ function intro() {
 renderHud();
 route();
 intro();
+startSync();
 if (speech.supported) speech.onChange(() => { if ((location.hash || '#/karte').startsWith('#/karte') || location.hash === '') { /* Hinweis aktualisieren */ const n = document.querySelector('.notice.warn'); if (n && speech.hasDutch()) n.remove(); } });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
