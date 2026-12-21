@@ -1,0 +1,19 @@
+{
+  "name": "Drakenjager – Niederländisch-Crashkurs",
+  "short_name": "Drakenjager",
+  "description": "Weltraum-Lernspiel: Niederländisch von A1.0 bis B1 mit Leseregeln, Aussprache, Quests und Drachen.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "de",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
