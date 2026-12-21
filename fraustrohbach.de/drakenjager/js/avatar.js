@@ -21,6 +21,7 @@ export const SHOP = {
   weapon: {
     label: 'Waffen', kind: 'weapon', must: true,
     items: {
+      none: { name: 'Ohne Waffe', price: 0, crit: 0, pts: 0 },
       lance: { name: 'Sternenlanze', price: 0, crit: 0, pts: 0 },
       stroop: { name: 'Stroopwafel-Schwert', price: 150, crit: 5, pts: 1, style: 'sword', c: '#d97706', c2: '#92400e' },
       knight: { name: 'Ritterschwert', price: 200, crit: 8, pts: 1, style: 'sword', c: '#e2e8f0', c2: '#a16207' },
@@ -331,6 +332,7 @@ function glassesSVG(id) {
 }
 
 function weaponSVG(id) {
+  if (id === 'none') return '';
   const w = SHOP.weapon.items[id];
   if (!w || id === 'lance') return '<g class="lance"><rect x="34" y="70" width="6" height="160" rx="3" fill="#cbd5e1"/><path d="M37 30 L46 70 L28 70 Z" fill="#22d3ee"/><circle cx="37" cy="58" r="14" fill="#22d3ee" opacity=".25"/></g>';
   const { c, c2 } = w;
