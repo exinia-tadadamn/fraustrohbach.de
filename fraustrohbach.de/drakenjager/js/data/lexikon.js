@@ -247,4 +247,239 @@ schatten|schätzen; die Schätze
 hoed|der Hut
 bad|das Bad, die Badewanne
 beet|der Biss
+vegan|vegan
+producten|die Produkte|Mehrzahl von product
+product|das Produkt
+eieren|die Eier|Mehrzahl von ei
+chef|der Koch, Chefkoch; der Chef
+basis|die Basis
+groentebouillon|die Gemüsebrühe
+saus|die Soße
+bevat|enthält|von bevatten
+bevatte|enthielt|von bevatten
+gelatine|die Gelatine
+lactose|die Laktose
+karmijn|das Karmin (E120)
+snoepjes|die Süßigkeiten
+snoep|die Süßigkeiten
+sojamelk|die Sojamilch
+tofu|der Tofu
+tempé|das Tempeh
+volkoren|Vollkorn-
+yoghurt|der Joghurt
+groenten|das Gemüse (Mehrzahl)
+zuiver|rein
+champignons|die Champignons
+paprika|die Paprika
+vleesvervanging|(falsche Form)|richtig: vleesvervanger
+kroketten|die Kroketten
+etiket|das Etikett
+toet|(falsche Form)|richtig: toetje
+meeneem|mitnehme|von meenemen
+meenemen|mitnehmen
+won|gewann|Imperfekt von winnen
+zomer|der Sommer
+wou|wollte|= wilde, von willen
+plaats|der Platz, die Stelle; der Ort
+plek|die Stelle, der Platz
+één|eins, ein
+geschilderd|gemalt
+aanspreken|ansprechen
+aangesproken|angesprochen
+aanspreek|spreche an|von aanspreken
+gebrengd|(falsche Form)|richtig: gebracht
+bedoel|meine|von bedoelen
+bedoelen|meinen
+bedoelt|meint|von bedoelen
+raakt|berührt, trifft|von raken
+overvallen|überfallen, überrumpelt
+vergeef|vergebe|von vergeven
+zand|der Sand
+gekwetsd|(falsche Form)|richtig: gekwetst
+kwetsen|verletzen
+verplaatst|verschoben|von verplaatsen
+manier|die Art, Weise
+gespeten|(falsche Form)|het spijt me
+midden|die Mitte
+linksboven|oben links
+rechtsonder|unten rechts
+acryl|das Acryl
+figuratief|gegenständlich, figurativ
+lucht|die Luft; der Himmel
+opvalt|auffällt|von opvallen
+straalt|strahlt|von stralen
+spatten|spritzen
+heimwee|das Heimweh
+sterk|stark
+subtieler|subtiler
+kwaliteit|die Qualität
+schrijfstijl|der Schreibstil
+inspireren|inspirieren
+inspireer|inspiriere
+inspiratie|die Inspiration
+exposeer|stelle aus|von exposeren
+vrijheid|die Freiheit
+dromen|träumen; die Träume
+droom|der Traum
+bergen|die Berge
+oproept|hervorruft|von oproepen
+opgevallen|aufgefallen
+onderzoekt|untersucht|von onderzoeken
+onderzocht|untersucht
+werkelijkheid|die Wirklichkeit
+voorkant|die Vorderseite
+voorhoofd|die Stirn
+zelfportret|das Selbstporträt
+titels|die Titel
+poëtisch|poetisch
+poëzie|die Poesie
+poëet|der Poet
+boot|das Boot
+intensieve|intensive
+angst|die Angst
+miljarden|Milliarden
+waterverbruik|der Wasserverbrauch
+landgebruik|die Landnutzung
+kilo|das Kilo
+veroorzaakt|verursacht|von veroorzaken
+spaart|spart, schont|von sparen
+lokaal|lokal
+tht|MHD|tenminste houdbaar tot
+tenminste|mindestens
+vitamine|das Vitamin
+b|B
+tht-datum|das Mindesthaltbarkeitsdatum
+zoveel|so viel
+kwaad|böse; das Böse, der Schaden|geen kwaad doen = nicht schaden
+stap|der Schritt
+minder|weniger
+rekent|rechnet
+hartstikke|total, wahnsinnig (Umgangssprache)
+recht|gerade; das Recht
+klimaat|das Klima
+biefstukje|das Steak
+biefstuk|das Steak
+niks|nichts (Umgangssprache)
+hm|hm
+toekomen|zustehen
+meditatie|die Meditation
+zazen|Zazen (Sitzmeditation)
+sangha|die Sangha (Gemeinschaft)
+koan|das Koan (Zen-Rätsel)
+mediteer|meditiere
+per|pro
+levende|lebende
+los|los
+hoeft|muss (nicht)|niet hoeven = nicht müssen
+ochtendlucht|die Morgenluft
+boeddhisme|der Buddhismus
+boeddha|Buddha
+beoefen|praktiziere|von beoefenen
+beoefenen|ausüben, praktizieren
+comfortabel|bequem, komfortabel
+jarig|Geburtstag habend|jarig zijn = Geburtstag haben
+schelen|ausmachen|het kan me niet schelen = ist mir egal
+hotel|das Hotel
+vertrouw|vertraue|von vertrouwen
+den|(falsche Form)|den gibt es nicht, richtig: de
+kou|die Kälte
+see|(falsche Form)|richtig: het meer
+laden|laden (beladen)
+geblaft|gebellt (Hund)
+durfde|traute mich|Imperfekt von durven
+stom|blöd, dumm
+geboren|geboren
+verjaard|verjährt
+kleindochter|die Enkelin
+liefs|alles Liebe
+neutraal|neutral
+consecutief|konsekutiv
+fluisterend|flüsternd
+aangifte|die Anzeige|aangifte doen = Anzeige erstatten
+diefstal|der Diebstahl
+aangehouden|festgenommen|von aanhouden
+ondertekenen|unterschreiben
+officier|der Offizier|officier van justitie = Staatsanwalt
+justitie|die Justiz
+hoger|höher|in hoger beroep gaan = Berufung einlegen
+schuldig|schuldig
+onschuldig|unschuldig
+eist|fordert|von eisen
+boete|die Geldstrafe, das Bußgeld
+spoedeisende|dringende|spoedeisende hulp = Notaufnahme
+bloed|das Blut
+prikken|stechen|bloed prikken = Blut abnehmen
+last|die Last, die Beschwerden|last hebben van = Beschwerden haben
+allergisch|allergisch
+schaal|die Skala; die Schale
+intervisie|die kollegiale Beratung
+zo’n|so ein
+zo'n|so ein
+vertaling|die Übersetzung
+richting|die Richtung
+patiënt|der Patient
+tolkt|dolmetscht|von tolken
+vanmiddag|heute Nachmittag
+lastig|schwierig, lästig
+penicilline|das Penicillin
+steken|stechen
+opereren|operieren
+daarvoor|dafür; davor
+toestand|der Zustand
+stemming|die Stimmung; die Abstimmung
+nagevraagd|nachgefragt
+operatie|die Operation
+volledige|vollständige
+rome|Rom
+pauw|der Pfau
+stem|die Stimme
+deken|die Decke
+vanuit|aus … heraus
+tegenwoordige|gegenwärtige|tegenwoordige tijd = Präsens
+alliteratie|die Alliteration
+sonnet|das Sonett
+strofen|die Strophen
+vast|fest
+verschijnt|erscheint|von verschijnen
+voorjaar|das Frühjahr
+herschrijf|schreibe um|von herschrijven
+herschrijft|schreibt um|von herschrijven
+dekens|die Decken
+dek|das Deck
+schaduw|der Schatten
+dak|das Dach
+vuur|das Feuer
+vuren|feuern; die Feuer
+gevuurd|gefeuert
+gloeiende|glühende
+kolen|die Kohlen
+kantlijn|der Rand (Seitenrand)
+her|her
+slot|das Schloss; der Schluss|tot slot = zum Schluss
+onderbreek|unterbreche|von onderbreken
+punt|der Punkt
+gooit|wirft|von gooien
+gooien|werfen
+bocht|die Kurve|kort door de bocht = zu vereinfacht
+project|das Projekt
+aantal|die Anzahl
+lezers|die Leser
+uitspreken|aussprechen
+belastingbetaler|der Steuerzahler
+belasting|die Steuer
+betaler|der Zahler
+sterker|stärker
+ach|ach
+boog|der Bogen
+uitpraat|ausredet|von uitpraten
+uitgepraat|ausgeredet
+toeristen|die Touristen
+tweeds|(falsche Form)|richtig: ten tweede
+eenmaal|einmal
+musea|die Museen
+theaters|die Theater
+luxe|der Luxus
+noodzaak|die Notwendigkeit
+eén|eins, ein|Großschreibung: Eén
+kil|kühl, frostig
 `.trim().split('\n');
