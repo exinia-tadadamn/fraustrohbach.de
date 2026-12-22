@@ -10,8 +10,8 @@ export const LEVELS = [
   L('S3', 'Nāda-Nebel', 'Klang, Rhythmus, Sandhi', 330, nada, 'Dhvani-Granthi'),
   L('S4', 'Vibhakti-Nebel', 'Die acht Fälle', 200, vibhakti, 'Vibhakti-Granthi'),
   L('S5', 'Kriyā-Nebel', 'Verben und Komposita', 165, kriya, 'Kriyā-Granthi'),
-  L('S6', 'Mantra-Nebel', 'Mantras lesen und bauen', 35, mantra, 'Mantra-Granthi'),
-  L('S7', 'Grantha-Nebel', 'Bücher lesen', 8, grantha, 'Grantha-Granthi')
+  L('S6', 'Mantra-Nebel', 'Mantras lesen und bauen', 225, mantra, 'Mantra-Granthi'),
+  L('S7', 'Grantha-Nebel', 'Bücher lesen', 350, grantha, 'Grantha-Granthi')
 ];
 export const LESSONS = LEVELS.flatMap(l => l.lessons);
 export const lessonById = id => LESSONS.find(l => l.id === id);

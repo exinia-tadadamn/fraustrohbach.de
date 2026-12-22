@@ -24,7 +24,7 @@ export function frame(z) { // quadratischer Ausschnitt um das Zeichen
 const svgStroke = p => p.length < 2 ? `M${p[0]}l.1 0` : 'M' + p.map(q => q.map(Math.round).join(' ')).join('L');
 export function signSVG(z, { size = 60, numbers = false, color = 'currentColor', w = 22 } = {}) {
   const f = frame(z), s = strokesOf(z);
-  return `<svg viewBox="${f.x} ${f.y} ${f.s} ${f.s}" width="${size}" height="${size}" aria-hidden="true">${s.map(p => `<path d="${svgStroke(p)}" fill="none" stroke="${color}" stroke-width="${p.length < 2 ? w * 1.7 : w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${numbers ? s.map((p, i) => `<g><circle cx="${p[0][0]}" cy="${p[0][1]}" r="19" fill="#f9a825"/><text x="${p[0][0]}" y="${p[0][1] + 9}" text-anchor="middle" font-size="26" font-weight="700" fill="#020617" font-family="Share Tech Mono,monospace">${i + 1}</text></g>`).join('') : ''}</svg>`;
+  return `<svg viewBox="${f.x} ${f.y} ${f.s} ${f.s}" width="${size}" height="${size}" aria-hidden="true">${s.map(p => `<path d="${svgStroke(p)}" fill="none" stroke="${color}" stroke-width="${p.length < 2 ? w * 1.7 : w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${numbers ? s.map((p, i) => `<g><circle cx="${p[0][0]}" cy="${p[0][1]}" r="19" fill="#a78bfa"/><text x="${p[0][0]}" y="${p[0][1] + 9}" text-anchor="middle" font-size="26" font-weight="700" fill="#020617" font-family="Share Tech Mono,monospace">${i + 1}</text></g>`).join('') : ''}</svg>`;
 }
 
 // ---------- Formvergleich ----------
@@ -161,28 +161,28 @@ export function signPad(host, z, phase, { onDone, onMsg = () => {}, pool, manual
   const k = () => pad.w / F.s, to = p => [(p[0] - F.x) * k(), (p[1] - F.y) * k()], back = p => [p[0] / k() + F.x, p[1] / k() + F.y];
   const line = (x, P, c, w, frac = 1) => { x.save(); x.strokeStyle = x.fillStyle = c; x.lineWidth = w * k(); x.lineCap = x.lineJoin = 'round'; if (P.length < 2) { if (frac > .1) { const q = to(P[0]); x.beginPath(); x.arc(q[0], q[1], w * k() * .85, 0, 7); x.fill(); } x.restore(); return P[0]; }
     const L = len(P) * frac; let a = 0, tip = P[0]; x.beginPath(); x.moveTo(...to(P[0])); for (let i = 1; i < P.length; i++) { const d = dist(P[i], P[i - 1]); if (a + d > L) { const t = (L - a) / (d || 1); tip = [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; x.lineTo(...to(tip)); break; } a += d; tip = P[i]; x.lineTo(...to(P[i])); } x.stroke(); x.restore(); return tip; };
-  const mark = (x, P, n) => { const q = to(P[0]); x.save(); x.fillStyle = '#f9a825'; x.beginPath(); x.arc(q[0], q[1], 11, 0, 7); x.fill(); x.fillStyle = '#020617'; x.font = '700 13px "Share Tech Mono",monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, q[0], q[1] + .5);
-    if (P.length > 1) { const e = P[P.length - 1], p2 = resample(P, 24), b = p2[Math.max(0, p2.length - 2)], a = Math.atan2(e[1] - b[1], e[0] - b[0]), t = to(e); x.translate(...t); x.rotate(a); x.fillStyle = '#f9a825'; x.beginPath(); x.moveTo(9, 0); x.lineTo(-6, -7); x.lineTo(-6, 7); x.fill(); } x.restore(); };
+  const mark = (x, P, n) => { const q = to(P[0]); x.save(); x.fillStyle = '#a78bfa'; x.beginPath(); x.arc(q[0], q[1], 11, 0, 7); x.fill(); x.fillStyle = '#020617'; x.font = '700 13px "Share Tech Mono",monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, q[0], q[1] + .5);
+    if (P.length > 1) { const e = P[P.length - 1], p2 = resample(P, 24), b = p2[Math.max(0, p2.length - 2)], a = Math.atan2(e[1] - b[1], e[0] - b[0]), t = to(e); x.translate(...t); x.rotate(a); x.fillStyle = '#a78bfa'; x.beginPath(); x.moveTo(9, 0); x.lineTo(-6, -7); x.lineTo(-6, 7); x.fill(); } x.restore(); };
   pad.color = '#67e8f9';
   pad.under = x => {
-    rule(x, to([0, 177])[1], pad.w, 'rgba(249,168,37,.28)', [4, 6]); rule(x, to([0, 360])[1], pad.w, 'rgba(148,163,184,.16)', [2, 8]);
+    rule(x, to([0, 177])[1], pad.w, 'rgba(167,139,250,.28)', [4, 6]); rule(x, to([0, 360])[1], pad.w, 'rgba(148,163,184,.16)', [2, 8]);
     if (phase === 'kopf' && !pad.reveal) return;
-    T.forEach((P, i) => line(x, P, phase === 'kopf' ? 'rgba(249,168,37,.5)' : 'rgba(148,163,184,.2)', 24));
+    T.forEach((P, i) => line(x, P, phase === 'kopf' ? 'rgba(167,139,250,.5)' : 'rgba(148,163,184,.2)', 24));
     if (phase === 'kopf') return;
     for (let i = 0; i < step; i++) line(x, T[i], '#67e8f9', 22);
-    if (step < T.length) { if (phase === 'nachziehen') line(x, T[step], flash ? 'rgba(251,113,133,.45)' : 'rgba(249,168,37,.3)', 24); if (anim) { const tip = line(x, T[step], phase === 'zeigen' ? '#67e8f9' : 'rgba(249,168,37,.85)', 22, prog); const q = to(tip); x.save(); x.fillStyle = '#fff'; x.shadowColor = '#22d3ee'; x.shadowBlur = 16; x.beginPath(); x.arc(q[0], q[1], 7, 0, 7); x.fill(); x.restore(); } mark(x, T[step], step + 1); }
+    if (step < T.length) { if (phase === 'nachziehen') line(x, T[step], flash ? 'rgba(251,113,133,.45)' : 'rgba(167,139,250,.3)', 24); if (anim) { const tip = line(x, T[step], phase === 'zeigen' ? '#67e8f9' : 'rgba(167,139,250,.85)', 22, prog); const q = to(tip); x.save(); x.fillStyle = '#fff'; x.shadowColor = '#22d3ee'; x.shadowBlur = 16; x.beginPath(); x.arc(q[0], q[1], 7, 0, 7); x.fill(); x.restore(); } mark(x, T[step], step + 1); }
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function show(all, then) { cancelAnimationFrame(anim); let t0 = null; const dur = () => still ? 60 : 260 + len(T[step]) * 2.4; const f = t => { if (dead || !host.isConnected) return; t0 ??= t; prog = Math.min(1, (t - t0) / dur()); anim = requestAnimationFrame(f); pad.draw(); if (prog >= 1) { if (all) step++; if (all && step < T.length) { t0 = t + 160; prog = 0; } else { cancelAnimationFrame(anim); anim = null; prog = 0; pad.draw(); then && then(); } } }; anim = requestAnimationFrame(f); }
   function trace(s) {
     pad.strokes = []; const P = T[step], U = s.map(back); let why = '';
     if (P.length < 2 || len(P) < 30) { if (dist(U[0], P[0]) > 62) why = 'Der Punkt sitzt woanders.'; }
-    else { const a = bySteps(P, 24), b = bySteps(U, 24), m = q => q.reduce((n, p, i) => n + dist(p, a[i]), 0) / 24; const d = m(b), r = m(b.slice().reverse()); const shape = near(resample(P, 10), resample(U, 6), 42) * .5 + near(resample(U, 6), resample(P, 10), 42) * .5; if (!(d < 44 && dist(b[0], a[0]) < 75 || shape > .93 && d < 62)) why = r < 40 ? 'Andere Richtung! Beginne beim gelben Punkt.' : dist(b[0], a[0]) > 75 ? 'Beginne beim gelben Punkt.' : 'Bleib näher auf der Spur.'; }
+    else { const a = bySteps(P, 24), b = bySteps(U, 24), m = q => q.reduce((n, p, i) => n + dist(p, a[i]), 0) / 24; const d = m(b), r = m(b.slice().reverse()); const shape = near(resample(P, 10), resample(U, 6), 42) * .5 + near(resample(U, 6), resample(P, 10), 42) * .5; if (!(d < 44 && dist(b[0], a[0]) < 75 || shape > .93 && d < 62)) why = r < 40 ? 'Andere Richtung! Beginne beim violetten Punkt.' : dist(b[0], a[0]) > 75 ? 'Beginne beim violetten Punkt.' : 'Bleib näher auf der Spur.'; }
     if (why) { tries++; miss++; flash = 1; pad.draw(); onMsg(why, false); setTimeout(() => { flash = 0; if (host.isConnected) pad.draw(); }, 350); if (miss >= 2) show(false); return; }
     miss = 0; step++; onMsg(step < T.length ? `Strich ${step} von ${T.length} sitzt.` : 'Geschafft!', true); pad.draw(); if (step >= T.length) { pad.locked = true; onDone && onDone({ ok: true, tries }); }
   }
   if (phase === 'zeigen') { pad.locked = true; loadFonts(); show(true, () => onDone && onDone({ ok: true, tries: 0, shown: true })); }
-  else if (phase === 'nachziehen') pad.draw();
+  else pad.draw();
   return { pad, replay() { step = 0; pad.strokes = []; show(true, () => {}); }, hint() { if (phase === 'nachziehen' && step < T.length) show(false); else if (phase === 'kopf') { pad.reveal = true; pad.draw(); setTimeout(() => { pad.reveal = false; pad.draw(); }, 1400); } },
     check() { if (!pad.strokes.length) return null; const r = judgeSign(z, pad.strokes, pool); return r; }, solve() { pad.locked = true; pad.reveal = true; pad.draw(); }, clear: () => pad.clear(), undo: () => pad.undo(), kill() { dead = true; } };
 }
@@ -192,7 +192,7 @@ export function wordPad(host, deva, { guide = true } = {}) {
   const n = [...deva.replace(/[\u093e-\u094d\u0902\u0903\u0901]/g, '')].length;
   const pad = new Pad(host, { ratio: n <= 2 ? .66 : n <= 3 ? .56 : .5 }); pad.color = '#67e8f9'; let on = guide, solved = false;
   const layout = () => { const t = wordPts(deva), m = 26, s = Math.min((pad.w - m * 2) / t.w, (pad.h - m * 2) / t.h); return { t, s, x: (pad.w - t.w * s) / 2, y: (pad.h - t.h * s) / 2 }; };
-  pad.under = x => { if (!on && !solved) { rule(x, pad.h * .34, pad.w, 'rgba(249,168,37,.28)', [4, 6]); return; } const l = layout(), r = 1.5 * l.s; x.fillStyle = solved ? 'rgba(249,168,37,.55)' : 'rgba(148,163,184,.34)'; for (const [a, b] of l.t.P) { x.beginPath(); x.arc(l.x + a * l.s, l.y + b * l.s, r, 0, 7); x.fill(); } };
+  pad.under = x => { if (!on && !solved) { rule(x, pad.h * .34, pad.w, 'rgba(167,139,250,.28)', [4, 6]); return; } const l = layout(), r = 1.5 * l.s; x.fillStyle = solved ? 'rgba(167,139,250,.55)' : 'rgba(148,163,184,.34)'; for (const [a, b] of l.t.P) { x.beginPath(); x.arc(l.x + a * l.s, l.y + b * l.s, r, 0, 7); x.fill(); } };
   loadFonts().then(() => { RC.delete(deva); if (host.isConnected) pad.draw(); });
   return { pad, guide(v) { on = v ?? !on; pad.draw(); return on; }, check(rivals) { return pad.strokes.length ? judgeWord(deva, pad.strokes, rivals) : null; }, solve() { solved = true; pad.locked = true; pad.draw(); }, clear: () => pad.clear(), undo: () => pad.undo(), kill() {} };
 }
