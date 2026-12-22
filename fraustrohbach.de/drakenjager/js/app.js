@@ -104,6 +104,29 @@ function vocabLine(levelId) {
   return `<p class="vocab-line"><a href="#/karten">${ICON.book} Wortschatz ${esc(levelId)}: <b>${l.sure}/${l.total}</b> sicher${goal}</a></p>`;
 }
 
+// Fortschrittsbalken: jede Kernlektion zählt 4 Schritte (Lernen, Training, Quest, Prüfung), jeder Drache 4
+function levelProgress(lv) {
+  const core = lv.lessons.filter(l => !l.extra);
+  const done = core.reduce((n, l) => n + G.stepsDone(l.id), 0) + (S.bosses[lv.id] ? 4 : 0);
+  const max = core.length * 4 + 4;
+  return { done, max, pct: Math.round(100 * done / max), planets: core.filter(l => lessonState(l.id).passed).length, total: core.length };
+}
+function progressBars(levelId) {
+  const lv = LEVEL[levelId];
+  const here = levelProgress(lv);
+  const all = LEVELS.map(levelProgress).reduce((a, p) => ({ done: a.done + p.done, max: a.max + p.max, planets: a.planets + p.planets, total: a.total + p.total }), { done: 0, max: 0, planets: 0, total: 0 });
+  const allPct = Math.round(100 * all.done / all.max);
+  const dragons = LEVELS.filter(l => S.bosses[l.id]).length;
+  const ex = LESSONS.filter(l => l.extra), exDone = ex.filter(l => lessonState(l.id).passed).length;
+  const bar = (label, pct, sub, hue) => `<div class="pbar"><div class="pbar-top"><span>${label}</span><b>${pct} %</b></div>
+    <div class="pbar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%;${hue ? `background:${hue}` : ''}"></i></div>
+    <p class="pbar-sub">${sub}</p></div>`;
+  return `<div class="pbars">
+    ${bar(`Sektor ${esc(lv.id)}`, here.pct, `${here.planets}/${here.total} Planeten erobert${S.bosses[lv.id] ? ' · Drache besiegt' : ' · Drache offen'}`, lv.hue)}
+    ${bar('Gesamte Reise', allPct, `${all.planets}/${all.total} Planeten · ${dragons}/${LEVELS.length} Drachen${ex.length ? ` · Extra-Planeten ${exDone}/${ex.length}` : ''}`)}
+  </div>`;
+}
+
 // ---------- Router ----------
 let current = null; // laufende Übung / Quest
 window.addEventListener('hashchange', route);
@@ -181,6 +204,7 @@ function mapView(levelArg) {
       <h1>${esc(lv.name)}</h1>
       <p class="muted">${esc(lv.sub)} · ${passed}/${core.length} Planeten erobert${lessons.length > core.length ? ` · + ${lessons.length - core.length} Extra-Planet${lessons.length - core.length > 1 ? 'en' : ''}` : ''}${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
       ${vocabLine(lv.id)}
+      ${progressBars(lv.id)}
     </header>
     ${beaten && nextLevel(lv.id) ? `<div class="notice next-sector"><span>${ICON.star} Sektor ${lv.id} ist geschafft! <b>Sektor ${nextLevel(lv.id).id}</b> ist offen.</span><button class="btn primary sm" data-go="#/karte/${nextLevel(lv.id).id}">Weiter zu ${nextLevel(lv.id).id}</button></div>` : ''}
     ${S.settings.source === 'device' && !speech.hasDutch() ? `<div class="notice warn"><b>Keine niederländische Stimme auf diesem Gerät.</b> ${esc(voiceHelp())}</div>` : ''}
@@ -630,11 +654,13 @@ function questDone(id, gaps) {
 function atlasView() {
   view.innerHTML = `
     <header class="lv-head"><p class="eyebrow">Sternatlas</p><h1>Deine entdeckten Karten</h1>
+    ${(() => { const all = LEVELS.map(levelProgress).reduce((a, p) => ({ d: a.d + p.done, m: a.m + p.max }), { d: 0, m: 0 }); const pct = Math.round(100 * all.d / all.m); return `<div class="pbar"><div class="pbar-top"><span>Gesamte Reise</span><b>${pct} %</b></div><div class="pbar-track" role="progressbar" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`; })()}
     <p class="muted">Jede abgeschlossene Station deckt ein Stück der Zusammenfassung auf. Bestandene Prüfungen zeigen die ganze Sternkarte, besiegte Drachen die Übersicht des Sektors. Perfekt zum Wiederholen im Flugzeug.</p></header>
     ${LEVELS.map(lv => {
       const unlocked = G.levelUnlocked(lv.id);
       return `<section class="atlas-lv ${unlocked ? '' : 'locked'}">
         <h2><span class="lvdot" style="background:${lv.hue}"></span>${lv.id} · ${esc(lv.name)}</h2>
+        ${(() => { const pr = levelProgress(lv); return `<div class="pbar mini"><div class="pbar-track" role="progressbar" aria-valuenow="${pr.pct}"><i style="width:${pr.pct}%;background:${lv.hue}"></i></div><p class="pbar-sub">${pr.pct} % · ${pr.planets}/${pr.total} Planeten${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p></div>`; })()}
         ${S.bosses[lv.id] ? `<div class="frag reveal"><p class="eyebrow">${esc(lv.overview.title)}</p><ul class="summary">${lv.overview.points.map(p => `<li>${md(p)}</li>`).join('')}</ul></div>` : `<p class="muted tiny">${ICON.lock} Sektor-Übersicht nach dem Sieg über ${esc(DRAGONS[lv.id].name)}.</p>`}
         ${lv.lessons.map(L => {
           const rev = G.revealedCount(L.id);
