@@ -131,6 +131,12 @@ function route() {
 }
 
 // ---------- Karte ----------
+// Extra-Planeten sind immer offen – Schnellzugriff von jeder Karte aus
+function extraLine(here) {
+  const ex = LESSONS.filter(l => l.extra && l.level !== here);
+  if (!ex.length) return '';
+  return `<div class="notice info extra-line"><span>${ICON.star} Extra-Planeten, jederzeit offen:</span> ${ex.map(l => `<button class="btn sm" data-go="#/lektion/${l.id}">${esc(l.planet)} <small>${l.level}</small></button>`).join(' ')}</div>`;
+}
 function mapView(levelArg) {
   const lv = LEVEL[levelArg] || LEVEL[S.tab] || LEVELS[0];
   S.tab = lv.id; save();
@@ -173,11 +179,12 @@ function mapView(levelArg) {
     <header class="lv-head">
       <p class="eyebrow">Sektor ${lv.id}${lv.bonus ? ' · Bonus' : ''}</p>
       <h1>${esc(lv.name)}</h1>
-      <p class="muted">${esc(lv.sub)} · ${passed}/${core.length} Planeten erobert${lessons.length > core.length ? ' · + Extra-Planet' : ''}${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
+      <p class="muted">${esc(lv.sub)} · ${passed}/${core.length} Planeten erobert${lessons.length > core.length ? ` · + ${lessons.length - core.length} Extra-Planet${lessons.length - core.length > 1 ? 'en' : ''}` : ''}${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
       ${vocabLine(lv.id)}
     </header>
     ${beaten && nextLevel(lv.id) ? `<div class="notice next-sector"><span>${ICON.star} Sektor ${lv.id} ist geschafft! <b>Sektor ${nextLevel(lv.id).id}</b> ist offen.</span><button class="btn primary sm" data-go="#/karte/${nextLevel(lv.id).id}">Weiter zu ${nextLevel(lv.id).id}</button></div>` : ''}
     ${S.settings.source === 'device' && !speech.hasDutch() ? `<div class="notice warn"><b>Keine niederländische Stimme auf diesem Gerät.</b> ${esc(voiceHelp())}</div>` : ''}
+    ${extraLine(lv.id)}
     <div class="quick">
       <button class="btn" id="q-review" ${nRev ? '' : 'disabled'}>${ICON.repeat} Fehler-Wiederholung <span class="pill">${nRev}</span></button>
       <button class="btn" id="q-flight">${ICON.plane} Flug-Training</button>

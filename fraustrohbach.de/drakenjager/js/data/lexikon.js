@@ -234,4 +234,17 @@ Ringo|Ringo (Name)|dein Partner
 houd|halte|ik houd … tegen = ich verhindere (auch: ik hou)
 ontstaat|entsteht|von ontstaan
 ontstond|entstand|Imperfekt von ontstaan
+kus|der Kuss
+ruik|rieche|von ruiken; Wat ruik je lekker = Wie gut du riechst
+ruikt|riecht|von ruiken
+ruiken|riechen
+sterren|die Sterne|Mehrzahl von ster
+ster|der Stern
+kussetje|(falsche Form)|richtig: kusje
+kussje|(falsche Form)|richtig: kusje
+schaats|der Schlittschuh
+schatten|schätzen; die Schätze
+hoed|der Hut
+bad|das Bad, die Badewanne
+beet|der Biss
 `.trim().split('\n');

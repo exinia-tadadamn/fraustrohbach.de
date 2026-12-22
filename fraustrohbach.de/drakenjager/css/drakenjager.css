@@ -508,3 +508,4 @@ body.has-buddy .view { padding-bottom: 110px; }
 .hz-t td b { color: var(--ink-bright); }
 .hz-t td b.hl { color: var(--amber); }
 .pl-x { fill: #f5b84b; font: 700 10px/1 "Space Grotesk", sans-serif; letter-spacing: .12em; }
+.extra-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .extra-line small { opacity: .6; margin-left: 3px; }

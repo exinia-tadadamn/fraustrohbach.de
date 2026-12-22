@@ -123,9 +123,9 @@ export function levelUnlocked(levelId) {
 
 export function lessonUnlocked(id) {
   const lesson = LESSON[id];
+  if (lesson.extra) return true; // Extra-Planeten: immer sofort offen
   if (!levelUnlocked(lesson.level)) return false;
   if (S.settings.free) return true;
-  if (lesson.extra) return true; // Extra-Planeten: jederzeit im freigeschalteten Sektor
   const list = LEVEL[lesson.level].lessons.filter(l => !l.extra);
   const i = list.findIndex(l => l.id === id);
   return i === 0 || lessonState(list[i - 1].id).passed;
