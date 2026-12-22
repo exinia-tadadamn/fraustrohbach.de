@@ -24,7 +24,7 @@ export function writeTask(host, task, { done, strict = false } = {}) {
     if (z) {
       P = signPad(box, z, ph, { pool: null, onMsg: (t, ok) => { msg(esc(t), ok ? 'gut' : 'schlecht'); if (!ok) fx('bad'); }, onDone: r => { if (ph === 'zeigen') { tl.innerHTML = tool('re', ICON.repeat, 'Nochmal zeigen') + `<button class="btn primary" data-tool="ok">Jetzt du</button>`; } else { fx('ok'); G.wrote(z, true); finish(true, { tries: r.tries }); } } });
       tl.innerHTML = ph === 'zeigen' ? tool('re', ICON.repeat, 'Nochmal zeigen') + `<button class="btn primary" data-tool="ok">Jetzt du</button>` : ph === 'nachziehen' ? tool('hint', ICON.eye, 'Strich zeigen') : tool('undo', ICON.undo, 'Strich zurück') + tool('clear', ICON.x, 'Leeren') + tool('hint', ICON.eye, 'Kurz zeigen') + `<button class="btn primary" data-tool="check">Prüfen</button>`;
-      msg(ph === 'zeigen' ? `${strokesOf(z).length} ${strokesOf(z).length === 1 ? 'Strich' : 'Striche'}. Schau zu.` : ph === 'nachziehen' ? 'Fahre beim gelben Punkt los und folge der Spur.' : 'Schreibe frei. Die gestrichelte Linie ist die Kopflinie.');
+      msg(ph === 'zeigen' ? `${strokesOf(z).length} ${strokesOf(z).length === 1 ? 'Strich' : 'Striche'}. Schau zu.` : ph === 'nachziehen' ? 'Fahre beim violetten Punkt los und folge der Spur.' : 'Schreibe frei. Die gestrichelte Linie ist die Kopflinie.');
     } else {
       P = wordPad(box, p.d, { guide: !!task.guide });
       tl.innerHTML = tool('undo', ICON.undo, 'Strich zurück') + tool('clear', ICON.x, 'Leeren') + tool('guide', ICON.eye, 'Vorlage') + `<button class="btn primary" data-tool="check">Prüfen</button>`;
@@ -40,7 +40,7 @@ export function writeTask(host, task, { done, strict = false } = {}) {
         if (r.ok) { fx('ok'); G.wrote(z, true); msg(`${r.s > .92 ? 'Wunderschön!' : 'Gut lesbar!'} ${esc(r.tip)}`, 'gut'); P.solve(); setTimeout(() => nextPart(true), r.tip ? 1500 : 750); tl.innerHTML = ''; return; }
         bad++; fx('bad'); const w = r.other ? `Das sieht eher aus wie ${dv(r.other)} (${esc(z ? T(r.other) : '')}${z ? '' : ia(r.other, 'force')}).` : esc(r.tip);
         if (bad < 2) { msg(`${w} Versuch es nochmal.`, 'schlecht'); P.clear(); return; }
-        P.solve(); msg(`${w} Golden siehst du das Muster.`, 'schlecht'); tl.innerHTML = (r.s >= (z ? .5 : .64) ? tool('yes', ICON.check, 'Meins stimmt') : '') + `<button class="btn primary" data-tool="no">Weiter</button>`;
+        P.solve(); msg(`${w} Violett siehst du das Muster.`, 'schlecht'); tl.innerHTML = (r.s >= (z ? .5 : .64) ? tool('yes', ICON.check, 'Meins stimmt') : '') + `<button class="btn primary" data-tool="no">Weiter</button>`;
       }
     };
   }
