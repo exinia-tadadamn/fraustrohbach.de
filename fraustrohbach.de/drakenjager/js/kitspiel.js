@@ -57,7 +57,7 @@ export function missionCard() {
 }
 
 export function kitTabs(active) {
-  return `<nav class="seg kit-tabs">${[['', 'Sätze'], ['schmiede', 'Schmiede'], ['gespraech', 'Gespräche'], ['medien', 'Medien']].map(([id, n]) => `<a href="#/kit${id ? '/' + id : ''}" class="${id === active ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
+  return `<nav class="seg kit-tabs">${[['', 'Sätze'], ['schmiede', 'Schmiede'], ['gespraech', 'Gespräche'], ['medien', 'Medien'], ['meine', 'Meine Sätze']].map(([id, n]) => `<a href="#/kit${id ? '/' + id : ''}" class="${id === active ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
 }
 
 const allSentences = () => [...PHRASES.flatMap((c, ci) => c.items.map(([nl, de]) => ({ nl, de, ci }))), ...(S.mine || []).map(([nl, de]) => ({ nl, de, ci: 'mine' }))];
@@ -277,8 +277,10 @@ function talkDone(view) {
 
 // ---------- Einstieg ----------
 export function kitGameView(view, arg, sub) {
+  requestAnimationFrame(() => $('.kit-tabs a.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
   if (arg === 'schmiede') return sub === 'runde' && forge ? forgeCard(view) : forgeHome(view);
   if (arg === 'medien') return mediaView(view);
+  if (arg === 'meine') return mineView(view);
   if (arg === 'gespraech') return sub === 'runde' && talk ? talkTurn(view) : talkHome(view);
 }
 export const talkCount = DIALOGS.length;
@@ -292,7 +294,6 @@ function mediaDay() {
 }
 function mediaView(view) {
   const m = mediaDay();
-  const mine = S.mine || [];
   const total = Object.values(m.log || {}).reduce((a, b) => a + b, 0);
   view.innerHTML = `
     <header class="lv-head"><p class="eyebrow">Überlebens-Kit</p><h1>Medien</h1>
@@ -310,13 +311,7 @@ function mediaView(view) {
         <div class="media-btns">${r.links.map(([t, u]) => `<a class="btn sm" href="${attr(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}
           <button class="btn sm ${done ? 'ok' : 'primary'}" data-heard="${attr(r.id)}" ${done ? 'disabled' : ''}>${(() => { const w = /Artikel|Kurs/.test(r.kind) ? 'gelesen' : 'gehört'; return done ? `✓ Heute ${w}` : `Heute ${w}`; })()}</button></div>
       </article>`; }).join('')}</section>`).join('')}
-    <section class="kit-cat"><h2>Meine Sätze</h2>
-      <article class="card"><p class="muted tiny">Einen schönen Satz gehört? Schreib ihn hier auf – er kommt als Thema „Meine Sätze“ in die Satz-Schmiede.</p>
-        <label class="field">Niederländisch<input id="mine-nl" autocomplete="off" autocapitalize="sentences" lang="nl" placeholder="z. B. Dat is echt gezellig."></label>
-        <label class="field">Deutsch<input id="mine-de" autocomplete="off" placeholder="z. B. Das ist echt gemütlich."></label>
-        <button class="btn primary" id="mine-add">Satz speichern</button>
-        <ul class="mine-list">${mine.map(([nl, de], i) => `<li><span><b lang="nl">${esc(nl)}</b><br><small>${esc(de)}</small></span><button class="btn ghost sm" data-del="${i}" aria-label="Löschen">✕</button></li>`).join('')}</ul>
-      </article></section>`;
+    <p class="muted tiny">Einen schönen Satz gehört? ${ICON.star} <a href="#/kit/meine">Unter „Meine Sätze“ aufschreiben</a>.</p>`;
   $$('[data-heard]', view).forEach(b => b.onclick = () => {
     const mm = mediaDay(), id = b.dataset.heard;
     if (mm.done.includes(id)) return;
@@ -325,13 +320,42 @@ function mediaView(view) {
     G.bonus(5, 'Zugehört');
     mediaView(view);
   });
-  $('#mine-add').onclick = () => {
+}
+
+
+// ---------- Meine Sätze: eigene Sätze sammeln & schmieden ----------
+function mineView(view) {
+  const mine = S.mine || [];
+  const sits = mine.filter(([nl]) => (rec(nl)?.box || 0) >= 6).length;
+  view.innerHTML = `
+    <header class="lv-head"><p class="eyebrow">Überlebens-Kit</p><h1>Meine Sätze</h1>
+      <p class="muted">Sätze, die du selbst gehört oder gebraucht hast – aus Serien, Podcasts oder Gesprächen mit der Familie. Sie kommen als Thema „Meine Sätze“ in die Satz-Schmiede und wandern durch die Fächer wie alle anderen.</p></header>
+    ${kitTabs('meine')}
+    ${missionCard()}
+    <article class="card">
+      <label class="field">Niederländisch<input id="mine-nl" autocomplete="off" autocapitalize="sentences" lang="nl" placeholder="z. B. Dat is echt gezellig."></label>
+      <label class="field">Deutsch<input id="mine-de" autocomplete="off" placeholder="z. B. Das ist echt gemütlich."></label>
+      <button class="btn primary" id="mine-add">Satz speichern</button>
+    </article>
+    ${mine.length ? `<div class="mine-head"><p class="muted">${mine.length} ${mine.length === 1 ? 'Satz' : 'Sätze'} · ${sits} sitzen</p>
+      <button class="btn primary sm" id="mine-forge">${ICON.star} In der Schmiede üben</button></div>` : '<p class="muted">Noch keine eigenen Sätze. Tipp: Unter „Medien“ findest du Podcasts und Videos zum Sammeln.</p>'}
+    <div id="kit">${mine.map(([nl, de], i) => { const r = rec(nl); return `
+      <div class="kit-row mine-row">${nlBlock(nl, { cls: 'sm' })}<p class="de">${esc(de)}</p>
+        <p class="tiny muted">Fach: ${r ? BOXN[Math.min(r.box, 6)] : 'neu'} <button class="btn ghost sm" data-del="${i}" aria-label="Satz löschen">✕ Löschen</button></p></div>`; }).reverse().join('')}</div>`;
+  const add = () => {
     const nl = $('#mine-nl').value.trim(), de = $('#mine-de').value.trim();
     if (!nl || !de) { toast('Bitte beide Felder ausfüllen.'); return; }
     S.mine = [...(S.mine || []).filter(x => x[0] !== nl), [nl, de]]; save();
-    toast('Gespeichert – jetzt in der Satz-Schmiede.');
-    mediaView(view);
+    toast('Gespeichert – jetzt auch in der Satz-Schmiede.');
+    mineView(view);
   };
-  $$('[data-del]', view).forEach(b => b.onclick = () => { S.mine = (S.mine || []).filter((_, i) => i !== +b.dataset.del); save(); mediaView(view); });
+  $('#mine-add').onclick = add;
+  $('#mine-de').onkeydown = e => { if (e.key === 'Enter') add(); };
+  const f = $('#mine-forge');
+  if (f) f.onclick = () => { S.kitCat = 'mine'; save(); forge = { items: pickRound('mine'), i: 0, ok: 0, bad: 0 }; location.hash = '#/kit/schmiede/runde'; };
+  $$('[data-del]', view).forEach(b => b.onclick = () => {
+    const [nl] = (S.mine || [])[+b.dataset.del] || [];
+    if (!nl || !confirm(`„${nl}“ löschen?`)) return;
+    S.mine = S.mine.filter((_, k) => k !== +b.dataset.del); save(); mineView(view);
+  });
 }
-

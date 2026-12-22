@@ -73,5 +73,5 @@ export const MEDIA_TIPS = [
   'Jeden Tag 10–15 Minuten hören ist wirksamer als einmal pro Woche eine Stunde.',
   'Schattensprechen: Video pausieren, den Satz laut nachsprechen – so kommt die Melodie in den Mund.',
   'Bei YouTube: niederländische Untertitel an, automatische Übersetzung aus.',
-  'Einen schönen Satz gehört? Schreib ihn unten auf – er landet in deiner Satz-Schmiede.'
+  'Einen schönen Satz gehört? Schreib ihn unter „Meine Sätze“ auf – er landet in deiner Satz-Schmiede.'
 ];
