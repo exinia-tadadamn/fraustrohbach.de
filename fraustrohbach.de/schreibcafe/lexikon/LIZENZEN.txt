@@ -9,9 +9,11 @@ syn-nl.txt   Open Dutch WordNet 1.4 (Postma, van Miltenburg, Segers, Schoen, Vos
              niederländisches und deutsches Wiktionary (alle CC BY-SA 4.0). Diese Datei: CC BY-SA 4.0.
 reim-de.txt, reim-nl.txt   Lautschrift aus dem deutschen und niederländischen Wiktionary. Diese Dateien: CC BY-SA 4.0.
 reim-en.txt  CMU Pronouncing Dictionary (Carnegie Mellon University, BSD).
+artikel-de.txt   Beugung aus dem deutschen Wiktionary (CC BY-SA 4.0), Zählung in Sätzen aus Tatoeba (CC BY 2.0) und Wiktionary. Diese Datei: CC BY-SA 4.0.
+grammatik-de.txt   Verbformen und Adjektivstämme aus dem deutschen Wiktionary (CC BY-SA 4.0).
 Worthäufigkeit in allen Dateien: wordfreq (Robyn Speer, CC BY-SA 4.0).
 
-https://www.openthesaurus.de  ·  https://de.wiktionary.org  ·  https://nl.wiktionary.org  ·  https://kaikki.org (Aufbereitung)
+https://tatoeba.org  ·  https://www.openthesaurus.de  ·  https://de.wiktionary.org  ·  https://nl.wiktionary.org  ·  https://kaikki.org (Aufbereitung)
 https://wordnet.princeton.edu  ·  https://github.com/hdaSprachtechnologie/odenet  ·  https://dict.tu-chemnitz.de
 https://github.com/cltl/OpenDutchWordnet  ·  https://www.wikdict.com  ·  http://www.speech.cs.cmu.edu/cgi-bin/cmudict
 https://github.com/rspeer/wordfreq

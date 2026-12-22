@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klangdrift · EXINIA.</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Endlose, langsame Sci-Fi-Musik aus dem Archiv: von Ambient bis lebendig, bis zu 20 Minuten als Datei.">
+<meta name="theme-color" content="#020617">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="klangdrift.css">
+<style>
+html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
+#ex-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.6 Inter,system-ui,sans-serif;color:#e2e8f0;background:#020617;box-sizing:border-box}
+#ex-gate[hidden],#ex-gate [hidden]{display:none!important}
+#ex-gate .box{max-width:420px;width:100%;border:1px solid #1e293b;background:#0f172a;padding:28px;text-align:center;box-sizing:border-box}
+#ex-gate .eyebrow{font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#06b6d4;margin:0 0 12px}
+#ex-gate h2{font:700 32px/1.1 "Space Grotesk",system-ui,sans-serif;margin:0 0 12px;color:#fff;text-shadow:0 0 20px rgba(6,182,212,.3)}
+#ex-gate p{color:#94a3b8;margin:0 0 20px}
+#ex-gate a,#ex-gate button{display:inline-block;padding:12px 22px;background:#06b6d4;color:#020617;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer}
+#ex-gate .ghost{background:transparent;color:#94a3b8;margin-top:12px}
+#ex-gate *{box-sizing:border-box;max-width:100%}
+@media (max-width:400px){#ex-gate{padding:16px}#ex-gate .box{padding:22px 18px}#ex-gate h2{font-size:25px;overflow-wrap:anywhere}}
+</style>
+<script>try{if(!navigator.onLine&&localStorage.getItem('ex-gate-ok:klangdrift')==='1')document.documentElement.classList.add('ex-ok')}catch(e){}</script>
+</head>
+<body>
+<div id="ex-gate" data-remember="klangdrift" data-text-signedout="Bitte melde dich an." data-text-noaccess="Mit diesem Konto gibt es hier keinen Zugang." role="main"><div class="box"><p class="eyebrow">Operator Access</p><h2>Klangdrift</h2><p data-gate-state>Zugang wird geprüft …</p><div data-gate-login data-gate-signedout hidden></div><button type="button" class="ghost" data-gate-logout data-gate-signedin hidden>Abmelden</button><p style="margin:20px 0 0"><a href="../index.html" class="ghost" style="padding:0">← EXINIA.</a></p></div></div>
+<header class="topbar">
+  <a class="wordmark" href="../index.html" title="Zur Startseite fraustrohbach.de">EXINIA.</a>
+  <span class="ex-tag" id="status"><span class="ex-tag-dot" aria-hidden="true"></span><span id="status-text">Standby</span></span>
+</header>
+
+<main class="page">
+  <header class="intro">
+    <h1>Klangdrift</h1>
+    <p>Endlose Musik für Zeitreisen, die sich nie genau wiederholt. Für deine Videos und fürs Leben nebenbei.</p>
+  </header>
+
+  <section class="console" aria-label="Klangkonsole">
+    <div class="stage">
+      <div class="ex-frame" id="frame">
+        <canvas id="lens" role="img" aria-label="Klanglinse: Jeder Ton erscheint als Punkt auf seiner Umlaufbahn"></canvas>
+        <div class="bezel"></div>
+        <span class="ro tl" id="ro-time">REC // 00:00:00</span>
+        <span class="ro br" id="ro-scene">LENS K-01</span>
+        <button class="play" id="play" type="button" aria-label="Musik starten"><i class="ph ph-play" aria-hidden="true"></i></button>
+      </div>
+      <div class="transport">
+        <button class="ex-btn ex-btn-primary" id="play2" type="button"><i class="ph ph-play" aria-hidden="true"></i><span>Initiate</span></button>
+        <button class="ex-btn ex-btn-secondary" id="reseed" type="button"><i class="ph ph-shuffle" aria-hidden="true"></i>Neues Signal</button>
+        <label class="vol"><i class="ph ph-speaker-high" aria-hidden="true"></i><span class="sr">Lautstärke</span><input type="range" id="vol" min="0" max="100" value="80"></label>
+      </div>
+      <div class="fx" id="fx" role="group" aria-label="Kommandos"></div>
+      <button class="lock" id="lock" type="button" role="switch" aria-checked="false"><i class="ph ph-lock-simple" aria-hidden="true"></i><span><b>Weiter bei gesperrtem Bildschirm</b><span id="lock-text"></span></span><span class="sw" aria-hidden="true"></span></button>
+      <audio id="bg" playsinline preload="auto"></audio>
+      <div class="timer">
+        <span class="lab" id="timer-lab">Ausblenden nach</span>
+        <div class="seg" id="timer" role="radiogroup" aria-labelledby="timer-lab"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="block">
+        <label class="mood" for="energy"><span>Ambient</span><span>Lebendig</span></label>
+        <input type="range" class="big" id="energy" min="0" max="100" aria-label="Von Ambient bis lebendig">
+        <p class="hint" id="energy-hint"></p>
+      </div>
+      <div class="block">
+        <h2>Zeitmaschinen</h2>
+        <div class="worlds" id="worlds" role="radiogroup" aria-label="Klangwelt"></div>
+      </div>
+      <div class="block">
+        <h2>Feinabstimmung</h2>
+        <div class="fine" id="fine"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lower">
+    <div class="block mixer">
+      <h2>Mischpult</h2>
+      <div class="two"><div><h3>Musik</h3><div id="mix"></div></div><div><h3>Schiff und Reise</h3><div id="noise"></div></div></div>
+      <button class="ex-btn ex-btn-secondary ex-btn-sm" id="voice" type="button"><i class="ph ph-microphone" aria-hidden="true"></i>Platz für Stimme</button>
+      <button class="ex-btn ex-btn-ghost ex-btn-sm" id="mix-reset" type="button">Zurücksetzen</button>
+    </div>
+
+    <div class="block" id="export">
+      <h2>Aufzeichnung exportieren</h2>
+      <div class="row"><label for="len">Länge</label><output id="len-out" for="len"></output></div>
+      <input type="range" class="big" id="len" min="1" max="20" step="0.5">
+      <div class="seg" id="quick" aria-label="Schnellwahl Länge"></div>
+      <span class="lab" id="end-lab">Ende</span>
+      <div class="seg" id="ending" role="radiogroup" aria-labelledby="end-lab"></div>
+      <div id="fmt-wrap"><span class="lab" id="fmt-lab">Format</span>
+      <div class="seg" id="format" role="radiogroup" aria-labelledby="fmt-lab"></div></div>
+      <p class="hint" id="exp-hint"></p>
+      <button class="ex-btn ex-btn-primary" id="go" type="button"><i class="ph ph-record" aria-hidden="true"></i>Aufzeichnen</button>
+      <div id="prog" hidden>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="row"><span class="mono" id="prog-text">0 %</span><button class="ex-btn ex-btn-ghost ex-btn-sm" id="cancel" type="button">Abbrechen</button></div>
+      </div>
+      <div id="ready" hidden>
+        <p class="mono" id="file"></p>
+        <audio id="player" controls loop></audio>
+        <button class="ex-btn ex-btn-forest" id="save" type="button"><i class="ph ph-download-simple" aria-hidden="true"></i>Datei speichern</button>
+      </div>
+      <p class="hint" id="msg" role="status"></p>
+    </div>
+
+    <div class="block">
+      <h2>Logbuch</h2>
+      <p class="hint">Jedes Stück hat einen Signal-Code. Gleicher Code, gleiche Welt und gleiche Regler ergeben dasselbe Stück. Kommandos, die du von Hand auslöst, kommen nicht in den Export.</p>
+      <label class="lab" for="code">Signal-Code</label>
+      <div class="code"><input id="code" class="ex-input" maxlength="12" autocomplete="off" spellcheck="false"><button class="ex-btn ex-btn-secondary ex-btn-sm" id="keep" type="button"><i class="ph ph-bookmark-simple" aria-hidden="true"></i>Merken</button></div>
+      <ul id="log"></ul>
+    </div>
+  </section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="../js/admin-nav.js"></script>
+<script src="../js/ex-login.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

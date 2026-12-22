@@ -1,4 +1,4 @@
-// Sammelt alle Texte, die die App abspielen kann, und schreibt {k: Hash, t: Text, ipa} je Zeile.
+// Sammelt alle Texte, die die App abspielen kann, und schreibt {k: Hash, t: Text, d: Devanāgarī, ipa} je Zeile.
 // node tools/akshara/sammeln.mjs > texte.jsonl
 const B = new URL('../../fraustrohbach.de/akshara/js/', import.meta.url);
 const { LESSONS, LEVELS } = await import(B + 'content.js');
@@ -7,7 +7,7 @@ const { BUECHER } = await import(B + 'data/buecher.js');
 const { NOMEN, VERBEN } = await import(B + 'data/lexikon.js');
 const { GOTT, KRAFT, DUNKEL, SEGEN, form } = await import(B + 'data/gottheiten.js');
 const { decline, conjugate } = await import(B + 'grammatik.js');
-const { syllables, ipa, CONS, VOWELS, toIast } = await import(B + 'sanskrit.js');
+const { syllables, ipa, CONS, VOWELS, toDeva } = await import(B + 'sanskrit.js');
 const { audioKey, audioHash } = await import(B + 'audio.js');
 const seen = new Map();
 const add = s => { const k = audioKey(s); if (k && /[aāiīuūṛṝḷeo]/.test(k) && !seen.has(k)) seen.set(k, 1); };
@@ -42,4 +42,4 @@ for (const k of [...seen.keys()]) for (const w of k.split(' ')) for (const s of 
 for (const n of NOMEN) for (const r of decline(n.stem, n.type)) for (const f of r) for (const s of syllables(f)) cnt.set(s.text, (cnt.get(s.text) || 0) + 1);
 [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 1300).forEach(([s]) => add(s));
 for (const c of Object.keys(CONS)) for (const e of ['ṃ', 'ḥ', 'n', 'r', 's', 't']) add(c + 'a' + e);
-for (const k of seen.keys()) console.log(JSON.stringify({ k: audioHash(k), t: k, ipa: ipa(k) }));
+for (const k of seen.keys()) console.log(JSON.stringify({ k: audioHash(k), t: k, d: toDeva(k), ipa: ipa(k) }));

@@ -498,6 +498,72 @@ export const extraB1 = [
       'Supermarkt: [[peulvruchten]], [[linzen]], [[kikkererwten]], [[havermelk]], [[vleesvervanger]].',
       'Familie: [[Maak je geen zorgen, ik neem zelf iets mee.]]'
     ]
+  },
+  {
+    id: 'b1-7', level: 'B1', planet: 'Polyglot', extra: true, title: 'Sprachen & Dolmetschen: über dich und deinen Beruf',
+    goal: 'Dich als mehrsprachige Dolmetscherin vorstellen, über Sprachen schwärmen und den Beruf erklären.',
+    concepts: [
+      { h: 'Deine Vorstellung', p: 'So stellst du dich vor: [[Ik spreek vijf talen vloeiend: Hebreeuws, Duits, Engels, Russisch en Oekraïens.]] · [[Daarnaast leer ik Nederlands en Sanskriet.]] Sprachnamen schreibt man **groß** und sie enden oft auf **-s** oder **-isch**: [[Duits, Engels, Russisch, Hebreeuws]].', ex: [['Ik spreek vijf talen vloeiend: Hebreeuws, Duits, Engels, Russisch en Oekraïens.', 'Ich spreche fünf Sprachen fließend: Hebräisch, Deutsch, Englisch, Russisch und Ukrainisch.'], ['Daarnaast leer ik Nederlands en Sanskriet.', 'Außerdem lerne ich Niederländisch und Sanskrit.'], ['Ik ben gefascineerd door talen en taalkunde.', 'Ich bin fasziniert von Sprachen und Linguistik.'], ['Ik ben gek op talen.', 'Ich bin verrückt nach Sprachen.']] },
+      { h: 'studeren oder leren?', p: '**studeren** = an der Uni studieren · **leren** = lernen. [[Ik heb taalkunde nooit gestudeerd.]] · [[In plaats daarvan heb ik computational science gestudeerd.]] · [[Ik leer elke dag een beetje Nederlands.]] Fragt jemand nach: [[Dat is wetenschappelijk rekenen met computers.]]', ex: [['Ik heb taalkunde nooit gestudeerd.', 'Ich habe Linguistik nie studiert.'], ['In plaats daarvan heb ik computational science gestudeerd.', 'Stattdessen habe ich Computational Science studiert.'], ['Dat is wetenschappelijk rekenen met computers.', 'Das ist wissenschaftliches Rechnen mit Computern.'], ['Ik leer elke dag een beetje Nederlands.', 'Ich lerne jeden Tag ein bisschen Niederländisch.']] },
+      { h: 'tolken oder vertalen?', p: 'Wie im Deutschen: **tolken** = mündlich dolmetschen, **vertalen** = schriftlich übersetzen. [[de tolk]] (Dolmetscherin) · [[de vertaler]] (Übersetzerin) · [[beëdigd tolk]] (vereidigt) · [[simultaan]] und [[consecutief tolken]] · [[fluistertolken]]. Sprachrichtung: [[de brontaal]] → [[de doeltaal]].', ex: [['Ik werk als tolk en vertaler.', 'Ich arbeite als Dolmetscherin und Übersetzerin.'], ['Ik ben beëdigd tolk.', 'Ich bin vereidigte Dolmetscherin.'], ['Bij de rechtbank tolk ik meestal consecutief.', 'Bei Gericht dolmetsche ich meistens konsekutiv.'], ['Mijn doeltaal is bijna altijd Duits.', 'Meine Zielsprache ist fast immer Deutsch.']] },
+      { h: 'Am Einsatzort: deine Rolle', p: 'Was du zu Beginn sagst: [[Ik ben de tolk. Ik vertaal alles wat er gezegd wordt.]] · [[Ik tolk in de eerste persoon.]] · [[Ik ben onpartijdig en heb geheimhoudingsplicht.]] Deine Arbeit regelt [[de beroepscode]].', ex: [['Ik ben de tolk. Ik vertaal alles wat er gezegd wordt.', 'Ich bin die Dolmetscherin. Ich übersetze alles, was gesagt wird.'], ['Ik tolk in de eerste persoon.', 'Ich dolmetsche in der Ich-Form.'], ['Ik ben onpartijdig en heb geheimhoudingsplicht.', 'Ich bin unparteiisch und habe Schweigepflicht.']] },
+      { h: 'Das Gespräch steuern', p: 'Höflich eingreifen: [[Mag ik even iets navragen?]] · [[Kunt u kortere zinnen gebruiken, alstublieft?]] · [[Dat woord ken ik niet – kunt u het uitleggen?]] · [[Ik maak even aantekeningen.]]', ex: [['Mag ik even iets navragen?', 'Darf ich kurz etwas nachfragen?'], ['Kunt u kortere zinnen gebruiken, alstublieft?', 'Können Sie bitte kürzere Sätze benutzen?'], ['Dat woord ken ik niet – kunt u het uitleggen?', 'Das Wort kenne ich nicht – können Sie es erklären?'], ['Ik maak even aantekeningen.', 'Ich mache mir kurz Notizen.']] }
+    ],
+    vocab: [
+      ['de tolk', 'die Dolmetscherin, der Dolmetscher'], ['tolken', 'dolmetschen'], ['de vertaler', 'die Übersetzerin, der Übersetzer'], ['vertalen', 'übersetzen'],
+      ['beëdigd', 'vereidigt'], ['simultaan', 'simultan'], ['consecutief', 'konsekutiv'], ['fluistertolken', 'flüsterdolmetschen'],
+      ['de brontaal', 'die Ausgangssprache'], ['de doeltaal', 'die Zielsprache'], ['de moedertaal', 'die Muttersprache'], ['tweetalig', 'zweisprachig'],
+      ['meertalig', 'mehrsprachig'], ['de taalkunde', 'die Linguistik'], ['de taalkundige', 'die Linguistin, der Linguist'], ['de woordenschat', 'der Wortschatz'],
+      ['de uitspraak', 'die Aussprache'], ['de opdrachtgever', 'der Auftraggeber'], ['onpartijdig', 'unparteiisch'], ['de geheimhoudingsplicht', 'die Schweigepflicht'],
+      ['de beroepscode', 'der Berufskodex'], ['het tolkgesprek', 'das gedolmetschte Gespräch'], ['aantekeningen maken', 'Notizen machen'], ['de tolkcabine', 'die Dolmetschkabine'],
+      ['vloeiend', 'fließend'], ['Hebreeuws', 'Hebräisch'], ['Russisch', 'Russisch'], ['Oekraïens', 'Ukrainisch'],
+      ['het Sanskriet', 'das Sanskrit'], ['navragen', 'nachfragen'], ['uitleggen', 'erklären'], ['in plaats daarvan', 'stattdessen']
+    ],
+    pairs: [['tolk', 'tol'], ['vertalen', 'vertellen'], ['taal', 'tal']],
+    drills: [
+      { t: 'mc', q: '„dolmetschen“ (mündlich)', o: ['tolken', 'vertalen', 'vertellen'], oNl: true, why: 'tolken = mündlich, vertalen = schriftlich, vertellen = erzählen.' },
+      { t: 'mc', q: '„Ich habe Linguistik nie studiert.“', o: ['Ik heb taalkunde nooit gestudeerd.', 'Ik heb taalkunde nooit geleerd.', 'Ik heb nooit taalkunde studeren.'], oNl: true, why: 'Uni = studeren.' },
+      { t: 'mc', q: 'Was bedeutet [[de doeltaal]]?', o: ['die Zielsprache', 'die Muttersprache', 'die Fremdsprache'] },
+      { t: 'mc', q: 'Was bedeutet [[onpartijdig]]?', o: ['unparteiisch', 'unpünktlich', 'parteilos'] },
+      { t: 'mc', q: '„Ich spreche fließend Ukrainisch.“', o: ['Ik spreek vloeiend Oekraïens.', 'Ik spreek vloeiend Ukrainisch.', 'Ik spreek vloeien Oekraïens.'], oNl: true },
+      { t: 'mc', q: 'Was bedeutet [[In plaats daarvan …]]?', o: ['Stattdessen …', 'An diesem Platz …', 'Daraufhin …'] },
+      { t: 'listen', nl: 'Ik ben de tolk. Ik vertaal alles wat er gezegd wordt.', o: ['Ik ben de tolk. Ik vertaal alles wat er gezegd wordt.', 'Ik ben de tolk. Ik vertel alles wat ik weet.', 'Ik ben een tolk. Ik vertaal alleen wat belangrijk is.'], q: 'Was hörst du?' },
+      { t: 'listen', nl: 'Daarnaast leer ik Nederlands en Sanskriet.', o: ['Daarnaast leer ik Nederlands en Sanskriet.', 'Daarna leer ik Nederlands en Sanskriet.', 'Daarom leer ik Nederlands en Sanskriet.'], q: 'Was hörst du?' },
+      { t: 'gap', nl: 'Ik spreek vijf talen ___.', o: ['vloeiend', 'vloeien', 'vlug'], de: 'Ich spreche fünf Sprachen fließend.' },
+      { t: 'gap', nl: 'Ik ben ___ door talen.', o: ['gefascineerd', 'fascinerend', 'fascineer'], de: 'Ich bin fasziniert von Sprachen.' },
+      { t: 'gap', nl: 'Ik tolk in de eerste ___.', o: ['persoon', 'mens', 'plaats'], de: 'Ich dolmetsche in der Ich-Form.' },
+      { t: 'gap', nl: 'Mag ik even iets ___?', o: ['navragen', 'nagevraagd', 'vraag na'], de: 'Darf ich kurz etwas nachfragen?' },
+      { t: 'gap', nl: 'Ik heb ___ en ben onpartijdig.', o: ['geheimhoudingsplicht', 'geheimtaal', 'plichtsgevoel'], de: 'Ich habe Schweigepflicht und bin unparteiisch.' },
+      { t: 'gap', nl: 'Bij de rechtbank tolk ik meestal ___.', o: ['consecutief', 'simultaan vertaald', 'schriftelijk'], de: 'Bei Gericht dolmetsche ich meistens konsekutiv.' },
+      { t: 'order', nl: 'In plaats daarvan heb ik computational science gestudeerd.', de: 'Stattdessen habe ich Computational Science studiert.' },
+      { t: 'order', nl: 'Kunt u kortere zinnen gebruiken, alstublieft?', de: 'Können Sie bitte kürzere Sätze benutzen?' },
+      { t: 'order', nl: 'Ik werk als tolk en vertaler.', de: 'Ich arbeite als Dolmetscherin und Übersetzerin.' },
+      { t: 'speak', nl: 'Ik spreek vijf talen vloeiend: Hebreeuws, Duits, Engels, Russisch en Oekraïens.', de: 'Ich spreche fünf Sprachen fließend: Hebräisch, Deutsch, Englisch, Russisch und Ukrainisch.' },
+      { t: 'speak', nl: 'Ik ben gek op talen, maar ik heb geen taalkunde gestudeerd.', de: 'Ich bin verrückt nach Sprachen, aber ich habe keine Linguistik studiert.' }
+    ],
+    quest: {
+      title: 'Wie viele Sprachen sprichst du?', intro: 'Peiks Cousin hat gehört, dass du Dolmetscherin bist, und ist neugierig. Wähle in jeder Lücke das richtige Wort.',
+      text: [
+        'Neef: Klopt het dat je {{tolk|tol|taal}} bent?',
+        'Ik: Ja! Ik spreek vijf talen {{vloeiend|vloeien|vlug}}: Hebreeuws, Duits, Engels, Russisch en Oekraïens.',
+        'Neef: Wauw. Heb je dan taalkunde {{gestudeerd|geleerd|gestudeerde}}?',
+        'Ik: Nee, nooit. In plaats {{daarvan|daarom|daarna}} heb ik computational science gedaan.',
+        'Neef: En wat is het verschil tussen tolken en {{vertalen|vertellen|verhalen}}?',
+        'Ik: Tolken is mondeling, vertalen is {{schriftelijk|schrijven|geschreven}}.',
+        'Neef: Wat vind je het moeilijkst bij de rechtbank?',
+        'Ik: Altijd onpartijdig blijven. En ik heb natuurlijk {{geheimhoudingsplicht|geheimtaal|plichten}}, dus meer vertel ik niet!',
+        'Neef: Haha. En nu nog Nederlands {{erbij|erop|eraan}}!',
+        'Ik: Precies – en Sanskriet, voor de lol.'
+      ],
+      de: 'Cousin: Stimmt es, dass du Dolmetscherin bist? – Ich: Ja! Ich spreche fünf Sprachen fließend: Hebräisch, Deutsch, Englisch, Russisch und Ukrainisch. – Cousin: Wow. Hast du dann Linguistik studiert? – Ich: Nein, nie. Stattdessen habe ich Computational Science gemacht. – Cousin: Und was ist der Unterschied zwischen Dolmetschen und Übersetzen? – Ich: Dolmetschen ist mündlich, Übersetzen ist schriftlich. – Cousin: Was findest du bei Gericht am schwierigsten? – Ich: Immer unparteiisch bleiben. Und ich habe natürlich Schweigepflicht, also mehr erzähle ich nicht! – Cousin: Haha. Und jetzt noch Niederländisch dazu! – Ich: Genau – und Sanskrit, zum Spaß.'
+    },
+    summary: [
+      'Vorstellung: [[Ik spreek vijf talen vloeiend …]] · [[Daarnaast leer ik Nederlands en Sanskriet.]]',
+      '[[studeren]] = Uni, [[leren]] = lernen: [[Ik heb computational science gestudeerd.]]',
+      '[[tolken]] = mündlich, [[vertalen]] = schriftlich · [[brontaal]] → [[doeltaal]]',
+      'Rolle: [[Ik tolk in de eerste persoon.]] · [[onpartijdig]] · [[geheimhoudingsplicht]]',
+      'Steuern: [[Mag ik even iets navragen?]] · [[Kunt u kortere zinnen gebruiken?]]'
+    ]
   }
 ];
 

@@ -146,6 +146,83 @@ test.describe('Rechtschreibung', () => {
   });
 });
 
+test.describe('Artikel', () => {
+  test('Falsche, fehlende und überflüssige Artikel: markieren, erklären, ausbessern', async ({ page, context }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await context.route(/firebasejs|admin-nav\.js|fonts\.g/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(() => localStorage.setItem('schreibcafe.uid', 'test'));
+    await page.goto('/schreibcafe/');
+    await auf(page);
+    const text = page.locator('#text'), falsch = page.locator('mark.falsch'), fehlt = page.locator('mark.fehlt'), zuviel = page.locator('mark.zuviel');
+
+    await text.fill('Das Mond scheint auf der Dach. Katze schläft. Das Berlin ist groß. ');
+    await expect(falsch).toHaveText(['Das', 'der']);
+    await expect(fehlt).toHaveText(['Katze']);
+    await expect(zuviel).toHaveText(['Das']);
+    await expect(page.locator('#artikel')).toHaveText('4 Hinweise zur Grammatik');
+    await page.locator('#artikel').click();
+    await expect(page.locator('.korrektur.artikel')).toBeVisible();
+    await page.keyboard.press('Escape');
+    const oeffne = async (stelle: number) => { await text.evaluate((t: HTMLTextAreaElement, n) => { t.focus(); t.setSelectionRange(n, n); t.click(); }, stelle); };
+    await oeffne(1);
+    await expect(page.locator('.korrektur p')).toContainText('„Mond“ ist männlich: der Mond');
+    await page.locator('.vorschlaege button').first().click();
+    await expect(text).toHaveValue(/^Der Mond scheint auf der Dach/);
+    await oeffne(22);
+    await page.locator('.vorschlaege button', { hasText: 'dem' }).click();
+    await oeffne(33);
+    await expect(page.locator('.korrektur p')).toContainText('fehlt vielleicht ein Artikel');
+    await page.locator('.vorschlaege button').first().click();
+    await oeffne(52);
+    await page.locator('.vorschlaege button', { hasText: 'ohne Artikel' }).click();
+    await expect(text).toHaveValue('Der Mond scheint auf dem Dach. Die Katze schläft. Berlin ist groß. ');
+    await expect(page.locator('#artikel')).toHaveText('Keine Grammatikhinweise');
+
+    // Dichterische Freiheit: „Passt so“ gilt auch nach dem Neuladen, und die Prüfung lässt sich abschalten
+    await text.fill('Katze schläft. Der Mond. ');
+    await oeffne(2);
+    await page.locator('.mehr button').click();
+    await expect(fehlt).toHaveCount(0);
+    await page.reload();
+    await auf(page);
+    await expect(page.locator('#artikel')).toHaveText('Keine Grammatikhinweise');
+    await text.fill('Das Mond scheint. ');
+    await expect(falsch).toHaveCount(1);
+    await page.locator('#artikelschalter').click();
+    await expect(falsch).toHaveCount(0);
+    await page.locator('#artikelschalter').click();
+    await expect(falsch).toHaveCount(1);
+    await page.locator('#sprache').selectOption('en');
+    await expect(page.locator('#artikelschalter')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Grammatik', () => {
+  test('Endungen, Verbformen und Wortstellung: markieren, erklären, ausbessern', async ({ page, context }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await context.route(/firebasejs|admin-nav\.js|fonts\.g/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(() => localStorage.setItem('schreibcafe.uid', 'test'));
+    await page.goto('/schreibcafe/');
+    await auf(page);
+    const text = page.locator('#text'), knopf = page.locator('#artikel');
+    await text.fill('Heute ich gehe ins Kino. Die kleine Katzen schlafen. Du geht nach Hause. Ich bleibe hier, weil ich bin müde. ');
+    await expect(page.locator('mark.stellung')).toHaveText(['ich gehe', 'bin']);
+    await expect(page.locator('mark.endung')).toHaveText(['kleine']);
+    await expect(page.locator('mark.form')).toHaveText(['geht']);
+    for (const [stelle, erklaerung] of [['ich gehe', 'zweiter Stelle'], ['kleine', 'Endung'], ['geht', 'passt nicht zu „Du“'], ['bin', 'Verb am Ende']]) {
+      await text.evaluate((t: HTMLTextAreaElement, s) => { const n = t.value.indexOf(s) + 1; t.focus(); t.setSelectionRange(n, n); t.click(); }, stelle);
+      await expect(page.locator('.korrektur p')).toContainText(erklaerung);
+      await page.locator('.vorschlaege button').first().click();
+    }
+    await expect(text).toHaveValue('Heute gehe ich ins Kino. Die kleinen Katzen schlafen. Du gehst nach Hause. Ich bleibe hier, weil ich müde bin. ');
+    await expect(knopf).toHaveText('Keine Grammatikhinweise');
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('Wörter: Synonyme und Reime', () => {
   test('Zwanzig Synonyme mit deutscher Erklärung, Reime in drei Sprachen', async ({ page, context }) => {
     const errors: string[] = [];

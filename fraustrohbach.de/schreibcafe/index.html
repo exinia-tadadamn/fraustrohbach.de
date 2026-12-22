@@ -30,6 +30,8 @@ html:not(.ex-ok) body{display:block}
 @media (max-width:400px){#ex-gate{padding:16px}#ex-gate .box{padding:22px 18px}#ex-gate h2{font-size:25px;overflow-wrap:anywhere}}
 </style>
 <script>try{if(!navigator.onLine&&localStorage.getItem('ex-gate-ok:schreibcafe')==='1')document.documentElement.classList.add('ex-ok')}catch(e){}</script>
+<style>.ex-home{font:700 13px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.2em;color:#94a3b8;text-decoration:none;white-space:nowrap}.ex-home:hover,.ex-home:focus-visible{color:#22d3ee}</style>
+<style>.ex-home-cafe{display:block;width:max-content;padding:12px 16px 0;position:relative;z-index:5}.k-ol{top:36px}</style>
 </head>
 <body>
 <div id="ex-gate" data-remember="schreibcafe" data-text-signedout="Bitte melde dich mit deinem Admin-Konto an." data-text-noaccess="Du bist angemeldet, aber dieses Café ist nur für Admins mit zweitem Faktor geöffnet." role="main">
@@ -42,6 +44,7 @@ html:not(.ex-ok) body{display:block}
     <p style="margin:20px 0 0"><a href="../index.html" class="ghost" style="padding:0">← EXINIA.</a></p>
   </div>
 </div>
+<a class="ex-home ex-home-cafe" href="../index.html" title="Zur Startseite fraustrohbach.de">EXINIA.</a>
 <div class="all" aria-hidden="true"></div><div class="schein" aria-hidden="true"></div>
 <button class="katze k-ol" data-katze="0" type="button"></button>
 <button class="katze k-or" data-katze="1" type="button"></button>
@@ -56,7 +59,6 @@ html:not(.ex-ok) body{display:block}
     <a href="#/baum" data-nav="baum">Space-Baum</a>
         <a href="#/woerter" data-nav="woerter">Wörter</a>
     <a href="#/tipps" data-nav="tipps">Tipps</a>
-    <a href="../index.html">EXINIA.</a>
   </nav>
   <main id="ansicht" tabindex="-1" style="outline:0"></main>
 </div>
