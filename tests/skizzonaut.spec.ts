@@ -100,4 +100,42 @@ test.describe('Skizzonaut', () => {
     }
     expect((await stand(page)).labor.gerade).toHaveLength(1);
   });
+
+  test('Nur der Stift zeichnet, die aufliegende Hand stört nicht', async ({ browser }) => {
+    const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 1024, height: 1366 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.classList.add('ex-ok'); document.getElementById('ex-gate')?.remove(); }));
+    await page.route(/gstatic\.com\/firebasejs|admin-nav\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await page.goto('http://localhost:3000/skizzonaut/#labor-gerade');
+    const b = (await page.locator('#cv').boundingBox())!, k = (await page.locator('#lnext').boundingBox())!;
+    const cdp = await ctx.newCDPSession(page);
+    const hand = (type: string, x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type: type as any, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const stift = (type: string, x: number, y: number) => cdp.send('Input.dispatchMouseEvent', { type: type as any, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' });
+    const strichFinger = async () => { await hand('touchStart', b.x + 60, b.y + 60); for (let i = 1; i < 9; i++) await hand('touchMove', b.x + 60 + i * 30, b.y + 60 + i * 15); await hand('touchEnd'); };
+    const kasten = () => page.locator('#cv').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+    const vorher = await kasten();
+    await strichFinger();
+    expect(await kasten()).toBe(vorher);
+    await expect(page.locator('#lp')).toBeEmpty();
+
+    // Handballen liegt auf dem Knopf, während der Stift zeichnet
+    await hand('touchStart', k.x + 20, k.y + 20);
+    await stift('mousePressed', b.x + 60, b.y + 60);
+    for (let i = 1; i < 9; i++) await stift('mouseMoved', b.x + 60 + i * 30, b.y + 60 + i * 15);
+    await stift('mouseReleased', b.x + 300, b.y + 180);
+    await expect(page.locator('#lp')).not.toBeEmpty();
+    await hand('touchEnd');
+    await page.waitForTimeout(100);
+    await expect(page.locator('#lp')).not.toBeEmpty();
+
+    // Bewusstes Tippen danach geht, und der Finger lässt sich einschalten
+    await page.waitForTimeout(500);
+    await page.locator('#lnext').tap();
+    await expect(page.locator('#lp')).toBeEmpty();
+    await page.locator('.schalter').tap();
+    await strichFinger();
+    await expect(page.locator('#lp')).not.toBeEmpty();
+    await ctx.close();
+  });
 });
