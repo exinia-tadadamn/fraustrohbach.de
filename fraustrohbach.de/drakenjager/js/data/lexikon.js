@@ -569,4 +569,44 @@ geheimtaal|Geheimsprache|
 plichten|Pflichten|
 erbij|dazu|
 lol|Spaß|voor de lol = zum Spaß
+teken|zeichne|von tekenen
+tekenen|zeichnen|
+stiften|Marker, Filzstifte|de stift
+stift|Marker, Stift|
+tijdmachine|Zeitmaschine|
+tijdmachineproject|Zeitmaschinen-Projekt|
+video|Video|
+video's|Videos|
+recursieve|rekursive|
+optiek|Optik|
+volledig|vollständig, komplett|
+analoog|analog|
+digitaal|digital|
+patronen|Muster|het patroon
+fractals|Fraktale|
+audio|Audio, Tonaufnahme|
+hoofdproject|Hauptprojekt|
+youtube|YouTube|
+youtube-kanaal|YouTube-Kanal|
+tentoongesteld|ausgestellt|von tentoonstellen
+passie|Leidenschaft|
+sieraden|Schmuck|het sieraad
+edelstenen|Edelsteine|de edelsteen
+fotografeer|fotografiere|von fotograferen
+mondharp|Maultrommel|
+instrument|Instrument|
+vargan|Vargan (Maultrommel)|russischer Name
+haak|häkle|von haken
+geometrische|geometrische|
+sculpturen|Skulpturen|de sculptuur
+gips|Gips|
+workshop|Workshop|
+talloze|unzählige|
+festivals|Festivals|
+polymeerklei|Polymerton|
+bordspellen|Brettspiele|het bordspel
+kaartspellen|Kartenspiele|het kaartspel
+beurt|Reihe, Zug|aan de beurt zijn = dran sein
+gewonnen|gewonnen|von winnen
+potje|Runde (Spiel)|nog een potje? = noch eine Runde?
 `.trim().split('\n');
