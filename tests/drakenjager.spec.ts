@@ -204,10 +204,12 @@ test.describe('Drakenjager', () => {
     await expect(page.locator('a[target="_blank"]').first()).toHaveAttribute('rel', /noopener/);
     await page.locator('[data-heard="nos-mt"]').click();
     await expect(page.locator('[data-heard="nos-mt"]')).toBeDisabled();
+    await page.locator('.kit-tabs a', { hasText: 'Meine Sätze' }).click();
+    await expect(page).toHaveURL(/#\/kit\/meine$/);
     await page.fill('#mine-nl', 'Dat is echt gezellig.');
     await page.fill('#mine-de', 'Das ist echt gemütlich.');
     await page.click('#mine-add');
-    await expect(page.locator('.mine-list li')).toHaveCount(1);
+    await expect(page.locator('.mine-row')).toHaveCount(1);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').kitDay?.n || 0)).toBe(3);
     await page.goto('/drakenjager/#/kit/schmiede');
     await page.selectOption('#fcat', 'mine');
