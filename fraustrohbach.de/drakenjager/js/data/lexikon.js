@@ -219,4 +219,19 @@ jaagt|jagt|von jagen
 gejaagd|gejagt|Partizip von jagen
 bezet|besetzt
 moeite|die Mühe
+geliefden|die Liebsten, Geliebten|Mehrzahl von geliefde
+geliefd|geliebt, beliebt
+homoseksualiteit|die Homosexualität
+seksuele|sexuelle|seksueel = sexuell
+homoseksuele|homosexuelle|homoseksueel = homosexuell
+elkaar|einander|tegen elkaar = zueinander
+gekiest|(falsche Form)|richtig: gekozen (von kiezen)
+vertrouwd|vertraut
+details|die Details
+Peik|Peik (Name)|dein Mann
+Justus|Justus (Name)|dein Partner
+Ringo|Ringo (Name)|dein Partner
+houd|halte|ik houd … tegen = ich verhindere (auch: ik hou)
+ontstaat|entsteht|von ontstaan
+ontstond|entstand|Imperfekt von ontstaan
 `.trim().split('\n');

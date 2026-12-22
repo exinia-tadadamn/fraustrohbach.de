@@ -136,7 +136,7 @@ function mapView(levelArg) {
   S.tab = lv.id; save();
   const open = G.levelUnlocked(lv.id);
   const lessons = lv.lessons;
-  const passed = lessons.filter(l => lessonState(l.id).passed).length;
+  const core = lessons.filter(l => !l.extra), passed = core.filter(l => lessonState(l.id).passed).length;
   const nRev = Object.keys(S.review).length;
 
   const W = 360, rowH = 128, top = 70;
@@ -159,7 +159,7 @@ function mapView(levelArg) {
       ${un ? '' : `<circle cx="${p.x}" cy="${p.y}" r="${r + 14}" fill="url(#fog)"/>`}
       ${ring}${glints}
       <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" class="pl-n">${un ? (st.passed ? '✓' : i + 1) : '?'}</text>
-      <text x="${p.x}" y="${p.y + r + 26}" text-anchor="middle" class="pl-t">${esc(un ? l.planet : 'Unentdeckt')}</text>
+      <text x="${p.x}" y="${p.y + r + 26}" text-anchor="middle" class="pl-t">${esc(un ? l.planet : 'Unentdeckt')}</text>${l.extra ? `<text x="${p.x}" y="${p.y - r - 12}" text-anchor="middle" class="pl-x">★ EXTRA</text>` : ''}
     </g>`;
   }).join('');
   const ready = G.bossReady(lv.id), beaten = !!S.bosses[lv.id];
@@ -173,7 +173,7 @@ function mapView(levelArg) {
     <header class="lv-head">
       <p class="eyebrow">Sektor ${lv.id}${lv.bonus ? ' · Bonus' : ''}</p>
       <h1>${esc(lv.name)}</h1>
-      <p class="muted">${esc(lv.sub)} · ${passed}/${lessons.length} Planeten erobert${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
+      <p class="muted">${esc(lv.sub)} · ${passed}/${core.length} Planeten erobert${lessons.length > core.length ? ' · + Extra-Planet' : ''}${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
       ${vocabLine(lv.id)}
     </header>
     ${beaten && nextLevel(lv.id) ? `<div class="notice next-sector"><span>${ICON.star} Sektor ${lv.id} ist geschafft! <b>Sektor ${nextLevel(lv.id).id}</b> ist offen.</span><button class="btn primary sm" data-go="#/karte/${nextLevel(lv.id).id}">Weiter zu ${nextLevel(lv.id).id}</button></div>` : ''}
@@ -755,7 +755,7 @@ function shopView(tab = 'look') {
 function katerView() {
   const vs = speech.voices();
   const h = Math.floor(S.seconds / 3600), mi = Math.floor(S.seconds / 60) % 60;
-  const passed = LESSONS.filter(l => lessonState(l.id).passed).length;
+  const passed = LESSONS.filter(l => !l.extra && LEVELS.find(v => v.id === l.level && !v.bonus) && lessonState(l.id).passed).length;
   view.innerHTML = `
     <header class="lv-head shop-head"><div>${avatarSVG(S.inv.eq, { size: 130 })}</div><div><p class="eyebrow">Drachenjäger-Kater</p>
       <h1><input class="name" id="name" value="${attr(S.name)}" maxlength="24" aria-label="Name"></h1>
