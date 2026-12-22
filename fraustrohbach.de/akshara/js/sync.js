@@ -122,7 +122,7 @@ export function mergeSaves(a, b) {
   out.inv.owned = [...new Set([...(out.inv.owned || []), ...((other.inv && other.inv.owned) || [])])];
   out.review = { ...(other.review || {}), ...(out.review || {}) };
   out.signs = { ...(out.signs || {}) };
-  for (const [z, o] of Object.entries(other.signs || {})) { const m = out.signs[z] || { n: 0, m: 0 }; out.signs[z] = { n: Math.max(m.n, o.n || 0), m: Math.max(m.m, o.m || 0) }; }
+  for (const [z, o] of Object.entries(other.signs || {})) { const m = out.signs[z] || { n: 0, m: 0 }; out.signs[z] = { n: Math.max(m.n, o.n || 0), m: Math.max(m.m, o.m || 0), t: Math.max(m.t || 0, o.t || 0) }; }
   out.written = Math.max(out.written || 0, other.written || 0);
   out.regen = { best: Math.max((out.regen || {}).best || 0, (other.regen || {}).best || 0), runs: Math.max((out.regen || {}).runs || 0, (other.regen || {}).runs || 0) };
   out.gone = [...new Set([...(out.gone || []), ...(other.gone || [])])].slice(-200);

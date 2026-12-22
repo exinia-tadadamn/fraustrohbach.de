@@ -51,15 +51,18 @@ test.describe('Akshara', () => {
   test('Zeichen nachziehen und aus dem Kopf schreiben; falsches Zeichen wird erkannt', async ({ page }) => {
     await page.goto('/akshara/#/schreiben/' + encodeURIComponent('क'));
     await page.locator('[data-ph=nachziehen]').click();
-    await draw(page, 'क');
-    await expect.poll(async () => (await save(page)).signs?.['क']?.m).toBe(1);
-    await expect(page.locator('.tab.on')).toHaveText('Aus dem Kopf');
+    for (let n = 1; n <= 3; n++) { // jedes Zeichen wird mehrmals nachgezogen
+      await expect(page.locator('.tab.on')).toHaveText(`Nachziehen ${n}/3`);
+      await draw(page, 'क');
+      await expect.poll(async () => (await save(page)).signs?.['क']?.n).toBe(n);
+    }
+    await expect(page.locator('.tab.on')).toHaveText('Aus dem Kopf 1/3');
     await draw(page, 'म');
     await page.locator('[data-tool=check]').click();
     await expect(page.locator('.pad-msg')).toContainText('sieht eher aus wie');
     await draw(page, 'क');
     await page.locator('[data-tool=check]').click();
-    await expect.poll(async () => (await save(page)).signs?.['क']?.m).toBe(2);
+    await expect.poll(async () => (await save(page)).signs?.['क']?.m).toBe(3);
   });
 
   test('Mantra-Werkstatt setzt Endungen und Sandhi', async ({ page }) => {
@@ -122,5 +125,33 @@ test.describe('Akshara', () => {
     expect(r.guarded).toBe(r.pen);
     expect(r.cleared).toBe(r.none);
     expect(r.again).toBeGreaterThan(r.none);
+  });
+
+  // Browser unterscheiden sich darin, welche Ereignisse sie beim Schreiben liefern. Jeder Weg muss zum Strich führen.
+  for (const [name, breakIt] of Object.entries({
+    'normal': () => {},
+    'leere Zwischenpunkte': () => { PointerEvent.prototype.getCoalescedEvents = () => []; },
+    'falsche Zwischenpunkte': () => { PointerEvent.prototype.getCoalescedEvents = () => [new PointerEvent('pointermove', { clientX: 0, clientY: 0 })]; },
+    'keine Zeiger-Bewegung': () => window.addEventListener('pointermove', e => e.stopImmediatePropagation(), true),
+    'nur Touch': () => ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => e.stopImmediatePropagation(), true))
+  })) test('Mit dem Finger schreiben, schon beim Zuschauen: ' + name, async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 820, height: 1180 }, baseURL });
+    const p = await ctx.newPage();
+    await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.classList.add('ex-ok'); document.getElementById('ex-gate')?.remove(); }));
+    await p.addInitScript(breakIt);
+    await p.route(/admin-nav\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await p.goto('/akshara/#/schreiben/' + encodeURIComponent('क'));
+    await p.locator('.modal [data-close]').tap();
+    const cdp = await ctx.newCDPSession(p), box = (await p.locator('.pad-cv').boundingBox())!;
+    const strokes: number[][][] = await p.evaluate(async () => { const M = await import('/akshara/js/schrift.js' as string), f = M.frame('क'); return M.strokesOf('क').map((s: number[][]) => s.map(q => [(q[0] - f.x) / f.s, (q[1] - f.y) / f.s])); });
+    for (const s of strokes) {
+      const at = (q: number[]) => [{ x: box.x + q[0] * box.width + 6, y: box.y + q[1] * box.width - 5 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(s[0]) });
+      for (const q of s) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(q) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    await expect.poll(async () => (await save(p)).signs?.['क']?.n).toBe(1);
+    await expect(p.locator('.tab.on')).toHaveText('Nachziehen 2/3');
+    await ctx.close();
   });
 });

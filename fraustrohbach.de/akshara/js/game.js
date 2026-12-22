@@ -227,15 +227,33 @@ export function inscription(id) {
   return [];
 }
 // Schreibwerkstatt einer Lektion
+export const reps = () => S.settings.reps || 3;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+// Übungsfolge für Zeichen: zuschauen, mehrmals nachziehen, mehrmals aus dem Kopf, danach alles gemischt
+export function signTasks(signs, { mix = 2 } = {}) {
+  const R = reps(), K = Math.max(2, R - 1), out = [];
+  for (const z of signs) out.push({ sign: z, phase: 'zeigen' }, ...times(R, i => ({ sign: z, phase: 'nachziehen', n: i + 1, of: R })), ...times(K, i => ({ sign: z, phase: 'kopf', n: i + 1, of: K })));
+  for (let r = 0; r < mix; r++) out.push(...shuffle(signs).map(z => ({ sign: z, phase: 'kopf', mix: true })));
+  return out;
+}
 export function writingTasks(id) {
-  const L = lessonById(id), out = [];
-  (L.signs || []).forEach(z => out.push({ sign: z, phase: 'zeigen' }, { sign: z, phase: 'nachziehen' }, { sign: z, phase: 'kopf' }));
-  (L.combos || []).slice(0, 6).forEach(c => out.push({ word: c[1], deva: c[0], de: c[2], guide: true }));
-  const vs = L.vocab.filter(v => V_SHORT(v[0])), ws = pick(vs, (L.signs || []).length ? 3 : 5);
-  ws.forEach(v => out.push({ word: v[0], de: v[1], guide: true }));
-  ws.slice(0, 2).forEach(v => out.push({ word: v[0], de: v[1], guide: false }));
+  const L = lessonById(id), signs = L.signs || [], out = signTasks(signs);
+  // frühere, noch wackelige Zeichen kommen immer wieder
+  const old = uniq(known(id)).filter(z => !signs.includes(z) && ((S.signs[z] || {}).m || 0) < 5);
+  out.push(...shuffle(old).sort((x, y) => ((S.signs[x] || {}).m || 0) - ((S.signs[y] || {}).m || 0)).slice(0, 5).map(z => ({ sign: z, phase: 'kopf', mix: true })));
+  const C = (L.combos || []).map(c => ({ word: c[1], deva: c[0], de: c[2] }));
+  C.forEach(c => out.push({ ...c, guide: true }, { ...c, guide: true }, { ...c, guide: false })); out.push(...shuffle(C).map(c => ({ ...c, guide: false })));
+  const ws = pick(L.vocab.filter(v => V_SHORT(v[0])), 5).map(v => ({ word: v[0], de: v[1] }));
+  ws.forEach(v => out.push({ ...v, guide: true }, { ...v, guide: false }));
   L.drills.filter(d => d[0] === 'write').slice(0, 2).forEach(d => out.push({ word: d[1], de: d[2], guide: true }));
   return out;
 }
-export function wrote(sign, ok) { if (ok) S.written++; if (sign) { const m = S.signs[sign] || (S.signs[sign] = { n: 0, m: 0 }); if (ok) { m.n++; m.m = Math.min(5, m.m + 1); } else m.m = Math.max(0, m.m - 1); } }
+// Meisterschaft: Nachziehen hebt bis Stufe 2, aus dem Kopf bis 3; Stufe 4 und 5 gibt es nur an einem neuen Tag.
+const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+export function wrote(sign, ok, phase = 'kopf') {
+  if (ok) S.written++; if (!sign) return; const m = S.signs[sign] || (S.signs[sign] = { n: 0, m: 0 });
+  if (!ok) { m.m = Math.max(0, m.m - 1); return; }
+  m.n++; const max = phase === 'nachziehen' ? 2 : m.m < 3 || m.t !== today() ? 5 : m.m;
+  if (m.m < max) { m.m++; if (m.m >= 3) m.t = today(); }
+}
 export { known, signDistractors };
