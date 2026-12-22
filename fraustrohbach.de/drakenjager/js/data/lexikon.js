@@ -626,4 +626,11 @@ exemplaar|Exemplar|
 online|online|
 signeer|signiere|von signeren
 gepubliceerd|veröffentlicht|von publiceren
+bewust|bewusst|
+vorm|Form|
+geldt|gilt|von gelden
+religie|Religion|
+respecteer|respektiere|von respecteren
+jezelf|dich selbst|
+innerlijke|innere|
 `.trim().split('\n');

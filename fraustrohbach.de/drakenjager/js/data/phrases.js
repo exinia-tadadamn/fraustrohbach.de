@@ -318,5 +318,29 @@ export default [
     ['Kun je de regels nog een keer uitleggen?', 'Kannst du die Regeln noch einmal erklären?'],
     ['Wie heeft er gewonnen?', 'Wer hat gewonnen?'],
     ['Nog een potje?', 'Noch eine Runde?']
+  ] },
+  { cat: 'Spiritualität & Zen', items: [
+    ['Zen-boeddhisme betekent veel voor mij.', 'Zen-Buddhismus bedeutet mir viel.'],
+    ['Ik mediteer graag in de stilte.', 'Ich meditiere gern in der Stille.'],
+    ['Mag ik even tien minuten mediteren?', 'Darf ich kurz zehn Minuten meditieren?'],
+    ['Bij zen gaat het om het hier en nu.', 'Beim Zen geht es um das Hier und Jetzt.'],
+    ['Adem rustig in en uit.', 'Atme ruhig ein und aus.'],
+    ['Gedachten komen en gaan, als wolken.', 'Gedanken kommen und gehen, wie Wolken.'],
+    ['Ik probeer bewust te leven.', 'Ich versuche, bewusst zu leben.'],
+    ['Aandacht is de mooiste vorm van liefde.', 'Aufmerksamkeit ist die schönste Form der Liebe.'],
+    ['Mededogen geldt voor alle levende wezens.', 'Mitgefühl gilt für alle Lebewesen.'],
+    ['Daarom eet ik ook geen dieren.', 'Deshalb esse ich auch keine Tiere.'],
+    ['Alles is vergankelijk.', 'Alles ist vergänglich.'],
+    ['Loslaten is soms het moeilijkste.', 'Loslassen ist manchmal das Schwierigste.'],
+    ['Ik hoef niet alles te begrijpen.', 'Ich muss nicht alles verstehen.'],
+    ['Elke dag is een nieuw begin.', 'Jeder Tag ist ein neuer Anfang.'],
+    ['De weg is het doel.', 'Der Weg ist das Ziel.'],
+    ['Thee drinken kan ook een meditatie zijn.', 'Tee trinken kann auch eine Meditation sein.'],
+    ['Voor mij is zen geen religie, maar een manier van kijken.', 'Für mich ist Zen keine Religion, sondern eine Art zu schauen.'],
+    ['Geloof jij ergens in?', 'Glaubst du an etwas?'],
+    ['Ik respecteer elk geloof.', 'Ich respektiere jeden Glauben.'],
+    ['Stilte zegt soms meer dan woorden.', 'Stille sagt manchmal mehr als Worte.'],
+    ['Wees lief voor jezelf.', 'Sei lieb zu dir selbst.'],
+    ['Ik wens je innerlijke rust.', 'Ich wünsche dir innere Ruhe.']
   ] }
 ];
