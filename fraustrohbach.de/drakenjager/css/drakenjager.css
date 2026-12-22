@@ -507,3 +507,4 @@ body.has-buddy .view { padding-bottom: 110px; }
 .hz-t th, .hz-t td { padding: 5px 5px; }
 .hz-t td b { color: var(--ink-bright); }
 .hz-t td b.hl { color: var(--amber); }
+.pl-x { fill: #f5b84b; font: 700 10px/1 "Space Grotesk", sans-serif; letter-spacing: .12em; }

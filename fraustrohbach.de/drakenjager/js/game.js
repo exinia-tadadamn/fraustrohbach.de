@@ -125,13 +125,14 @@ export function lessonUnlocked(id) {
   const lesson = LESSON[id];
   if (!levelUnlocked(lesson.level)) return false;
   if (S.settings.free) return true;
-  const list = LEVEL[lesson.level].lessons;
+  if (lesson.extra) return true; // Extra-Planeten: jederzeit im freigeschalteten Sektor
+  const list = LEVEL[lesson.level].lessons.filter(l => !l.extra);
   const i = list.findIndex(l => l.id === id);
   return i === 0 || lessonState(list[i - 1].id).passed;
 }
 
 export function bossReady(levelId) {
-  return levelUnlocked(levelId) && LEVEL[levelId].lessons.every(l => lessonState(l.id).passed);
+  return levelUnlocked(levelId) && LEVEL[levelId].lessons.filter(l => !l.extra).every(l => lessonState(l.id).passed);
 }
 
 export function stepsDone(id) {

@@ -18,4 +18,4 @@ export const LESSONS = LEVELS.flatMap(l => l.lessons);
 export const LESSON = Object.fromEntries(LESSONS.map(l => [l.id, l]));
 export const LEVEL = Object.fromEntries(LEVELS.map(l => [l.id, l]));
 export const PHRASES = phrases;
-export const CORE_COUNT = LEVELS.filter(l => !l.bonus).reduce((n, l) => n + l.lessons.length, 0);
+export const CORE_COUNT = LEVELS.filter(l => !l.bonus).reduce((n, l) => n + l.lessons.filter(x => !x.extra).length, 0);

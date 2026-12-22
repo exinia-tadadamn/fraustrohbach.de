@@ -182,6 +182,80 @@ export default [
       'Sprüche: [[appeltje-eitje]], [[de aap uit de mouw]], [[een kat in de zak kopen]].',
       'Direktheit ist normal – weich machen mit [[eigenlijk]], [[een beetje]].'
     ]
+  },
+  {
+    id: 'b1-4', level: 'B1', planet: 'Compersie', extra: true, title: 'Liebe in Mehrzahl: über Polyamorie sprechen',
+    goal: 'Extra-Planet (freiwillig, nicht nötig für den Drachen): Ruhig und selbstbewusst erzählen, wer deine Liebsten sind – Fragen beantworten, Vorurteilen begegnen und Grenzen setzen.',
+    concepts: [
+      { h: 'Erzählen, wer zu dir gehört', p: 'Mit [[Ik ben getrouwd met Peik en daarnaast heb ik nog twee partners: Justus en Ringo.]] ist alles gesagt. Schöne Wörter: [[mijn geliefden]] (meine Liebsten), [[mijn man]], [[mijn vriend]], [[mijn partner]]. Das Adjektiv heißt [[polyamoureus]], das Nomen [[de polyamorie]]. Über einen Mann sagst du [[hij]], über alle drei [[ze]] oder [[zij]].', ex: [['Ik ben polyamoureus.', 'Ich bin polyamor.'], ['Peik is mijn man.', 'Peik ist mein Mann.'], ['Justus en Ringo zijn mijn partners.', 'Justus und Ringo sind meine Partner.'], ['Ik heb drie geliefden: Peik, Justus en Ringo.', 'Ich habe drei Lieblingsmenschen: Peik, Justus und Ringo.'], ['Ik hou van alle drie.', 'Ich liebe alle drei.']] },
+      { h: 'Eine Orientierung, keine Wahl – mit Nebensatz', p: 'Hier hilft dir die B1-Grammatik: nach [[dat]], [[omdat]] und [[als]] wandert das Verb **ans Ende**. [[Ik weet al heel lang dat ik zo ben.]] · [[Het is geen keuze, omdat het bij mij hoort.]] Der Vergleich, den alle verstehen: [[net als homoseksualiteit]] – genau wie Homosexualität. Orientierung heißt [[de geaardheid]].', ex: [['Voor mij is polyamorie een seksuele geaardheid.', 'Für mich ist Polyamorie eine sexuelle Orientierung.'], ['Ik heb er niet voor gekozen, net als homoseksuele mensen.', 'Ich habe es mir nicht ausgesucht, genau wie homosexuelle Menschen.'], ['Het is niet iets wat je kunt genezen.', 'Es ist nichts, was man heilen kann.'], ['Ik weet al heel lang dat ik zo ben.', 'Ich weiß schon sehr lange, dass ich so bin.']] },
+      { h: 'Freude statt Eifersucht: compersie', p: 'Für das Gefühl, sich mitzufreuen, gibt es ein eigenes Wort: [[de compersie]]. Mit [[als]] (wenn) und Verb am Ende: [[Ik word blij als mijn partners plezier hebben met hun andere partners.]] Die Basis nennst du so: [[eerlijkheid]], [[vertrouwen]], [[goede afspraken]], [[wederzijdse toestemming]].', ex: [['Ik word blij als mijn partners plezier hebben met hun andere partners.', 'Ich freue mich, wenn meine Partner Spaß mit ihren anderen Partnern haben.'], ['Dat heet compersie.', 'Das nennt man Compersion.'], ['Alles gebeurt met wederzijdse toestemming.', 'Alles geschieht im gegenseitigen Einverständnis.'], ['We zijn open en eerlijk tegen elkaar.', 'Wir sind offen und ehrlich zueinander.']] },
+      { h: 'Deine Haltung: nichts verhindern, nichts suchen', p: 'So erklärst du, wie du selbst damit umgehst: [[Ik houd geen verbindingen tegen die vanzelf ontstaan.]] – aber [[Zelf ben ik nooit op zoek naar nieuwe partners.]] Neu: [[tegenhouden]] (verhindern, trennbar: [[ik houd … tegen]]), [[vanzelf]] (von selbst, organisch), [[ontstaan]] (entstehen), [[op zoek zijn naar]] (auf der Suche sein nach).', ex: [['Ik houd geen verbindingen tegen die vanzelf ontstaan.', 'Ich verhindere keine Verbindungen, die organisch entstehen.'], ['Zelf ben ik nooit op zoek naar nieuwe partners.', 'Selbst bin ich nie auf der Suche nach neuen Partnern.'], ['Als het gebeurt, dan gebeurt het.', 'Wenn es passiert, dann passiert es.'], ['Ik ben heel gelukkig met Peik, Justus en Ringo.', 'Ich bin sehr glücklich mit Peik, Justus und Ringo.']] },
+      { h: 'Neugierige Fragen und Skepsis', p: 'Typische Fragen: [[Hoe werkt dat dan?]] · [[Ben je dan nooit jaloers?]] · [[Is dat niet gewoon een fase?]] Antworte freundlich und klar: [[Soms wel, maar dan praten we erover.]] · [[Ik begrijp dat het nieuw voor je is.]] · [[Ik vraag alleen om respect.]]', ex: [['Hoe werkt dat dan?', 'Wie funktioniert das denn?'], ['Met veel eerlijkheid, vertrouwen en goede afspraken.', 'Mit viel Ehrlichkeit, Vertrauen und guten Absprachen.'], ['Ben je dan nooit jaloers?', 'Bist du dann nie eifersüchtig?'], ['Soms wel, maar dan praten we erover.', 'Manchmal schon, aber dann reden wir darüber.'], ['Is dat niet gewoon een fase?', 'Ist das nicht einfach eine Phase?'], ['Nee, ik weet al heel lang dat ik zo ben.', 'Nein, ich weiß schon sehr lange, dass ich so bin.'], ['Ik begrijp dat het nieuw voor je is.', 'Ich verstehe, dass es neu für dich ist.']] },
+      { h: 'Grenzen setzen – höflich', p: 'Du musst nicht alles erklären. Freundliche Stopp-Sätze: [[Daar praat ik liever niet over.]] · [[Dat is privé, als je het niet erg vindt.]] · [[Misschien een andere keer.]] · [[Laten we het over iets anders hebben.]]', ex: [['Daar praat ik liever niet over.', 'Darüber rede ich lieber nicht.'], ['Dat is privé, als je het niet erg vindt.', 'Das ist privat, wenn es dir nichts ausmacht.'], ['Laten we het over iets anders hebben.', 'Lass uns über etwas anderes reden.']] }
+    ],
+    vocab: [
+      ['polyamoureus', 'polyamor'], ['de polyamorie', 'die Polyamorie'], ['getrouwd', 'verheiratet'], ['de partner', 'der Partner, die Partnerin'],
+      ['de geliefde', 'der/die Geliebte, Liebste'], ['de relatie', 'die Beziehung'], ['de geaardheid', 'die Orientierung, Veranlagung'], ['homoseksueel', 'homosexuell'],
+      ['de keuze', 'die Wahl, Entscheidung'], ['kiezen', 'wählen, sich entscheiden'], ['genezen', 'heilen'], ['accepteren', 'akzeptieren'],
+      ['jaloers', 'eifersüchtig'], ['de jaloezie', 'die Eifersucht'], ['de compersie', 'die Compersion (Mitfreude)'], ['het vertrouwen', 'das Vertrauen'],
+      ['de eerlijkheid', 'die Ehrlichkeit'], ['de afspraak', 'die Absprache, Verabredung'], ['de toestemming', 'die Zustimmung, Einwilligung'], ['wederzijds', 'gegenseitig'],
+      ['het vooroordeel', 'das Vorurteil'], ['het respect', 'der Respekt'], ['privé', 'privat'], ['de fase', 'die Phase'],
+      ['de verbinding', 'die Verbindung'], ['tegenhouden', 'verhindern, aufhalten'], ['vanzelf', 'von selbst, organisch'], ['ontstaan', 'entstehen'],
+      ['op zoek zijn naar', 'auf der Suche sein nach'], ['mijn man', 'mein Mann']
+    ],
+    pairs: [['jaloers', 'jaloezie'], ['kiezen', 'keuze'], ['geliefde', 'geliefden']],
+    drills: [
+      { t: 'mc', q: 'Was bedeutet [[de geaardheid]]?', o: ['die Orientierung, Veranlagung', 'die Erde', 'die Ehrlichkeit'] },
+      { t: 'mc', q: 'Was bedeutet [[de compersie]]?', o: ['die Mitfreude über das Glück des Partners', 'die Eifersucht', 'der Kompromiss'] },
+      { t: 'mc', q: 'Was bedeutet [[jaloers]]?', o: ['eifersüchtig', 'neugierig', 'verliebt'] },
+      { t: 'mc', q: '„Ich habe es mir nicht ausgesucht.“', o: ['Ik heb er niet voor gekozen.', 'Ik heb het niet gezocht.', 'Ik ben niet gekiest.'], oNl: true, why: 'ervoor kiezen = sich dafür entscheiden; Partizip von kiezen ist gekozen.' },
+      { t: 'mc', q: 'Welcher Satz hat die richtige Wortstellung?', o: ['Ik weet dat ik zo ben.', 'Ik weet dat ik ben zo.', 'Ik weet dat ben ik zo.'], oNl: true, why: 'Nach dat steht das Verb am Ende.' },
+      { t: 'mc', q: 'Höflich ein Thema beenden:', o: ['Daar praat ik liever niet over.', 'Dat gaat je niets aan!', 'Hou je mond.'], oNl: true, why: 'Die anderen beiden sind sehr unhöflich.' },
+      { t: 'listen', nl: 'Ben je dan nooit jaloers?', o: ['Ben je dan nooit jaloers?', 'Ben je dan nooit alleen?', 'Ben je dan niet getrouwd?'], q: 'Was hörst du?' },
+      { t: 'gap', nl: 'Ik ben getrouwd met Peik en daarnaast ___ ik nog twee partners.', o: ['heb', 'ben', 'hebt'], de: 'Ich bin mit Peik verheiratet und habe außerdem noch zwei Partner.' },
+      { t: 'gap', nl: 'Justus en Ringo ___ mijn partners.', o: ['zijn', 'is', 'ben'], de: 'Justus und Ringo sind meine Partner.' },
+      { t: 'gap', nl: 'Zelf ben ik nooit op ___ naar nieuwe partners.', o: ['zoek', 'zoeken', 'gezocht'], de: 'Selbst bin ich nie auf der Suche nach neuen Partnern.' },
+      { t: 'mc', q: '„Ich verhindere keine Verbindungen, die organisch entstehen.“', o: ['Ik houd geen verbindingen tegen die vanzelf ontstaan.', 'Ik houd geen verbindingen die vanzelf tegen ontstaan.', 'Ik zoek geen verbindingen die vanzelf ontstaan.'], oNl: true, why: 'tegenhouden ist trennbar: houd … tegen. Im Nebensatz mit die steht ontstaan am Ende.' },
+      { t: 'gap', nl: 'Ik weet al heel lang dat ik zo ___.', o: ['ben', 'is', 'zijn'], de: 'Ich weiß schon sehr lange, dass ich so bin.' },
+      { t: 'gap', nl: 'Ik word blij als mijn partners plezier ___.', o: ['hebben', 'heeft', 'hebt'], de: 'Ich freue mich, wenn meine Partner Spaß haben.' },
+      { t: 'gap', nl: 'Het is geen keuze, ___ het bij mij hoort.', o: ['omdat', 'want of', 'dus'], de: 'Es ist keine Wahl, weil es zu mir gehört.' },
+      { t: 'gap', nl: 'Het is niet iets wat je kunt ___.', o: ['genezen', 'geneest', 'genezen hebben'], de: 'Es ist nichts, was man heilen kann.' },
+      { t: 'order', nl: 'Voor mij is polyamorie een geaardheid.', de: 'Für mich ist Polyamorie eine Orientierung.' },
+      { t: 'order', nl: 'Peik is mijn man.', de: 'Peik ist mein Mann.' },
+      { t: 'order', nl: 'Soms wel, maar dan praten we erover.', de: 'Manchmal schon, aber dann reden wir darüber.' },
+      { t: 'order', nl: 'Ik begrijp dat het nieuw voor je is.', de: 'Ich verstehe, dass es neu für dich ist.' },
+      { t: 'speak', nl: 'Ik heb drie geliefden: Peik, Justus en Ringo.', de: 'Ich habe drei Lieblingsmenschen: Peik, Justus und Ringo.' },
+      { t: 'speak', nl: 'Zelf ben ik nooit op zoek naar nieuwe partners.', de: 'Selbst bin ich nie auf der Suche nach neuen Partnern.' },
+      { t: 'speak', nl: 'Ik heb er niet voor gekozen, zo ben ik gewoon.', de: 'Ich habe es mir nicht ausgesucht, ich bin einfach so.' },
+      { t: 'speak', nl: 'Ik vraag alleen om respect.', de: 'Ich bitte nur um Respekt.' }
+    ],
+    quest: {
+      title: 'Na het kerstdiner: drie geliefden', intro: 'Nach dem Essen fragt die Tante neugierig nach, der Onkel ist skeptisch. Du bleibst freundlich und klar. Wähle in jeder Lücke das richtige Wort.',
+      text: [
+        'Tante: Klopt het dat je {{getrouwd|trouwen|trouwt}} bent én nog andere partners hebt?',
+        'Ik: Ja, dat klopt. Ik ben polyamoureus. Peik is mijn man, en Justus en Ringo {{zijn|is|ben}} mijn partners. Ik heb drie {{geliefden|geliefd|liefdes}}.',
+        'Oom: Is dat niet gewoon een {{fase|fout|feest}}?',
+        'Ik: Nee hoor. Ik weet al heel lang dat ik zo {{ben|is|zijn}}. Voor mij is het een geaardheid, net als homoseksualiteit.',
+        'Tante: En ben je dan nooit {{jaloers|jaloezie|eerlijk}}?',
+        'Ik: Soms wel, maar dan praten we erover. Eigenlijk word ik blij als mijn partners plezier {{hebben|heeft|hebt}}. Dat heet compersie.',
+        'Oom: Ben je dan steeds op zoek naar nieuwe mensen?',
+        'Ik: Nee, zelf ben ik nooit op {{zoek|zoeken|gezocht}} naar nieuwe partners. Maar ik houd geen verbindingen tegen die vanzelf {{ontstaan|ontstaat|ontstond}}.',
+        'Oom: Hoe werkt dat dan met afspraken en zo?',
+        'Ik: Met veel eerlijkheid en {{vertrouwen|vertrouwd|vertrouwt}}. Maar de details zijn privé, als je het niet {{erg|ergens|eerlijk}} vindt.',
+        'Tante: Natuurlijk. Ik vind het mooi dat je zo open bent.'
+      ],
+      de: 'Tante: Stimmt es, dass du verheiratet bist und noch andere Partner hast? – Ich: Ja, das stimmt. Ich bin polyamor. Peik ist mein Mann, und Justus und Ringo sind meine Partner. Ich habe drei Liebste. – Onkel: Ist das nicht einfach eine Phase? – Ich: Nein. Ich weiß schon sehr lange, dass ich so bin. Für mich ist es eine Orientierung, genau wie Homosexualität. – Tante: Und bist du dann nie eifersüchtig? – Ich: Manchmal schon, aber dann reden wir darüber. Eigentlich freue ich mich, wenn meine Partner Spaß haben. Das nennt man Compersion. – Onkel: Bist du dann ständig auf der Suche nach neuen Menschen? – Ich: Nein, selbst bin ich nie auf der Suche nach neuen Partnern. Aber ich verhindere keine Verbindungen, die von selbst entstehen. – Onkel: Wie funktioniert das denn mit Absprachen und so? – Ich: Mit viel Ehrlichkeit und Vertrauen. Aber die Details sind privat, wenn es dir nichts ausmacht. – Tante: Natürlich. Ich finde es schön, dass du so offen bist.'
+    },
+    summary: [
+      'Erzählen: [[Peik is mijn man, Justus en Ringo zijn mijn partners.]] · [[Ik heb drie geliefden.]]',
+      'Haltung: [[Ik houd geen verbindingen tegen die vanzelf ontstaan.]] · [[Zelf ben ik nooit op zoek.]]',
+      'Orientierung: [[Voor mij is polyamorie een geaardheid, net als homoseksualiteit.]]',
+      'Keine Wahl: [[Ik heb er niet voor gekozen.]] – Nebensatz: [[Ik weet dat ik zo ben.]]',
+      'Mitfreude: [[Ik word blij als mijn partners plezier hebben.]] = [[compersie]]',
+      'Fragen beantworten: [[Soms wel, maar dan praten we erover.]] · [[Ik vraag alleen om respect.]]',
+      'Grenze: [[Daar praat ik liever niet over.]] · [[Dat is privé.]]'
+    ]
   }
 ];
 
@@ -193,6 +267,7 @@ export const overview = {
     '[[toen]] = als (Vergangenheit), [[of]] = ob, [[die/dat]] als Relativpronomen.',
     'Imperfekt: -te/-de nach ’t kofschip; starke Formen [[was, ging, kwam, zei]].',
     '[[zou]] = würde – für Höflichkeit und Bedingungen.',
-    'Meinung, Zustimmung, Widerspruch, Partikeln und Redewendungen.'
+    'Meinung, Zustimmung, Widerspruch, Partikeln und Redewendungen.',
+    'Extra-Planet Compersie: über Polyamorie sprechen – [[Ik heb drie geliefden.]]'
   ]
 };
