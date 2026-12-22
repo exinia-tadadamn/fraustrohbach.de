@@ -1,0 +1,21 @@
+Synonym- und Reimdaten in Café Katzmos – Quellen und Lizenzen
+Alle Dateien sind automatisch zusammengestellte und gekürzte Auszüge (Skripte: tools/katzmos-woerter).
+
+syn-de.txt   OpenThesaurus (Daniel Naber, LGPL 2.1 oder neuer) und deutsches Wiktionary (CC BY-SA 4.0).
+syn-en.txt   WordNet 3.1 (Princeton University, WordNet License), OdeNet (Melanie Siegel, Francis Bond, CC BY-SA 4.0),
+             deutsches Wiktionary (CC BY-SA 4.0), Ding-Wörterliste de-en (Frank Richter, TU Chemnitz, GPL 2 oder neuer).
+             Diese Datei steht insgesamt unter der GPL 3 (Volltext: ../spell/GPL-3.txt).
+syn-nl.txt   Open Dutch WordNet 1.4 (Postma, van Miltenburg, Segers, Schoen, Vossen, CC BY-SA 4.0), OdeNet, WikDict (Karl Bartel),
+             niederländisches und deutsches Wiktionary (alle CC BY-SA 4.0). Diese Datei: CC BY-SA 4.0.
+reim-de.txt, reim-nl.txt   Lautschrift aus dem deutschen und niederländischen Wiktionary. Diese Dateien: CC BY-SA 4.0.
+reim-en.txt  CMU Pronouncing Dictionary (Carnegie Mellon University, BSD).
+Worthäufigkeit in allen Dateien: wordfreq (Robyn Speer, CC BY-SA 4.0).
+
+https://www.openthesaurus.de  ·  https://de.wiktionary.org  ·  https://nl.wiktionary.org  ·  https://kaikki.org (Aufbereitung)
+https://wordnet.princeton.edu  ·  https://github.com/hdaSprachtechnologie/odenet  ·  https://dict.tu-chemnitz.de
+https://github.com/cltl/OpenDutchWordnet  ·  https://www.wikdict.com  ·  http://www.speech.cs.cmu.edu/cgi-bin/cmudict
+https://github.com/rspeer/wordfreq
+
+WordNet 3.1 Copyright 2011 by Princeton University. All rights reserved.
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED.
+CMUdict Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.

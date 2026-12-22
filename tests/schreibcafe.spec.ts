@@ -39,7 +39,7 @@ test.describe('Café Katzmos', () => {
     expect(r).toEqual([['Hand', 'Katze'], 7]);
   });
 
-  test('Schreiben, speichern, neu laden, Baum in eigenem Fenster', async ({ page, context }) => {
+  test('Schreiben, speichern, neu laden, Baum als Ansicht der Seite', async ({ page, context }) => {
     await page.locator('[data-kat=gedicht]').click();
     await page.locator('#titel').fill('Orbit');
     await page.locator('[data-wort]').first().click();
@@ -51,17 +51,31 @@ test.describe('Café Katzmos', () => {
     await expect(page.locator('#titel')).toHaveValue('Orbit');
     expect(await page.locator('#text').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"American Typewriter"/);
 
-    const [baum] = await Promise.all([context.waitForEvent('page'), page.locator('#baum-auf').click()]);
-    await auf(baum);
-    await expect(baum.locator('[data-k="/gedicht/nacht/mond"]')).toBeVisible();
-    await baum.locator('.blatt').click();
-    await expect(baum.locator('#lese h2')).toHaveText('Orbit');
+    await page.locator('[data-nav=baum]').click();
+    expect(context.pages()).toHaveLength(1);
+    await expect(page.locator('[data-nav=baum]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-k="/gedicht/nacht/mond"]')).toBeVisible();
+    await page.locator('.blatt').click();
+    await expect(page.locator('#lese h2')).toHaveText('Orbit');
+    // Direkt geöffnet, während die Anmeldesperre noch davor liegt: Der Baum muss trotzdem im Bild sein
+    await page.reload();
+    await auf(page);
+    await page.waitForTimeout(300);
+    const feld = (await page.locator('.baumfeld').boundingBox())!, stern = (await page.locator('.blatt').boundingBox())!;
+    expect(stern.x > feld.x && stern.y > feld.y && stern.x + stern.width < feld.x + feld.width).toBe(true);
+    await page.locator('.blatt').click();
+    await page.locator('#lese a').click();
+    await expect(page.locator('#titel')).toHaveValue('Orbit');
 
     await page.locator('#weg').click();
     await page.locator('#weg').click();
-    await expect(baum.locator('.blatt')).toHaveCount(0);
+    await page.locator('[data-nav=baum]').click();
+    await expect(page.locator('.knoten')).toHaveCount(3);
+    await expect(page.locator('.blatt')).toHaveCount(0);
+    await page.goBack();
     await page.locator('#toast button').click();
-    await expect(baum.locator('.blatt')).toHaveCount(1);
+    await page.locator('[data-nav=baum]').click();
+    await expect(page.locator('.blatt')).toHaveCount(1);
   });
 
   test('Vier Katzen geben Tipps', async ({ page }) => {
@@ -85,8 +99,11 @@ test.describe('Rechtschreibung', () => {
     await text.fill('Der Schmeterling trinkt Mondlicht, wie geht’s?');
     await expect(marken).toHaveText(['Schmeterling']);
     await page.locator('#fehler').click();
-    const wort = (await marken.first().boundingBox())!, menue = (await page.locator('.korrektur').boundingBox())!;
-    expect(Math.abs(menue.y - wort.y - wort.height)).toBeLessThan(20);   // Vorschläge stehen direkt unter dem Wort
+    // Vorschläge stehen direkt unter dem Wort
+    await expect.poll(async () => {
+      const wort = await marken.first().boundingBox(), menue = await page.locator('.korrektur').boundingBox();
+      return wort && menue ? Math.abs(menue.y - wort.y - wort.height) : 999;
+    }).toBeLessThan(20);
     await page.locator('.vorschlaege button', { hasText: /^Schmetterling$/ }).click();
     await expect(text).toHaveValue('Der Schmetterling trinkt Mondlicht, wie geht’s?');
     await expect(marken).toHaveCount(0);
@@ -126,5 +143,40 @@ test.describe('Rechtschreibung', () => {
     expect(falsch.fehler).toBeUndefined();
     console.log('unbekannt:', falsch.antwort.join(' '));
     expect(falsch.antwort.length).toBeLessThan(12);
+  });
+});
+
+test.describe('Wörter: Synonyme und Reime', () => {
+  test('Zwanzig Synonyme mit deutscher Erklärung, Reime in drei Sprachen', async ({ page, context }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await context.route(/firebasejs|admin-nav\.js|fonts\.g/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(() => localStorage.setItem('schreibcafe.uid', 'test'));
+    await page.goto('/schreibcafe/');
+    await auf(page);
+    await page.locator('[data-nav=woerter]').click();
+    await expect(page.locator('[data-nav=woerter]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#fund .vorschlag')).toHaveCount(15);
+    await page.locator('#suchwort').fill('Träume');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#fund li')).toHaveCount(20);
+    await expect(page.locator('#fund')).toContainText('Grundform von „Träume“');
+    await expect(page.locator('#fund li', { hasText: 'Sehnsucht' }).first()).toContainText('Bedeutet:');
+    for (const t of await page.locator('#fund li p').allTextContents()) expect(t.length).toBeGreaterThan(10);
+    await page.locator('#mehr').click();
+    expect(await page.locator('#fund li').count()).toBeGreaterThan(20);
+
+    for (const [lang, wort, syn, reim] of [['de', 'Licht', 'Schein', 'Gesicht'], ['en', 'light', 'brightness', 'night'], ['nl', 'mooi', 'fraai', 'gooi']]) {
+      await page.goto(`/schreibcafe/#/woerter/synonyme/${lang}/${wort}`);
+      await expect(page.locator(`[data-kopie="${syn}"]`)).toBeVisible();
+      await page.locator('[data-suchart=reime]').click();
+      await expect(page.locator('#fund h3').first()).toHaveText('Reine Reime');
+      await expect(page.locator('.sinn').first().locator(`[data-kopie="${reim}"]`)).toBeVisible();
+    }
+    await page.goto('/schreibcafe/#/woerter/synonyme/de/xqzvw');
+    await expect(page.locator('#fund .leer')).toContainText('kein Synonym');
+    await page.goBack();
+    await expect(page.locator('#suchwort')).toHaveValue('mooi');
+    expect(errors).toEqual([]);
   });
 });
