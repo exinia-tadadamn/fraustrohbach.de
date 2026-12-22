@@ -509,3 +509,14 @@ body.has-buddy .view { padding-bottom: 110px; }
 .hz-t td b.hl { color: var(--amber); }
 .pl-x { fill: #f5b84b; font: 700 10px/1 "Space Grotesk", sans-serif; letter-spacing: .12em; }
 .extra-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .extra-line small { opacity: .6; margin-left: 3px; }
+.kit-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; }
+.kit-chips .chip-btn { border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.kit-chips .chip-btn.on { background: var(--accent, #22d3ee); color: #020617; border-color: transparent; font-weight: 700; }
+.pbars { display: grid; gap: 10px; margin-top: 12px; }
+@media (min-width: 720px) { .pbars { grid-template-columns: 1fr 1fr; } }
+.pbar-top { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .04em; }
+.pbar-top b { color: var(--teal-bright); }
+.pbar-track { height: 10px; border-radius: 999px; background: rgba(148, 163, 184, .18); overflow: hidden; margin: 5px 0 3px; }
+.pbar-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6); transition: width .6s ease; }
+.pbar-sub { margin: 0; font-size: 12px; opacity: .7; }
+.pbar.mini { margin: -4px 0 10px; max-width: 420px; } .pbar.mini .pbar-track { height: 6px; }

@@ -482,4 +482,42 @@ luxe|der Luxus
 noodzaak|die Notwendigkeit
 eén|eins, ein|Großschreibung: Eén
 kil|kühl, frostig
+cappuccino|der Cappuccino
+room|die Sahne
+olie|das Öl
+falafel|die Falafel
+hummus|der Hummus
+vegaburger|der Veggieburger
+mayonaise|die Mayonnaise
+patatje|die Portion Pommes
+patat|die Pommes frites
+ketchup|der Ketchup
+linzensoep|die Linsensuppe
+avocado|die Avocado
+tomaat|die Tomate
+bolletje|die Kugel (Eis); das Brötchen
+sorbetijs|das Sorbet
+stoofpot|der Eintopf
+pompoen|der Kürbis
+kool|der Kohl|rode kool = Rotkohl
+superlekker|superlecker
+accepteer|akzeptiere|von accepteren
+favoriete|Lieblings-|mijn favoriete mens = mein Lieblingsmensch
+mens|der Mensch
+spoken|Spoken (Word)|spoken word = vorgetragene Poesie
+treed|trete|ik treed op = ich trete auf (optreden)
+teksten|die Texte
+tekst|der Text
+podium|die Bühne
+poetry|Poetry|poetry slam = Dichterwettstreit
+slam|Slam|poetry slam
+optreden|auftreten; der Auftritt
+voordragen|vortragen
+papier|das Papier
+hardop|laut (vorlesen)
+daverend|tosend, donnernd
+applaus|der Applaus
+gereedschap|das Werkzeug
+politie|die Polizei
+rijksmuseum|Rijksmuseum (Nationalmuseum in Amsterdam)
 `.trim().split('\n');
