@@ -145,3 +145,38 @@ test.describe('Rechtschreibung', () => {
     expect(falsch.antwort.length).toBeLessThan(12);
   });
 });
+
+test.describe('Wörter: Synonyme und Reime', () => {
+  test('Zwanzig Synonyme mit deutscher Erklärung, Reime in drei Sprachen', async ({ page, context }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await context.route(/firebasejs|admin-nav\.js|fonts\.g/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(() => localStorage.setItem('schreibcafe.uid', 'test'));
+    await page.goto('/schreibcafe/');
+    await auf(page);
+    await page.locator('[data-nav=woerter]').click();
+    await expect(page.locator('[data-nav=woerter]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#fund .vorschlag')).toHaveCount(15);
+    await page.locator('#suchwort').fill('Träume');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#fund li')).toHaveCount(20);
+    await expect(page.locator('#fund')).toContainText('Grundform von „Träume“');
+    await expect(page.locator('#fund li', { hasText: 'Sehnsucht' }).first()).toContainText('Bedeutet:');
+    for (const t of await page.locator('#fund li p').allTextContents()) expect(t.length).toBeGreaterThan(10);
+    await page.locator('#mehr').click();
+    expect(await page.locator('#fund li').count()).toBeGreaterThan(20);
+
+    for (const [lang, wort, syn, reim] of [['de', 'Licht', 'Schein', 'Gesicht'], ['en', 'light', 'brightness', 'night'], ['nl', 'mooi', 'fraai', 'gooi']]) {
+      await page.goto(`/schreibcafe/#/woerter/synonyme/${lang}/${wort}`);
+      await expect(page.locator(`[data-kopie="${syn}"]`)).toBeVisible();
+      await page.locator('[data-suchart=reime]').click();
+      await expect(page.locator('#fund h3').first()).toHaveText('Reine Reime');
+      await expect(page.locator('.sinn').first().locator(`[data-kopie="${reim}"]`)).toBeVisible();
+    }
+    await page.goto('/schreibcafe/#/woerter/synonyme/de/xqzvw');
+    await expect(page.locator('#fund .leer')).toContainText('kein Synonym');
+    await page.goBack();
+    await expect(page.locator('#suchwort')).toHaveValue('mooi');
+    expect(errors).toEqual([]);
+  });
+});

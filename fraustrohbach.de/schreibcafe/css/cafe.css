@@ -167,3 +167,17 @@ select:focus, .feld:focus { outline: none; border-color: var(--teal); box-shadow
 .lese h2 { font-family: var(--schreib); margin: 6px 0; overflow-wrap: anywhere; } .lese pre { font: 400 17px/1.75 var(--schreib); white-space: pre-wrap; overflow-wrap: anywhere; margin: 18px 0; } .lese .impuls { font-size: 14px; color: var(--ink-muted); border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 18px; }
 .keime { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); width: min(360px, 100% - 40px); text-align: center; pointer-events: none; }
 @media (max-width: 760px) { .baumfeld { height: 66vh; min-height: 380px; } }
+
+/* Wörter: Synonyme und Reime */
+.schalter { gap: 0; } .schalter .btn + .btn { border-left: 0; } .schalter .btn[aria-pressed=true] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.nachschlagen { margin-bottom: 22px; } .nachschlagen .feld { flex: 1 1 240px; font-size: 16px; }
+.ideen { margin-bottom: 10px; }
+.sinn { padding: 18px 0 6px; border-top: 1px solid var(--line); margin-top: 14px; } .sinn h3 { font: 700 19px/1.35 var(--display); color: var(--ink-bright); }
+.sinn ul { list-style: none; margin: 10px 0 0; padding: 0; } .sinn li { display: grid; grid-template-columns: 260px 1fr auto; gap: 2px 20px; align-items: baseline; padding: 5px 0; } .sinn li .btn { min-height: 0; padding: 6px 8px; } .sinn li p { font-size: 15px; line-height: 1.55; }
+.wort { border: 0; background: none; padding: 4px 0; text-align: left; font: 400 18px/1.3 var(--schreib); color: var(--teal-bright); cursor: pointer; overflow-wrap: anywhere; } .wort:hover { color: var(--ink-bright); text-decoration: underline; text-underline-offset: 4px; } .nah .wort { color: var(--ink); }
+.silben { display: grid; grid-template-columns: 150px 1fr; gap: 4px 20px; align-items: baseline; margin: 12px 0; } .silben > span { font: 400 13px/1.4 var(--mono); color: var(--ink-muted); } .silben > div { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.mehr { margin: 20px 0; }
+@media (max-width: 760px) {
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); } .nav a { text-align: center; font-size: 13px; padding: 9px 2px; }
+  .sinn li { grid-template-columns: 1fr auto; } .sinn li p { grid-column: 1 / -1; grid-row: 2; } .silben { grid-template-columns: 1fr; }
+}

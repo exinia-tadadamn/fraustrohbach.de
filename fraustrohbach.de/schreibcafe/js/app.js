@@ -3,6 +3,7 @@ import { fuenfzehn, benutzt } from './woerter.js';
 import { TIPPS, QUELLEN } from './tipps.js';
 import { katzenSetzen } from './katzen.js';
 import { baumZeigen, baumAuffrischen } from './baum.js';
+import { woerterZeigen } from './nachschlagen.js';
 import * as Sp from './speicher.js';
 import * as Rs from './rechtschreibung.js';
 
@@ -171,13 +172,13 @@ let ort = '';
 function route() {
   if (!bereit) return;
   Rs.schliessen();
-  const [, seite = '', id] = location.hash.split('/');
-  ort = ['eintraege', 'baum', 'tipps'].includes(seite) ? seite : 'schreiben';
+  const [, seite = '', id, ...weiter] = location.hash.split('/');
+  ort = ['eintraege', 'baum', 'woerter', 'tipps'].includes(seite) ? seite : 'schreiben';
   if (ort === 'schreiben') {
     const e = id && Sp.hole(decodeURIComponent(id));
     if (e) { blatt = { ...e }; kat = e.kat; formWahl = ''; merken(); }
     schreiben();
-  } else if (ort === 'eintraege') eintraege(); else if (ort === 'baum') baumZeigen(ansicht); else tipps();
+  } else if (ort === 'eintraege') eintraege(); else if (ort === 'baum') baumZeigen(ansicht); else if (ort === 'woerter') woerterZeigen(ansicht, [id, ...weiter], { ideen: blatt.woerter, sprache: blatt.sprache || 'de', toast }); else tipps();
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === ort ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
