@@ -138,6 +138,9 @@ export function mergeSaves(a, b) {
   out.talks = { ...(out.talks || {}) };
   for (const [id, t] of Object.entries(other.talks || {})) { const m = out.talks[id] || { best: 0, runs: 0 }; out.talks[id] = { best: Math.max(m.best, t.best || 0), runs: Math.max(m.runs, t.runs || 0) }; }
   { const x = out.kitDay || {}, y = other.kitDay || {}; const take = (y.day === x.day && (y.n || 0) > (x.n || 0)) || (y.day || '') > (x.day || ''); out.kitDay = { ...(take ? y : x), best: Math.max(x.best || 0, y.best || 0), streak: Math.max(x.streak || 0, y.streak || 0) }; }
+  { const x = out.media || {}, y = other.media || {}; const log = { ...(x.log || {}) }; for (const [k, v] of Object.entries(y.log || {})) log[k] = Math.max(log[k] || 0, v);
+    const day = (y.day || '') > (x.day || '') ? y.day : x.day || ''; const done = [...new Set([...(x.day === day ? x.done || [] : []), ...(y.day === day ? y.done || [] : [])])]; out.media = { day, done, log }; }
+  { const seen = new Set((out.mine || []).map(m => m[0])); out.mine = [...(out.mine || []), ...(other.mine || []).filter(m => !seen.has(m[0]))]; }
   out.best = Math.max(out.best || 0, other.best || 0);
   out.seconds = Math.max(out.seconds || 0, other.seconds || 0);
   out.seenIntro = !!(out.seenIntro || other.seenIntro);

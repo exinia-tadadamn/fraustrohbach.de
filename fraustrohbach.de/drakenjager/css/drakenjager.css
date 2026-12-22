@@ -540,3 +540,14 @@ body.has-buddy .view { padding-bottom: 110px; }
 .hid { filter: blur(6px); user-select: none; }
 #qde.hid { display: none; }
 .talk .opts { display: grid; gap: 8px; }
+
+/* Medien */
+.card.media { margin: 0 0 12px; }
+.card.media.done { border-color: var(--teal); }
+.media-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.media-top h3 { margin: 0; font-size: 17px; }
+.media-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.media-tips { margin: 0 0 16px; } .media-tips summary { cursor: pointer; font-weight: 600; } .media-tips ul { margin: 10px 0 0; padding-left: 18px; }
+.mine-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.mine-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.field input:not([type]) { width: 100%; padding: 10px; background: var(--void); border: 1px solid var(--line-strong); color: var(--ink-bright); font: inherit; }

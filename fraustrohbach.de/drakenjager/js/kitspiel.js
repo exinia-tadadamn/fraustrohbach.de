@@ -5,6 +5,7 @@ import * as G from './game.js';
 import { speech } from './speech.js';
 import { $, $$, esc, attr, ICON, nlBlock, shuffle, fx, toast } from './ui.js';
 import DIALOGS from './data/gespraeche.js';
+import MEDIA, { MEDIA_TIPS } from './data/medien.js';
 
 const MIN = 60e3, H = 60 * MIN, D = 24 * H;
 const WAIT = [0, 10 * MIN, 1 * H, 8 * H, 1 * D, 3 * D, 7 * D];
@@ -56,10 +57,11 @@ export function missionCard() {
 }
 
 export function kitTabs(active) {
-  return `<nav class="seg kit-tabs">${[['', 'Sätze'], ['schmiede', 'Satz-Schmiede'], ['gespraech', 'Gespräche']].map(([id, n]) => `<a href="#/kit${id ? '/' + id : ''}" class="${id === active ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
+  return `<nav class="seg kit-tabs">${[['', 'Sätze'], ['schmiede', 'Schmiede'], ['gespraech', 'Gespräche'], ['medien', 'Medien']].map(([id, n]) => `<a href="#/kit${id ? '/' + id : ''}" class="${id === active ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
 }
 
-const allSentences = () => PHRASES.flatMap((c, ci) => c.items.map(([nl, de]) => ({ nl, de, ci })));
+const allSentences = () => [...PHRASES.flatMap((c, ci) => c.items.map(([nl, de]) => ({ nl, de, ci }))), ...(S.mine || []).map(([nl, de]) => ({ nl, de, ci: 'mine' }))];
+const catName = ci => ci === 'mine' ? 'Meine Sätze' : PHRASES[ci].cat;
 const rec = nl => (S.kit || (S.kit = {}))[nl];
 const setRec = (nl, r) => { (S.kit || (S.kit = {}))[nl] = r; save(); };
 
@@ -118,7 +120,7 @@ function forgeHome(view) {
     ${missionCard()}
     <article class="card">
       <div class="fc-stats"><div><b>${st.neu}</b><span>neu</span></div><div><b>${st.lern}</b><span>lernend</span></div><div><b>${st.due}</b><span>fällig</span></div><div><b>${st.sitzt}</b><span>sitzen</span></div></div>
-      <label class="field">Thema: <select id="fcat"><option value="">Alle Themen</option>${PHRASES.map((c, i) => `<option value="${i}" ${String(i) === cat ? 'selected' : ''}>${esc(c.cat)}</option>`).join('')}</select></label>
+      <label class="field">Thema: <select id="fcat"><option value="">Alle Themen</option>${PHRASES.map((c, i) => `<option value="${i}" ${String(i) === cat ? 'selected' : ''}>${esc(c.cat)}</option>`).join('')}${(S.mine || []).length ? `<option value="mine" ${cat === 'mine' ? 'selected' : ''}>Meine Sätze (${S.mine.length})</option>` : ''}</select></label>
       <button class="btn primary big" id="fstart">${ICON.star} Schmiede-Runde starten (${ROUND} Sätze)</button>
     </article>`;
   $('#fcat').onchange = e => { S.kitCat = e.target.value; save(); };
@@ -135,7 +137,7 @@ function forgeCard(view) {
   view.innerHTML = `
     <div class="sess-top"><button class="btn ghost sm" id="fquit">${ICON.back} Ende</button><span class="muted">Satz ${f.i + 1}/${f.items.length} · Fach: ${BOXN[r.box]}</span></div>
     <article class="card qcard forge">
-      <p class="eyebrow">${esc(PHRASES[it.ci].cat)}</p>
+      <p class="eyebrow">${esc(catName(it.ci))}</p>
       <p class="de-big">${esc(it.de)}</p>
       <p class="muted tiny">${typeMode ? 'Tippe den Satz auf Niederländisch.' : 'Baue den Satz auf Niederländisch.'}</p>
       ${typeMode ? `<form id="ff" autocomplete="off"><textarea id="ft" class="tr-input" rows="2" placeholder="Nederlands …" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="row"><button class="btn primary" type="submit">Prüfen</button><button class="btn ghost" type="button" id="fhint">Tipp: erstes Wort</button></div></form>`
@@ -276,6 +278,60 @@ function talkDone(view) {
 // ---------- Einstieg ----------
 export function kitGameView(view, arg, sub) {
   if (arg === 'schmiede') return sub === 'runde' && forge ? forgeCard(view) : forgeHome(view);
+  if (arg === 'medien') return mediaView(view);
   if (arg === 'gespraech') return sub === 'runde' && talk ? talkTurn(view) : talkHome(view);
 }
 export const talkCount = DIALOGS.length;
+
+// ---------- Medien: externe Quellen zum Hören & Lesen ----------
+const MEDIA_PTS = 3;
+function mediaDay() {
+  const m = S.media || (S.media = { day: '', done: [], log: {} });
+  if (m.day !== today()) { m.day = today(); m.done = []; }
+  return m;
+}
+function mediaView(view) {
+  const m = mediaDay();
+  const mine = S.mine || [];
+  const total = Object.values(m.log || {}).reduce((a, b) => a + b, 0);
+  view.innerHTML = `
+    <header class="lv-head"><p class="eyebrow">Überlebens-Kit</p><h1>Medien</h1>
+      <p class="muted">Echtes Niederländisch zum Hören und Lesen. Links öffnen in einem neuen Tab. Tippe nach dem Hören auf „Heute gehört“ – jede Quelle zählt einmal am Tag ${MEDIA_PTS} Punkte für die Tagesmission.</p></header>
+    ${kitTabs('medien')}
+    ${missionCard()}
+    <p class="pbar-sub">${total ? `Bisher ${total}× gehört oder gelesen.` : 'Noch nichts abgehakt – fang mit NOS in Makkelijke Taal an.'}</p>
+    <details class="card media-tips"><summary>${ICON.star} So lernst du am meisten</summary><ul>${MEDIA_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
+    ${MEDIA.map(c => `<section class="kit-cat"><h2>${esc(c.cat)}</h2>${c.items.map(r => {
+      const done = m.done.includes(r.id), n = (m.log || {})[r.id] || 0;
+      return `<article class="card media ${done ? 'done' : ''}">
+        <div class="media-top"><h3>${esc(r.name)}</h3><span class="tag">${esc(r.lvl)}</span></div>
+        <p class="tiny muted">${esc(r.kind)}${n ? ` · ${n}× abgehakt` : ''}</p>
+        <p>${esc(r.what)}</p>${r.tip ? `<p class="tiny muted">Tipp: ${esc(r.tip)}</p>` : ''}
+        <div class="media-btns">${r.links.map(([t, u]) => `<a class="btn sm" href="${attr(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}
+          <button class="btn sm ${done ? 'ok' : 'primary'}" data-heard="${attr(r.id)}" ${done ? 'disabled' : ''}>${(() => { const w = /Artikel|Kurs/.test(r.kind) ? 'gelesen' : 'gehört'; return done ? `✓ Heute ${w}` : `Heute ${w}`; })()}</button></div>
+      </article>`; }).join('')}</section>`).join('')}
+    <section class="kit-cat"><h2>Meine Sätze</h2>
+      <article class="card"><p class="muted tiny">Einen schönen Satz gehört? Schreib ihn hier auf – er kommt als Thema „Meine Sätze“ in die Satz-Schmiede.</p>
+        <label class="field">Niederländisch<input id="mine-nl" autocomplete="off" autocapitalize="sentences" lang="nl" placeholder="z. B. Dat is echt gezellig."></label>
+        <label class="field">Deutsch<input id="mine-de" autocomplete="off" placeholder="z. B. Das ist echt gemütlich."></label>
+        <button class="btn primary" id="mine-add">Satz speichern</button>
+        <ul class="mine-list">${mine.map(([nl, de], i) => `<li><span><b lang="nl">${esc(nl)}</b><br><small>${esc(de)}</small></span><button class="btn ghost sm" data-del="${i}" aria-label="Löschen">✕</button></li>`).join('')}</ul>
+      </article></section>`;
+  $$('[data-heard]', view).forEach(b => b.onclick = () => {
+    const mm = mediaDay(), id = b.dataset.heard;
+    if (mm.done.includes(id)) return;
+    mm.done.push(id); mm.log = mm.log || {}; mm.log[id] = (mm.log[id] || 0) + 1;
+    for (let i = 0; i < MEDIA_PTS; i++) countDaily();
+    G.bonus(5, 'Zugehört');
+    mediaView(view);
+  });
+  $('#mine-add').onclick = () => {
+    const nl = $('#mine-nl').value.trim(), de = $('#mine-de').value.trim();
+    if (!nl || !de) { toast('Bitte beide Felder ausfüllen.'); return; }
+    S.mine = [...(S.mine || []).filter(x => x[0] !== nl), [nl, de]]; save();
+    toast('Gespeichert – jetzt in der Satz-Schmiede.');
+    mediaView(view);
+  };
+  $$('[data-del]', view).forEach(b => b.onclick = () => { S.mine = (S.mine || []).filter((_, i) => i !== +b.dataset.del); save(); mediaView(view); });
+}
+
