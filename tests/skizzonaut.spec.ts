@@ -181,4 +181,61 @@ test.describe('Skizzonaut', () => {
     await expect(page.locator('#kritik')).toHaveText('Nur Text.');
     await expect(page.locator('#dlg .sterne')).toHaveCount(0);
   });
+
+  test('Fehlerkatalog ohne Claude: Fehlersuche, Hilfe, Prüftrick, Logbuch', async ({ page }) => {
+    const gib = async (noten: number[]) => {
+      await page.goto('/skizzonaut/#karte'); await page.goto('/skizzonaut/#mission-4-1');
+      await page.setInputFiles('#foto', FOTO);
+      await expect(page.locator('#vorschau img')).toBeVisible();
+      for (const [i, v] of noten.entries()) await page.locator(`.frage:nth-of-type(${i + 1}) label`).nth(v).click();
+      await page.locator('#ab').click();
+      await expect(page.locator('#dlg')).toBeVisible();
+    };
+    await gib([0, 2, 1]);
+    await expect(page.locator('#frag')).toHaveCount(0);
+    await expect(page.locator('.befund')).toHaveCount(2);
+    await page.locator('[data-f=zitrone]').click();
+    await expect(page.locator('.hilfen article')).toHaveCount(1);
+    await expect(page.locator('.hilfen .fbild svg')).toHaveCount(2);
+    await page.locator('[data-f=schief]').click();
+    await page.locator('[data-zeig=spiegel]').click();
+    await expect(page.locator('#dlg .bildplatz')).toHaveAttribute('data-pruef', 'spiegel');
+    await page.locator('[data-f=schief]').click();
+    await expect(page.locator('.hilfen article')).toHaveCount(1);
+    await page.locator('.hilfen a[href="#labor-ellipse"]').click();
+    await expect(page.locator('#dlg')).toBeHidden();
+    await expect(page.locator('h1')).toBeVisible();
+
+    await page.goto('/skizzonaut/#fehler'); await page.reload();
+    await expect(page.locator('.flist').first().locator('a')).toHaveCount(1);
+    await expect(page.locator('.flist').first()).toContainText('einmal gefunden');
+    for (let k = 0; k < 2; k++) await gib([2, 2, 2]);
+    await expect(page.locator('.befund')).toHaveCount(0);
+    await page.goto('/skizzonaut/#fehler');
+    await expect(page.locator('.flist').first()).toContainText('überwunden');
+    await page.fill('#fs', 'zitrone');
+    await expect(page.locator('#fl a')).toHaveCount(1);
+    await page.locator('#fl a').click();
+    await expect(page.locator('h1')).toContainText('Zitronen');
+    await expect(page.locator('.kachel')).toHaveCount(1);
+    await expect(page.locator('.missionen a')).not.toHaveCount(0);
+  });
+
+  test('Fehlerkatalog ist vollständig: jede Aufgabe, jeder Eintrag öffnet sich', async ({ page }) => {
+    const r = await page.evaluate(async () => {
+      const K = await import('/skizzonaut/js/katalog.js' as any), C = await import('/skizzonaut/js/kurs.js' as any), B = await import('/skizzonaut/js/fehlerbilder.js' as any);
+      const falsch: string[] = [], benutzt = new Set<string>();
+      for (const s of C.SEKTOREN) for (const k of [1, 2, 3, 'boss', 'mal']) {
+        const z = K.zieleVon(`${s.n}-${k}`), soll = k === 'mal' ? 3 : (k === 'boss' ? s.boss : s.missionen[(k as number) - 1]).c.length;
+        if (z.length !== soll || z.some((x: any) => !x.ids.length && !x.fragen.length)) falsch.push(`${s.n}-${k}`);
+        z.forEach((x: any) => x.ids.forEach((i: string) => { benutzt.add(i); if (!K.FEHLER[i]) falsch.push(i); }));
+      }
+      for (const i of Object.keys(B.BILDER)) if (!K.FEHLER[i] || /NaN|undefined/.test(B.BILDER[i].join(''))) falsch.push('Bild ' + i);
+      const alle = Object.keys(K.FEHLER);
+      for (const i of alle) if (!benutzt.has(i)) falsch.push('ungenutzt ' + i);
+      for (const i of alle) { location.hash = '#fehler-' + i; await new Promise(f => setTimeout(f, 5)); if (!document.querySelector('.einfehler .hilfe')) falsch.push('Seite ' + i); }
+      return { falsch, n: alle.length };
+    });
+    expect(r.falsch).toEqual([]); expect(r.n).toBeGreaterThan(100);
+  });
 });
