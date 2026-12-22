@@ -14,7 +14,7 @@
         ]
       },
       {
-        "source": "drakenjager/**/*.@(js|css|json|webmanifest)",
+        "source": "**/*.@(js|css|json|webmanifest)",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache" }
         ]
