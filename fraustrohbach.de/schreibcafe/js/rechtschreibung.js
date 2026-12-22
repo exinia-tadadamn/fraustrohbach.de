@@ -1,6 +1,7 @@
 // Verbindet das Schreibfenster mit der Prüfung: Wellenlinien liegen in einer Ebene hinter dem Text,
 // ein Klick auf ein markiertes Wort öffnet Vorschläge.
 import * as Sp from './speicher.js';
+import { woerter as artikelwoerter, pruefen as artikelPruefen } from './artikel.js';
 
 export const SPRACHEN = { de: 'Deutsch', en: 'English', nl: 'Nederlands', alle: 'Alle drei gemischt', aus: 'Prüfung aus' };
 const h = s => s.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`);
@@ -19,20 +20,39 @@ function frage(msg) {
   return new Promise((ja, nein) => { const n = ++nr; wartend.set(n, [ja, nein]); worker.postMessage({ nr: n, ...msg }); });
 }
 
-let feld, ebene, knopf, sprache = 'aus', erlaubt = new Set(), fehler = [], takt, menue, menueFuer = 0;
+let feld, ebene, knopf, aknopf, schalter, sprache = 'aus', erlaubt = new Set(), fehler = [], takt, menue, menueFuer = 0;
+
+// Artikelprüfung: nur für deutschen Text, abschaltbar, „Passt so“ merkt sich das Gerät
+const AN = 'schreibcafe.artikel', OK = 'schreibcafe.artikelok';
+let artikelAn = true, W = null, gewollt = new Set(), hinweise = [];
+try { artikelAn = localStorage.getItem(AN) !== 'aus'; gewollt = new Set(JSON.parse(localStorage.getItem(OK) || '[]')); } catch (_) { /* Standard */ }
+const deutsch = () => sprache === 'de' || sprache === 'alle';
+const kennung = f => `${f.art}:${f.art === 'fehlt' ? '' : feld.value.slice(f.a, f.e).toLowerCase() + ' '}${f.wort}`;
+let zuletzt = {};
+function artikelHinweise(t) {
+  if (!artikelAn || !W || !deutsch()) return [];
+  if (zuletzt.t !== t) zuletzt = { t, l: artikelPruefen(t, W) };
+  return zuletzt.l.filter(f => !gewollt.has(kennung(f)));
+}
 
 const kennt = w => ignoriert.has(w) || erlaubt.has(w) || Sp.imWoerterbuch(w);
 
 // Nach jedem Neuzeichnen des Schreibfensters aufrufen
-export function anschliessen({ text, marken, status, lang, woerter }) {
-  feld = text; ebene = marken; knopf = status; erlaubt = new Set(woerter.map(glatt));
+export function anschliessen({ text, marken, status, artikel, artikelschalter, lang, woerter }) {
+  feld = text; ebene = marken; knopf = status; aknopf = artikel; schalter = artikelschalter; erlaubt = new Set(woerter.map(glatt));
   schliessen(); sprache = SPRACHEN[lang] ? lang : 'de'; defekt = false;
   feld.lang = sprache === 'alle' || sprache === 'aus' ? 'de' : sprache; feld.spellcheck = false;
-  feld.addEventListener('click', () => { if (feld.selectionStart !== feld.selectionEnd) return; const f = fehler.find(f => feld.selectionStart >= f.a && feld.selectionStart <= f.e); f ? oeffnen(f) : schliessen(); });
+  feld.addEventListener('click', () => { if (feld.selectionStart !== feld.selectionEnd) return; const f = [...fehler, ...hinweise].find(f => feld.selectionStart >= f.a && feld.selectionStart <= f.e); f ? oeffnen(f) : schliessen(); });
   feld.addEventListener('blur', () => setTimeout(() => { if (feld.isConnected) malen(); }, 0));
-  knopf.onclick = () => { if (!fehler.length) return; const f = fehler.find(f => f.a > feld.selectionStart) || fehler[0]; feld.focus({ preventScroll: true }); feld.setSelectionRange(f.a, f.e); malen(); oeffnen(f); };
-  pruefen(0);
+  const springen = l => { if (!l.length) return; const f = l.find(f => f.a > feld.selectionStart) || l[0]; feld.focus({ preventScroll: true }); feld.setSelectionRange(f.a, f.e); malen(); oeffnen(f); };
+  knopf.onclick = () => springen(fehler); aknopf.onclick = () => springen(hinweise);
+  schalter.hidden = aknopf.hidden = !deutsch(); schalter.setAttribute('aria-pressed', artikelAn);
+  schalter.onclick = () => { artikelAn = !artikelAn; try { localStorage.setItem(AN, artikelAn ? 'an' : 'aus'); } catch (_) { /* gilt dann nur jetzt */ } schalter.setAttribute('aria-pressed', artikelAn); schliessen(); artikelHolen(); malen(); };
+  artikelHolen(); pruefen(0);
 }
+
+let aDefekt = false;
+function artikelHolen() { if (W || !artikelAn || !deutsch()) return; aDefekt = false; artikelwoerter().then(w => { W = w; }, err => { console.warn(err); aDefekt = true; }).then(() => { if (feld.isConnected) malen(); }); }
 
 export function pruefen(ms = 350) {
   schliessen(); malen(); clearTimeout(takt);
@@ -57,19 +77,36 @@ function malen() {
     if (!w || !w.has(x)) { offen = true; continue; }
     if (!w.get(x) && !(hier === e && e === t.length)) fehler.push({ a, e, x });   // das Wort, das gerade entsteht, bleibt in Ruhe
   }
+  // Beim Tippen am Textende abwarten, bis das Hauptwort fertig ist; ein Tippfehler geht vor
+  hinweise = artikelHinweise(t).filter(f => !(hier === f.bis && hier === t.length) && !fehler.some(x => x.a < f.bis && f.a < x.e));
   let p = 0, html = '';
-  for (const f of fehler) { html += h(t.slice(p, f.a)) + `<mark>${h(t.slice(f.a, f.e))}</mark>`; p = f.e; }
+  for (const f of [...fehler, ...hinweise].sort((x, y) => x.a - y.a)) { html += h(t.slice(p, f.a)) + `<mark data-a="${f.a}" class="${f.art || 'wort'}">${h(t.slice(f.a, f.e))}</mark>`; p = f.e; }
   ebene.innerHTML = html + h(t.slice(p)) + '\n';
   knopf.disabled = !fehler.length;
-  knopf.textContent = sprache === 'aus' ? '' : defekt ? 'Browser prüft mit' : fehler.length ? `${fehler.length} ${fehler.length === 1 ? 'Wort' : 'Wörter'} prüfen` : offen ? 'Prüft …' : t.trim() ? 'Keine Fehler gefunden' : '';
+  knopf.textContent = sprache === 'aus' ? '' : defekt ? 'Browser prüft mit' : fehler.length ? `${fehler.length} ${fehler.length === 1 ? 'Wort' : 'Wörter'} prüfen` : offen ? 'Prüft …' : t.trim() ? 'Keine Tippfehler' : '';
+  aknopf.disabled = !hinweise.length;
+  aknopf.textContent = !artikelAn || !deutsch() ? '' : hinweise.length ? `${hinweise.length} Artikel prüfen` : aDefekt ? 'Artikelprüfung nicht geladen' : W && t.trim() ? 'Artikel in Ordnung' : '';
 }
 
 function ersetzen(f, neu) {
   schliessen(); feld.focus({ preventScroll: true }); feld.setSelectionRange(f.a, f.e);
-  if (!document.execCommand('insertText', false, neu)) { feld.setRangeText(neu, f.a, f.e, 'end'); feld.dispatchEvent(new Event('input', { bubbles: true })); }
+  if (!document.execCommand(neu ? 'insertText' : 'delete', false, neu)) { feld.setRangeText(neu, f.a, f.e, 'end'); feld.dispatchEvent(new Event('input', { bubbles: true })); }
+}
+function anlegen(m, f) {
+  const k = ebene.querySelector(`mark[data-a="${f.a}"]`); if (!k) return;
+  let r = k.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 200) { scrollBy(0, r.top - innerHeight / 3); r = k.getBoundingClientRect(); }
+  m.style.left = Math.max(12, Math.min(document.documentElement.clientWidth - m.offsetWidth - 12, r.left)) + scrollX + 'px'; m.style.top = r.bottom + 6 + scrollY + 'px';
+}
+function artikelOeffnen(f) {
+  const m = menue = document.createElement('div'); m.className = 'korrektur artikel'; m.setAttribute('role', 'group'); m.setAttribute('aria-label', `Artikel bei ${f.wort}`);
+  m.addEventListener('mousedown', e => e.preventDefault());
+  m.innerHTML = `<p>${h(f.text)}</p><div class="vorschlaege"></div><div class="mehr"><button type="button">Passt so</button></div>`;
+  for (const v of f.vorschlaege) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = h(v.wort) + (v.info ? ` <small>${h(v.info)}</small>` : ''); b.onclick = () => ersetzen(v, v.neu); m.querySelector('.vorschlaege').append(b); }
+  m.querySelector('.mehr button').onclick = () => { gewollt.add(kennung(f)); try { localStorage.setItem(OK, JSON.stringify([...gewollt].slice(-400))); } catch (_) { /* gilt dann nur jetzt */ } schliessen(); malen(); };
+  document.body.append(m); anlegen(m, f);
 }
 async function oeffnen(f) {
-  schliessen(); const n = ++menueFuer, s = sprache;
+  schliessen(); const n = ++menueFuer, s = sprache; if (f.art) return artikelOeffnen(f);
   const m = menue = document.createElement('div'); m.className = 'korrektur'; m.setAttribute('role', 'group'); m.setAttribute('aria-label', `Vorschläge für ${f.x}`);
   m.addEventListener('mousedown', e => e.preventDefault());      // Cursor im Text lassen
   m.innerHTML = '<div class="vorschlaege"><span class="leise">Sucht …</span></div><div class="mehr"><button type="button">Ins Wörterbuch</button><button type="button">Ignorieren</button></div>';
@@ -77,11 +114,7 @@ async function oeffnen(f) {
   dazu.onclick = () => { schliessen(); Sp.wortDazu(f.x); malen(); feld.dispatchEvent(new CustomEvent('wort-gelernt', { bubbles: true, detail: f.x })); };
   egal.onclick = () => { schliessen(); ignoriert.add(f.x); malen(); };
   document.body.append(m);
-  const legen = () => {
-    const k = ebene.querySelectorAll('mark')[fehler.findIndex(x => x.a === f.a)]; if (!k) return;
-    let r = k.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 200) { scrollBy(0, r.top - innerHeight / 3); r = k.getBoundingClientRect(); }
-    m.style.left = Math.max(12, Math.min(document.documentElement.clientWidth - m.offsetWidth - 12, r.left)) + scrollX + 'px'; m.style.top = r.bottom + 6 + scrollY + 'px';
-  };
+  const legen = () => anlegen(m, f);
   legen();
   let v = []; try { v = await frage({ art: 'vorschlagen', sprachen: ids(s), wort: f.x }); } catch (_) { /* dann ohne */ }
   if (n !== menueFuer || !menue) return;
@@ -92,4 +125,4 @@ async function oeffnen(f) {
 export function schliessen() { menueFuer++; if (menue) menue.remove(); menue = null; }
 export const auffrischen = () => { if (feld && feld.isConnected) malen(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
-document.addEventListener('click', e => { if (menue && !menue.contains(e.target) && e.target !== feld && e.target !== knopf) schliessen(); });
+document.addEventListener('click', e => { if (menue && !menue.contains(e.target) && e.target !== feld && e.target !== knopf && e.target !== aknopf) schliessen(); });
