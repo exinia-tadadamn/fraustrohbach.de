@@ -116,6 +116,7 @@ export function levelUnlocked(levelId) {
   const i = LEVELS.findIndex(l => l.id === levelId);
   if (i <= 0) return true;
   const lvl = LEVELS[i];
+  if (lvl.workshop) return true;
   if (lvl.bonus) return !!S.bosses['B1'] && (lvl.id === 'B2' || !!S.bosses['B2'] || S.settings.free);
   if (S.settings.free) return true;
   return !!S.bosses[LEVELS[i - 1].id];

@@ -133,6 +133,11 @@ export function mergeSaves(a, b) {
     const m = out.cards[id];
     if (!m || (c.box || 0) > (m.box || 0)) out.cards[id] = c;
   }
+  out.kit = { ...(out.kit || {}) };
+  for (const [id, c] of Object.entries(other.kit || {})) { const m = out.kit[id]; if (!m || (c.box || 0) > (m.box || 0)) out.kit[id] = c; }
+  out.talks = { ...(out.talks || {}) };
+  for (const [id, t] of Object.entries(other.talks || {})) { const m = out.talks[id] || { best: 0, runs: 0 }; out.talks[id] = { best: Math.max(m.best, t.best || 0), runs: Math.max(m.runs, t.runs || 0) }; }
+  { const x = out.kitDay || {}, y = other.kitDay || {}; const take = (y.day === x.day && (y.n || 0) > (x.n || 0)) || (y.day || '') > (x.day || ''); out.kitDay = { ...(take ? y : x), best: Math.max(x.best || 0, y.best || 0), streak: Math.max(x.streak || 0, y.streak || 0) }; }
   out.best = Math.max(out.best || 0, other.best || 0);
   out.seconds = Math.max(out.seconds || 0, other.seconds || 0);
   out.seenIntro = !!(out.seenIntro || other.seenIntro);
