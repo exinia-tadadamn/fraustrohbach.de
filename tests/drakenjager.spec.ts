@@ -179,4 +179,20 @@ test.describe('Drakenjager', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').kitDay?.n || 0)).toBe(2);
     expect(errors).toEqual([]);
   });
+
+  test('Grammatik-Werkstatt ist sofort offen, ohne Drachen', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => { if (!localStorage.getItem('drakenjager.save.v1')) localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false, buddy: false } })); });
+    await page.goto('/drakenjager/#/karte/A1.0');
+    await page.locator('.extra-line [data-go="#/karte/GW"]').click();
+    await expect(page.locator('h1')).toHaveText('Grammatik-Werkstatt');
+    await expect(page.locator('.planet.open')).toHaveCount(7);
+    await expect(page.locator('[data-boss]')).toHaveCount(0);
+    await page.locator('.planet.open').first().click();
+    await expect(page).toHaveURL(/#\/lektion\/gw-1$/);
+    await page.goto('/drakenjager/#/atlas');
+    await expect(page.locator('.atlas-lv', { hasText: 'Grammatik-Werkstatt' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });
