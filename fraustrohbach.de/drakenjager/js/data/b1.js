@@ -256,6 +256,74 @@ export default [
       'Fragen beantworten: [[Soms wel, maar dan praten we erover.]] · [[Ik vraag alleen om respect.]]',
       'Grenze: [[Daar praat ik liever niet over.]] · [[Dat is privé.]]'
     ]
+  },
+  {
+    id: 'b1-5', level: 'B1', planet: 'Tederheid', extra: true, title: 'Zärtlichkeit: Kosenamen, Komplimente, Bett & Liebesgedichte',
+    goal: 'Extra-Planet (freiwillig, sofort offen): Zärtlich sein auf Niederländisch – liebe Worte, Komplimente, Nähe im Bett und kleine Liebesgedichte.',
+    concepts: [
+      { h: 'Kosenamen – und die Verkleinerung -je', p: 'Niederländer lieben die Verkleinerung **-je**: sie macht alles weich und zärtlich. [[de schat → schatje]], [[lief → liefje]], [[de kus → kusje]], [[de knuffel]]. Die beliebtesten Kosenamen: [[schat]], [[lieverd]], [[liefje]], [[schatje]]. Alle -je-Wörter sind **het**-Wörter: [[het kusje]].', ex: [['Goedemorgen, schat.', 'Guten Morgen, Schatz.'], ['Dag lieverd!', 'Tschüss, Liebling!'], ['Geef me een kusje.', 'Gib mir ein Küsschen.'], ['Kom hier, liefje.', 'Komm her, Liebes.']] },
+      { h: 'Liebe sagen – drei Stufen', p: '[[Ik vind je lief.]] = Ich hab dich lieb (auch unter Freunden). [[Ik ben verliefd op je.]] = Ich bin in dich verliebt (Präposition **op**!). [[Ik hou van je.]] = Ich liebe dich – die große Erklärung. Dazu: [[Ik mis je.]] und [[Ik denk aan je.]] (Präposition **aan**).', ex: [['Ik hou van je.', 'Ich liebe dich.'], ['Ik ben verliefd op je.', 'Ich bin in dich verliebt.'], ['Ik mis je nu al.', 'Ich vermisse dich jetzt schon.'], ['Ik denk de hele dag aan je.', 'Ich denke den ganzen Tag an dich.']] },
+      { h: 'Komplimente mit Wat … !', p: 'Das Ausrufe-**Wat** macht jedes Kompliment warm: [[Wat ben je mooi.]] · [[Wat heb je mooie ogen.]] · [[Wat ruik je lekker.]] Achtung: nach **Wat** kommt das Verb direkt danach (Platz 2). Sanfter mit [[Je bent …]]: [[Je bent prachtig.]] · [[Je maakt me gelukkig.]] · [[Bij jou voel ik me thuis.]]', ex: [['Wat ben je mooi vandaag.', 'Wie schön du heute bist.'], ['Wat heb je een lieve glimlach.', 'Was für ein liebes Lächeln du hast.'], ['Je maakt me gelukkig.', 'Du machst mich glücklich.'], ['Bij jou voel ik me thuis.', 'Bei dir fühle ich mich zu Hause.']] },
+      { h: 'Im Bett: kuscheln, Nähe, Wünsche', p: 'Kuscheln heißt [[knuffelen]] oder [[tegen elkaar aan liggen]]. Löffelchen heißt wunderbar [[lepeltje-lepeltje]]. Nach Wünschen fragen und sagen, was sich gut anfühlt: [[Vind je dit fijn?]] · [[Dat voelt heerlijk.]] · [[Doe maar rustig aan.]] · [[Mag ik je kussen?]] Und wenn du einfach Ruhe willst: [[Ik wil gewoon even bij je liggen.]]', ex: [['Kom eens lekker tegen me aan liggen.', 'Komm, kuschel dich an mich.'], ['Zullen we lepeltje-lepeltje liggen?', 'Wollen wir Löffelchen liegen?'], ['Mag ik je kussen?', 'Darf ich dich küssen?'], ['Vind je dit fijn?', 'Gefällt dir das?'], ['Dat voelt heerlijk.', 'Das fühlt sich herrlich an.'], ['Doe maar rustig aan.', 'Mach ruhig langsam.'], ['Ik wil gewoon even bij je liggen.', 'Ich will einfach ein bisschen bei dir liegen.'], ['Slaap lekker, schat.', 'Schlaf gut, Schatz.']] },
+      { h: 'Liebesgedicht: „Jij“', p: 'Ein kleines Gedicht zum Vorlesen. Gedichte reimen im Niederländischen gern auf **-ijn / -ijn** oder **-acht / -acht**. Hör es dir Zeile für Zeile an und lies es laut mit.', ex: [['Jij bent mijn ochtend en mijn nacht,', 'Du bist mein Morgen und meine Nacht,'], ['het licht dat ’s avonds op me wacht.', 'das Licht, das abends auf mich wartet.'], ['Waar jij bent, wil ik graag zijn –', 'Wo du bist, will ich gern sein –'], ['met jou is zelfs de regen fijn.', 'mit dir ist sogar der Regen schön.']] },
+      { h: 'Liebesgedicht: „Drie sterren“', p: 'Ein Gedicht für deine drei Liebsten – mit der Drachenjägerin als Stern-Fängerin. Achte auf das Verb am Ende im Nebensatz: [[omdat ik jullie hart al ken]].', ex: [['Drie sterren aan mijn hemel staan,', 'Drei Sterne stehen an meinem Himmel,'], ['ze laten mij nooit alleen gaan.', 'sie lassen mich nie allein gehen.'], ['Ik draag ze mee, waar ik ook ben,', 'Ich trage sie mit mir, wo ich auch bin,'], ['omdat ik jullie hart al ken.', 'weil ich euer Herz schon kenne.']] }
+    ],
+    vocab: [
+      ['de schat', 'der Schatz'], ['lieverd', 'Liebling'], ['het liefje', 'das Liebchen, Liebste(r)'], ['het kusje', 'das Küsschen'],
+      ['kussen', 'küssen'], ['knuffelen', 'kuscheln, umarmen'], ['de knuffel', 'die Umarmung, das Kuscheln'], ['lepeltje-lepeltje', 'Löffelchen (Liegeposition)'],
+      ['verliefd op', 'verliebt in'], ['houden van', 'lieben'], ['missen', 'vermissen'], ['denken aan', 'denken an'],
+      ['de glimlach', 'das Lächeln'], ['de ogen', 'die Augen'], ['de huid', 'die Haut'], ['zacht', 'weich, sanft'],
+      ['heerlijk', 'herrlich, wunderbar'], ['fijn', 'schön, angenehm'], ['prachtig', 'wunderschön'], ['gelukkig', 'glücklich'],
+      ['de tederheid', 'die Zärtlichkeit'], ['teder', 'zärtlich'], ['het gedicht', 'das Gedicht'], ['de hemel', 'der Himmel'],
+      ['het hart', 'das Herz'], ['strelen', 'streicheln'], ['rustig aan', 'langsam, gemütlich'], ['slaap lekker', 'schlaf gut']
+    ],
+    pairs: [['kussen', 'het kussen'], ['de huid', 'het huis'], ['hart', 'hard']],
+    drills: [
+      { t: 'mc', q: 'Was heißt [[Ik ben verliefd op je.]]?', o: ['Ich bin in dich verliebt.', 'Ich liebe dich für immer.', 'Ich vermisse dich.'] },
+      { t: 'mc', q: '„Ich liebe dich.“', o: ['Ik hou van je.', 'Ik lief je.', 'Ik houd je.'], oNl: true, why: 'lieben = houden van – mit van!' },
+      { t: 'mc', q: 'Verkleinerung von [[kus]]?', o: ['het kusje', 'de kusje', 'het kussetje'], oNl: true, why: 'Alle -je-Wörter sind het-Wörter.' },
+      { t: 'mc', q: 'Was bedeutet [[lepeltje-lepeltje]]?', o: ['Löffelchen liegen', 'Löffel für Löffel essen', 'langsam küssen'] },
+      { t: 'mc', q: 'Welches Kompliment hat die richtige Wortstellung?', o: ['Wat ben je mooi.', 'Wat je bent mooi.', 'Wat mooi ben je bent.'], oNl: true, why: 'Nach dem Ausrufe-Wat kommt das Verb direkt.' },
+      { t: 'mc', q: 'Was bedeutet [[Doe maar rustig aan.]]?', o: ['Mach ruhig langsam.', 'Sei bitte ruhig.', 'Zieh dich an.'] },
+      { t: 'mc', q: '„Ich denke an dich.“', o: ['Ik denk aan je.', 'Ik denk op je.', 'Ik denk van je.'], oNl: true },
+      { t: 'listen', nl: 'Mag ik je kussen?', o: ['Mag ik je kussen?', 'Mag ik je kussen geven?', 'Mag ik je missen?'], q: 'Was hörst du?' },
+      { t: 'listen', nl: 'Bij jou voel ik me thuis.', o: ['Bij jou voel ik me thuis.', 'Bij jou ben ik thuis.', 'Met jou ga ik naar huis.'], q: 'Was hörst du?' },
+      { t: 'gap', nl: 'Ik ben verliefd ___ je.', o: ['op', 'in', 'aan'], de: 'Ich bin in dich verliebt.' },
+      { t: 'gap', nl: 'Ik hou ___ je.', o: ['van', 'op', 'aan'], de: 'Ich liebe dich.' },
+      { t: 'gap', nl: 'Wat ___ je mooie ogen.', o: ['heb', 'hebt', 'ben'], de: 'Was für schöne Augen du hast.', why: 'Bei Umstellung fällt das -t weg: heb je.' },
+      { t: 'gap', nl: 'Kom eens lekker tegen me ___ liggen.', o: ['aan', 'op', 'bij'], de: 'Komm, kuschel dich an mich.' },
+      { t: 'gap', nl: 'Jij bent mijn ochtend en mijn ___,', o: ['nacht', 'licht', 'nachten'], de: 'Du bist mein Morgen und meine Nacht,' },
+      { t: 'order', nl: 'Je maakt me heel gelukkig.', de: 'Du machst mich sehr glücklich.' },
+      { t: 'order', nl: 'Ik denk de hele dag aan je.', de: 'Ich denke den ganzen Tag an dich.' },
+      { t: 'order', nl: 'Zullen we lepeltje-lepeltje liggen?', de: 'Wollen wir Löffelchen liegen?' },
+      { t: 'speak', nl: 'Ik hou van je.', de: 'Ich liebe dich.' },
+      { t: 'speak', nl: 'Wat ben je mooi vandaag.', de: 'Wie schön du heute bist.' },
+      { t: 'speak', nl: 'Slaap lekker, schat.', de: 'Schlaf gut, Schatz.' },
+      { t: 'speak', nl: 'Met jou is zelfs de regen fijn.', de: 'Mit dir ist sogar der Regen schön.' }
+    ],
+    quest: {
+      title: 'Zondagochtend in bed', intro: 'Ein verschlafener Sonntagmorgen, die Sonne fällt durchs Fenster. Wähle in jeder Lücke das richtige Wort.',
+      text: [
+        'Ik: Goedemorgen, {{schat|schatten|schaats}}. Heb je lekker geslapen?',
+        'Hij: Heerlijk. Kom eens lekker tegen me {{aan|op|in}} liggen.',
+        'Ik: Zullen we nog even lepeltje-{{lepeltje|lepel|lepels}} liggen?',
+        'Hij: Graag. Wat {{ruik|ruikt|ruiken}} je lekker.',
+        'Ik: En wat heb je een zachte {{huid|huis|hoed}}. Mag ik je kussen?',
+        'Hij: Altijd. Ik ben nog steeds verliefd {{op|in|aan}} je, weet je dat?',
+        'Ik: Ik hou {{van|op|aan}} je. Bij jou voel ik me thuis.',
+        'Hij: Zal ik koffie maken, of blijven we de hele dag in {{bed|bad|beet}}?',
+        'Ik: Doe maar rustig aan. Eerst nog een {{kusje|kussje|kussen}}.'
+      ],
+      de: 'Ich: Guten Morgen, Schatz. Hast du gut geschlafen? – Er: Herrlich. Komm, kuschel dich an mich. – Ich: Wollen wir noch ein bisschen Löffelchen liegen? – Er: Gern. Wie gut du riechst. – Ich: Und was für eine weiche Haut du hast. Darf ich dich küssen? – Er: Immer. Ich bin immer noch in dich verliebt, weißt du das? – Ich: Ich liebe dich. Bei dir fühle ich mich zu Hause. – Er: Soll ich Kaffee machen, oder bleiben wir den ganzen Tag im Bett? – Ich: Mach ruhig langsam. Erst noch ein Küsschen.'
+    },
+    summary: [
+      'Kosenamen: [[schat]], [[lieverd]], [[liefje]] – -je macht alles zärtlich (und zum het-Wort).',
+      'Liebe: [[Ik vind je lief]] → [[Ik ben verliefd op je]] → [[Ik hou van je]].',
+      'Komplimente: [[Wat ben je mooi.]] · [[Je maakt me gelukkig.]]',
+      'Im Bett: [[knuffelen]], [[lepeltje-lepeltje]], [[Vind je dit fijn?]], [[Mag ik je kussen?]]',
+      'Präpositionen: verliefd **op**, houden **van**, denken **aan**.',
+      'Gedicht: [[Waar jij bent, wil ik graag zijn – met jou is zelfs de regen fijn.]]'
+    ]
   }
 ];
 
@@ -268,6 +336,7 @@ export const overview = {
     'Imperfekt: -te/-de nach ’t kofschip; starke Formen [[was, ging, kwam, zei]].',
     '[[zou]] = würde – für Höflichkeit und Bedingungen.',
     'Meinung, Zustimmung, Widerspruch, Partikeln und Redewendungen.',
-    'Extra-Planet Compersie: über Polyamorie sprechen – [[Ik heb drie geliefden.]]'
+    'Extra-Planet Compersie: über Polyamorie sprechen – [[Ik heb drie geliefden.]]',
+    'Extra-Planet Tederheid: Zärtlichkeit, Komplimente, Liebesgedichte – [[Ik hou van je.]]'
   ]
 };
