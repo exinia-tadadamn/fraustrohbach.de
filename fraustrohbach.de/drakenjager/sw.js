@@ -1,6 +1,6 @@
 // Drakenjager service worker: hält die ganze App offline verfügbar (Flugmodus).
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften: Cache zuerst.
-const CACHE = 'drakenjager-v25';
+const CACHE = 'drakenjager-v26';
 // Aufnahmen ändern sich nie (Dateiname = Hash) → eigener Cache, Cache zuerst
 const AUDIO = 'drakenjager-audio';
 const SHELL = [
@@ -49,7 +49,8 @@ self.addEventListener('fetch', e => {
   }
 
   e.respondWith(
-    Promise.race([fetch(req), timeout(3000)]).then(res => {
+    // cache: 'no-cache' → beim Server nachfragen statt alte Kopie aus dem Browser-Cache (sonst bis zu 1 h veraltet)
+    Promise.race([fetch(req, { cache: 'no-cache' }), timeout(3000)]).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('index.html')))
