@@ -3,6 +3,8 @@ import { SEKTOREN, SEKTOR, KAPSEL, IMPULS, TIPPS } from './kurs.js';
 import { FIGUREN, figurSVG } from './figuren.js';
 import { UEBUNGEN, GROESSE, strichMalen, farbWert, neueFarbe, POSEN } from './labor.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, FUR } from './avatar.js';
+import { FEHLER, THEMEN, PRUEF, ZIELE, zieleVon, logbuch } from './katalog.js';
+import { vergleich } from './fehlerbilder.js';
 import * as St from './store.js';
 
 const { S, cloud, speichern } = St;
@@ -360,16 +362,46 @@ function vGalerie() {
 }
 document.addEventListener('click', e => { const k = e.target.closest('[data-werk]'); if (k) { const w = St.werke.find(x => x.id === k.dataset.werk); if (w) oeffne(w); } });
 
+// Eigene Einschätzung (check: 0 bis 2) und Sterne vom Kater (sterne: 1 bis 3, 0 = auf dem Bild nicht zu erkennen) je Ziel
+const WORT = ['noch nicht', 'fast', 'sitzt'];
+const SBILD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>';
+function zieleHTML(w) {
+  const da = !!w.sterne?.length, selbst = w.check?.some(c => c !== null);
+  if (!w.fragen?.length || (!da && !selbst)) return '';
+  if (!da) return `<ul class="checks">${w.fragen.map((f, i) => w.check[i] === null ? '' : `<li class="c${+w.check[i]}"><span>${esc(f)}</span><b>${WORT[w.check[i]]}</b></li>`).join('')}</ul>`;
+  const paare = w.fragen.map((_, i) => [w.check?.[i], w.sterne[i]?.n]).filter(([c, n]) => c != null && n > 0);
+  const diff = paare.reduce((x, [c, n]) => x + n - 1 - c, 0);
+  const fazit = !paare.length ? '' : paare.every(([c, n]) => c === n - 1) ? 'Du und der Kater seht das Bild gleich.' : diff > 0 ? 'Du warst strenger mit dir als der Kater.' : diff < 0 ? 'Der Kater war strenger als du.' : 'Ihr seht einzelne Ziele verschieden, insgesamt aber ähnlich.';
+  return `<ul class="checks mit">${w.fragen.map((f, i) => {
+    const { n = 0, grund = '' } = w.sterne[i] || {}, c = w.check?.[i];
+    return `<li><span>${esc(f)}${grund ? `<small>${esc(grund)}</small>` : ''}</span><div>${n ? `<i class="sterne" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(k => `<u class="${k <= n ? 'an' : ''}">${SBILD}</u>`).join('')}</i>` : '<b>nicht zu erkennen</b>'}${c != null ? `<small>Du: ${WORT[c]}</small>` : ''}</div></li>`;
+  }).join('')}</ul>${fazit ? `<p class="leise">${fazit}</p>` : ''}`;
+}
+// Antwort mit Sternen: erst je Ziel eine Zeile „1 | 2 | Grund“, dann ---, dann die Kritik
+function trenne(text, anzahl) {
+  const m = /^[ \t]*-{3,}[ \t]*$/m.exec(text);
+  if (!m) return { sterne: null, rest: '' };
+  const sterne = [];
+  for (const z of text.slice(0, m.index).split('\n')) {
+    const t = /^\W*(\d+)\s*\|\s*([0-3])\s*\|\s*(.*)$/.exec(z);
+    if (t && +t[1] >= 1 && +t[1] <= anzahl) sterne[t[1] - 1] = { n: +t[2], grund: t[3].trim().slice(0, 200) };
+  }
+  const alle = Array.from({ length: anzahl }, (_, i) => sterne[i]);
+  return { sterne: alle.every(Boolean) ? alle : null, rest: text.slice(m.index + m[0].length).trim() };
+}
+
 function oeffne(w) {
-  const d = $('#dlg'), wort = ['noch nicht', 'fast', 'sitzt'];
-  d.innerHTML = `<button class="zu" aria-label="Schließen">×</button><div class="bildplatz gross" data-bild="${esc(w.id)}"></div><h2>${esc(w.titel)}</h2><p class="leise">${datum(w.zeit)}${w.typ === 'frei' ? ', Freiflug' : w.typ === 'kapsel' ? ', Zeitkapsel' : `, Sektor ${esc(w.sektor)}`}</p>
+  const d = $('#dlg');
+  d.innerHTML = `<button class="zu" aria-label="Schließen">×</button><div class="bildplatz gross" data-bild="${esc(w.id)}"></div>
+    <div class="pruef" role="group" aria-label="Prüftricks">${Object.entries(PRUEF).map(([k, [t]]) => `<button data-p="${k}" aria-pressed="false">${t}</button>`).join('')}</div><p id="ptext" class="leise" aria-live="polite">Diese Prüftricks verändern nur die Ansicht. Dein Bild bleibt, wie es ist.</p><h2>${esc(w.titel)}</h2><p class="leise">${datum(w.zeit)}${w.typ === 'frei' ? ', Freiflug' : w.typ === 'kapsel' ? ', Zeitkapsel' : `, Sektor ${esc(w.sektor)}`}</p>
     ${w.impuls ? `<p>${esc(w.impuls)}</p>` : ''}
-    ${w.check?.some(c => c !== null) ? `<ul class="checks">${w.fragen.map((f, i) => w.check[i] === null ? '' : `<li class="c${+w.check[i]}"><span>${esc(f)}</span><b>${wort[w.check[i]]}</b></li>`).join('')}</ul>` : ''}
+    <div id="ziele">${zieleHTML(w)}</div><div id="suche"></div>
     <label class="feld" for="dn">Notiz<textarea id="dn" rows="2" maxlength="600">${esc(w.notiz)}</textarea></label>
     <div id="kritik" class="kritik" ${w.kritik ? '' : 'hidden'}></div>
-    <div class="reihe">${cloud.sample ? `<button class="btn p" id="frag">${w.kritik ? 'Noch einmal fragen' : 'Kater um Rat fragen'}</button>` : ''}<button class="btn" id="weg">Löschen</button></div>`;
+    <div class="reihe">${cloud.sample ? `<button class="btn p" id="frag">${fragText(w)}</button>` : ''}<button class="btn" id="weg">Löschen</button></div>`;
   if (w.kritik) $('#kritik').textContent = w.kritik;
-  ladeBilder(d);
+  ladeBilder(d); fehlersuche(w);
+  $$('[data-p]', d).forEach(b => { b.onclick = () => pruefe(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.p); });
   $('.zu', d).onclick = () => d.close();
   $('#dn').onchange = e => St.aendereWerk(w, { notiz: e.target.value.trim() });
   const weg = $('#weg'); weg.onclick = async () => {
@@ -380,23 +412,93 @@ function oeffne(w) {
   $('#frag')?.addEventListener('click', () => kritik(w));
   if (!d.open) d.showModal();
 }
+// ---------- Fehlerkatalog (ohne Verbindung zu Claude) ----------
+function pruefe(k) {
+  const d = $('#dlg'), b = $('.bildplatz', d); if (!b) return;
+  b.dataset.pruef = k; $$('[data-p]', d).forEach(x => x.setAttribute('aria-pressed', x.dataset.p === k));
+  $('#ptext').textContent = k ? PRUEF[k][1] : 'Diese Prüftricks verändern nur die Ansicht. Dein Bild bleibt, wie es ist.';
+}
+const hilfe = (id, imBild) => {
+  const [, , grund, trick, ue, { lab, p }] = FEHLER[id];
+  return `${vergleich(id)}<dl class="hilfe"><dt>Warum</dt><dd>${grund}</dd><dt>Trick</dt><dd>${trick}</dd><dt>Fünf Minuten</dt><dd>${ue}</dd></dl>
+    <div class="reihe">${p && imBild ? `<button class="btn klein" data-zeig="${p}">Am Bild prüfen: ${PRUEF[p][0]}</button>` : ''}${lab ? `<a class="btn klein" href="#labor-${lab}">Im Handlabor: ${UEBUNGEN[lab].name}</a>` : ''}</div>${p && !imBild ? `<p class="leise">Prüftrick bei deinen Bildern in der Galerie: ${PRUEF[p][0]}.</p>` : ''}`;
+};
+// Je Ziel, das noch nicht sitzt: antippen, was man sieht, dann erscheint die Hilfe
+function fehlersuche(w) {
+  const el = $('#suche'); if (!el) return;
+  const ziele = zieleVon(w.key).map((z, i) => ({ ...z, i })).filter(({ i, ids }) => {
+    const n = w.sterne?.[i]?.n; return w.check?.[i] !== 2 || (n > 0 && n < 3) || ids.some(id => w.funde?.includes(id));
+  });
+  if (!ziele.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<h3>Fehlersuche</h3><p class="leise">Tippe an, was du auf deinem Bild siehst. Bist du unsicher, hilft ein Prüftrick unter dem Bild.</p>${ziele.map(z => `<section class="befund"><h4>${esc(w.fragen?.[z.i])}</h4>
+    ${z.ids.length ? `<div class="funde">${z.ids.map(id => `<button data-f="${id}" aria-pressed="${!!w.funde?.includes(id)}">${FEHLER[id][1]}</button>`).join('')}</div><div class="hilfen">${z.ids.filter(id => w.funde?.includes(id)).map(id => `<article><h5>${FEHLER[id][1]}</h5>${hilfe(id, true)}</article>`).join('')}</div>` : ''}
+    ${z.fragen.length ? `<ul class="denk">${z.fragen.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}</section>`).join('')}
+    <p class="leise">Passt nichts davon? Im <a href="#fehler">Fehlerkatalog</a> stehen alle ${Object.keys(FEHLER).length}.</p>`;
+  $$('[data-f]', el).forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.f, da = w.funde || [], wo = $$('[data-f]', el).indexOf(b);
+      St.aendereWerk(w, { funde: da.includes(id) ? da.filter(x => x !== id) : [...da, id] });
+      fehlersuche(w); $$('[data-f]', el)[wo]?.focus({ preventScroll: true });
+    };
+  });
+  $$('[data-zeig]', el).forEach(b => { b.onclick = () => { pruefe(b.dataset.zeig); $('#dlg').scrollTo({ top: 0, behavior: 'smooth' }); }; });
+}
+const standText = l => l.weg ? 'überwunden' : l.frei ? 'zuletzt nicht mehr gesehen' : l.werke.length > 1 ? `${l.werke.length} Mal gefunden` : 'einmal gefunden';
+let suchwort = '', thema = '';
+function vFehler(id) {
+  if (FEHLER[id]) return vEinFehler(id);
+  const log = logbuch(St.werke), offenL = log.filter(l => !l.weg), wegL = log.filter(l => l.weg);
+  const eintrag = l => `<a href="#fehler-${l.id}" class="${l.weg ? 'weg' : ''}"><b>${FEHLER[l.id][1]}</b><em>${standText(l)}</em></a>`;
+  view.innerHTML = `<h1>Fehlerkatalog</h1><p class="lead">${Object.keys(FEHLER).length} typische Stolperstellen, jede mit Grund, Trick und einer kurzen Übung.</p>
+    <section><h2>Dein Logbuch</h2>${log.length ? `<div class="flist">${offenL.map(eintrag).join('')}${wegL.map(eintrag).join('')}</div><p class="leise">Überwunden heißt: In zwei späteren Bildern saß das passende Ziel, und der Fehler kam nicht mehr vor.</p>`
+    : '<p>Noch leer. Öffne ein Bild in der <a href="#galerie">Galerie</a> und tippe bei der Fehlersuche an, was du siehst. Hier sammelt sich dann, was öfter vorkommt.</p>'}</section>
+    <section><h2>Nachschlagen</h2><label class="feld" for="fs">Suchen<input type="search" id="fs" placeholder="zum Beispiel Schatten, steif, Ellipse" value="${esc(suchwort)}"></label>
+      <div class="seg" role="group" aria-label="Thema"><button data-t="" aria-pressed="${!thema}">Alle</button>${Object.entries(THEMEN).map(([k, t]) => `<button data-t="${k}" aria-pressed="${thema === k}">${t}</button>`).join('')}</div><div id="fl"></div></section>`;
+  const liste = () => {
+    const q = suchwort.trim().toLowerCase(), passt = e => (!thema || e[0] === thema) && (!q || e.slice(1, 5).join(' ').toLowerCase().includes(q));
+    $('#fl').innerHTML = Object.entries(THEMEN).map(([k, t]) => { const x = Object.entries(FEHLER).filter(([, e]) => e[0] === k && passt(e)); return x.length ? `<h3>${t}</h3><div class="flist">${x.map(([i, e]) => `<a href="#fehler-${i}"><b>${e[1]}</b></a>`).join('')}</div>` : ''; }).join('') || '<p>Dazu steht hier nichts. Versuch ein anderes Wort oder wähle „Alle“.</p>';
+  };
+  $('#fs').oninput = e => { suchwort = e.target.value; liste(); };
+  $$('[data-t]').forEach(b => { b.onclick = () => { thema = b.dataset.t; $$('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); liste(); }; });
+  liste();
+}
+function vEinFehler(id) {
+  const e = FEHLER[id], l = logbuch(St.werke).find(x => x.id === id);
+  const wo = Object.keys(ZIELE).filter(k => zieleVon(k).some(z => z.ids.includes(id))).map(k => { const [n, m] = k.split('-'), s = SEKTOR(+n); return `<a href="#mission-${k}" class="${fertig(k) ? 'ok' : ''}"><small>Sektor ${n}, ${s.name}</small><b>${m === 'boss' ? s.boss.t : s.missionen[m - 1].t}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; });
+  view.innerHTML = `<p class="zurueck"><a href="#fehler">← Fehlerkatalog</a></p><p class="art">${THEMEN[e[0]]}</p><h1 class="kleiner">${e[1]}</h1><section class="einfehler">${hilfe(id, false)}</section>
+    ${l ? `<section><h2>In deinen Bildern</h2><p>${{ true: 'Überwunden. In deinen letzten passenden Bildern kam er nicht mehr vor.', false: l.frei ? 'Im letzten passenden Bild kam er nicht mehr vor. Noch eins, dann gilt er als überwunden.' : 'Hier hast du ihn gefunden:' }[l.weg]}</p><div class="galerie">${[...l.werke].reverse().map(kachel).join('')}</div></section>` : ''}
+    ${wo.length ? `<section><h2>Hier kannst du es üben</h2><div class="missionen">${wo.join('')}</div></section>` : ''}`;
+  ladeBilder();
+}
+
+const mitSternen = w => w.typ !== 'frei' && w.fragen?.length > 0;
+const fragText = w => mitSternen(w) ? (w.sterne ? 'Neu bewerten lassen' : 'Vom Kater bewerten lassen') : w.kritik ? 'Noch einmal fragen' : 'Kater um Rat fragen';
 async function kritik(w) {
-  const k = $('#kritik'), b = $('#frag'), s = SEKTOR(w.sektor);
+  const k = $('#kritik'), b = $('#frag'), z = $('#ziele'), s = SEKTOR(w.sektor), anzahl = mitSternen(w) ? w.fragen.length : 0;
   k.hidden = false; k.textContent = 'Der Kater setzt seine Brille auf …'; b.disabled = true;
   try {
     const { blob } = await St.verkleinere(await St.bildBlob(w), 1100);
     const gr = await cloud.sample.limits(); if (!gr.images) throw { code: 'keine_bilder' };
-    const aufgabe = w.typ === 'frei' ? `Freies Zeichnen ohne Lernziel. Impuls war: ${w.impuls}` : `Aufgabe „${w.titel}“ aus dem Sektor „${s.name}“ (${s.theorie}). Regeln des Sektors: ${s.regeln.join(' ')} Prüffragen: ${(w.fragen || []).map((f, i) => `${f} (eigene Einschätzung: ${['noch nicht', 'fast', 'sitzt'][w.check?.[i]] || 'keine'})`).join(' ')}`;
+    const aufgabe = w.typ === 'frei' ? `Freies Zeichnen ohne Lernziel. Impuls war: ${w.impuls}` : `Aufgabe „${w.titel}“ aus dem Sektor „${s.name}“ (${s.theorie}). Regeln des Sektors: ${s.regeln.join(' ')}`;
     const r = await cloud.sample(`Du bist ein erfahrener Zeichenlehrer für Science-Fiction-Kunst und sprichst als freundlicher, ehrlicher Weltraumkater. Schau dir das Bild genau an. Die Person will fantasievolle Sci-Fi-Bilder zeichnen und kein akademisches Zeichnen. Sie zeichnet schon lange dichte Tuschemuster und kann das gut.
 ${aufgabe}
-Antworte auf Deutsch, per du, ohne Anrede und ohne Geschlecht zu unterstellen, in genau drei kurzen Absätzen ohne Überschriften, Listen oder Sternchen:
+Antworte auf Deutsch, per du, ohne Anrede und ohne Geschlecht zu unterstellen, ${anzahl ? `in zwei Teilen.
+Teil 1: Bewerte jedes Ziel für sich, nur danach, was auf dem Bild zu sehen ist, und gemessen an jemandem, der diesen Kurs gerade macht.
+${w.fragen.map((f, i) => `Ziel ${i + 1}: ${f}`).join('\n')}
+3 = sitzt, 2 = fast, 1 = noch nicht, 0 = auf dem Bild nicht zu erkennen, auch wenn ein Ziel nur den Arbeitsweg beschreibt und das Bild ihn nicht verrät. Sei ehrlich, nicht nett: 3 nur, wenn das Ziel klar erreicht ist. Schreibe je Ziel genau eine Zeile in der Form Nummer | Sterne | kurzer Grund mit Stelle im Bild, höchstens zwölf Wörter. Beispiel: 1 | 2 | Das Ohr rechts ist klar, das linke verschwindet im Fell.
+Danach eine Zeile nur mit ---
+Teil 2: Eine Kritik ` : ''}in genau drei kurzen Absätzen ohne Überschriften, Listen oder Sternchen:
 1. Was in diesem Bild konkret funktioniert, mit genauer Stelle im Bild.
 2. Der eine Punkt, der am meisten bringen würde, mit Stelle und Grund.
 3. Eine Fünf-Minuten-Übung genau dafür.
-Lobe nichts, was du nicht siehst. Wenn das Bild nichts Gezeichnetes zeigt, sag das einfach.`, { images: [blob], onText: ({ text }) => { k.textContent = text; } });
-    k.textContent = r.text; St.aendereWerk(w, { kritik: r.text });
+Lobe nichts, was du nicht siehst. Wenn das Bild nichts Gezeichnetes zeigt, sag das einfach.`, { images: [blob], cache: !w.kritik, onText: ({ text }) => { const t = anzahl ? trenne(text, anzahl).rest : text; if (t) k.textContent = t; } });
+    if (r.truncated) throw { code: 'abgeschnitten' };
+    const { sterne, rest } = anzahl ? trenne(r.text, anzahl) : { sterne: null, rest: r.text };
+    if (anzahl && (!sterne || !rest)) throw { code: 'format', text: r.text };
+    k.textContent = rest; St.aendereWerk(w, { kritik: rest, ...(sterne ? { sterne } : {}) });
+    z.innerHTML = zieleHTML(w); b.textContent = fragText(w); if (z.isConnected) fehlersuche(w);
   } catch (e) {
-    console.warn(e); k.textContent = w.kritik || (e?.code === 'rate_limited' ? 'Der Kater braucht eine Pause. Versuch es später noch einmal.' : 'Der Kater kann das Bild gerade nicht ansehen. Deine Selbstkritik zählt trotzdem.');
+    console.warn(e); k.textContent = w.kritik ? 'Die neue Antwort hat nicht geklappt. Hier ist die letzte:\n\n' + w.kritik : (e?.code === 'rate_limited' ? 'Der Kater braucht eine Pause. Versuch es später noch einmal.' : 'Der Kater kann das Bild gerade nicht ansehen. Deine Selbstkritik zählt trotzdem.');
   } finally { if (b.isConnected) b.disabled = false; }
 }
 
@@ -448,13 +550,13 @@ function sag(t, ms = 8000) { const p = $('p', bd); p.textContent = t; p.hidden =
 function zeichne() {
   raeumAuf.forEach(f => f()); raeumAuf = []; beschaeftigt = false;
   const r = location.hash.slice(1) || 'karte', [a, b, c] = r.split('-');
-  ({ karte: vKarte, sektor: () => vSektor(+b), mission: () => vMission(+b, /^\d$/.test(c) ? +c : c), kapsel: () => [1, 4, 8, 12].includes(+b) ? vKapsel(+b) : vKarte(), frei: vFrei, labor: () => b ? vUebung(b) : vLabor(), galerie: vGalerie, katze: vKatze }[a] || vKarte)();
+  ({ karte: vKarte, sektor: () => vSektor(+b), mission: () => vMission(+b, /^\d$/.test(c) ? +c : c), kapsel: () => [1, 4, 8, 12].includes(+b) ? vKapsel(+b) : vKarte(), frei: vFrei, labor: () => b ? vUebung(b) : vLabor(), galerie: vGalerie, fehler: () => vFehler(b), katze: vKatze }[a] || vKarte)();
   const haupt = { sektor: 'karte', mission: 'karte', kapsel: 'karte' }[a] || a;
   $$('#nav a').forEach(x => x.getAttribute('href') === '#' + haupt ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   hud(); kater();
 }
 addEventListener('hashchange', () => { $('#dlg').close(); zeichne(); scrollTo(0, 0); });
-St.beiAenderung(() => { hud(); if (!beschaeftigt && !$('#dlg').open && !/^#(labor-|mission|kapsel|frei)/.test(location.hash)) { const y = scrollY; zeichne(); scrollTo(0, y); } });
+St.beiAenderung(() => { hud(); if (!beschaeftigt && !$('#dlg').open && document.activeElement?.id !== 'fs' && !/^#(labor-|mission|kapsel|frei)/.test(location.hash)) { const y = scrollY; zeichne(); scrollTo(0, y); } });
 $('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 zeichne();
 St.verbinde();
