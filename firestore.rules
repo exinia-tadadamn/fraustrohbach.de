@@ -81,6 +81,18 @@ service cloud.firestore {
     // by the Cloud Functions; no match block means clients are always denied.
 
     // Drakenjager (Niederländisch-Spiel): one save document per user, owner only.
+    // Apps from claude.ai artifacts (js/claude-shim.js).
+    // Own data per account and app: exUsers/<uid>/<app>/… (only the owner).
+    match /exUsers/{uid}/{app}/{rest=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid && secondFactorOk()
+        && app in ['tangle', 'shodo', 'pruef'];
+    }
+    // Shared app data (e.g. the Meditationsnotizen archive): signed-in users read, admins write.
+    match /exShared/{app}/{coll}/{doc} {
+      allow read: if request.auth != null && secondFactorOk() && app in ['tangle'];
+      allow write: if isAdmin() && app in ['tangle'];
+    }
+
     match /drakenjager/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid && secondFactorOk();
       allow create, update: if request.auth != null && request.auth.uid == uid && secondFactorOk()

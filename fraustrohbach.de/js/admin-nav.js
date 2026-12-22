@@ -63,8 +63,9 @@
         gate.hidden = ok;
         const state = gate.querySelector('[data-gate-state]');
         if (state) {
-            state.textContent = signedInGate ? 'Please sign in to use this tool.'
-                : user ? 'Signed in, but this tool is for admins signed in with a second factor.' : 'Please sign in as an admin.';
+            const d = gate.dataset;   // pages can word it themselves: data-text-signedout / data-text-noaccess
+            state.textContent = !user ? (d.textSignedout || (signedInGate ? 'Please sign in to use this tool.' : 'Please sign in as an admin.'))
+                : (d.textNoaccess || 'Signed in, but this tool is for admins signed in with a second factor.');
         }
         gate.querySelectorAll('[data-gate-signedout]').forEach(el => { el.hidden = !!user; });
         gate.querySelectorAll('[data-gate-signedin]').forEach(el => { el.hidden = !user; });

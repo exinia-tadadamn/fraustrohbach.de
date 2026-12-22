@@ -49,5 +49,10 @@ jobs:
         env:
           GCLOUD_PROJECT: website-7c871
 
+      - name: Seed shared app data
+        run: node scripts/seed-shared.js
+        env:
+          GCLOUD_PROJECT: website-7c871
+
       - name: Deploy Rules and Hosting
         run: npx --yes firebase-tools@14.27.0 deploy --only firestore:rules,storage,hosting --non-interactive --project website-7c871

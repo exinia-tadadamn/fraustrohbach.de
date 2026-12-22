@@ -1,0 +1,926 @@
+{
+ "u-mxrxiuhcb22c": {
+  "algo": "genom",
+  "base": "wiese",
+  "created": 1797534320592,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 79
+  },
+  "genom": {
+   "dichte": 0.801,
+   "drehung": 0.105,
+   "fuellung": "keine",
+   "groesse": 1.6,
+   "motivA": "perlen",
+   "motivB": "bogen",
+   "naht": "doppel",
+   "raster": "quadrat",
+   "stoerung": false,
+   "unruhe": 0.002,
+   "wechsel": "gleich",
+   "winkel": 103.368
+  },
+  "id": "u-mxrxiuhcb22c",
+  "kind": "user",
+  "mix": [],
+  "name": "Gebäude",
+  "preset": {
+   "cx": 9,
+   "format": "buch",
+   "ink": "petrol"
+  }
+ },
+ "u-mxryn5iqed5l": {
+  "algo": "genom",
+  "base": "wiese",
+  "created": 1797536201138,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 97
+  },
+  "genom": {
+   "dichte": 1.001,
+   "drehung": 0.15,
+   "fuellung": "baender",
+   "groesse": 1.582,
+   "motivA": "bogen",
+   "motivB": "paradox",
+   "naht": "bleistift",
+   "raster": "streifen",
+   "stoerung": true,
+   "unruhe": 0.206,
+   "wechsel": "schach",
+   "winkel": 100.097
+  },
+  "id": "u-mxryn5iqed5l",
+  "kind": "user",
+  "mix": [],
+  "name": "Camel",
+  "preset": {
+   "cx": 6,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxryojfy28xt": {
+  "algo": "genom",
+  "base": "rauten",
+  "created": 1797536265838,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 82
+  },
+  "genom": {
+   "dichte": 1.545,
+   "drehung": 0.194,
+   "fuellung": "keine",
+   "groesse": 1.509,
+   "motivA": "paradox",
+   "motivB": "welle",
+   "naht": "perlnaht",
+   "raster": "dreieck",
+   "stoerung": false,
+   "unruhe": 0.184,
+   "wechsel": "schach",
+   "winkel": 166.358
+  },
+  "id": "u-mxryojfy28xt",
+  "kind": "user",
+  "mix": [],
+  "name": "Dreieck",
+  "preset": {
+   "cx": 5,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxryotjenqc6": {
+  "algo": "genom",
+  "base": "faecher",
+  "created": 1797536278922,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 77
+  },
+  "genom": {
+   "dichte": 1.081,
+   "drehung": 0.117,
+   "fuellung": "keine",
+   "groesse": 0.65,
+   "motivA": "paradox",
+   "motivB": "kreuz",
+   "naht": "doppel",
+   "raster": "ring",
+   "stoerung": false,
+   "unruhe": 0.043,
+   "wechsel": "zufall",
+   "winkel": 52.019
+  },
+  "id": "u-mxryotjenqc6",
+  "kind": "user",
+  "mix": [],
+  "name": "Batman",
+  "preset": {
+   "cx": 5,
+   "format": "buch",
+   "ink": "petrol"
+  }
+ },
+ "u-mxryp6lmxtqn": {
+  "algo": "genom",
+  "base": "faecher",
+  "created": 1797536295850,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 89
+  },
+  "genom": {
+   "dichte": 0.933,
+   "drehung": 0.256,
+   "fuellung": "baender",
+   "groesse": 0.996,
+   "motivA": "bogen",
+   "motivB": "blatt",
+   "naht": "doppel",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.146,
+   "wechsel": "schach",
+   "winkel": 93.837
+  },
+  "id": "u-mxryp6lmxtqn",
+  "kind": "user",
+  "mix": [],
+  "name": "Dreiecke",
+  "preset": {
+   "cx": 7,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxrypmrtvqzl": {
+  "algo": "genom",
+  "base": "wiese",
+  "created": 1797536316809,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 79
+  },
+  "genom": {
+   "dichte": 0.629,
+   "drehung": 0.06,
+   "fuellung": "keine",
+   "groesse": 1.214,
+   "motivA": "paradox",
+   "motivB": "blatt",
+   "naht": "bleistift",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.207,
+   "wechsel": "gleich",
+   "winkel": 71.344
+  },
+  "id": "u-mxrypmrtvqzl",
+  "kind": "user",
+  "mix": [],
+  "name": "Kacheln Diagonal",
+  "preset": {
+   "cx": 6,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxryq45lcwx6": {
+  "algo": "genom",
+  "base": "boegen",
+  "created": 1797536339337,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 70
+  },
+  "genom": {
+   "dichte": 0.766,
+   "drehung": 0.3,
+   "fuellung": "baender",
+   "groesse": 1.285,
+   "motivA": "echo",
+   "motivB": "paradox",
+   "naht": "doppel",
+   "raster": "ring",
+   "stoerung": true,
+   "unruhe": 0.095,
+   "wechsel": "zufall",
+   "winkel": 101.239
+  },
+  "id": "u-mxryq45lcwx6",
+  "kind": "user",
+  "mix": [],
+  "name": "Paradox",
+  "preset": {
+   "cx": 7,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxryrwt6sgg9": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797536423130,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 84
+  },
+  "genom": {
+   "dichte": 1.432,
+   "drehung": 0.139,
+   "fuellung": "keine",
+   "groesse": 1.42,
+   "motivA": "perlen",
+   "motivB": "schraffur",
+   "naht": "bleistift",
+   "raster": "dreieck",
+   "stoerung": false,
+   "unruhe": 0.096,
+   "wechsel": "zufall",
+   "winkel": 11.895
+  },
+  "id": "u-mxryrwt6sgg9",
+  "kind": "user",
+  "mix": [],
+  "name": "Rombs Kacheln",
+  "preset": {
+   "cx": 7,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxryt05tqk50": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797536474129,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 69
+  },
+  "genom": {
+   "dichte": 1.264,
+   "drehung": 0.248,
+   "fuellung": "baender",
+   "groesse": 0.888,
+   "motivA": "echo",
+   "motivB": "bogen",
+   "naht": "linie",
+   "raster": "hex",
+   "stoerung": true,
+   "unruhe": 0.165,
+   "wechsel": "gleich",
+   "winkel": 43.415
+  },
+  "id": "u-mxryt05tqk50",
+  "kind": "user",
+  "mix": [],
+  "name": "Nie die",
+  "preset": {
+   "cx": 8,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxrytgemrm7x": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797536495182,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 76
+  },
+  "genom": {
+   "dichte": 1.163,
+   "drehung": 0.149,
+   "fuellung": "baender",
+   "groesse": 1.302,
+   "motivA": "echo",
+   "motivB": "paradox",
+   "naht": "bleistift",
+   "raster": "hex",
+   "stoerung": false,
+   "unruhe": 0.029,
+   "wechsel": "zufall",
+   "winkel": 105.502
+  },
+  "id": "u-mxrytgemrm7x",
+  "kind": "user",
+  "mix": [],
+  "name": "Gleiche",
+  "preset": {
+   "cx": 9,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxrytp9yoh72": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797536506678,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 82
+  },
+  "genom": {
+   "dichte": 1.28,
+   "drehung": 0.268,
+   "fuellung": "keine",
+   "groesse": 1.123,
+   "motivA": "spirale",
+   "motivB": "paradox",
+   "naht": "doppel",
+   "raster": "ziegel",
+   "stoerung": false,
+   "unruhe": 0.039,
+   "wechsel": "zeilen",
+   "winkel": 171.851
+  },
+  "id": "u-mxrytp9yoh72",
+  "kind": "user",
+  "mix": [],
+  "name": "Ich",
+  "preset": {
+   "cx": 2,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs130bh6zzw": {
+  "algo": "genom",
+  "base": "wiese",
+  "created": 1797540300125,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 82
+  },
+  "genom": {
+   "dichte": 1.05,
+   "drehung": 0.111,
+   "fuellung": "keine",
+   "groesse": 1.6,
+   "motivA": "paradox",
+   "motivB": "schraffur",
+   "naht": "perlnaht",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.157,
+   "wechsel": "zufall",
+   "winkel": 18.46
+  },
+  "id": "u-mxs130bh6zzw",
+  "kind": "user",
+  "mix": [],
+  "name": "KreiseX",
+  "preset": {
+   "cx": 9,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs13gikq1bv": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797540321116,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 77
+  },
+  "genom": {
+   "dichte": 0.974,
+   "drehung": 0.166,
+   "fuellung": "baender",
+   "groesse": 1.063,
+   "motivA": "paradox",
+   "motivB": "blatt",
+   "naht": "doppel",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.037,
+   "wechsel": "zufall",
+   "winkel": 172.08
+  },
+  "id": "u-mxs13gikq1bv",
+  "kind": "user",
+  "mix": [],
+  "name": "Drops",
+  "preset": {
+   "cx": 5,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs13wi4tp89": {
+  "algo": "genom",
+  "base": "rauten",
+  "created": 1797540341836,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 91
+  },
+  "genom": {
+   "dichte": 0.651,
+   "drehung": 0.119,
+   "fuellung": "keine",
+   "groesse": 1.08,
+   "motivA": "paradox",
+   "motivB": "paradox",
+   "naht": "doppel",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.173,
+   "wechsel": "gleich",
+   "winkel": 180
+  },
+  "id": "u-mxs13wi4tp89",
+  "kind": "user",
+  "mix": [],
+  "name": "Folds",
+  "preset": {
+   "cx": 5,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs14oko3q9q": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797540378216,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 74
+  },
+  "genom": {
+   "dichte": 1.529,
+   "drehung": 0.107,
+   "fuellung": "flaechen",
+   "groesse": 1.339,
+   "motivA": "faden",
+   "motivB": "bogen",
+   "naht": "doppel",
+   "raster": "streifen",
+   "stoerung": false,
+   "unruhe": 0.202,
+   "wechsel": "gleich",
+   "winkel": 10.514
+  },
+  "id": "u-mxs14oko3q9q",
+  "kind": "user",
+  "mix": [],
+  "name": "Negative UU",
+  "preset": {
+   "cx": 7,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs16wew5c93": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797540481688,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 80
+  },
+  "genom": {
+   "dichte": 1.583,
+   "drehung": 0.181,
+   "fuellung": "baender",
+   "groesse": 1.152,
+   "motivA": "blatt",
+   "motivB": "bogen",
+   "naht": "doppel",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.211,
+   "wechsel": "schach",
+   "winkel": 167.623
+  },
+  "id": "u-mxs16wew5c93",
+  "kind": "user",
+  "mix": [],
+  "name": "Flache Kreise",
+  "preset": {
+   "cx": 2,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs17pbs0gho": {
+  "algo": "genom",
+  "base": "rauten",
+  "created": 1797540519160,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 88
+  },
+  "genom": {
+   "dichte": 0.986,
+   "drehung": 0.175,
+   "fuellung": "flaechen",
+   "groesse": 1.374,
+   "motivA": "paradox",
+   "motivB": "perlen",
+   "naht": "linie",
+   "raster": "dreieck",
+   "stoerung": false,
+   "unruhe": 0.103,
+   "wechsel": "zufall",
+   "winkel": 112.272
+  },
+  "id": "u-mxs17pbs0gho",
+  "kind": "user",
+  "mix": [],
+  "name": "LotusBlume",
+  "preset": {
+   "cx": 5,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs18icwbbyq": {
+  "algo": "genom",
+  "base": "faecher",
+  "created": 1797540556784,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 96
+  },
+  "genom": {
+   "dichte": 1.256,
+   "drehung": 0.299,
+   "fuellung": "keine",
+   "groesse": 0.735,
+   "motivA": "paradox",
+   "motivB": "bogen",
+   "naht": "doppel",
+   "raster": "hex",
+   "stoerung": false,
+   "unruhe": 0.157,
+   "wechsel": "gleich",
+   "winkel": 169.936
+  },
+  "id": "u-mxs18icwbbyq",
+  "kind": "user",
+  "mix": [],
+  "name": "Wellen",
+  "preset": {
+   "cx": 5,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs19eh8ecjm": {
+  "algo": "genom",
+  "base": "boegen",
+  "created": 1797540598412,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 87
+  },
+  "genom": {
+   "dichte": 1.58,
+   "drehung": 0.067,
+   "fuellung": "invers",
+   "groesse": 1.441,
+   "motivA": "schraffur",
+   "motivB": "blatt",
+   "naht": "linie",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.04,
+   "wechsel": "zufall",
+   "winkel": 4.497
+  },
+  "id": "u-mxs19eh8ecjm",
+  "kind": "user",
+  "mix": [],
+  "name": "Augen",
+  "preset": {
+   "cx": 5,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs1qiezdafi": {
+  "algo": "genom",
+  "base": "faden",
+  "created": 1797541396667,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 68
+  },
+  "genom": {
+   "dichte": 1.204,
+   "drehung": 0.119,
+   "fuellung": "flaechen",
+   "groesse": 0.979,
+   "motivA": "perlen",
+   "motivB": "welle",
+   "naht": "doppel",
+   "raster": "ring",
+   "stoerung": true,
+   "unruhe": 0.148,
+   "wechsel": "zufall",
+   "winkel": 12.705
+  },
+  "id": "u-mxs1qiezdafi",
+  "kind": "user",
+  "mix": [],
+  "name": "Chinesisch",
+  "preset": {
+   "cx": 3,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs1rsasmsyk": {
+  "algo": "genom",
+  "base": "rauten",
+  "created": 1797541456132,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 83
+  },
+  "genom": {
+   "dichte": 1.478,
+   "drehung": 0.11,
+   "fuellung": "flaechen",
+   "groesse": 1.513,
+   "motivA": "echo",
+   "motivB": "schraffur",
+   "naht": "doppel",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.206,
+   "wechsel": "schach",
+   "winkel": 2.392
+  },
+  "id": "u-mxs1rsasmsyk",
+  "kind": "user",
+  "mix": [],
+  "name": "Wirbel",
+  "preset": {
+   "cx": 4,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs21bcbr37m": {
+  "algo": "genom",
+  "base": "paradox",
+  "created": 1797541900715,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 76
+  },
+  "genom": {
+   "dichte": 1.147,
+   "drehung": 0.112,
+   "fuellung": "invers",
+   "groesse": 1.394,
+   "motivA": "paradox",
+   "motivB": "paradox",
+   "naht": "doppel",
+   "raster": "dreieck",
+   "stoerung": true,
+   "unruhe": 0.167,
+   "wechsel": "zeilen",
+   "winkel": 21.175
+  },
+  "id": "u-mxs21bcbr37m",
+  "kind": "user",
+  "mix": [],
+  "name": "X Stufen",
+  "preset": {
+   "cx": 6,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs22u9rft0q": {
+  "algo": "genom",
+  "base": "boegen",
+  "created": 1797541971903,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 73
+  },
+  "genom": {
+   "dichte": 1.377,
+   "drehung": 0.203,
+   "fuellung": "baender",
+   "groesse": 0.8,
+   "motivA": "paradox",
+   "motivB": "schraffur",
+   "naht": "bleistift",
+   "raster": "dreieck",
+   "stoerung": false,
+   "unruhe": 0.102,
+   "wechsel": "gleich",
+   "winkel": 29.309
+  },
+  "id": "u-mxs22u9rft0q",
+  "kind": "user",
+  "mix": [],
+  "name": "May",
+  "preset": {
+   "cx": 4,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs238dvs2j1": {
+  "algo": "genom",
+  "base": "boegen",
+  "created": 1797541990195,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 80
+  },
+  "genom": {
+   "dichte": 1.538,
+   "drehung": 0.204,
+   "fuellung": "invers",
+   "groesse": 0.769,
+   "motivA": "paradox",
+   "motivB": "perlen",
+   "naht": "perlnaht",
+   "raster": "ziegel",
+   "stoerung": false,
+   "unruhe": 0.03,
+   "wechsel": "zeilen",
+   "winkel": 27.733
+  },
+  "id": "u-mxs238dvs2j1",
+  "kind": "user",
+  "mix": [],
+  "name": "I Be",
+  "preset": {
+   "cx": 7,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs24asb1lh9": {
+  "algo": "genom",
+  "base": "wiese",
+  "created": 1797542039963,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 75
+  },
+  "genom": {
+   "dichte": 0.967,
+   "drehung": 0.252,
+   "fuellung": "baender",
+   "groesse": 1.378,
+   "motivA": "faden",
+   "motivB": "perlen",
+   "naht": "bleistift",
+   "raster": "ziegel",
+   "stoerung": false,
+   "unruhe": 0.056,
+   "wechsel": "schach",
+   "winkel": 154.454
+  },
+  "id": "u-mxs24asb1lh9",
+  "kind": "user",
+  "mix": [],
+  "name": "Natur",
+  "preset": {
+   "cx": 7,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxs25017btd0": {
+  "algo": "genom",
+  "base": "boegen",
+  "created": 1797542072683,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 74
+  },
+  "genom": {
+   "dichte": 1.047,
+   "drehung": 0.274,
+   "fuellung": "baender",
+   "groesse": 1.514,
+   "motivA": "kreuz",
+   "motivB": "bogen",
+   "naht": "bleistift",
+   "raster": "dreieck",
+   "stoerung": false,
+   "unruhe": 0.182,
+   "wechsel": "schach",
+   "winkel": 44.597
+  },
+  "id": "u-mxs25017btd0",
+  "kind": "user",
+  "mix": [],
+  "name": "Afrika",
+  "preset": {
+   "cx": 8,
+   "format": "buch",
+   "ink": "tanne"
+  }
+ },
+ "u-mxuniwzcho0q": {
+  "algo": "genom",
+  "base": "faden",
+  "created": 1797698926200,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 88
+  },
+  "genom": {
+   "dichte": 1.321,
+   "drehung": 0.121,
+   "fuellung": "baender",
+   "groesse": 1.467,
+   "motivA": "welle",
+   "motivB": "perlen",
+   "naht": "bleistift",
+   "raster": "hex",
+   "stoerung": true,
+   "unruhe": 0.156,
+   "wechsel": "schach",
+   "winkel": 95.411
+  },
+  "id": "u-mxuniwzcho0q",
+  "kind": "user",
+  "mix": [],
+  "name": "Gestalte",
+  "preset": {
+   "cx": 2,
+   "format": "karte",
+   "ink": "pflaume"
+  }
+ },
+ "u-mxunjbxr27t4": {
+  "algo": "genom",
+  "base": "faden",
+  "created": 1797698945583,
+  "dna": "",
+  "fit": {
+   "n": 1,
+   "sim": 77
+  },
+  "genom": {
+   "dichte": 0.763,
+   "drehung": 0.186,
+   "fuellung": "baender",
+   "groesse": 1.505,
+   "motivA": "spirale",
+   "motivB": "paradox",
+   "naht": "bleistift",
+   "raster": "raute",
+   "stoerung": true,
+   "unruhe": 0.032,
+   "wechsel": "schach",
+   "winkel": 131.312
+  },
+  "id": "u-mxunjbxr27t4",
+  "kind": "user",
+  "mix": [],
+  "name": "NegativeSpace",
+  "preset": {
+   "cx": 2,
+   "format": "karte",
+   "ink": "petrol"
+  }
+ }
+}

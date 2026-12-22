@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXINIA. · Vatersprache</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+:root{color-scheme:dark light;--void:light-dark(#f3f8f6,#020617);--s1:light-dark(#fff,#0f172a);--s2:light-dark(#e3efeb,#1e293b);--line:light-dark(#cfe0da,#1e293b);--line2:light-dark(#6b8a7f,#64748b);--ink:light-dark(#13261f,#e2e8f0);--hi:light-dark(#04130d,#fff);--mut:light-dark(#4b6158,#94a3b8);--faint:light-dark(#8fa59c,#475569);--teal:light-dark(#00796b,#06b6d4);--teal2:light-dark(#00695c,#22d3ee);--onteal:light-dark(#fff,#020617);--wash:light-dark(rgba(0,121,107,.08),rgba(6,182,212,.1));--glow:light-dark(rgba(0,121,107,.18),rgba(6,182,212,.3));--forest:#2e7d32;--ftext:light-dark(#2e7d32,#6fbf73);--fwash:light-dark(rgba(46,125,50,.1),rgba(46,125,50,.18));--amber:light-dark(#9a6400,#f9a825);--rose:light-dark(#be123c,#fb7185);--gt:light-dark(none,0 0 20px rgba(6,182,212,.3));--gf:light-dark(0 8px 24px rgba(4,19,13,.08),0 0 32px rgba(6,182,212,.18));--d:"Space Grotesk",system-ui,sans-serif;--m:"Share Tech Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--void);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 80% -10%,var(--wash),transparent 70%);z-index:0}
+h1,h2,h3{font-family:var(--d);color:var(--hi);margin:0;line-height:1.1}
+a{color:var(--teal)}button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
+#ex-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.6 Inter,system-ui,sans-serif;color:#e2e8f0;background:#020617;box-sizing:border-box}
+#ex-gate[hidden],#ex-gate [hidden]{display:none!important}
+#ex-gate .box{max-width:420px;width:100%;border:1px solid #1e293b;background:#0f172a;padding:28px;text-align:center;box-sizing:border-box}
+#ex-gate .eyebrow{font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#06b6d4;margin:0 0 12px}
+#ex-gate h2{font:700 32px/1.1 "Space Grotesk",system-ui,sans-serif;margin:0 0 12px;color:#fff;text-shadow:0 0 20px rgba(6,182,212,.3)}
+#ex-gate p{color:#94a3b8;margin:0 0 20px}
+#ex-gate a,#ex-gate button{display:inline-block;padding:12px 22px;background:#06b6d4;color:#020617;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer}
+#ex-gate .ghost{background:transparent;color:#94a3b8;margin-top:12px}
+#ex-gate *{box-sizing:border-box;max-width:100%}
+@media (max-width:400px){#ex-gate{padding:16px}#ex-gate .box{padding:22px 18px}#ex-gate h2{font-size:25px;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<div id="ex-gate" data-text-signedout="Bitte melde dich an." data-text-noaccess="Mit diesem Konto gibt es hier keinen Zugang." role="main"><div class="box"><p class="eyebrow">Operator Access</p><h2>Vatersprache</h2><p data-gate-state>Zugang wird geprüft …</p><div data-gate-login data-gate-signedout hidden></div><button type="button" class="ghost" data-gate-logout data-gate-signedin hidden>Abmelden</button><p style="margin:20px 0 0"><a href="../index.html" class="ghost" style="padding:0">← EXINIA.</a></p></div></div>
+<style>
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+nav.side{border-right:1px solid var(--line);padding:24px 0;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.mark{font:700 20px/1 var(--d);letter-spacing:.1em;color:var(--hi);text-shadow:var(--gt);padding:0 24px 6px;text-transform:uppercase}
+.mark small{display:block;font:400 11px/1.4 var(--m);letter-spacing:.05em;color:var(--teal);margin-top:8px;text-shadow:none}
+nav.side a{display:flex;align-items:center;gap:12px;padding:11px 24px;color:var(--mut);text-decoration:none;font:600 13px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;border-left:2px solid transparent;transition:color .2s,border-color .2s,background .2s;min-height:44px}
+nav.side a i{font-size:20px}
+nav.side a:hover{color:var(--teal)}
+nav.side a.on{color:var(--teal);border-left-color:var(--teal);background:var(--wash)}
+.navfoot{margin-top:auto;padding:24px;font:400 12px/1.5 var(--m);color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:8px;animation:p 2s infinite}
+.dot.f{background:var(--ftext)}.dot.a{background:var(--amber)}
+@keyframes p{50%{opacity:.4}}
+main{padding:40px clamp(16px,4vw,56px) 96px;max-width:1240px;width:100%}
+.view{display:none}.view.on{display:block;animation:up .6s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.eb{display:inline-flex;align-items:center;gap:12px;font:600 12px/1.4 Inter;letter-spacing:.35em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+.eb::before{content:"";width:32px;height:1px;background:var(--teal)}
+.h1{font:700 clamp(32px,5vw,52px)/1.05 var(--d);letter-spacing:-.01em;text-shadow:var(--gt);margin-bottom:14px}
+.lead{font:300 18px/1.65 Inter;color:var(--mut);max-width:44rem;margin:0 0 40px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.panel{position:relative;background:var(--s1);border:1px solid var(--line);padding:24px;transition:border-color .2s,box-shadow .2s}
+.panel:hover{border-color:var(--teal);box-shadow:var(--gf)}
+.ro{font:400 12px/1.3 var(--m);letter-spacing:.05em;color:var(--teal);opacity:.7;text-transform:uppercase}
+.ro.tr{position:absolute;top:14px;right:16px}
+.big{font:700 clamp(40px,6vw,64px)/1 var(--d);color:var(--hi);text-shadow:var(--gt);margin:14px 0 6px}
+.sub{font-size:14px;color:var(--mut)}
+.sec{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+.sec>h2{font:700 28px/1.15 var(--d);margin-bottom:8px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 24px;border:1px solid transparent;background:var(--teal);color:var(--onteal);font:600 13px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.btn:hover{background:var(--teal2)}
+.btn.s{background:var(--s1);color:var(--hi);border-color:var(--line2)}.btn.s:hover{border-color:var(--teal);background:var(--wash)}
+.btn.g{background:transparent;color:var(--mut);padding:10px 10px}.btn.g:hover{color:var(--teal)}
+.btn.f{background:var(--forest);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;font:600 11px/1.4 Inter;letter-spacing:.18em;text-transform:uppercase;background:var(--wash);color:var(--teal)}
+.tag.f{background:var(--fwash);color:var(--ftext)}.tag.a{background:transparent;border:1px solid var(--amber);color:var(--amber)}.tag.r{background:transparent;border:1px solid var(--rose);color:var(--rose)}
+input[type=text],input[type=search],textarea,select{width:100%;background:var(--wash);border:1px solid var(--line2);border-radius:4px;padding:12px 14px;font:400 16px/1.55 var(--m);transition:border-color .2s,box-shadow .2s}
+textarea{font-family:Inter;min-height:220px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px var(--glow)}
+label.fl{display:block;font:400 12px/1.3 var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+.bar{height:6px;background:var(--s2);position:relative;overflow:hidden}.bar>i{position:absolute;inset:0 auto 0 0;background:var(--teal);box-shadow:0 0 12px var(--glow)}
+.bar.f>i{background:var(--forest)}
+.note{font:400 12px/1.5 var(--m);color:var(--mut)}
+.ok{color:var(--ftext)}.bad{color:var(--rose)}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.shell{grid-template-columns:1fr}nav.side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:0;border-right:0;border-bottom:1px solid var(--line);background:var(--void);z-index:5}.mark{padding:14px 16px;font-size:16px;flex:none}.mark small,.navfoot{display:none}nav.side a{flex:none;border-left:0;border-bottom:2px solid transparent;padding:10px 14px}nav.side a.on{border-bottom-color:var(--teal)}nav.side a span{display:none}main{padding-top:28px}}
+</style>
+<div class="shell">
+<nav class="side" id="nav">
+  <div class="mark">Prüfung UA·DE<small>LEIPZIG // 02.08.2027</small></div>
+  <a href="#konsole"><i class="ph ph-aperture"></i><span>Konsole</span></a>
+  <a href="#plan"><i class="ph ph-path"></i><span>Plan</span></a>
+  <a href="#labor"><i class="ph ph-flask"></i><span>Grammatik-Labor</span></a>
+  <a href="#glossar"><i class="ph ph-books"></i><span>Glossar</span></a>
+  <a href="#fachsprache"><i class="ph ph-scales"></i><span>Fachsprache S 1.4</span></a>
+  <a href="#werkstatt"><i class="ph ph-translate"></i><span>Übersetzen</span></a>
+  <a href="#aufsatz"><i class="ph ph-pen-nib"></i><span>Aufsatz</span></a>
+  <a href="#kabine"><i class="ph ph-headset"></i><span>Dolmetschkabine</span></a>
+  <a href="#fehlerheft"><i class="ph ph-notebook"></i><span>Fehlerheft</span></a>
+  <a href="#archiv"><i class="ph ph-archive"></i><span>Archiv</span></a>
+  <div class="navfoot"><span class="dot" id="syncdot"></span><span id="sync">Speicher wird verbunden …</span></div>
+</nav>
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;margin-bottom:8px}
+.lens{position:relative;aspect-ratio:1;max-width:380px;width:100%;justify-self:center}
+.lens svg{width:100%;height:100%}
+.lens .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.lens .c b{display:block;font:700 clamp(48px,8vw,84px)/1 var(--d);color:var(--hi);text-shadow:var(--gt)}
+.today li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.today li:last-child{border:0}
+.today input{width:20px;height:20px;accent-color:var(--teal);margin-top:2px;flex:none}
+.today a{text-decoration:none}
+.trow{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:12px;align-items:center;margin:10px 0;font-size:14px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.lens{max-width:260px}}
+</style>
+<section class="view" id="v-konsole">
+  <div class="hero">
+    <div>
+      <p class="eb">Prüfungsprotokoll aktiv</p>
+      <h1 class="h1">Staatliche Prüfung Ukrainisch–Deutsch, Fachgebiet Recht</h1>
+      <p class="lead" id="phaseLead">Schriftlich in Leipzig am 2.–4. August 2027. Meldeschluss 31. Januar 2027.</p>
+      <div class="row"><a class="btn" href="#labor"><i class="ph ph-play"></i>Training starten</a><a class="btn s" href="#plan">Plan öffnen</a></div>
+    </div>
+    <div class="lens" aria-hidden="true">
+      <svg viewBox="0 0 400 400"><g fill="none" stroke="var(--line)"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="124"/></g><circle id="ring" cx="200" cy="200" r="178" fill="none" stroke="var(--teal)" stroke-width="3" stroke-dasharray="1118" stroke-dashoffset="1118" transform="rotate(-90 200 200)" style="filter:drop-shadow(0 0 8px var(--glow));transition:stroke-dashoffset 1.5s ease"/><circle id="ring2" cx="200" cy="200" r="142" fill="none" stroke="var(--forest)" stroke-width="3" stroke-dasharray="892" stroke-dashoffset="892" transform="rotate(-90 200 200)" style="transition:stroke-dashoffset 1.5s ease"/></svg>
+      <div class="c"><div><b id="dDays">–</b><span class="ro">Tage bis S 2.1</span><div class="note" style="margin-top:6px"><span style="color:var(--teal)">■</span> Zeit seit Start <span style="color:var(--forest)">■</span> Training</div></div></div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">
+    <div class="panel"><span class="ro">MELDESCHLUSS</span><div class="big" id="dMeld">–</div><div class="sub">Tage bis 31.01.2027 · Eingang per Post, LaSuB Leipzig</div></div>
+    <div class="panel"><span class="ro">PHASE</span><div class="big" id="dPhase" style="font-size:clamp(28px,4vw,40px)">–</div><div class="sub" id="dPhaseSub"></div></div>
+    <div class="panel"><span class="ro">TRAININGSEINHEITEN</span><div class="big" id="dSess">0</div><div class="sub" id="dAcc">Noch keine Drills</div></div>
+    <div class="panel"><span class="ro">FEHLERHEFT</span><div class="big" id="dErr">0</div><div class="sub">Einträge · häufigster Typ: <b id="dTop">–</b></div></div>
+  </div>
+  <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+    <div>
+      <p class="eb">Heute</p><h2 style="font:700 28px/1.15 var(--d);margin-bottom:12px" id="todayH">Tagesauftrag</h2>
+      <ul class="today" id="today" style="list-style:none;padding:0;margin:0"></ul>
+    </div>
+    <div>
+      <p class="eb">Trefferquote</p><h2 style="font:700 28px/1.15 var(--d);margin-bottom:12px">Wo du stehst</h2>
+      <div id="stats"></div>
+      <p class="note" style="margin-top:16px">Einstufung 12.12.2026: Quiz 75 %, Übersetzung UA→DE mit 6 Sinnfehlern, Aufsatz gut 5 Fehler je 100 Wörter. Hauptbaustelle: Endungen nach dem Artikel.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.phase{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.phase.now{background:linear-gradient(90deg,var(--wash),transparent)}
+.phase h3{font:400 22px/1.25 var(--d);margin-bottom:6px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal);flex:none;margin-top:3px}
+.chk.done span{color:var(--mut);text-decoration:line-through}
+@media(max-width:600px){.phase{grid-template-columns:1fr;gap:6px}}
+</style>
+<section class="view" id="v-plan">
+  <p class="eb">Missionsplan</p>
+  <h1 class="h1">33 Wochen bis Leipzig</h1>
+  <p class="lead">Fünf Phasen, 8–10 Stunden pro Woche, ab Juni mehr. Der Schwerpunkt liegt auf deutschen Endungen, Satzbau und Rechtsterminologie, also dort, wo die Einstufung die meisten Fehler gezeigt hat.</p>
+  <div id="phases"></div>
+  <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+    <div><p class="eb">Meilensteine</p><div id="miles"></div></div>
+    <div><p class="eb">Anmeldeunterlagen</p><div id="docs"></div><p class="note">Fremdsprachige Dokumente im Original mit beglaubigter Übersetzung, nicht von dir selbst. Gebühren: 113 € + 510 € je Prüfung.</p></div>
+  </div>
+  <div class="sec"><p class="eb">Wochenrhythmus</p><div class="scroll"><table id="rhythm" style="width:100%;border-collapse:collapse;font-size:15px"></table></div></div>
+  <div class="sec"><p class="eb">Prüfungstage 2027</p><div id="days" class="grid"></div><p class="note" style="margin-top:12px">Laut Terminplan des LaSuB, unter Änderungsvorbehalt. Offen: In welcher Sprache wird der Aufsatz S 1.1 („in der Zielsprache“) geschrieben? Beim LaSuB nachfragen.</p></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:28px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 18px;min-height:44px;font:600 13px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);cursor:pointer;flex:none}
+.tabs button.on{color:var(--teal);border-bottom-color:var(--teal)}
+.card{background:var(--s1);border:1px solid var(--line);padding:clamp(20px,4vw,40px);position:relative}
+.q{font:400 clamp(22px,3vw,30px)/1.35 var(--d);color:var(--hi);margin:18px 0 24px}
+.q .gap{display:inline-block;min-width:4em;border-bottom:2px solid var(--teal);text-align:center;color:var(--teal)}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.opt{min-height:52px;padding:12px 16px;background:var(--s1);border:1px solid var(--line2);text-align:left;cursor:pointer;font:400 17px/1.4 var(--m);transition:border-color .2s,background .2s}
+.opt:hover{border-color:var(--teal);background:var(--wash)}
+.opt.right{border-color:var(--forest);background:var(--fwash);color:var(--ftext)}
+.opt.wrong{border-color:var(--rose);color:var(--rose)}
+.expl{margin-top:20px;padding:16px;border-left:2px solid var(--teal);background:var(--wash);font-size:15px;display:none}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tok{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:12px;border:1px dashed var(--line2);margin-bottom:14px}
+.tok button{min-height:44px;padding:8px 14px;background:var(--s2);border:1px solid var(--line2);font:400 17px/1.3 var(--m);cursor:pointer}
+.tok button:hover{border-color:var(--teal)}
+.tok.ans button{background:var(--wash);border-color:var(--teal);color:var(--hi)}
+</style>
+<section class="view" id="v-labor">
+  <p class="eb">Grammatik-Labor</p>
+  <h1 class="h1">Endungen und Satzbau automatisieren</h1>
+  <p class="lead">Täglich 20 Minuten. Jeder Fehler hier landet automatisch im Fehlerheft. Alle Sätze stammen aus dem Gerichts- und Behördenalltag.</p>
+  <div class="tabs" id="labTabs"><button data-t="dekl" class="on">Deklination</button><button data-t="stell">Wortstellung</button><button data-t="art">Artikel-Blitz</button></div>
+  <div class="card" id="labCard"></div>
+</section>
+
+<style>
+.gl{width:100%;border-collapse:collapse}
+.gl td,.gl th{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gl th{font:400 12px/1.3 var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.gl .de{font-weight:600;color:var(--hi)}
+.art-der{color:#3b9bd8}.art-die{color:var(--rose)}.art-das{color:var(--ftext)}
+.gl input{width:20px;height:20px;accent-color:var(--forest)}
+.flash{text-align:center;padding:48px 16px}
+.flash .w{font:700 clamp(32px,6vw,56px)/1.1 var(--d);color:var(--hi);text-shadow:var(--gt);margin:16px 0}
+</style>
+<section class="view" id="v-glossar">
+  <p class="eb">Terminologie-Archiv</p>
+  <h1 class="h1">Rechtsglossar Deutsch–Ukrainisch</h1>
+  <p class="lead">Nach Verfahrensablauf geordnet, nicht alphabetisch, damit sich Begriffe im Zusammenhang einprägen. Farbcode: <b class="art-der">der</b> · <b class="art-die">die</b> · <b class="art-das">das</b>. „funkt.“ und „opis.“ markieren funktionale bzw. beschreibende Entsprechungen, kein 1:1-Gegenstück.</p>
+  <div class="row" style="margin-bottom:20px">
+    <div style="flex:2 1 240px"><label class="fl" for="gq">Suche</label><input type="search" id="gq" placeholder="z. B. Haftbefehl oder ухвала"></div>
+    <div style="flex:1 1 180px"><label class="fl" for="gb">Bereich</label><select id="gb"></select></div>
+    <button class="btn s" id="gflash" style="align-self:flex-end"><i class="ph ph-cards"></i>Karteikarten</button>
+  </div>
+  <div class="note" id="gcount" style="margin-bottom:8px"></div>
+  <div id="gview"></div>
+</section>
+
+<section class="view" id="v-fachsprache">
+  <p class="eb">Simulation S 1.4</p>
+  <h1 class="h1">Gerichts- und Behördensprache</h1>
+  <p class="lead">Im Original: 30 Minuten Single Choice, ohne Hilfsmittel, am 4. August um 9:00 Uhr. Hier 20 Fragen aus einem größeren Pool, jede Runde neu gemischt.</p>
+  <div class="card" id="fsCard"></div>
+</section>
+
+<style>
+.tx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.src{background:var(--s1);border:1px solid var(--line);padding:20px;font-size:16px;line-height:1.7;white-space:pre-wrap;max-height:560px;overflow:auto}
+.timer{font:400 28px/1 var(--m);color:var(--teal);letter-spacing:.05em}
+.timer.warn{color:var(--amber)}
+.res{margin-top:28px}
+.err{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.err .o{color:var(--rose);text-decoration:line-through}.err .k{color:var(--ftext)}.err .e{grid-column:1/-1;color:var(--mut);font-size:14px}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:24px}
+.pick button{text-align:left;padding:16px;background:var(--s1);border:1px solid var(--line);cursor:pointer;min-height:44px;transition:border-color .2s}
+.pick button:hover,.pick button.on{border-color:var(--teal);background:var(--wash)}
+.pick b{display:block;font:400 17px/1.3 var(--d);color:var(--hi);margin-top:6px}
+@media(max-width:760px){.tx{grid-template-columns:1fr}.err{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-werkstatt">
+  <p class="eb">Übersetzungswerkstatt</p>
+  <h1 class="h1">Unter Prüfungsbedingungen übersetzen</h1>
+  <p class="lead">S 1.2 und S 1.3: ca. 1.500 Zeichen in 75 Minuten, ohne Wörterbuch. S 2.1 und S 2.2: ca. 1.800 Zeichen in 90 Minuten, mit gedrucktem Wörterbuch.</p>
+  <div class="pick" id="txPick"></div>
+  <div class="row" style="margin-bottom:24px"><button class="btn s" id="txGen"><i class="ph ph-sparkle"></i>Neuen Text erzeugen</button><select id="txGenDir" style="width:auto"><option value="ua-de">Ukrainisch → Deutsch</option><option value="de-ua">Deutsch → Ukrainisch</option></select><select id="txGenKind" style="width:auto"><option value="fach">Fachtext Recht (1.800 Z.)</option><option value="allg">Allgemeiner Text (1.500 Z.)</option></select><span class="note" id="txGenNote"></span></div>
+  <div id="txWork"></div>
+</section>
+
+<section class="view" id="v-aufsatz">
+  <p class="eb">Aufsatz S 1.1</p>
+  <h1 class="h1">Landeskundlicher Aufsatz, 180 Minuten</h1>
+  <p class="lead">Drei Themen zur Wahl, keine Hilfsmittel. Gliederung in 15 Minuten, Schreiben 140, Korrektur 25. Wähle die Sprache, bis das LaSuB die Zielsprache bestätigt hat.</p>
+  <div class="pick" id="afPick"></div>
+  <div class="row" style="margin-bottom:24px"><button class="btn s" id="afRoll"><i class="ph ph-shuffle"></i>Drei neue Themen</button><select id="afLang" style="width:auto"><option value="Deutsch">Aufsatz auf Deutsch</option><option value="Ukrainisch">Aufsatz auf Ukrainisch</option></select></div>
+  <div id="afWork"></div>
+</section>
+
+<style>
+.line{padding:14px 16px;border-left:2px solid var(--line);margin:10px 0;background:var(--s1)}
+.line.R{border-left-color:var(--teal)}.line.Z{border-left-color:var(--forest)}
+.line .who{font:400 12px/1.3 var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.line.hide .txt{filter:blur(6px);user-select:none}
+.mic{width:64px;height:64px;border-radius:50%;border:1px solid var(--teal);background:var(--wash);color:var(--teal);font-size:28px;cursor:pointer;display:grid;place-items:center}
+.mic.on{background:var(--teal);color:var(--onteal);box-shadow:0 0 0 8px var(--glow)}
+</style>
+<section class="view" id="v-kabine">
+  <p class="eb">Dolmetschkabine</p>
+  <h1 class="h1">Vom Hören zur fehlerfreien Ausgabe</h1>
+  <p class="lead">Die Sprachausgabe liest vor, du dolmetschst. Ins Deutsche kannst du per Diktat sprechen und deine Fassung danach auf Inhalt, Endungen und Satzbau durchgehen, also genau das, was in der mündlichen Prüfung zählt.</p>
+  <div class="tabs" id="kbTabs"><button data-t="verh" class="on">Verhandlungsdolmetschen</button><button data-t="uade">Vortrag UA→DE</button><button data-t="deua">Vortrag DE→UA</button></div>
+  <div id="kbWork"></div>
+</section>
+
+<style>
+.fh{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) 44px;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start;font-size:15px}
+.fh .o{color:var(--rose)}.fh .k{color:var(--ftext)}
+.fh .x{background:none;border:0;color:var(--mut);cursor:pointer;width:44px;height:44px;font-size:18px}
+.fh .x:hover{color:var(--rose)}
+.fh .r{grid-column:2/4;font-size:13px;color:var(--mut)}
+@media(max-width:700px){.fh{grid-template-columns:minmax(0,1fr) 44px}.fh .o,.fh .k,.fh .r{grid-column:1}}
+</style>
+<section class="view" id="v-fehlerheft">
+  <p class="eb">Fehlerheft</p>
+  <h1 class="h1">Deine Fehler, nach Typ sortiert</h1>
+  <p class="lead">Sonntags auswerten: Die drei häufigsten Typen bekommen nächste Woche den Drill. Einträge kommen aus Labor, Fachsprachentest, Werkstatt, Aufsatz und Kabine.</p>
+  <div id="fhStats" style="margin-bottom:32px"></div>
+  <details class="panel" style="margin-bottom:24px"><summary style="cursor:pointer;font:600 13px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);min-height:28px">Eigenen Fehler eintragen</summary>
+    <div class="grid" style="margin-top:16px">
+      <div><label class="fl" for="fo">Falsch</label><input type="text" id="fo"></div>
+      <div><label class="fl" for="fk">Richtig</label><input type="text" id="fk"></div>
+      <div><label class="fl" for="ft">Typ</label><select id="ft"></select></div>
+      <div><label class="fl" for="fr">Regel</label><input type="text" id="fr"></div>
+    </div><button class="btn" id="fadd" style="margin-top:16px">Eintragen</button></details>
+  <div class="row" style="margin-bottom:12px"><label class="fl" for="ffilt" style="margin:0">Filter</label><select id="ffilt" style="width:auto"></select></div>
+  <div id="fhList"></div>
+</section>
+
+<section class="view" id="v-archiv">
+  <p class="eb">Archiv</p>
+  <h1 class="h1">Quellen und Material</h1>
+  <p class="lead">Alte Prüfungen für Ukrainisch sind nicht öffentlich. Realistisches Material: echte Gerichts- und Behördentexte auf Prüfungslänge kürzen und hier in der Werkstatt üben.</p>
+  <div class="grid" id="links"></div>
+  <p class="note" style="margin-top:32px">Alle Übungstexte, Dialoge und Vorträge in dieser App sind fiktive Beispiele für das Training. Gesetzesangaben Stand Dezember 2026.</p>
+</section>
+
+</main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="../js/admin-nav.js"></script>
+<script>window.EX_APP={app:'pruef'};</script>
+<script src="../js/claude-shim.js"></script>
+<script src="../js/ex-login.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=(y,m,d)=>new Date(y,m-1,d);
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const dDiff=t=>Math.ceil((t-today())/864e5);
+const TYPES=['Sinn','Auslassung','Terminologie','Endung/Kasus','Artikel','Wortstellung','Rechtschreibung','Stil'];
+
+/* ---------- DATA ---------- */
+const PHASES=[
+ {n:'0 · Start',from:day(2026,12,12),to:day(2026,12,31),goal:'Anmeldung und Basislinie',tasks:'Unterlagen sammeln (handschriftlicher Lebenslauf, Zeugnisse mit beglaubigter Übersetzung, Praxisnachweise), Fehlerheft anlegen, Material besorgen.'},
+ {n:'1 · Fundament',from:day(2027,1,1),to:day(2027,3,31),goal:'Deklination und Satzbau automatisieren, Rechtssystematik',tasks:'Täglich 20 Min. Labor, wöchentlich 1 Text je Richtung ohne Zeitdruck, Glossar 15 Begriffe pro Tag.'},
+ {n:'2 · Prüfungsformat',from:day(2027,4,1),to:day(2027,5,31),goal:'Unter Prüfungsbedingungen liefern',tasks:'Texte mit Timer und ohne Wörterbuch, alle 2 Wochen ein Aufsatz (180 Min.), wöchentlich S 1.4-Simulation, Fachtexte mit Wörterbuch.'},
+ {n:'3 · Simulation',from:day(2027,6,1),to:day(2027,7,15),goal:'Volle Prüfungstage',tasks:'3 Generalproben im Originalablauf: Mo Fachtexte, Di Übersetzungen, Mi Fachsprache + Aufsatz. Korrektur durch Muttersprachler*in.'},
+ {n:'4 · Feinschliff',from:day(2027,7,16),to:day(2027,8,1),goal:'Sicherheit, nichts Neues',tasks:'Fehlerheft und Glossar wiederholen, Schlaf, Anreise nach Leipzig planen.'},
+ {n:'5 · Mündlich',from:day(2027,8,5),to:day(2027,12,31),goal:'Fehlerfreie Ausgabe',tasks:'Verhandlungsdolmetschen und Vorträge per Diktat prüfen lassen, Landeskunde- und Fachgespräch üben.'}];
+const MILES=[['m1','31.01.2027 · Antrag mit allen Unterlagen in Leipzig eingegangen'],['m2','LaSuB: Zielsprache des Aufsatzes und Kombination Übersetzer + Dolmetscher geklärt'],['m3','31.03.2027 · Endungs- und Stellungsfehler unter 2 je 100 Wörter'],['m4','31.05.2027 · drei Aufsätze mit Note 3 oder besser'],['m5','Mitte Juni · erste Generalprobe über drei Tage'],['m6','2.–4.08.2027 · schriftliche Prüfung']];
+const DOCS=[['d1','Antragsformular ausgefüllt und unterschrieben'],['d2','Passfoto, höchstens 1 Jahr alt'],['d3','Lebenslauf handschriftlich, in Textform, chronologisch'],['d4','Schulabschlusszeugnis (Kopie)'],['d5','Hochschulzeugnisse (Kopien)'],['d6','Nachweise Berufspraxis (Auftraggeberbestätigungen)'],['d7','Kopie Personalausweis oder Reisepass'],['d8','Beglaubigte Übersetzungen fremdsprachiger Dokumente (nicht selbst übersetzt)'],['d9','Ggf. Nachweis Namensänderung']];
+const RHYTHM=[['Montag','Labor: Deklination + ein Rechtsthema lesen','60 Min.','labor'],['Dienstag','Übersetzung UA → DE, 3-Durchgänge-Korrektur','90 Min.','werkstatt'],['Mittwoch','Labor: Wortstellung + Glossar','45 Min.','glossar'],['Donnerstag','Übersetzung DE → UA, Rechtstext','90 Min.','werkstatt'],['Freitag','Fachsprachentest S 1.4 + Kabine','60 Min.','fachsprache'],['Samstag','Aufsatz oder Gliederung + 300 Wörter','120 Min.','aufsatz'],['Sonntag','Fehlerheft auswerten, Woche planen','30 Min.','fehlerheft']];
+const EXAMDAYS=[['Mo 02.08.','S 2.1 / S 2.2','Fachübersetzungen ins und aus dem Deutschen, je 90 Min. Gedrucktes zweisprachiges Wörterbuch erlaubt.'],['Di 03.08.','S 1.2 / S 1.3','Allgemeine Übersetzungen, je 75 Min., keine Hilfsmittel. 13:00 Info zur mündlichen Prüfung.'],['Mi 04.08.','S 1.4 / S 1.1','9:00 Gerichts- und Behördensprache (30 Min. Single Choice), 10:00 Aufsatz (180 Min.).']];
+
+const DEKL=[
+['Der ___ schwieg während der gesamten Verhandlung.',['Angeklagte','Angeklagter','Angeklagten'],0,'Nach „der“ schwache Endung: der Angeklagte.'],
+['Ein ___ hat das Recht zu schweigen.',['Beschuldigte','Beschuldigter','Beschuldigten'],1,'Nach „ein“ (Nominativ mask.) starke Endung: ein Beschuldigter.'],
+['Das Gericht hörte den ___ an.',['Beschuldigte','Beschuldigter','Beschuldigten'],2,'Akkusativ mask. nach „den“: den Beschuldigten.'],
+['Die Aussage des ___ Zeugen war widersprüchlich.',['geladene','geladenen','geladener'],1,'Genitiv nach „des“: -en.'],
+['Bitte reichen Sie die Klage mit ___ Unterlagen ein.',['vollständige','vollständigen','vollständiger'],1,'„mit“ + Dativ Plural: -en.'],
+['Der Vertrag unterliegt ___ Recht.',['deutsches','deutschem','deutschen'],1,'Dativ Neutrum ohne Artikel: starke Endung -em.'],
+['Er wurde wegen ___ Betrugs verurteilt.',['gewerbsmäßiger','gewerbsmäßigen','gewerbsmäßigem'],1,'Genitiv mask. ohne Artikel: Das Nomen trägt -s, das Adjektiv -en.'],
+['Der Verteidiger stellte einen ___ Antrag.',['schriftliche','schriftlichen','schriftlicher'],1,'Akkusativ mask. nach „einen“: -en.'],
+['Die Klage wurde als ___ abgewiesen.',['unzulässig','unzulässige','unzulässigen'],0,'Prädikativ nach „als“ ohne Nomen: keine Endung.'],
+['Viele suchen nach ___ Arbeitsbedingungen.',['bessere','besseren','besserer'],1,'„nach“ + Dativ Plural: -en.'],
+['Jeder wird gleich behandelt, unabhängig von seinen ___.',['Sprachkenntnisse','Sprachkenntnissen','Sprachkenntnis'],1,'„von“ + Dativ Plural: Nomen bekommt -n.'],
+['Dem ___ wurde ein Dolmetscher zur Seite gestellt.',['Zeuge','Zeugen','Zeugem'],1,'n-Deklination: dem Zeugen.'],
+['Die Rechte des ___ wurden gewahrt.',['Kläger','Klägers','Klägern'],1,'Genitiv mask.: des Klägers.'],
+['Der Antrag ___ Staatsanwaltschaft wurde abgelehnt.',['die','der','des'],1,'Genitiv fem.: der Staatsanwaltschaft.'],
+['Im Namen ___ Volkes ergeht folgendes Urteil.',['des','dem','das'],0,'Genitiv Neutrum: des Volkes.'],
+['Es liegt ein ___ Bescheid vor.',['rechtskräftige','rechtskräftiger','rechtskräftigen'],1,'Nominativ mask. nach „ein“: -er.'],
+['Auf Grund eines ___ Bescheids wird vollstreckt.',['rechtskräftigen','rechtskräftiges','rechtskräftiger'],0,'Genitiv nach „eines“: -en.'],
+['Sie sorgt für zwei ___ Kinder.',['minderjährige','minderjährigen','minderjähriger'],0,'Akkusativ Plural ohne Artikel: -e.'],
+['Sie sorgt für ihre zwei ___ Kinder.',['minderjährige','minderjährigen','minderjähriger'],1,'Plural nach Possessivartikel: -en.'],
+['Die Interessen ___ Kinder sind vorrangig.',['minderjährige','minderjährigen','minderjähriger'],2,'Genitiv Plural ohne Artikel: -er.'],
+['Trotz ___ Ladung erschien der Zeuge nicht.',['ordnungsgemäße','ordnungsgemäßer','ordnungsgemäßen'],1,'„trotz“ + Genitiv fem. ohne Artikel: -er.'],
+['Die Klage ist bei dem ___ Gericht einzureichen.',['zuständige','zuständigen','zuständigem'],1,'Dativ nach „dem“: -en.'],
+['Der ___ Haftbefehl wurde aufgehoben.',['erlassene','erlassenen','erlassener'],0,'Nominativ nach „der“: -e.'],
+['Gegen den ___ Haftbefehl legte er Beschwerde ein.',['erlassene','erlassenen','erlassener'],1,'Akkusativ mask. nach „den“: -en.'],
+['Die Zeugin wurde über ihr ___ belehrt.',['Zeugnisverweigerungsrecht','Zeugnisverweigerungsrechts','Zeugnisverweigerungsrechte'],0,'„über“ + Akkusativ Neutrum Singular: ohne Endung.'],
+['Er erhob Einspruch gegen den ___.',['Strafbefehl','Strafbefehls','Strafbefehle'],0,'„gegen“ + Akkusativ: den Strafbefehl.'],
+['Nach Eröffnung des ___ heißt er Angeklagter.',['Hauptverfahren','Hauptverfahrens','Hauptverfahrenes'],1,'Genitiv Neutrum: des Hauptverfahrens.'],
+['Mit ___ Grüßen, Ihr Amtsgericht',['freundliche','freundlichem','freundlichen'],2,'„mit“ + Dativ Plural: mit freundlichen Grüßen.']
+];
+
+const STELL=['Das Gericht hat die Klage abgewiesen.','Gestern hat der Zeuge vor Gericht ausgesagt.','Der Angeklagte bestreitet, dass er am Tatort war.','Der Verteidiger legte gegen das Urteil Revision ein.','Die Akte muss bis Freitag vorgelegt werden.','Der Zeuge, den das Gericht geladen hatte, erschien nicht.','Weil Fluchtgefahr besteht, wurde Untersuchungshaft angeordnet.','Der Dolmetscher wurde vor seiner Tätigkeit vereidigt.','Die Staatsanwaltschaft hat das Ermittlungsverfahren am Montag eingestellt.','Ob der Beschuldigte aussagen will, entscheidet er selbst.','Das Urteil ist noch nicht rechtskräftig.','Der Richter fragte den Zeugen, ob er die Frau kenne.','Die Frist beginnt mit der Zustellung des Bescheids.','Nachdem die Anklageschrift verlesen worden war, wurde der Angeklagte belehrt.','Der Antrag wird als unbegründet zurückgewiesen.','Am Montag wurde der Beschuldigte wegen Fluchtgefahr in Untersuchungshaft genommen.','Die Zeugin konnte das Gesicht des Mannes nicht erkennen.','Wenn Sie nicht erscheinen, kann ein Ordnungsgeld festgesetzt werden.'];
+
+/* Glossar: [de, art, ua, Bereich] */
+const G=[
+['Amtsgericht','das','місцевий загальний суд (funkt.)','Gerichte'],['Landgericht','das','земельний суд (opis.)','Gerichte'],['Oberlandesgericht','das','вищий земельний суд (opis.)','Gerichte'],['Bundesgerichtshof','der','Федеральний верховний суд','Gerichte'],['Bundesverfassungsgericht','das','Федеральний конституційний суд','Gerichte'],['Staatsanwaltschaft','die','прокуратура','Gerichte'],['Instanz','die','інстанція','Gerichte'],['Geschäftsstelle','die','канцелярія суду','Gerichte'],['Richter','der','суддя','Gerichte'],['Schöffe','der','народний засідатель','Gerichte'],['Gerichtssprache','die','мова судочинства','Gerichte'],
+['Strafanzeige','die','заява про кримінальне правопорушення','Ermittlung'],['Ermittlungsverfahren','das','досудове розслідування','Ermittlung'],['Beschuldigte','der','підозрюваний','Ermittlung'],['Ermittlungsrichter','der','слідчий суддя','Ermittlung'],['Vernehmung','die','допит','Ermittlung'],['Belehrung','die','роз’яснення прав','Ermittlung'],['Hausdurchsuchung','die','обшук житла','Ermittlung'],['Beschlagnahme','die','арешт майна, вилучення (opis.)','Ermittlung'],['Haftbefehl','der','ухвала про тримання під вартою (funkt.)','Ermittlung'],['Untersuchungshaft','die','тримання під вартою','Ermittlung'],['Fluchtgefahr','die','ризик переховування','Ermittlung'],['Verdunkelungsgefahr','die','ризик знищення доказів (opis.)','Ermittlung'],['Verteidiger','der','захисник','Ermittlung'],['Pflichtverteidiger','der','захисник за призначенням','Ermittlung'],
+['Anklageschrift','die','обвинувальний акт','Hauptverfahren'],['Angeschuldigte','der','обвинувачений (nach Anklage)','Hauptverfahren'],['Angeklagte','der','обвинувачений','Hauptverfahren'],['Hauptverhandlung','die','судовий розгляд','Hauptverfahren'],['Zeuge','der','свідок','Hauptverfahren'],['Zeugnisverweigerungsrecht','das','право відмовитися від давання показань','Hauptverfahren'],['Aussage','die','показання','Hauptverfahren'],['Geständnis','das','зізнання','Hauptverfahren'],['Sachverständige','der','експерт','Hauptverfahren'],['Nebenkläger','der','потерпілий – додатковий обвинувач (opis.)','Hauptverfahren'],['Urteil','das','вирок (Strafe) / рішення (Zivil)','Hauptverfahren'],['Freispruch','der','виправдувальний вирок','Hauptverfahren'],['Freiheitsstrafe','die','позбавлення волі','Hauptverfahren'],['Geldstrafe','die','штраф','Hauptverfahren'],['Bewährung','die','іспитовий строк','Hauptverfahren'],['Strafbefehl','der','наказ про покарання без судового розгляду (opis.)','Hauptverfahren'],['Vorstrafe','die','судимість','Hauptverfahren'],
+['Beschluss','der','ухвала','Rechtsmittel'],['Berufung','die','апеляційна скарга','Rechtsmittel'],['Revision','die','касаційна скарга','Rechtsmittel'],['Beschwerde','die','скарга','Rechtsmittel'],['Einspruch','der','заперечення (проти наказу)','Rechtsmittel'],['Rechtskraft','die','набрання законної сили','Rechtsmittel'],['Frist','die','строк','Rechtsmittel'],['Zustellung','die','вручення документів','Rechtsmittel'],['Ladung','die','виклик (повістка)','Rechtsmittel'],
+['Vorsatz','der','умисел','Strafrecht'],['Fahrlässigkeit','die','необережність','Strafrecht'],['Diebstahl','der','крадіжка','Strafrecht'],['Betrug','der','шахрайство','Strafrecht'],['Körperverletzung','die','тілесне ушкодження','Strafrecht'],['Unschuldsvermutung','die','презумпція невинуватості','Strafrecht'],
+['Klage','die','позов','Zivil'],['Klageschrift','die','позовна заява','Zivil'],['Kläger','der','позивач','Zivil'],['Beklagte','der','відповідач','Zivil'],['Klageerwiderung','die','відзив на позовну заяву','Zivil'],['Versäumnisurteil','das','заочне рішення','Zivil'],['Vergleich','der','мирова угода','Zivil'],['Mahnbescheid','der','судовий наказ (funkt.)','Zivil'],['Zwangsvollstreckung','die','примусове виконання','Zivil'],['Streitwert','der','ціна позову','Zivil'],['Schadensersatz','der','відшкодування шкоди','Zivil'],['Prozesskostenhilfe','die','безоплатна правнича допомога (funkt.)','Zivil'],
+['Scheidung','die','розірвання шлюбу','Familie'],['Sorgerecht','das','батьківські права (funkt.)','Familie'],['Umgangsrecht','das','право на спілкування з дитиною','Familie'],['Unterhalt','der','аліменти, утримання','Familie'],['Vaterschaftsanerkennung','die','визнання батьківства','Familie'],['Jugendamt','das','служба у справах дітей (funkt.)','Familie'],
+['Geburtsurkunde','die','свідоцтво про народження','Urkunden'],['Heiratsurkunde','die','свідоцтво про шлюб','Urkunden'],['Standesamt','das','орган РАЦС','Urkunden'],['Führungszeugnis','das','довідка про несудимість','Urkunden'],['Apostille','die','апостиль','Urkunden'],['Vollmacht','die','довіреність','Urkunden'],['Beglaubigung','die','засвідчення','Urkunden'],['Bestätigungsvermerk','der','засвідчувальний напис перекладача','Urkunden'],
+['Bescheid','der','рішення (адміністративне)','Verwaltung'],['Widerspruch','der','адміністративна скарга (funkt.)','Verwaltung'],['Aufenthaltserlaubnis','die','дозвіл на проживання','Verwaltung'],['Ausländerbehörde','die','відомство у справах іноземців','Verwaltung'],['Anhörung','die','співбесіда, заслуховування','Verwaltung'],['Duldung','die','тимчасове призупинення видворення (opis.)','Verwaltung'],['Abschiebung','die','видворення, депортація','Verwaltung'],
+['Vertrag','der','договір','Verträge'],['Kaufvertrag','der','договір купівлі-продажу','Verträge'],['Mietvertrag','der','договір найму житла','Verträge'],['Arbeitsvertrag','der','трудовий договір','Verträge'],['Kündigung','die','розірвання договору, звільнення','Verträge'],['Gewährleistung','die','гарантійні зобов’язання','Verträge'],['Haftung','die','відповідальність','Verträge'],
+['Dolmetschereid','der','присяга перекладача','Beruf'],['Verschwiegenheit','die','обов’язок зберігати таємницю','Beruf'],['Unparteilichkeit','die','неупередженість','Beruf']];
+
+/* Fachsprache S1.4 pool: [Frage, opts, idx, Erklärung] */
+const FS=[
+['Einen Haftbefehl …',['erlässt man','verhängt man','legt man ein','reicht man ein'],0,'Der Richter erlässt einen Haftbefehl.'],
+['Ein Rechtsmittel wird …',['abgelegt','eingelegt','erhoben','gestellt'],1,'Rechtsmittel (Berufung, Revision, Beschwerde) legt man ein.'],
+['Eine Klage wird …',['eingelegt','gestellt','erhoben','erlassen'],2,'Klage erheben; öffentliche Klage erhebt die Staatsanwaltschaft.'],
+['Einen Antrag …',['stellt man','legt man ein','erhebt man','verkündet man'],0,'Einen Antrag stellen.'],
+['Ein Urteil wird …',['erhoben','verkündet','eingelegt','abgelegt'],1,'Das Urteil wird verkündet.'],
+['Ein Geständnis wird …',['abgelegt','erhoben','gestellt','erlassen'],0,'Ein Geständnis ablegen.'],
+['Einen Eid …',['legt man ab oder leistet man','erhebt man','stellt man','verkündet man'],0,'Einen Eid leisten oder ablegen.'],
+['Die Anklageschrift wird in der Hauptverhandlung …',['verkündet','verlesen','erlassen','zugestellt'],1,'Der Staatsanwalt verliest den Anklagesatz.'],
+['Ein Verfahren, das ohne Urteil beendet wird, wird …',['eingestellt','aufgehoben','verworfen','abgewiesen'],0,'Ein Verfahren einstellen (z. B. § 170 Abs. 2 StPO).'],
+['„Rechtskräftig“ bedeutet:',['Das Urteil wurde verkündet.','Es kann nicht mehr mit ordentlichen Rechtsmitteln angefochten werden.','Es wurde vom BGH bestätigt.','Es ist vollstreckt.'],1,'Rechtskraft tritt ein, wenn kein ordentliches Rechtsmittel mehr möglich ist.'],
+['Wer eine Frist nicht einhält, hat sie …',['versäumt','verwirkt','verjährt','vertagt'],0,'Eine Frist versäumen; ggf. Wiedereinsetzung in den vorigen Stand.'],
+['Rechtsbehelf gegen einen Mahnbescheid:',['Einspruch','Widerspruch','Beschwerde','Berufung'],1,'Gegen den Mahnbescheid: Widerspruch; gegen den Vollstreckungsbescheid: Einspruch.'],
+['Rechtsbehelf gegen einen Strafbefehl:',['Widerspruch','Einspruch','Revision','Klage'],1,'§ 410 StPO: Einspruch binnen zwei Wochen.'],
+['Gegen ein erstinstanzliches Strafurteil des Landgerichts ist statthaft:',['Berufung','Revision','Beschwerde','Einspruch'],1,'Nur Revision zum BGH.'],
+['Gegen ein Strafurteil des Amtsgerichts ist zunächst statthaft:',['nur Revision','Berufung oder Sprungrevision','Beschwerde','Einspruch'],1,'Berufung zum Landgericht oder Sprungrevision.'],
+['Ein Pflichtverteidiger wird …',['bestellt','berufen','gewählt','vereidigt'],0,'Das Gericht bestellt einen Pflichtverteidiger.'],
+['Untersuchungshaft wird …',['angeordnet','verhängt und verkündet','erhoben','eingelegt'],0,'Untersuchungshaft wird durch Haftbefehl angeordnet.'],
+['Wer hat in Strafsachen das Anklagemonopol?',['die Polizei','die Staatsanwaltschaft','das Gericht','der Verletzte'],1,'§ 152 StPO.'],
+['„In dubio pro reo“ bedeutet:',['Im Zweifel für den Angeklagten','Im Zweifel gegen den Angeklagten','Gleiches Recht für alle','Kein Verfahren ohne Anklage'],0,'Grundsatz der Beweiswürdigung.'],
+['Ab welchem Alter ist man in Deutschland strafmündig?',['12','14','16','18'],1,'§ 19 StGB: Strafunmündig ist, wer noch nicht 14 ist.'],
+['Heranwachsende im Sinne des JGG sind Personen …',['von 14 bis 17','von 18 bis 20','von 16 bis 21','unter 14'],1,'§ 1 Abs. 2 JGG: 18, aber noch nicht 21.'],
+['Worüber muss ein Beschuldigter vor der ersten Vernehmung belehrt werden?',['Über sein Recht, zu schweigen','Über die Höhe der Strafe','Über den Namen des Richters','Über die Gerichtskosten'],0,'§ 136 StPO: Aussagefreiheit, Recht auf Verteidiger.'],
+['Nach Eröffnung des Hauptverfahrens heißt der Beschuldigte:',['Angeschuldigter','Angeklagter','Verdächtiger','Betroffener'],1,'§ 157 StPO.'],
+['Wer muss vor Gericht in der Regel einen Dolmetscher hinzuziehen?',['das Gericht, wenn Beteiligte nicht Deutsch sprechen','der Beschuldigte selbst','die Polizei','der Zeuge'],0,'§ 185 GVG.'],
+['Die Gerichtssprache ist Deutsch laut …',['§ 184 GVG','§ 189 GVG','§ 136 StPO','Art. 3 GG'],0,'§ 184 GVG.'],
+['Der Dolmetschereid ist geregelt in …',['§ 185 GVG','§ 189 GVG','§ 52 StPO','§ 410 StPO'],1,'§ 189 GVG.'],
+['Ein Zeuge, der nur wiedergibt, was andere ihm erzählt haben, ist ein …',['sachverständiger Zeuge','Zeuge vom Hörensagen','Nebenkläger','Beistand'],1,'Zeuge vom Hörensagen.'],
+['Wer erscheint als Zeuge ohne genügende Entschuldigung nicht, dem droht …',['ein Ordnungsgeld','eine Freiheitsstrafe','ein Strafbefehl','eine Abmahnung'],0,'§ 51 StPO: Kosten, Ordnungsgeld, Vorführung.'],
+['Die förmliche Übergabe eines Schriftstücks durch das Gericht heißt …',['Ladung','Zustellung','Bekanntmachung','Verkündung'],1,'Zustellung (§§ 166 ff. ZPO).'],
+['Im Zivilprozess heißt die Gegenseite des Klägers:',['Angeklagter','Beklagter','Antragsgegner im Strafverfahren','Beschuldigter'],1,'Kläger – Beklagter.'],
+['Ein Urteil gegen eine Partei, die nicht zum Termin erschienen ist:',['Versäumnisurteil','Vorbehaltsurteil','Teilurteil','Anerkenntnisurteil'],0,'§§ 330 ff. ZPO.'],
+['Gegen einen Verwaltungsakt richtet sich in vielen Fällen zunächst der …',['Einspruch','Widerspruch','Revision','Berufung'],1,'Widerspruchsverfahren, soweit landesrechtlich vorgesehen; sonst direkt Klage.'],
+['„Beweis erheben“ bedeutet:',['Beweise vernichten','Beweise förmlich aufnehmen, z. B. Zeugen hören','Beweise einreichen','Anklage erheben'],1,'Beweisaufnahme durch das Gericht.'],
+['Eine Freiheitsstrafe kann zur Bewährung …',['ausgesetzt','aufgehoben','eingestellt','erlassen'],0,'§ 56 StGB.']];
+
+const TEXTS=[
+{id:'u1',dir:'ua-de',kind:'fach',t:'Ухвала слідчого судді',src:`Підозрюваний, громадянин України 1985 року народження, підозрюється у вчиненні шахрайства в особливо великих розмірах. Слідчий суддя задовольнив клопотання прокурора та обрав щодо нього запобіжний захід у вигляді тримання під вартою строком на шістдесят днів. Захисник оскаржив ухвалу слідчого судді до апеляційного суду, посилаючись на те, що його підзахисний має постійне місце проживання, утримує двох неповнолітніх дітей і раніше не притягувався до кримінальної відповідальності. Колегія суддів апеляційного суду, перевіривши матеріали провадження, дійшла висновку, що слідчий суддя належним чином не обґрунтував наявність ризику переховування підозрюваного від органів досудового розслідування. Апеляційну скаргу захисника задоволено частково: тримання під вартою замінено на цілодобовий домашній арешт із покладенням обов’язку носити електронний засіб контролю. Ухвала набирає законної сили з моменту її оголошення та оскарженню не підлягає.`},
+{id:'u2',dir:'ua-de',kind:'fach',t:'Рішення у цивільній справі',src:`До районного суду звернулася громадянка Коваленко О. В. з позовом до ТОВ «Житлосервіс» про відшкодування матеріальної шкоди, завданої заливом квартири. Позивачка зазначає, що 14 березня 2026 року внаслідок прориву труби центрального опалення, яка перебуває на балансі відповідача, було пошкоджено стелю, стіни та підлогу в її квартирі. Згідно з висновком експерта, вартість відновлювального ремонту становить 86 400 гривень. Відповідач у відзиві на позовну заяву позов не визнав, посилаючись на те, що аварія сталася з вини мешканців квартири поверхом вище, які самовільно замінили радіатор. Суд, дослідивши матеріали справи та заслухавши пояснення сторін, дійшов висновку, що позовні вимоги підлягають частковому задоволенню. Стягнути з ТОВ «Житлосервіс» на користь Коваленко О. В. 61 200 гривень відшкодування матеріальної шкоди та судовий збір. Рішення може бути оскаржене до апеляційного суду протягом тридцяти днів з дня його проголошення.`},
+{id:'u3',dir:'ua-de',kind:'allg',t:'Реформа децентралізації',src:`Реформа децентралізації, розпочата в Україні у 2014 році, стала однією з найуспішніших реформ останнього десятиліття. Її метою було передати повноваження та фінансові ресурси від центральної влади до органів місцевого самоврядування. Унаслідок об’єднання сіл і селищ утворилося майже півтори тисячі територіальних громад, які самостійно ухвалюють рішення щодо шкіл, медичних закладів, доріг і комунальних послуг. Частка місцевих бюджетів у зведеному бюджеті країни помітно зросла. Експерти вважають, що саме сильні громади допомогли державі вистояти в перші місяці повномасштабної війни: місцеві адміністрації організовували евакуацію, розміщували внутрішньо переміщених осіб і підтримували роботу критичної інфраструктури. Водночас реформа залишається незавершеною. Досі не ухвалено змін до Конституції, які мали б остаточно закріпити новий адміністративно-територіальний устрій.`},
+{id:'d1',dir:'de-ua',kind:'fach',t:'Ladung einer Zeugin',src:`In der Strafsache gegen Herrn Andrij K., geboren am 03.05.1990, wegen Diebstahls werden Sie als Zeugin zur Hauptverhandlung am Dienstag, dem 16. März 2027, um 9:30 Uhr in Saal 107 des Amtsgerichts geladen. Bitte bringen Sie diese Ladung sowie einen gültigen Lichtbildausweis mit. Als Zeugin sind Sie verpflichtet, zu erscheinen und wahrheitsgemäß auszusagen. Erscheinen Sie ohne genügende Entschuldigung nicht, können Ihnen die durch Ihr Ausbleiben verursachten Kosten auferlegt und ein Ordnungsgeld, ersatzweise Ordnungshaft, festgesetzt werden; auch Ihre zwangsweise Vorführung ist zulässig. Sind Sie mit dem Angeklagten verlobt, verheiratet oder in gerader Linie verwandt oder verschwägert, steht Ihnen ein Zeugnisverweigerungsrecht zu. Sollten Sie der deutschen Sprache nicht hinreichend mächtig sein, teilen Sie dies bitte umgehend der Geschäftsstelle mit, damit ein Dolmetscher hinzugezogen werden kann. Zeugen haben Anspruch auf Entschädigung nach dem Justizvergütungs- und -entschädigungsgesetz.`},
+{id:'d2',dir:'de-ua',kind:'fach',t:'Bescheid der Ausländerbehörde',src:`Sehr geehrte Frau Melnyk, auf Ihren Antrag vom 12. Januar 2027 wird Ihnen eine Aufenthaltserlaubnis nach § 24 Absatz 1 des Aufenthaltsgesetzes erteilt. Die Ausübung einer Erwerbstätigkeit ist gestattet. Sie sind verpflichtet, der Ausländerbehörde jeden Wohnsitzwechsel innerhalb von zwei Wochen anzuzeigen. Ihr Antrag auf Erteilung einer Aufenthaltserlaubnis für Ihren volljährigen Sohn kann derzeit nicht beschieden werden, da die erforderlichen Unterlagen, insbesondere eine Meldebescheinigung und ein gültiger Reisepass, nicht vorgelegt wurden. Bitte reichen Sie diese Unterlagen innerhalb von vier Wochen nach Zugang dieses Schreibens nach. Andernfalls muss über den Antrag nach Aktenlage entschieden werden. Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim zuständigen Verwaltungsgericht erhoben werden.`},
+{id:'d3',dir:'de-ua',kind:'allg',t:'Bildungsföderalismus',src:`Das deutsche Bildungssystem ist föderal organisiert: Für Schulen und Hochschulen sind in erster Linie die sechzehn Länder zuständig. Das führt dazu, dass Lehrpläne, Ferienzeiten und sogar die Dauer bis zum Abitur von Land zu Land unterschiedlich sein können. Um dennoch vergleichbare Abschlüsse zu gewährleisten, stimmen sich die Länder in der Kultusministerkonferenz ab. Kritiker bemängeln seit Jahren, dass dieses System schwerfällig sei und Familien bei einem Umzug vor Probleme stelle. Befürworter halten dagegen, dass gerade der Wettbewerb zwischen den Ländern Innovationen fördere. Eine besondere Herausforderung ist seit 2022 die Integration von Kindern und Jugendlichen aus der Ukraine. Viele Schulen richteten Willkommensklassen ein, in denen zunächst Deutsch im Vordergrund steht. Gleichzeitig nahmen zahlreiche Schülerinnen und Schüler weiterhin online am ukrainischen Unterricht teil – eine doppelte Belastung, die Lehrkräfte und Eltern gleichermaßen beschäftigt.`}];
+
+const TOPICS=['Welche Rolle spielen Dolmetscher für den Zugang zum Recht in einer Einwanderungsgesellschaft?','Föderalismus in Deutschland: Stärke oder Hindernis?','Die Reform der Dezentralisierung in der Ukraine und ihre Bedeutung im Krieg','Der Weg der Ukraine in die Europäische Union: Chancen und Bedingungen','Fachkräftemangel in Deutschland – kann Zuwanderung ihn lösen?','Rechtsstaatlichkeit und unabhängige Justiz als Grundlage der Demokratie','Digitalisierung der Verwaltung: Deutschland und die Ukraine im Vergleich (z. B. „Дія“)','Integration geflüchteter Kinder in deutsche Schulen','Medienfreiheit und Desinformation in Kriegszeiten','Der Sozialstaat in Deutschland: Sicherheit oder Belastung?','Erinnerungskultur in Deutschland und in der Ukraine','Ehrenamt und Zivilgesellschaft in beiden Ländern'];
+
+const DIALOG=[
+['R','Richter','de','Frau Bondarenko, Sie sind heute als Zeugin geladen. Ich muss Sie zunächst belehren: Sie sind verpflichtet, die Wahrheit zu sagen. Eine falsche Aussage kann strafbar sein. Haben Sie das verstanden?'],
+['Z','Zeugin','uk','Так, я зрозуміла. Я скажу все, що пам’ятаю.'],
+['R','Richter','de','Sind Sie mit dem Angeklagten verwandt oder verschwägert?'],
+['Z','Zeugin','uk','Ні, ми не родичі. Я знаю його лише як сусіда, він жив поверхом нижче.'],
+['R','Richter','de','Schildern Sie bitte, was Sie am Abend des 12. Oktober beobachtet haben.'],
+['Z','Zeugin','uk','Приблизно о пів на десяту вечора я почула гучний крик на сходах. Я відчинила двері й побачила, як чоловік у темній куртці штовхнув жінку, і вона впала. Потім він вибіг на вулицю.'],
+['R','Richter','de','Konnten Sie das Gesicht des Mannes erkennen?'],
+['Z','Zeugin','uk','Не зовсім. На сходах було погане освітлення, але я впізнала його голос. Я впевнена, що це був мій сусід.'],
+['R','Richter','de','Wie sicher sind Sie sich, wenn Sie sein Gesicht nicht gesehen haben?'],
+['Z','Zeugin','uk','Я чула цей голос майже щодня протягом двох років. Крім того, на ньому була та сама куртка, яку він завжди носив.'],
+['R','Richter','de','Vielen Dank. Gibt es weitere Fragen an die Zeugin? Das ist nicht der Fall. Die Zeugin wird entlassen.']];
+
+const SPEECH_UA=['Шановні колеги! Судова система України протягом останніх років зазнала суттєвих змін. У 2017 році розпочав роботу новий Верховний Суд, до складу якого увійшли чотири касаційні суди та Велика Палата. Суддів відбирали на відкритому конкурсі, у якому брали участь також адвокати та науковці.','Окрім того, було утворено Вищий антикорупційний суд, який розглядає справи про корупційні злочини високопосадовців. Проте реформа ще далека від завершення. Багато судів працюють в умовах кадрового дефіциту, а громадяни часто скаржаться на тривалість розгляду справ.','Для вступу до Європейського Союзу Україна має забезпечити незалежність судової влади та довіру суспільства до неї. Саме тому міжнародні партнери уважно стежать за добором суддів і за тим, як виконуються судові рішення. Дякую за увагу.'];
+const SPEECH_DE=['Sehr geehrte Damen und Herren, wer vor einem deutschen Gericht steht und die Sprache nicht versteht, hat Anspruch auf einen Dolmetscher. Das folgt nicht nur aus dem Gerichtsverfassungsgesetz, sondern auch aus der Europäischen Menschenrechtskonvention, die jedem Angeklagten ein faires Verfahren garantiert.','Dolmetscherinnen und Dolmetscher übertragen dabei nicht nur Worte. Sie müssen vollständig, genau und unparteiisch arbeiten, auch wenn eine Aussage emotional belastend ist. Vor ihrer Tätigkeit leisten sie einen Eid oder berufen sich auf ihre allgemeine Beeidigung.','Die Anforderungen an diesen Beruf steigen. Seit dem Gerichtsdolmetschergesetz von 2023 gelten bundesweit einheitliche Voraussetzungen für die allgemeine Beeidigung, darunter der Nachweis von Rechtskenntnissen. Damit soll die Qualität der Verdolmetschung vor Gericht gesichert werden. Vielen Dank.'];
+
+const LINKS=[['Terminplan schriftliche Prüfungen 2027','LaSuB Sachsen','https://www.schule.sachsen.de/download/2027_Terminplan_schriftliche_Pruefungen.pdf'],['Merkblatt zur Anmeldung 2027','LaSuB Sachsen','https://www.schule.sachsen.de/download/Merkblatt_zur_Anmeldung2027.pdf'],['Anmeldeformular','LaSuB Sachsen','https://www.schule.sachsen.de/download/Anmeldeformular.pdf'],['Prüfungsseite Dolmetscher und Übersetzer','LaSuB Sachsen','https://www.schule.sachsen.de/pruefungen-fuer-dolmetscher-und-uebersetzer-7978.html'],['SächsDolmPrüfVO','REVOSax','https://revosax.sachsen.de/vorschrift/19378'],['Gesetze: StPO, StGB, ZPO, GVG, AufenthG','gesetze-im-internet.de','https://www.gesetze-im-internet.de'],['Rechtsprechung des Bundes','rechtsprechung-im-internet.de','https://www.rechtsprechung-im-internet.de'],['Законодавство України','zakon.rada.gov.ua','https://zakon.rada.gov.ua'],['Єдиний державний реєстр судових рішень','reyestr.court.gov.ua','https://reyestr.court.gov.ua'],['Positionspapier Staatliche Prüfungen','BDÜ','https://bdue.de/fileadmin/files/PDF/Positionspapiere/BDUe_PP_Staatliche_Pruefungen_2025.pdf']];
+
+const SEED_ERR=[
+{id:'s1',typ:'Terminologie',o:'Angeklagter (für підозрюваний)',k:'Beschuldigter',r:'Verfahrensstadium beachten: Ermittlungsverfahren → Beschuldigter.',src:'Einstufung'},
+{id:'s2',typ:'Endung/Kasus',o:'der Angeklagter',k:'der Angeklagte',r:'Substantiviertes Partizip nach „der“: schwache Endung -e.',src:'Einstufung'},
+{id:'s3',typ:'Sinn',o:'die Klage … eingewiesen',k:'dem Antrag … stattgegeben',r:'клопотання = Antrag; задовольнив = stattgeben.',src:'Einstufung'},
+{id:'s4',typ:'Auslassung',o:'(Geburtsjahr fehlt)',k:'1985 geboren',r:'Nichts weglassen, nichts hinzufügen.',src:'Einstufung'},
+{id:'s5',typ:'Terminologie',o:'ein Anspruch angelegt',k:'Beschwerde eingelegt',r:'Rechtsmittel legt man ein.',src:'Einstufung'},
+{id:'s6',typ:'Endung/Kasus',o:'nach bessere Arbeitsbedingungen',k:'nach besseren Arbeitsbedingungen',r:'„nach“ + Dativ Plural → -en.',src:'Einstufung'},
+{id:'s7',typ:'Endung/Kasus',o:'unabhängig von Sprachkenntnisse',k:'unabhängig von Sprachkenntnissen',r:'Dativ Plural: Nomen + -n.',src:'Einstufung'},
+{id:'s8',typ:'Wortstellung',o:'sodass es jeder kann, sich … zu äußern',k:'sodass sich jeder … äußern kann',r:'Nebensatz: finites Verb ans Ende.',src:'Einstufung'},
+{id:'s9',typ:'Wortstellung',o:'Es gilt für die alle das Grundgesetz',k:'Für sie alle gilt das Grundgesetz',r:'Thema nach vorn, Verb an Position 2.',src:'Einstufung'},
+{id:'s10',typ:'Stil',o:'fliehen von dem Krieg',k:'fliehen vor dem Krieg',r:'fliehen vor + Dativ.',src:'Einstufung'}];
+
+/* ---------- STATE / STORAGE ---------- */
+let S={done:{},stats:{dekl:[0,0],stell:[0,0],art:[0,0],fs:[0,0]},sessions:0,gk:{},drafts:{},deleted:{}};
+let ERR=[];let db=null,uid=null,loaded=false,saveT=null;
+const fixS=()=>{for(const k of ['done','stats','gk','drafts','deleted'])if(!S[k]||typeof S[k]!=='object')S[k]={};S.stats=Object.assign({dekl:[0,0],stell:[0,0],art:[0,0],fs:[0,0]},S.stats);S.sessions=+S.sessions||0};
+try{const l=JSON.parse(localStorage.getItem('pk-state')||'null');if(l)S=Object.assign(S,l);fixS();const e=JSON.parse(localStorage.getItem('pk-err')||'null');if(e)ERR=e}catch(e){}
+const setSync=(t,c)=>{$('#sync').textContent=t;$('#syncdot').className='dot '+(c||'')};
+function save(){try{localStorage.setItem('pk-state',JSON.stringify(S));localStorage.setItem('pk-err',JSON.stringify(ERR))}catch(e){}
+ if(!db||!loaded)return;clearTimeout(saveT);saveT=setTimeout(()=>{db.doc('data/users/'+uid+'/prep').set(JSON.parse(JSON.stringify(S))).then(()=>setSync('Synchronisiert','f')).catch(()=>setSync('Nur lokal gespeichert','a'))},800)}
+function addErr(e){e.id='e'+Date.now()+Math.random().toString(36).slice(2,6);e.at=new Date().toLocaleDateString('de-DE');ERR.unshift(e);save();if(db&&loaded){db.doc('data/users/'+uid+'/lists/fehler/'+e.id).set(e).catch(()=>{})}}
+function delErr(id){if(id.startsWith('s')){S.deleted[id]=1;save()}else{ERR=ERR.filter(x=>x.id!==id);save();if(db&&loaded)db.doc('data/users/'+uid+'/lists/fehler/'+id).delete().catch(()=>{})}renderFH();renderKonsole()}
+const allErr=()=>[...ERR,...SEED_ERR.filter(s=>!S.deleted[s.id])];
+function stat(k,ok){S.stats[k]=S.stats[k]||[0,0];S.stats[k][1]++;if(ok)S.stats[k][0]++;save()}
+
+(async()=>{
+ const to=setTimeout(()=>{if(!loaded)setSync('Nur lokal gespeichert','a')},10000);
+ try{const u=await claude.use('user');db=await claude.use('db');if(!u||!db){db=null;clearTimeout(to);setSync('Nur lokal gespeichert','a');return}
+  uid=await u.id();
+  const snap=await db.doc('data/users/'+uid+'/prep').get();
+  if(snap.exists){S=Object.assign(S,JSON.parse(JSON.stringify(snap.data())))}fixS();
+  const col=await db.collection('data/users/'+uid+'/lists/fehler').get();
+  const remote=col.docs.map(d=>d.data()).map(x=>JSON.parse(JSON.stringify(x)));
+  const ids=new Set(remote.map(x=>x.id));ERR=[...remote,...ERR.filter(x=>!ids.has(x.id))].sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  loaded=true;clearTimeout(to);setSync('Synchronisiert','f');
+  for(const e of ERR)if(!ids.has(e.id))db.doc('data/users/'+uid+'/lists/fehler/'+e.id).set(e).catch(()=>{});
+  save();route();
+ }catch(e){clearTimeout(to);db=null;setSync('Nur lokal gespeichert','a')}
+})();
+
+/* ---------- CLAUDE ---------- */
+let sampleFn=null;const getSample=async()=>{if(sampleFn)return sampleFn;try{sampleFn=await claude.use('sample')}catch(e){}return sampleFn};
+let tts=null;(async()=>{try{tts=await claude.use('tts')}catch(e){}})();
+let dict=null,micT=null;(async()=>{try{dict=await claude.use('dictation');if(dict){dict.onPartial(({text})=>{if(micT)micT.ta.value=micT.base+text});dict.onFinal(({text})=>{if(micT){micT.base+=text+' ';micT.ta.value=micT.base;micT.ta.dispatchEvent(new Event('input'))}});dict.onState(({state})=>{if(micT&&micT.btn.isConnected)micT.btn.classList.toggle('on',state==='listening');if(state!=='listening')micT=null});if(location.hash==='#kabine')kbRender()}}catch(e){}})();
+async function askJSON(prompt,el){
+ const s=await getSample();if(!s){el.innerHTML='<p class="bad">Eine automatische Korrektur gibt es auf dieser Seite nicht. Geh deine Fassung selbst durch und trag Fehler ins Fehlerheft ein.</p>';return null}
+ el.innerHTML='<p class="note"><span class="dot"></span>Prüfe … das dauert etwa 20–60 Sekunden.</p>';
+ try{return await s.json(prompt,{modelTier:'complex'})}catch(e){el.innerHTML='<p class="bad">'+esc(e.code==='rate_limited'?'Gerade zu viele Anfragen. Bitte in einer Minute erneut versuchen.':e.code==='not_granted'?'Zugriff wurde nicht erlaubt.':'Die Prüfung ist fehlgeschlagen. Bitte erneut versuchen.')+'</p>';return null}}
+const EXAMINER='Du bist erfahrene*r Prüfer*in der Staatlichen Prüfung für Übersetzer und Dolmetscher in Sachsen (Sprachpaar Ukrainisch–Deutsch, Fachgebiet Rechtswesen, Niveau C2). Die Kandidatin ist Muttersprachlerin des Ukrainischen; ihre typischen Schwächen im Deutschen sind Deklinationsendungen nach Artikeln und Präpositionen sowie Wortstellung (Verbzweit, Satzklammer, Nebensatz). Bewerte streng, aber fair und auf Deutsch. Notenskala 1 (sehr gut) bis 6 (ungenügend). Fehlertypen genau aus dieser Liste: '+TYPES.join(', ')+'.';
+function renderResult(el,r,srcLabel){
+ if(!r){return}
+ const f=Array.isArray(r.fehler)?r.fehler:[];
+ el.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="ro">Bewertung</span><div class="big">Note '+esc(r.note)+'</div></div><span class="tag f">'+f.length+' Fehler ins Fehlerheft übernommen</span></div><p style="max-width:50rem">'+esc(r.urteil)+'</p>'+f.map(x=>'<div class="err"><div class="o">'+esc(x.original)+'</div><div class="k">'+esc(x.korrektur)+'</div><div class="e"><span class="tag">'+esc(x.typ)+'</span> '+esc(x.erklaerung)+'</div></div>').join('')+(r.musterloesung?'<details style="margin-top:20px"><summary style="cursor:pointer;color:var(--teal);font-weight:600">Musterlösung anzeigen</summary><div class="src" style="margin-top:12px">'+esc(r.musterloesung)+'</div></details>':'');
+ f.forEach(x=>addErr({typ:TYPES.includes(x.typ)?x.typ:'Stil',o:String(x.original||''),k:String(x.korrektur||''),r:String(x.erklaerung||''),src:srcLabel}));
+ S.sessions++;save();renderKonsole()}
+
+/* ---------- ROUTER ---------- */
+const VIEWS=['konsole','plan','labor','glossar','fachsprache','werkstatt','aufsatz','kabine','fehlerheft','archiv'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'konsole';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ ({konsole:renderKonsole,plan:renderPlan,glossar:renderGloss,fehlerheft:renderFH}[v]||(()=>{}))();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- KONSOLE ---------- */
+function curPhase(){const t=today();return PHASES.find(p=>t>=p.from&&t<=p.to)||(t<PHASES[0].from?PHASES[0]:PHASES[PHASES.length-1])}
+function renderKonsole(){
+ const exam=day(2027,8,2),start=day(2026,12,12);const d=dDiff(exam);$('#dDays').textContent=Math.max(0,d);$('#dMeld').textContent=Math.max(0,dDiff(day(2027,1,31)));
+ const frac=Math.min(1,Math.max(0,(today()-start)/(exam-start)));$('#ring').style.strokeDashoffset=1118*(1-Math.max(.02,frac));
+ const tot=Object.values(S.stats).reduce((a,b)=>a+b[1],0),ok=Object.values(S.stats).reduce((a,b)=>a+b[0],0);
+ $('#ring2').style.strokeDashoffset=892*(1-Math.min(1,Math.max(.02,(tot+S.sessions*20)/3000)));
+ const p=curPhase();$('#dPhase').textContent=p.n;$('#dPhaseSub').textContent=p.goal;
+ $('#dSess').textContent=tot+S.sessions;$('#dAcc').textContent=tot?Math.round(ok/tot*100)+' % richtig in '+tot+' Drill-Aufgaben':'Noch keine Drills';
+ const E=allErr();$('#dErr').textContent=E.length;const cnt={};E.forEach(e=>cnt[e.typ]=(cnt[e.typ]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);$('#dTop').textContent=top[0]?top[0][0]:'–';
+ const wd=(new Date().getDay()+6)%7;const r=RHYTHM[wd];const key='t-'+today().toLocaleDateString('de-DE');
+ $('#todayH').textContent=r[0]+', '+r[2];
+ const items=[[key+'a',r[1],r[3]],[key+'b','15 Glossarbegriffe mit Artikel und Plural','glossar'],[key+'c','Fehlerheft: gestrige Einträge laut lesen','fehlerheft']];
+ $('#today').innerHTML=items.map(i=>'<li><input type="checkbox" data-k="'+i[0]+'" '+(S.done[i[0]]?'checked':'')+' aria-label="erledigt"><div><a href="#'+i[2]+'">'+esc(i[1])+'</a></div></li>').join('');
+ const lab={dekl:'Deklination',stell:'Wortstellung',art:'Artikel',fs:'Fachsprache S 1.4'};
+ $('#stats').innerHTML=Object.entries(lab).map(([k,l])=>{const s=S.stats[k]||[0,0];const pc=s[1]?Math.round(s[0]/s[1]*100):0;return '<div class="trow"><span>'+l+'</span><div class="bar'+(pc>=85?' f':'')+'"><i style="width:'+pc+'%"></i></div><span class="note">'+(s[1]?pc+' %':'–')+'</span></div>'}).join('')+'<div class="trow"><span>Fehlertypen</span><span class="note" style="grid-column:2/4">'+(top.slice(0,3).map(t=>esc(t[0])+' '+t[1]).join(' · ')||'–')+'</span></div>'}
+$('#today').addEventListener('change',e=>{if(e.target.dataset.k){S.done[e.target.dataset.k]=e.target.checked;save()}});
+
+/* ---------- PLAN ---------- */
+function renderPlan(){const p=curPhase();
+ $('#phases').innerHTML=PHASES.map(x=>'<div class="phase'+(x===p?' now':'')+'"><div><span class="ro">'+x.from.toLocaleDateString('de-DE',{day:'2-digit',month:'short'})+' – '+x.to.toLocaleDateString('de-DE',{day:'2-digit',month:'short'})+'</span>'+(x===p?'<div style="margin-top:8px"><span class="tag"><span class="dot" style="margin:0"></span>Aktiv</span></div>':'')+'</div><div><h3>'+x.n+' — '+x.goal+'</h3><p class="sub" style="margin:0">'+x.tasks+'</p></div></div>').join('');
+ const ck=(arr)=>arr.map(([k,t])=>'<label class="chk'+(S.done[k]?' done':'')+'"><input type="checkbox" data-k="'+k+'" '+(S.done[k]?'checked':'')+'><span>'+t+'</span></label>').join('');
+ $('#miles').innerHTML=ck(MILES);$('#docs').innerHTML=ck(DOCS);
+ $('#rhythm').innerHTML='<tr><th class="ro" style="text-align:left;padding:10px">Tag</th><th class="ro" style="text-align:left;padding:10px">Aufgabe</th><th class="ro" style="text-align:left;padding:10px">Dauer</th></tr>'+RHYTHM.map(r=>'<tr style="border-top:1px solid var(--line)"><td style="padding:12px 10px;color:var(--hi)">'+r[0]+'</td><td style="padding:12px 10px"><a href="#'+r[3]+'">'+r[1]+'</a></td><td style="padding:12px 10px" class="note">'+r[2]+'</td></tr>').join('');
+ $('#days').innerHTML=EXAMDAYS.map(d=>'<div class="panel"><span class="ro">'+d[0]+'</span><h3 style="font:400 22px/1.3 var(--d);margin:10px 0 6px">'+d[1]+'</h3><p class="sub" style="margin:0">'+d[2]+'</p></div>').join('')}
+$('#v-plan').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){S.done[k]=e.target.checked;save();e.target.closest('.chk').classList.toggle('done',e.target.checked)}});
+
+/* ---------- LABOR ---------- */
+let lab='dekl',lq=[],li=0,lscore=0;
+function labStart(t){lab=t;$$('#labTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ lq=t==='dekl'?shuffle(DEKL).slice(0,12):t==='stell'?shuffle(STELL).slice(0,8):shuffle(G).slice(0,15);li=0;lscore=0;labQ()}
+function labHead(){return '<div class="prog"><span class="ro">'+({dekl:'DEKLINATION',stell:'WORTSTELLUNG',art:'ARTIKEL-BLITZ'})[lab]+' // '+String(li+1).padStart(2,'0')+'/'+String(lq.length).padStart(2,'0')+'</span><span class="ro">TREFFER '+lscore+'</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(li/lq.length*100)+'%"></i></div>'}
+function labEnd(){S.sessions++;save();$('#labCard').innerHTML='<div class="flash"><span class="ro">SEQUENZ BEENDET</span><div class="w">'+lscore+' von '+lq.length+'</div><p class="sub">'+(lscore/lq.length>=.85?'Stark. Morgen dieselbe Übung, um es zu festigen.':'Fehler stehen im Fehlerheft. Wiederhole die Runde, bis du über 85 % liegst.')+'</p><div class="row" style="justify-content:center;margin-top:24px"><button class="btn" id="labAgain">Neue Runde</button><a class="btn s" href="#fehlerheft">Fehlerheft</a></div></div>';$('#labAgain').onclick=()=>labStart(lab)}
+function labQ(){if(li>=lq.length)return labEnd();const c=$('#labCard');
+ if(lab==='dekl'){const [s,o,a,ex]=lq[li];c.innerHTML=labHead()+'<div class="q">'+esc(s).replace('___','<span class="gap">?</span>')+'</div><div class="opts">'+o.map((x,i)=>'<button class="opt" data-i="'+i+'">'+esc(x)+'</button>').join('')+'</div><div class="expl" id="ex"></div>';
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;c.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===a)x.classList.add('right')});const ok=i===a;if(!ok){b.classList.add('wrong');addErr({typ:'Endung/Kasus',o:s.replace('___',o[i]),k:s.replace('___',o[a]),r:ex,src:'Labor'})}else lscore++;stat('dekl',ok);c.querySelector('.gap').textContent=o[a];const e=$('#ex');e.style.display='block';e.innerHTML=esc(ex)+'<div style="margin-top:12px"><button class="btn" id="nx">Weiter</button></div>';$('#nx').onclick=()=>{li++;labQ()};$('#nx').focus()})}
+ else if(lab==='stell'){const target=lq[li];const words=target.split(' ');let pool=shuffle(words.map((w,i)=>({w,i})));if(pool.map(x=>x.w).join(' ')===target)pool.reverse();let ans=[];
+  const draw=()=>{c.innerHTML=labHead()+'<p class="sub" style="margin:18px 0 12px">Tippe die Wörter in der richtigen Reihenfolge an.</p><div class="tok ans" id="ta">'+ans.map((x,k)=>'<button data-k="'+k+'">'+esc(x.w)+'</button>').join('')+'</div><div class="tok" id="tp">'+pool.map((x,k)=>'<button data-k="'+k+'">'+esc(x.w)+'</button>').join('')+'</div><div class="row"><button class="btn" id="chk" '+(pool.length?'disabled':'')+'>Prüfen</button><button class="btn g" id="rst">Zurücksetzen</button></div><div class="expl" id="ex"></div>';
+   c.querySelectorAll('#tp button').forEach(b=>b.onclick=()=>{ans.push(pool.splice(+b.dataset.k,1)[0]);draw()});
+   c.querySelectorAll('#ta button').forEach(b=>b.onclick=()=>{pool.push(ans.splice(+b.dataset.k,1)[0]);draw()});
+   $('#rst').onclick=()=>{pool=pool.concat(ans);ans=[];draw()};
+   $('#chk').onclick=()=>{const got=ans.map(x=>x.w).join(' ');const ok=got===target;stat('stell',ok);if(ok)lscore++;else addErr({typ:'Wortstellung',o:got,k:target,r:'Satzbau-Drill',src:'Labor'});c.querySelectorAll('.tok button').forEach(x=>x.disabled=true);$('#chk').disabled=true;const e=$('#ex');e.style.display='block';e.innerHTML=(ok?'<b class="ok">Richtig.</b>':'<b class="bad">Richtig wäre:</b> '+esc(target))+'<div style="margin-top:12px"><button class="btn" id="nx">Weiter</button></div>';$('#nx').onclick=()=>{li++;labQ()};$('#nx').focus()}};draw()}
+ else{const [w,art,ua]=lq[li];c.innerHTML=labHead()+'<div class="flash" style="padding:24px 0"><div class="w">'+esc(w)+'</div><p class="sub">'+esc(ua)+'</p></div><div class="opts">'+['der','die','das'].map(x=>'<button class="opt" style="text-align:center" data-a="'+x+'">'+x+'</button>').join('')+'</div><div class="expl" id="ex"></div>';
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.a===art;c.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.a===art)x.classList.add('right')});if(!ok){b.classList.add('wrong');addErr({typ:'Artikel',o:b.dataset.a+' '+w,k:art+' '+w,r:'Artikel mit dem Wort lernen.',src:'Labor'})}else lscore++;stat('art',ok);setTimeout(()=>{li++;labQ()},ok?600:1600)})}}
+$('#labTabs').onclick=e=>{if(e.target.dataset.t)labStart(e.target.dataset.t)};
+labStart('dekl');
+
+/* ---------- GLOSSAR ---------- */
+const AREAS=['Alle',...new Set(G.map(g=>g[3]))];$('#gb').innerHTML=AREAS.map(a=>'<option>'+a+'</option>').join('');
+let flashMode=false,fIdx=0,fList=[],fShow=false;
+function renderGloss(){const q=$('#gq').value.trim().toLowerCase(),a=$('#gb').value;const list=G.filter(g=>(a==='Alle'||g[3]===a)&&(!q||(g[0]+' '+g[2]).toLowerCase().includes(q)));
+ const known=list.filter(g=>S.gk[g[0]]).length;$('#gcount').textContent=list.length+' Begriffe · '+known+' als gelernt markiert';
+ if(flashMode){fList=fList.length?fList:shuffle(list.filter(g=>!S.gk[g[0]]).length?list.filter(g=>!S.gk[g[0]]):list);const g=fList[fIdx%fList.length];if(!g){$('#gview').innerHTML='';return}
+  $('#gview').innerHTML='<div class="card flash"><span class="ro">KARTE '+(fIdx%fList.length+1)+'/'+fList.length+' // '+esc(g[3])+'</span><div class="w">'+esc(g[2])+'</div>'+(fShow?'<p style="font:400 28px/1.3 var(--d)"><span class="art-'+g[1]+'">'+g[1]+'</span> <span style="color:var(--hi)">'+esc(g[0])+'</span></p>':'<p class="sub">Deutsch mit Artikel?</p>')+'<div class="row" style="justify-content:center;margin-top:20px">'+(fShow?'<button class="btn f" id="fk1">Gewusst</button><button class="btn s" id="fk0">Nochmal</button>':'<button class="btn" id="fsh">Aufdecken</button>')+'<button class="btn g" id="fx">Liste</button></div></div>';
+  if(fShow){$('#fk1').onclick=()=>{S.gk[g[0]]=1;save();fIdx++;fShow=false;renderGloss()};$('#fk0').onclick=()=>{fIdx++;fShow=false;renderGloss()}}else $('#fsh').onclick=()=>{fShow=true;renderGloss()};$('#fx').onclick=()=>{flashMode=false;renderGloss()};return}
+ $('#gview').innerHTML='<div class="scroll"><table class="gl"><thead><tr><th>Deutsch</th><th>Українська</th><th>Bereich</th><th>Gelernt</th></tr></thead><tbody>'+list.map(g=>'<tr><td class="de"><span class="art-'+g[1]+'">'+g[1]+'</span> '+esc(g[0])+'</td><td>'+esc(g[2])+'</td><td class="note">'+esc(g[3])+'</td><td><input type="checkbox" data-w="'+esc(g[0])+'" '+(S.gk[g[0]]?'checked':'')+' aria-label="gelernt"></td></tr>').join('')+'</tbody></table></div>'}
+$('#gq').oninput=renderGloss;$('#gb').onchange=()=>{fList=[];renderGloss()};$('#gflash').onclick=()=>{flashMode=true;fList=[];fIdx=0;fShow=false;renderGloss()};
+$('#gview').addEventListener('change',e=>{const w=e.target.dataset.w;if(w){if(e.target.checked)S.gk[w]=1;else delete S.gk[w];save();renderGloss()}});
+
+/* ---------- FACHSPRACHE ---------- */
+let fq=[],fi=0,fsc=0,fT=null,fLeft=0;
+function fsIntro(){clearInterval(fT);$('#fsCard').innerHTML='<div class="flash"><span class="ro">SIMULATION // 20 FRAGEN // 30:00</span><div class="w">Bereit?</div><p class="sub">Ohne Hilfsmittel. Die Uhr läuft wie in Leipzig.</p><button class="btn" id="fsGo" style="margin-top:20px"><i class="ph ph-play"></i>Sequenz starten</button></div>';$('#fsGo').onclick=()=>{fq=shuffle(FS).slice(0,20).map(q=>{const o=q[1].map((t,i)=>({t,i}));const sh=shuffle(o);return [q[0],sh.map(x=>x.t),sh.findIndex(x=>x.i===q[2]),q[3]]});fi=0;fsc=0;fLeft=1800;clearInterval(fT);fT=setInterval(()=>{fLeft--;const el=$('#fsT');if(el){el.textContent=String(Math.floor(fLeft/60)).padStart(2,'0')+':'+String(fLeft%60).padStart(2,'0');el.classList.toggle('warn',fLeft<300)}if(fLeft<=0){clearInterval(fT);fsEnd()}},1000);fsQ()}}
+function fsEnd(){clearInterval(fT);S.sessions++;save();const pc=Math.round(fsc/fq.length*100);$('#fsCard').innerHTML='<div class="flash"><span class="ro">AUSWERTUNG</span><div class="w">'+fsc+' / '+fq.length+'</div><p class="sub">'+pc+' % richtig · '+(pc>=80?'im sicheren Bereich':pc>=60?'knapp – Fehlerheft durchgehen':'unter Bestehensniveau – Glossar und Rechtsmittel wiederholen')+'</p><button class="btn" id="fsR" style="margin-top:20px">Neue Simulation</button></div>';$('#fsR').onclick=fsIntro}
+function fsQ(){if(fi>=fq.length)return fsEnd();const [q,o,a,ex]=fq[fi];const c=$('#fsCard');
+ c.innerHTML='<div class="prog"><span class="ro">FRAGE '+String(fi+1).padStart(2,'0')+'/20 · '+fsc+' RICHTIG</span><span class="timer" id="fsT">'+String(Math.floor(fLeft/60)).padStart(2,'0')+':'+String(fLeft%60).padStart(2,'0')+'</span></div><div class="q">'+esc(q)+'</div><div class="opts" style="grid-template-columns:1fr">'+o.map((x,i)=>'<button class="opt" data-i="'+i+'">'+esc(x)+'</button>').join('')+'</div><div class="expl" id="fsEx"></div>';
+ c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===a;c.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===a)x.classList.add('right')});if(!ok){b.classList.add('wrong');addErr({typ:'Terminologie',o:q+' '+o[i],k:o[a],r:ex,src:'S 1.4'})}else fsc++;stat('fs',ok);const e=c.querySelector('#fsEx');e.style.display='block';e.innerHTML=esc(ex)+'<div style="margin-top:12px"><button class="btn" id="fsNx">Weiter</button></div>';const nb=c.querySelector('#fsNx');nb.onclick=()=>{fi++;fsQ()};nb.focus()})}
+fsIntro();
+
+/* ---------- WERKSTATT ---------- */
+let txSel=null,txT=null,txLeft=0,extra=[];
+const dirL={'ua-de':'UA → DE','de-ua':'DE → UA'};
+function txPickR(){const all=[...TEXTS,...extra];$('#txPick').innerHTML=all.map(t=>'<button data-id="'+esc(t.id)+'" class="'+(txSel&&txSel.id===t.id?'on':'')+'"><span class="ro">'+dirL[t.dir]+' · '+(t.kind==='fach'?'FACHTEXT 90 MIN':'ALLGEMEIN 75 MIN')+'</span><b>'+esc(t.t)+'</b></button>').join('')}
+$('#txPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;txSel=[...TEXTS,...extra].find(t=>t.id===b.dataset.id);txPickR();txOpen();$('#txWork').scrollIntoView({behavior:'smooth',block:'start'})};
+function txOpen(){clearInterval(txT);const t=txSel;txLeft=(t.kind==='fach'?90:75)*60;const draft=S.drafts[t.id]||'';
+ $('#txWork').innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="ro">'+dirL[t.dir]+' // '+t.src.length+' ZEICHEN // '+(t.kind==='fach'?'WÖRTERBUCH ERLAUBT':'OHNE HILFSMITTEL')+'</span><div class="row"><span class="timer" id="txTm">'+(t.kind==='fach'?'90:00':'75:00')+'</span><button class="btn s" id="txGo"><i class="ph ph-timer"></i>Timer</button></div></div><div class="tx"><div class="src" lang="'+(t.dir==='ua-de'?'uk':'de')+'">'+esc(t.src)+'</div><div><textarea id="txIn" lang="'+(t.dir==='ua-de'?'de':'uk')+'" placeholder="Deine Übersetzung …" style="min-height:420px">'+esc(draft)+'</textarea><div class="row" style="margin-top:12px;justify-content:space-between"><span class="note" id="txCnt"></span><button class="btn" id="txChk"><i class="ph ph-seal-check"></i>Prüfen</button></div></div></div><div class="note" style="margin-top:14px">Vor dem Abgeben: 3 Durchgänge – Inhalt, Verben, Nomen mit Endung.</div><div class="res" id="txRes"></div>';
+ const ta=$('#txIn'),cnt=()=>$('#txCnt').textContent=ta.value.length+' Zeichen';cnt();ta.oninput=()=>{cnt();S.drafts[t.id]=ta.value;try{localStorage.setItem('pk-state',JSON.stringify(S))}catch(e){}};
+ $('#txGo').onclick=()=>{clearInterval(txT);txT=setInterval(()=>{txLeft--;const el=$('#txTm');if(!el){clearInterval(txT);return}el.textContent=String(Math.floor(txLeft/60)).padStart(2,'0')+':'+String(txLeft%60).padStart(2,'0');el.classList.toggle('warn',txLeft<600);if(txLeft<=0)clearInterval(txT)},1000)};
+ $('#txChk').onclick=async()=>{if(ta.value.trim().length<50){$('#txRes').innerHTML='<p class="bad">Bitte zuerst übersetzen.</p>';return}save();$('#txChk').disabled=true;
+  const prompt=EXAMINER+'\n\nAufgabe: Übersetzung '+(t.dir==='ua-de'?'Ukrainisch → Deutsch':'Deutsch → Ukrainisch')+', '+(t.kind==='fach'?'Fachtext Rechtswesen':'allgemeinsprachlicher Text')+'.\n\nAUSGANGSTEXT:\n'+t.src+'\n\nÜBERSETZUNG DER KANDIDATIN:\n'+ta.value+'\n\nAntworte ausschließlich mit JSON in dieser Form: {"note": Zahl 1–6 (Dezimal erlaubt), "urteil": "2–3 Sätze Gesamturteil", "fehler": [{"original": "Stelle aus der Übersetzung", "korrektur": "richtige Fassung", "typ": "einer der Fehlertypen", "erklaerung": "kurze Regel oder Begründung"}], "musterloesung": "vollständige Musterübersetzung"}. Liste jeden Fehler einzeln, auch Auslassungen (original: „(fehlt)“).';
+  const r=await askJSON(prompt,$('#txRes'));$('#txChk').disabled=false;renderResult($('#txRes'),r,'Werkstatt: '+t.t)}}
+$('#txGen').onclick=async()=>{const dir=$('#txGenDir').value,kind=$('#txGenKind').value;const s=await getSample();if(!s){$('#txGenNote').textContent='Neue Texte lassen sich auf dieser Seite nicht erzeugen.';return}$('#txGen').disabled=true;$('#txGenNote').textContent='Text wird erstellt …';
+ try{const r=await s.json('Schreibe einen realistischen Übungstext für die Staatliche Übersetzerprüfung Sachsen. Sprache des Textes: '+(dir==='ua-de'?'Ukrainisch (korrektes, modernes Ukrainisch, keine Russizismen)':'Deutsch')+'. Art: '+(kind==='fach'?'Fachtext Rechtswesen, z. B. Auszug aus einem Urteil, Beschluss, Bescheid, Vertrag, einer Anklageschrift oder Belehrung, ca. 1.800 Zeichen':'allgemeinsprachlicher landeskundlicher Text (Politik, Gesellschaft, Kultur, Wirtschaft der Ukraine bzw. Deutschlands), ca. 1.500 Zeichen')+'. Personen und Aktenzeichen sind fiktiv. Antworte nur mit JSON: {"titel":"kurzer Titel in der Textsprache","text":"der Text"}',{modelTier:'default'});
+  const t={id:'g'+Date.now(),dir,kind,t:String(r.titel||'Neuer Text'),src:String(r.text||'')};if(t.src.length>200){extra.unshift(t);txSel=t;txPickR();txOpen();$('#txGenNote').textContent='Neuer Text bereit (nur für diese Sitzung).'}else $('#txGenNote').textContent='Kein Text erhalten, bitte erneut versuchen.'}catch(e){$('#txGenNote').textContent='Fehlgeschlagen, bitte erneut versuchen.'}$('#txGen').disabled=false};
+txPickR();
+
+/* ---------- AUFSATZ ---------- */
+let afTopics=shuffle(TOPICS).slice(0,3),afSel=null,afT=null,afLeft=0;
+function afPickR(){$('#afPick').innerHTML=afTopics.map((t,i)=>'<button data-i="'+i+'" class="'+(afSel===t?'on':'')+'"><span class="ro">THEMA '+(i+1)+'</span><b>'+esc(t)+'</b></button>').join('')}
+$('#afRoll').onclick=()=>{afTopics=shuffle(TOPICS).slice(0,3);afSel=null;afPickR();$('#afWork').innerHTML=''};
+$('#afPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;afSel=afTopics[+b.dataset.i];afPickR();afOpen();$('#afWork').scrollIntoView({behavior:'smooth',block:'start'})};
+function afOpen(){clearInterval(afT);afLeft=180*60;const k='af:'+afSel;
+ $('#afWork').innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="ro">GLIEDERUNG 15 · SCHREIBEN 140 · KORREKTUR 25</span><div class="row"><span class="timer" id="afTm">180:00</span><button class="btn s" id="afGo"><i class="ph ph-timer"></i>Timer</button></div></div><textarea id="afIn" style="min-height:460px" placeholder="Einleitung – These – Argumente mit Beispielen aus beiden Ländern – Gegenposition – Schluss">'+esc(S.drafts[k]||'')+'</textarea><div class="row" style="margin-top:12px;justify-content:space-between"><span class="note" id="afCnt"></span><button class="btn" id="afChk"><i class="ph ph-seal-check"></i>Prüfen</button></div><div class="res" id="afRes"></div>';
+ const ta=$('#afIn'),cnt=()=>{const w=ta.value.trim().split(/\s+/).filter(Boolean).length;$('#afCnt').textContent=w+' Wörter'+(w<600?' · Richtwert für 180 Min.: 700–1.000':'')};cnt();ta.oninput=()=>{cnt();S.drafts[k]=ta.value;try{localStorage.setItem('pk-state',JSON.stringify(S))}catch(e){}};
+ $('#afGo').onclick=()=>{clearInterval(afT);afT=setInterval(()=>{afLeft--;const el=$('#afTm');if(!el){clearInterval(afT);return}el.textContent=Math.floor(afLeft/60)+':'+String(afLeft%60).padStart(2,'0');el.classList.toggle('warn',afLeft<1500);if(afLeft<=0)clearInterval(afT)},1000)};
+ $('#afChk').onclick=async()=>{if(ta.value.trim().length<200){$('#afRes').innerHTML='<p class="bad">Für eine Bewertung bitte mindestens einige Absätze schreiben.</p>';return}save();$('#afChk').disabled=true;const lang=$('#afLang').value;
+  const r=await askJSON(EXAMINER+'\n\nAufgabe S 1.1: landeskundlicher Aufsatz auf '+lang+', 180 Minuten, ohne Hilfsmittel. Thema: „'+afSel+'“.\n\nAUFSATZ:\n'+ta.value+'\n\nBewerte Inhalt (Themenbezug, Landeskenntnis beider Länder, Argumentation), Aufbau, Register und sprachliche Richtigkeit. Antworte ausschließlich mit JSON: {"note": Zahl 1–6, "urteil": "3–4 Sätze: Stärken, größte Schwächen, was für eine bessere Note fehlt", "fehler": [{"original":"…","korrektur":"…","typ":"einer der Fehlertypen","erklaerung":"…"}], "musterloesung": "überarbeitete Fassung der ersten zwei Absätze"}.',$('#afRes'));$('#afChk').disabled=false;renderResult($('#afRes'),r,'Aufsatz')}}
+afPickR();
+
+/* ---------- KABINE ---------- */
+let kb='verh';
+const speak=async(text,lang,voice)=>{if(!tts){return false}try{await tts.speak(text,{language:lang,voice});return true}catch(e){return false}};
+function micBlock(id){return dict?'<div class="row" style="margin-top:14px"><button class="mic" id="'+id+'" aria-label="Diktat starten"><i class="ph ph-microphone"></i></button><span class="note">Diktat: sprich deine deutsche Verdolmetschung. Du kannst auch tippen.</span></div>':'<p class="note" style="margin-top:10px">Diktat geht nur in Browsern mit Spracherkennung, etwa Chrome – tippe deine Verdolmetschung stattdessen.</p>'}
+function wireMic(btnId,ta){const b=$('#'+btnId);if(!b||!dict)return;
+ b.onclick=()=>{if(micT&&micT.btn===b){dict.stop().catch(()=>{});return}if(micT)dict.stop().catch(()=>{});micT={ta,btn:b,base:ta.value?ta.value+' ':''};dict.start().catch(()=>{b.classList.remove('on');micT=null})}}
+function kbRender(){$$('#kbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===kb));const w=$('#kbWork');
+ if(kb==='verh'){let step=0;const outs={};
+  const draw=()=>{w.innerHTML='<div class="card"><span class="ro tr">VERNEHMUNG // AMTSGERICHT</span><p class="sub" style="margin-top:0">Richter (deutsch) und Zeugin (ukrainisch). Nach jeder Äußerung dolmetschst du. Die ukrainischen Äußerungen gibst du auf Deutsch wieder – per Diktat oder Tippen.</p>'+DIALOG.slice(0,step).map((d,i)=>'<div class="line '+d[0]+'"><div class="who">'+d[1]+' · '+(d[2]==='de'?'DE':'UA')+'</div><div class="txt" lang="'+d[2]+'">'+esc(d[3])+'</div>'+(d[2]==='uk'?'<div style="margin-top:8px"><label class="fl" for="o'+i+'">Deine Verdolmetschung</label><textarea id="o'+i+'" style="min-height:80px">'+esc(outs[i]||'')+'</textarea>'+(i===step-1?micBlock('m'+i):'')+'</div>':'')+'</div>').join('')+'<div class="row" style="margin-top:18px">'+(step<DIALOG.length?'<button class="btn" id="kbN"><i class="ph ph-speaker-high"></i>'+(step?'Nächste Äußerung':'Vernehmung starten')+'</button>':'<button class="btn" id="kbEval"><i class="ph ph-seal-check"></i>Verdolmetschung bewerten</button>')+'<button class="btn g" id="kbRe">Neu beginnen</button></div><div class="res" id="kbRes"></div></div>';
+   DIALOG.forEach((d,i)=>{const t=$('#o'+i);if(t){t.oninput=()=>outs[i]=t.value;wireMic('m'+i,t);t.addEventListener('input',()=>outs[i]=t.value)}});
+   const nb=$('#kbN');if(nb)nb.onclick=async()=>{const d=DIALOG[step];step++;draw();const ok=await speak(d[3],d[2]==='de'?'de':'uk',d[0]==='R'?'glassy':'airy');if(!ok){}};
+   $('#kbRe').onclick=()=>{step=0;for(const k in outs)delete outs[k];draw()};
+   const ev=$('#kbEval');if(ev)ev.onclick=async()=>{DIALOG.forEach((d,i)=>{const t=$('#o'+i);if(t)outs[i]=t.value});const pairs=DIALOG.map((d,i)=>d[2]==='uk'?'ORIGINAL: '+d[3]+'\nVERDOLMETSCHUNG: '+(outs[i]||'(fehlt)'):null).filter(Boolean).join('\n\n');ev.disabled=true;
+    const r=await askJSON(EXAMINER+'\n\nAufgabe: Verhandlungsdolmetschen (mündliche Prüfung). Bewerte die deutschen Verdolmetschungen der ukrainischen Zeugenaussagen auf Vollständigkeit, Genauigkeit, Register (Gerichtssaal, 1. Person beibehalten) und sprachliche Richtigkeit. Die Texte können aus einem Diktat stammen: Ignoriere fehlende Satzzeichen und Großschreibung.\n\n'+pairs+'\n\nAntworte ausschließlich mit JSON: {"note": Zahl 1–6, "urteil":"2–3 Sätze", "fehler":[{"original":"…","korrektur":"…","typ":"einer der Fehlertypen","erklaerung":"…"}], "musterloesung":"Musterverdolmetschung aller Zeugenaussagen"}.',$('#kbRes'));ev.disabled=false;renderResult($('#kbRes'),r,'Kabine: Vernehmung')}};
+  draw()}
+ else{const ua=kb==='uade';const segs=ua?SPEECH_UA:SPEECH_DE;let shown={};const outs={};
+  const draw=()=>{w.innerHTML='<div class="card"><span class="ro tr">'+(ua?'VORTRAG UA → DE · SIMULTAN ODER KONSEKUTIV':'VORTRAG DE → UA · KONSEKUTIV MIT NOTIZEN')+'</span><p class="sub" style="margin-top:0">'+(ua?'Drei Abschnitte über die ukrainische Justizreform. Höre jeden Abschnitt, dolmetsche ins Deutsche und halte deine Fassung per Diktat fest.':'Drei Abschnitte über Dolmetscher vor Gericht. Höre, notiere, dolmetsche laut ins Ukrainische. Text erst danach aufdecken und selbst vergleichen.')+'</p>'+segs.map((s,i)=>'<div class="line '+(ua?'Z':'R')+(shown[i]?'':' hide')+'"><div class="who">Abschnitt '+(i+1)+'</div><div class="txt" lang="'+(ua?'uk':'de')+'">'+esc(s)+'</div><div class="row" style="margin-top:10px"><button class="btn s" data-play="'+i+'"><i class="ph ph-speaker-high"></i>Abspielen</button><button class="btn g" data-show="'+i+'">'+(shown[i]?'Verbergen':'Text aufdecken')+'</button></div>'+(ua?'<label class="fl" for="v'+i+'" style="margin-top:12px">Deine Verdolmetschung</label><textarea id="v'+i+'" style="min-height:90px">'+esc(outs[i]||'')+'</textarea>'+micBlock('vm'+i):'')+'</div>').join('')+(ua?'<button class="btn" id="vEval" style="margin-top:16px"><i class="ph ph-seal-check"></i>Verdolmetschung bewerten</button><div class="res" id="vRes"></div>':'')+(tts?'':'<p class="note">Sprachausgabe ist hier nicht verfügbar. Lass den Text von einer zweiten Person vorlesen.</p>')+'</div>';
+   w.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>speak(segs[+b.dataset.play],ua?'uk':'de',ua?'airy':'glassy'));
+   w.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{segs.forEach((_,i)=>{const t=$('#v'+i);if(t)outs[i]=t.value});shown[+b.dataset.show]=!shown[+b.dataset.show];draw()});
+   segs.forEach((_,i)=>{const t=$('#v'+i);if(t){t.oninput=()=>outs[i]=t.value;wireMic('vm'+i,t)}});
+   const ev=$('#vEval');if(ev)ev.onclick=async()=>{segs.forEach((_,i)=>{const t=$('#v'+i);if(t)outs[i]=t.value});ev.disabled=true;const pairs=segs.map((s,i)=>'ORIGINAL '+(i+1)+': '+s+'\nVERDOLMETSCHUNG: '+(outs[i]||'(fehlt)')).join('\n\n');
+    const r=await askJSON(EXAMINER+'\n\nAufgabe: Vortrag Ukrainisch → Deutsch dolmetschen (mündliche Prüfung, ca. 10 Minuten). Bewerte Vollständigkeit, Sinntreue und sprachliche Richtigkeit des Deutschen. Die Texte stammen aus einem Diktat: Ignoriere Satzzeichen und Großschreibung.\n\n'+pairs+'\n\nAntworte ausschließlich mit JSON: {"note": Zahl 1–6, "urteil":"2–3 Sätze", "fehler":[{"original":"…","korrektur":"…","typ":"einer der Fehlertypen","erklaerung":"…"}], "musterloesung":"Musterverdolmetschung"}.',$('#vRes'));ev.disabled=false;renderResult($('#vRes'),r,'Kabine: Vortrag')}};
+  draw()}}
+$('#kbTabs').onclick=e=>{if(e.target.dataset.t){kb=e.target.dataset.t;kbRender()}};
+kbRender();
+
+/* ---------- FEHLERHEFT ---------- */
+$('#ft').innerHTML=TYPES.map(t=>'<option>'+t+'</option>').join('');$('#ffilt').innerHTML='<option>Alle</option>'+TYPES.map(t=>'<option>'+t+'</option>').join('');
+function renderFH(){const E=allErr();const cnt={};E.forEach(e=>cnt[e.typ]=(cnt[e.typ]||0)+1);const mx=Math.max(1,...Object.values(cnt));
+ $('#fhStats').innerHTML=TYPES.filter(t=>cnt[t]).sort((a,b)=>cnt[b]-cnt[a]).map((t,i)=>'<div class="trow" style="grid-template-columns:10em minmax(0,1fr) 3em"><span style="'+(i<3?'color:var(--hi);font-weight:600':'')+'">'+t+'</span><div class="bar"><i style="width:'+(cnt[t]/mx*100)+'%;'+(i<3?'':'background:var(--line2);box-shadow:none')+'"></i></div><span class="note">'+cnt[t]+'</span></div>').join('')||'<p class="note">Noch keine Einträge.</p>';
+ const f=$('#ffilt').value;const L=E.filter(e=>f==='Alle'||e.typ===f);
+ $('#fhList').innerHTML=L.map(e=>'<div class="fh"><div><span class="tag">'+esc(e.typ)+'</span><div class="note" style="margin-top:6px">'+esc(e.src||'')+(e.at?' · '+esc(e.at):'')+'</div></div><div class="o">'+esc(e.o)+'</div><div class="k">'+esc(e.k)+'</div><button class="x" data-id="'+esc(e.id)+'" aria-label="Eintrag löschen"><i class="ph ph-x"></i></button>'+(e.r?'<div class="r">'+esc(e.r)+'</div>':'')+'</div>').join('')}
+$('#ffilt').onchange=renderFH;$('#fhList').onclick=e=>{const b=e.target.closest('.x');if(b)delErr(b.dataset.id)};
+$('#fadd').onclick=()=>{const o=$('#fo').value.trim(),k=$('#fk').value.trim();if(!o||!k)return;addErr({typ:$('#ft').value,o,k,r:$('#fr').value.trim(),src:'Eigener Eintrag'});['#fo','#fk','#fr'].forEach(s=>$(s).value='');renderFH()};
+
+/* ---------- ARCHIV ---------- */
+$('#links').innerHTML=LINKS.map(l=>'<a class="panel" href="'+l[2]+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block"><span class="ro">'+esc(l[1])+'</span><h3 style="font:400 20px/1.3 var(--d);margin-top:10px">'+esc(l[0])+'</h3><span class="note" style="color:var(--teal)">Öffnen <i class="ph ph-arrow-up-right"></i></span></a>').join('');
+
+route();
+}
+</script>
+</body>
+</html>

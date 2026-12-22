@@ -1,0 +1,182 @@
+{
+ "a-02": {
+  "calli": false,
+  "crop": {
+   "h": 1,
+   "w": 1,
+   "x": 0,
+   "y": 0
+  },
+  "cx": 6,
+  "fam": "paradox",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-02",
+  "ink": "petrol",
+  "kind": "archiv",
+  "note": "Petrol, Doppelseite. Diagonale Streifenbänder zwischen Paradox-Wirbeln.",
+  "nr": "02",
+  "rot": 0,
+  "title": "Paradox & Streifen"
+ },
+ "a-03": {
+  "calli": false,
+  "crop": {
+   "h": 1,
+   "w": 0.8463203132926644,
+   "x": 0,
+   "y": 0
+  },
+  "cx": 4,
+  "fam": "faecher",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-03",
+  "ink": "petrol",
+  "kind": "archiv",
+  "note": "Petrol, Doppelseite. Fächer aus allen Ecken, Grund satt gefüllt.",
+  "nr": "03",
+  "rot": 0,
+  "title": "Fächerblüten"
+ },
+ "a-07": {
+  "calli": false,
+  "crop": {
+   "h": 1,
+   "w": 0.9632035292588271,
+   "x": 0,
+   "y": 0
+  },
+  "cx": 4,
+  "fam": "boegen",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-07",
+  "ink": "tanne",
+  "kind": "archiv",
+  "note": "Tannengrün. Schlaufen voller Bögen, Spiralen in den Ecken, leeres Band.",
+  "nr": "07",
+  "rot": 0,
+  "title": "Bogen-Kolonnen"
+ },
+ "a-09": {
+  "calli": false,
+  "crop": {
+   "h": 0.8129659158894704,
+   "w": 0.8961038961038961,
+   "x": 0,
+   "y": 0.18703408411052963
+  },
+  "cx": 4,
+  "fam": "strahlen",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-09",
+  "ink": "tanne",
+  "kind": "archiv",
+  "note": "Tannengrün. Strahlenkranz links, Perspektiv-Schachbrett rechts.",
+  "nr": "09",
+  "rot": 0,
+  "title": "Strahlen-Schach"
+ },
+ "a-11": {
+  "calli": false,
+  "crop": {
+   "h": 0.7770034843205575,
+   "w": 0.9373728267012095,
+   "x": 0.06262717329879051,
+   "y": 0
+  },
+  "cx": 8,
+  "fam": "wiese",
+  "fine": 1.5,
+  "format": "karte",
+  "id": "a-11",
+  "ink": "tanne",
+  "kind": "archiv",
+  "note": "Tannengrün, hochkant über den Falz. Dichte Blüten um eine Figur.",
+  "nr": "11",
+  "rot": 0,
+  "title": "Blütenwiese hoch"
+ },
+ "a-12": {
+  "calli": false,
+  "crop": {
+   "h": 0.7692098994555271,
+   "w": 1,
+   "x": 0,
+   "y": 0.2307901005444729
+  },
+  "cx": 4,
+  "fam": "splitter",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-12",
+  "ink": "petrol",
+  "kind": "archiv",
+  "note": "Petrol. Breite Bänder, weiße Dreiecke dazwischen.",
+  "nr": "12",
+  "rot": 0,
+  "title": "Splitterglas"
+ },
+ "a-13": {
+  "calli": false,
+  "crop": {
+   "h": 0.8585071651430404,
+   "w": 0.9253247124808176,
+   "x": 0.03030302617457006,
+   "y": 0.06414335053170321
+  },
+  "cx": 3,
+  "fam": "wiese",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-13",
+  "ink": "tanne",
+  "kind": "archiv",
+  "note": "Tannengrün. Große Mittelblüte auf dem Falz, Akzente in Mint und Lindgrün.",
+  "nr": "13",
+  "rot": 0,
+  "title": "Blütenwiese"
+ },
+ "a-14": {
+  "calli": false,
+  "crop": {
+   "h": 0.8460179983725445,
+   "w": 0.8874459452443308,
+   "x": 0.06601732427423651,
+   "y": 0.06627071793627227
+  },
+  "cx": 4,
+  "fam": "echo",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-14",
+  "ink": "tanne",
+  "kind": "archiv",
+  "note": "Tannengrün. Stern, Siebeneck, Dreieck und ihre Echos.",
+  "nr": "14",
+  "rot": 0,
+  "title": "Echo-Inseln"
+ },
+ "a-15": {
+  "calli": true,
+  "crop": {
+   "h": 0.8241304442625591,
+   "w": 0.9047618469634614,
+   "x": 0.04761903936212713,
+   "y": 0.08976668164984972
+  },
+  "cx": 4,
+  "fam": "calli",
+  "fine": 0,
+  "format": "buch",
+  "id": "a-15",
+  "ink": "tanne",
+  "kind": "archiv",
+  "note": "Stempelschrift, fünfmal wiederholt, mit Jahreszahl im Seitenstreifen.",
+  "nr": "15",
+  "rot": 0,
+  "title": "Meditationsnotizen"
+ }
+}

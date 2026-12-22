@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXINIA. · Schodō</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;
+--void:light-dark(#f3f8f6,#020617);--s1:light-dark(#fff,#0f172a);--s2:light-dark(#e3efeb,#1e293b);
+--line:light-dark(#cfe0da,#1e293b);--line2:light-dark(#6b8a7f,#64748b);
+--ink:light-dark(#13261f,#e2e8f0);--bright:light-dark(#04130d,#fff);--muted:light-dark(#4b6158,#94a3b8);--faint:light-dark(#8fa59c,#475569);
+--teal:light-dark(#00796b,#06b6d4);--teal2:light-dark(#00695c,#22d3ee);--onteal:light-dark(#fff,#020617);
+--wash:light-dark(rgba(0,121,107,.08),rgba(6,182,212,.1));--glow:light-dark(rgba(0,121,107,.18),rgba(6,182,212,.3));
+--forest:#2e7d32;--ftext:light-dark(#2e7d32,#6fbf73);--fwash:light-dark(rgba(46,125,50,.1),rgba(46,125,50,.18));
+--paper:light-dark(#fbfaf6,#e7e3da);--sumi:#141414;--seal:#c0392b;
+--d:"Space Grotesk",system-ui,sans-serif;--m:"Share Tech Mono",ui-monospace,monospace;
+--brush:"Yuji Syuku","Klee One",serif;--jp:"Klee One","Hiragino Mincho ProN","Noto Serif JP",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--void);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60rem 40rem at 80% -10%,var(--wash),transparent 70%);z-index:-1}
+a{color:var(--teal)}
+h1,h2,h3{font-family:var(--d);color:var(--bright);margin:0}
+.j{font-family:var(--jp);font-weight:600}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,24px)}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--void) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .w{display:flex;align-items:center;gap:16px;height:60px}
+.mark{font:700 20px/1 var(--d);letter-spacing:.1em;color:var(--bright);text-decoration:none;text-shadow:0 0 18px var(--glow)}
+.prog{margin-left:auto;white-space:nowrap;display:flex;align-items:center;gap:10px;font:13px var(--m);color:var(--muted)}
+.bar{width:min(160px,28vw);height:4px;background:var(--s2)}.bar i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.eb{display:inline-flex;align-items:center;gap:12px;font:600 12px/1.4 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+.eb::before{content:"";width:32px;height:1px;background:var(--teal)}
+.lead{font-weight:300;font-size:clamp(17px,2vw,19px);color:var(--muted);max-width:40rem;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 24px;border:1px solid transparent;font:600 13px/1.3 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s,color .2s;border-radius:0}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.p{background:var(--teal);color:var(--onteal)}.p:hover{background:var(--teal2)}
+.s{background:var(--s1);color:var(--bright);border-color:var(--line2)}.s:hover{border-color:var(--teal);background:var(--wash)}
+.f{background:var(--forest);color:#fff}.f:hover{filter:brightness(1.1)}
+.g{background:none;color:var(--muted);padding-inline:8px}.g:hover{color:var(--teal)}
+.sm{min-height:40px;padding:8px 14px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(32px,6vw,80px) 0 clamp(40px,6vw,72px)}
+.hero h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.025em;text-shadow:0 0 28px var(--glow);margin-bottom:20px}
+.hero .row{margin-top:28px}
+.stats{display:flex;gap:28px;margin-top:32px;font:13px var(--m);color:var(--muted)}.stats b{display:block;font:700 28px/1 var(--d);color:var(--bright);margin-bottom:4px}
+/* lens frame */
+.lens{position:relative;background:var(--s1);border:1px solid var(--line);padding:10px;transition:border-color .2s,box-shadow .2s}
+.lens:hover{border-color:var(--teal);box-shadow:0 0 30px var(--glow)}
+.lens .ro{position:absolute;font:12px var(--m);color:var(--teal);opacity:.75;z-index:2;letter-spacing:.05em}
+.lens .tl{top:18px;left:20px}.lens .br{bottom:18px;right:20px}
+.paper{background:var(--paper);position:relative}
+.paper svg{display:block;width:100%;height:auto}
+.hero .lens .paper{aspect-ratio:1}
+/* strokes */
+.gl{stroke:var(--teal);stroke-width:.35;stroke-dasharray:1.5 1.5;opacity:.55;fill:none}
+.gh{fill:none;stroke:#cfc9bc;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.st{fill:none;stroke:var(--sumi);stroke-width:6.2;stroke-linecap:round;stroke-linejoin:round}
+.st.hi{stroke:var(--teal)}
+.nm{font:5px var(--m);fill:var(--teal)}
+.nm.off{display:none}
+/* sections */
+section.band{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
+section.band h2{font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.01em;margin-bottom:14px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:36px}
+.cmp>div{background:var(--void);padding:clamp(18px,3vw,32px)}
+.cmp h3{font-size:22px;font-weight:400;display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.cmp h3 span{font:600 34px/1 var(--brush);color:var(--bright)}
+.cmp .sub{font:13px var(--m);color:var(--teal);margin:0 0 16px}
+.cmp dl{margin:0;display:grid;gap:14px}.cmp dt{font:600 12px/1.4 Inter;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}.cmp dd{margin:2px 0 0}
+.cmp .jp{border-top:2px solid var(--teal)}.cmp .cn{border-top:2px solid var(--forest)}
+.same{margin-top:28px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.same ul{margin:0;padding-left:18px}.same li{margin:6px 0}
+/* path */
+ol.path{list-style:none;margin:36px 0 0;padding:0;border-top:1px solid var(--line)}
+ol.path li{border-bottom:1px solid var(--line)}
+ol.path a{display:grid;grid-template-columns:56px 72px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 8px;text-decoration:none;color:var(--ink);transition:background .2s}
+ol.path a:hover{background:var(--wash)}
+.no{font:28px/1 var(--d);color:var(--faint)}
+.kj{font:400 44px/1 var(--brush);color:var(--bright);text-align:center}
+.tt{font:400 20px/1.3 var(--d);color:var(--bright);overflow-wrap:anywhere;min-width:0}.ds{font-size:14px;color:var(--muted);margin-top:4px}
+.mn{font:13px var(--m);color:var(--muted);text-align:right;white-space:nowrap}
+.done .no{color:var(--ftext)}.done .mn::after{content:" · erledigt";color:var(--ftext)}
+.tag{display:inline-flex;align-items:center;gap:8px;font:600 11px/1.4 Inter;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;background:var(--wash);color:var(--teal)}
+.tag.cn{background:var(--fwash);color:var(--ftext)}
+.tag i{width:7px;height:7px;border-radius:50%;background:currentColor}
+/* lesson */
+.lh{padding:clamp(28px,5vw,56px) 0 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:1px solid var(--line)}
+.lh h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 12px}
+.lh .kjb{font:400 clamp(72px,12vw,140px)/1 var(--brush);color:var(--bright);text-shadow:0 0 30px var(--glow)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font:13px var(--m);color:var(--muted);margin-top:14px}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.clock{font:400 30px/1 var(--m);color:var(--bright);min-width:5ch}
+.clock.end{color:var(--ftext)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(28px,4vw,48px) 0;border-bottom:1px solid var(--line);align-items:start}
+.step h2{font-size:clamp(22px,2.6vw,28px);font-weight:400;margin-bottom:12px;line-height:1.25}
+.step h2 small{display:block;font:13px var(--m);color:var(--teal);margin-bottom:6px}
+.step p{margin:0 0 12px;max-width:62ch}
+.step ul{margin:0 0 12px;padding-left:20px}.step li{margin:4px 0}
+.fig figcaption{font:12px var(--m);color:var(--muted);margin-top:10px;letter-spacing:.03em}
+.fig .ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.duo .cap{font:12px var(--m);margin:8px 0 0;text-align:center}
+.tip{border-left:2px solid var(--forest);background:var(--fwash);padding:12px 16px;margin:14px 0;font-size:15px}
+.warn{border-left:2px solid var(--teal);background:var(--wash);padding:12px 16px;margin:14px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font:600 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* practice */
+.prac{padding:clamp(32px,5vw,56px) 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(20px,4vw,56px);align-items:start}
+.prac h2{font-size:clamp(24px,3vw,34px);margin-bottom:10px}
+.cv{touch-action:none;display:block;width:100%;aspect-ratio:1;background:var(--paper);cursor:crosshair}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.chip{min-width:48px;min-height:48px;font:400 26px/1 var(--brush);background:var(--s1);color:var(--bright);border:1px solid var(--line2);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--teal);background:var(--wash);color:var(--teal)}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);min-height:40px;cursor:pointer}
+.tog input{accent-color:var(--teal);width:18px;height:18px}
+.ck{list-style:none;padding:0;margin:12px 0 0}.ck li{border-bottom:1px solid var(--line)}
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer}
+.ck input{accent-color:var(--forest);width:20px;height:20px;margin-top:2px;flex:none}
+.endrow{padding:32px 0 72px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;font-size:13px;color:var(--muted)}
+footer p{margin:4px 0;max-width:80ch}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.styles .paper{aspect-ratio:3/4;display:grid;place-items:center;font-size:clamp(64px,9vw,110px);color:var(--sumi);line-height:1}
+.styles .cap{font:12px var(--m);color:var(--muted);text-align:center;margin-top:6px}
+.kana{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kana .paper{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 6px;color:var(--sumi)}
+.kana .a{font:400 40px/1 "Liu Jian Mao Cao","Zhi Mang Xing",serif}.kana .b{font:400 46px/1 var(--brush)}.kana .arr{color:var(--teal);font:14px var(--m)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}}
+.eight{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.eight ol{margin:0;padding:0;list-style:none;font-size:14px}.eight li{padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}.eight li:hover,.eight li.on{color:var(--teal)}
+.eight li b{font:600 18px var(--jp);color:var(--bright);margin-right:6px}
+.nav{display:flex;gap:4px}.nav a{font:600 12px/1 Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:14px 10px}.nav a:hover,.nav a.on{color:var(--teal)}
+.road{display:grid;gap:14px}.rh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:14px}.rh b{font:400 13px var(--m);color:var(--teal);min-width:7.5em}.rh span{color:var(--muted)}.rb{height:12px;background:var(--s2);margin-top:6px}.rb i{display:block;height:100%;background:var(--teal)}
+.gt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.gtk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);text-decoration:none}.gtk span{background:var(--paper);color:var(--sumi);font:400 clamp(24px,3.4vw,40px)/1 var(--brush);aspect-ratio:1;display:grid;place-items:center}.gtk:hover{border-color:var(--teal)}
+.gctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px 0;position:sticky;top:60px;z-index:3;background:var(--void);border-bottom:1px solid var(--line)}
+.gctl input,.gctl select{font:16px Inter,sans-serif;min-height:44px;padding:8px 14px;background:var(--wash);color:var(--ink);border:1px solid var(--line2);border-radius:2px}.gctl input{flex:1 1 220px}.gctl input:focus,.gctl select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--glow)}
+.seg{display:flex}.seg button{min-height:44px;min-width:44px;padding:0 12px;background:var(--s1);color:var(--muted);border:1px solid var(--line2);margin-left:-1px;font:600 12px Inter;letter-spacing:.08em;cursor:pointer}.seg button[aria-pressed=true]{background:var(--teal);color:var(--onteal);border-color:var(--teal)}
+.gcount{font:13px var(--m);color:var(--muted)}
+.gx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(20px,3vw,40px);align-items:start;padding:24px 0 72px}
+.gg h3{font:400 13px var(--m);color:var(--teal);margin:18px 0 8px;letter-spacing:.06em}.gg h3:first-child{margin-top:0}
+.gl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.gk{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--s1);border:1px solid var(--line);color:var(--bright);cursor:pointer;font:inherit;min-height:44px}
+.gk:hover{border-color:var(--teal)}.gk[aria-pressed=true]{border-color:var(--teal);background:var(--wash)}
+.gk b{font:400 34px/1 var(--brush)}.gk small{font-size:13px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gk.ok::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ftext)}
+.gd{position:sticky;top:150px;max-height:calc(100vh - 166px);overflow:auto;padding-right:4px}
+.gd h2{font:400 28px/1.2 var(--d);color:var(--bright);margin:16px 0 4px}
+.gd dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0;font-size:15px}.gd dt{font:13px var(--m);color:var(--muted);padding-top:2px}.gd dd{margin:0}
+.pt{display:flex;flex-wrap:wrap;gap:6px}.pt button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;background:var(--s1);border:1px solid var(--line2);color:var(--ink);cursor:pointer;font:14px Inter}.pt button:hover{border-color:var(--teal)}.pt b{font:400 22px/1 var(--brush);color:var(--bright)}
+.gd .prac{grid-template-columns:minmax(0,1fr);padding:20px 0 0;border:0;gap:12px}
+.vb{border-bottom:1px solid var(--line);padding:20px 0}
+.vb summary{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;cursor:pointer;min-height:44px;list-style:none}.vb summary::-webkit-details-marker{display:none}
+.vb summary::after{content:"–";font:20px var(--m);color:var(--teal);margin-left:auto}.vb:not([open]) summary::after{content:"+"}
+.vn{font:13px var(--m);color:var(--muted)}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px}
+.vc{background:var(--void);padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.vc b{font:400 28px/1.15 var(--brush);color:var(--bright);font-weight:400}
+.vr{font:14px var(--m);color:var(--teal)}.vr em{font-style:normal;color:var(--ftext)}.vd{font-size:14px;color:var(--ink);line-height:1.45}
+.jt{text-decoration:underline dotted var(--teal);text-underline-offset:3px;cursor:help}
+@media(max-width:860px){.gx,.gt{grid-template-columns:minmax(0,1fr)}.gd{position:static;max-height:none;order:-1}.gctl{top:60px}}
+@media(max-width:860px){.hero,.step,.prac,.same{grid-template-columns:minmax(0,1fr)}.hero>.fig{max-width:520px}}
+
+@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}ol.path a{grid-template-columns:40px 52px minmax(0,1fr);gap:12px}.mn{grid-column:3;text-align:left}.kj{font-size:36px}.no{font-size:22px}.lh{grid-template-columns:minmax(0,1fr)}.lh .kjb{order:-1}.styles .paper{font-size:56px}.kana{grid-template-columns:repeat(2,minmax(0,1fr))}.eight{grid-template-columns:minmax(0,1fr)}.stats{gap:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
+#ex-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.6 Inter,system-ui,sans-serif;color:#e2e8f0;background:#020617;box-sizing:border-box}
+#ex-gate[hidden],#ex-gate [hidden]{display:none!important}
+#ex-gate .box{max-width:420px;width:100%;border:1px solid #1e293b;background:#0f172a;padding:28px;text-align:center;box-sizing:border-box}
+#ex-gate .eyebrow{font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#06b6d4;margin:0 0 12px}
+#ex-gate h2{font:700 32px/1.1 "Space Grotesk",system-ui,sans-serif;margin:0 0 12px;color:#fff;text-shadow:0 0 20px rgba(6,182,212,.3)}
+#ex-gate p{color:#94a3b8;margin:0 0 20px}
+#ex-gate a,#ex-gate button{display:inline-block;padding:12px 22px;background:#06b6d4;color:#020617;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer}
+#ex-gate .ghost{background:transparent;color:#94a3b8;margin-top:12px}
+#ex-gate *{box-sizing:border-box;max-width:100%}
+@media (max-width:400px){#ex-gate{padding:16px}#ex-gate .box{padding:22px 18px}#ex-gate h2{font-size:25px;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<div id="ex-gate" data-gate="signedin" data-text-signedout="Bitte melde dich an." role="main"><div class="box"><p class="eyebrow">Operator Access</p><h2>Schodō</h2><p data-gate-state>Zugang wird geprüft …</p><div data-gate-login data-gate-signedout hidden></div><button type="button" class="ghost" data-gate-logout data-gate-signedin hidden>Abmelden</button><p style="margin:20px 0 0"><a href="../index.html" class="ghost" style="padding:0">← EXINIA.</a></p></div></div>
+<header class="top"><div class="w">
+  <a class="mark" href="#">EXINIA.</a>
+  <nav class="nav"><a href="#" id="nk">Kurs</a><a href="#zeichen" id="nz">Zeichen</a></nav>
+  <div class="prog"><span id="pt">0 / 12</span><span class="bar"><i id="pb" style="width:0"></i></span></div>
+</div></header>
+<main id="app"><div class="w" style="padding:48px 0">Der Pinsel wird vorbereitet …</div></main>
+<footer><div class="w">
+  <p>Strichfolgen (japanisch): <a href="https://kanjivg.tagaini.net">KanjiVG</a> von Ulrich Apel, CC BY-SA 3.0. Strichfolgen (chinesisch): <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a> über hanzi-writer-data, Arphic Public License. Lesungen und Klassenstufen: <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a> (EDRDG, CC BY-SA 4.0) über kanji-data; deutsche Bedeutungen als kurze Merkwörter, nicht vollständig. Pinselschriften: Yuji Syuku, Klee One, Ma Shan Zheng, Zhi Mang Xing, Liu Jian Mao Cao (Google Fonts, OFL). Die Schriftbeispiele sind Computerschriften und ersetzen keine Vorlage eines Meisters.</p>
+  <p id="savenote">Dein Fortschritt wird gespeichert …</p>
+</div></footer>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="../js/admin-nav.js"></script>
+<script>window.EX_APP={app:'shodo'};</script>
+<script src="../js/claude-shim.js"></script>
+<script src="../js/ex-login.js"></script>
+<script>
+{
+const KVG={"あ":["M31.0,33c0.8,0.8,2.7,1.8,5.2,1.7c8.6-0.2,20-2.1,29.5-4.2c1.5-0.3,4.6-0.8,6.6-0.5","M49.7,17.6c0.8,1,1.8,3.2,1.3,5.2c-3.7,16.7-6.2,38.1-5.1,53.6c0.4,5.7,1.8,10.8,3.3,13.6","M65.6,44.1c0.7,1.1,1.1,4.3,0.5,6.1c-4.6,12.2-11.2,23.7-25.3,35.7c-6.8,5.8-15.8,3.7-16.2-8.3c-0.3-10.8,13.3-23.1,32.3-26.7c12.4-2.3,27,1.3,30.5,12.7c4.0,13.1-3.7,26.3-20.8,30.4"],"い":["M21.5,29.6c2.0,2.1,2.6,4.6,2.1,7.4c-3.0,19.1-1.0,32.0,7.9,41.4c6.1,6.4,6.2,3.1,7.0-5.2","M72.9,36.5c9.4,8.0,17.7,18.8,18.4,33.8"],"し":["M39.1,17.5c1.2,3.1,0.9,6.7,0.3,10.2c-2.1,13.5-3,26.5-3,39.1c0,27.3,19.8,30.1,45.5,17.2"],"つ":["M14,44.7c1.8,1.6,4.6,2.0,8.1,0.6c17.8-7.6,30-11.1,44.8-10.8c12.5,0.2,22.9,7.1,22.8,19.1c-0.1,18.7-24.7,28.7-45.0,32.0"],"の":["M53.8,28.6c1,1.5,1.3,4.1,0.8,6.6c-1.7,9.5-6.8,25-10.7,33.1c-9.6,20.2-16.5,14.7-24.3-1.9c-9.1-19.5,23.5-48.8,50.6-40.3c32.3,10.1,28,54.6-4.7,60.8"],"り":["M38.7,25.2c1.2,1.5,2.2,4.0,1.6,6.6c-2.8,12.1-6.2,29.6-4.2,42.3c2,12.5,1.7-0.7,5.6-6.2","M69.3,18.7c2.2,2.1,2.8,4.1,2.8,6.5c0,2.3,0,26.3,0,35.7c0,16.5-5,25.7-12.6,33.1"],"一":["M11,54.2c3.1,0.6,6.2,0.7,9.7,0.5c20.6-1.5,50.3-5.1,68.5-5.2c3.6-0.0,5.7,0.2,7.5,0.4"],"三":["M27.5,23.6c3.0,0.7,6.2,0.3,9.4,0.0c10.2-1,27-2.9,38.9-3.5c3.0-0.1,6.0-0.2,9.1,0.2","M28.7,55.1c3.1,0.7,6.4,0.4,9.6,0.2c10.0-0.7,23.9-2.6,34.7-3.1c2.7-0.1,5.4-0.1,8.1,0.3","M13,87.8c3.9,1.0,7.7,0.9,11.7,0.7c18.4-1.0,41.2-3.3,61.1-4.0c3.6-0.1,7.2-0.1,10.7,0.7"],"二":["M25.2,32.4c1.7,0.3,4.7,0.5,6.5,0.3c10.8-1.1,28.8-3.4,41.2-3.7c2.9-0.0,4.7,0.1,6.2,0.3","M12,80.7c2.3,0.5,6.7,0.6,9.0,0.5c23.7-1.7,45.0-4.1,67.4-4.7c3.9-0.1,6.3,0.2,8.3,0.4"],"人":["M54.5,20c0.3,2.1,0.2,4.0-0.2,6.2C51.6,39.4,38.2,72.2,16.5,87.2","M46,54.2c6.1,6,25.5,22.2,35.5,29.7c3.6,2.7,6.9,4.6,11.4,5.5"],"十":["M11.8,50.9c3.1,0.8,6.6,0.6,9.8,0.3c19.9-1.5,45.2-4.7,63.3-5.8c3.8-0.2,7.2-0.0,11,0.5","M52.2,11.6c1.4,1.4,2.2,3.9,2.2,6.2c0,1.1-0.0,51.2-0.1,73.4c-0.0,3.9-0.0,6.8-0.0,8.0"],"右":["M53.5,21.5c0.6,1.1,0.6,2.2,0.2,4C49.6,42,39.5,61,25.2,74.2","M13,42.1c1.9,0.5,5.9,0.5,7.7,0.3c23.4-2.2,49.7-5.7,67.6-6.3c3.2-0.1,6.4,0.3,9.1,0.8","M41.7,66.5c0.7,0.7,1.3,1.9,1.5,2.9c0.9,5,2.3,16.6,3.0,22.7c0.2,2.1,0.3,2.8,0.3,3.5","M43.2,68c5.2-0.5,29.7-3.2,37-3.7c1.7-0.1,3.2,1.5,3,2.7c-1,5.1-3.3,18-4.5,23.2","M47,93.2c5.7-0.2,19.5-1.5,28.2-2.2c2.2-0.1,4.1-0.2,5.7-0.2"],"和":["M48.6,15.5c0.0,0.7-0.2,1.6-1.0,2.3c-3.3,3.1-13.4,7.9-26.8,11.4","M12.9,45.3c2.3,0.6,5.1,0.6,7.5,0.2c8.6-1.1,19.2-3.1,28.6-4.2c1.6-0.2,4.2-0.1,5.8,0.3","M37.3,27.2c0.9,0.9,1.5,1.9,1.5,2.8c0,2.9,0,43.0-0.0,58.9C38.8,92,38.8,94.1,38.7,95","M38.0,44.0c0,1.2-0.2,2.6-0.5,3.3c-4.6,11.9-14.5,26.7-23.4,32.9","M41.1,53.8c4.3,1.7,9.8,7.1,11.8,10.6","M60,47.1c0.9,0.9,1.5,2.1,1.7,3.4c1.2,6.6,2.1,15.5,3.1,23.4c0.1,1.4,0.3,2.8,0.4,4.1","M62.4,48.8c11.8-1.6,21.3-2.9,27.0-3.6c2.8-0.3,4.4,0.8,3.8,3.7c-1.2,6.2-3.0,15.2-4.7,23.5","M65.6,75.5c9.6-1.1,16.1-1.8,22.0-2.3c1.0-0.0,2.0-0.1,3.0-0.2"],"大":["M19.3,48.2c1.4,0.5,5.0,0.8,7.6,0.4C41.1,46.5,63,43,77.1,42.4c2.7-0.1,4.8-0.0,7.3,0.3","M49.5,18c0.8,2.1,1.0,4.1,0.9,6.3C50,57,37.7,81.1,18,91.7","M49.5,46c9,10.5,28.5,36.2,37.4,43.2c3.0,2.3,5.6,3.7,7.0,3.9"],"小":["M54.7,18.3c1.4,1.4,2.2,3.1,2.2,5.7c0,14.5-0.2,54.9-0.2,59.8c0,11.2-7.2,1.5-8.7,0.2","M31.9,47.6c0.1,0.8,0.1,1.7-0.3,2.9C29.5,56.3,24.3,66.2,16.7,73","M80.9,47.1C86.6,52,95.2,64.6,97,72"],"山":["M52.4,15.5c1.3,1.3,2.2,3.5,2.2,5.7c0,0.7-0.2,58.3-0.2,59.2","M21.4,54.5c0.8,0.8,1.3,2.2,1.2,3.7c-0.5,6.9-1,16-2.5,23c-0.7,3.2,0.1,4,2,3.7c17-2.2,47.1-5.1,65.5-6","M89.2,49c0.9,0.9,1.6,2.3,1.5,4.2c-0.2,3.6-1.8,20.3-2.5,28.7c-0.2,2.6-0.3,4.5-0.4,4.9"],"川":["M27.2,25.6c0.9,1.5,1.1,3.4,1.1,5.3C28.5,43.5,28.5,69,17.3,84.1","M53.7,23.6c0.9,0.9,1.4,2.3,1.4,3.9c0,0.5-0.0,28.4-0.0,41.7c-0.0,3.3-0.0,5.7-0.0,6.6","M85.5,15.6c1.0,1.0,1.7,2.6,1.7,4.2c0,0.7,0.2,46.8,0.0,66.1c-0.0,4.3-0.0,7.6-0.0,8.6"],"左":["M20.7,40.1c2.9,0.4,5.6,0.2,8.6-0.0c14.5-1.6,29.7-4.4,47.2-5.9c2.8-0.2,5.8-0.5,8.6,0.2","M55.4,12.5c0.2,1.5,0.2,4.1-0.2,5.9C46.5,48.6,32.0,74.1,11.2,91","M43.2,64.5c1.2,0.2,2.3,0.2,3.8,0.1c4.8-0.3,17.9-2.1,26.9-3.7c1.8-0.3,3.9-0.5,5.9-0.1","M58.5,66.7c1.0,1.0,1.9,2.6,1.9,4.0c0,6.8,0.0,13.2,0.0,18.7","M28.5,92.2c2.7,0.8,5.9,0.5,8.7,0.3c14.5-0.9,32.0-2.6,48.1-3.2c3.2-0.1,6.3-0.1,9.4,0.9"],"心":["M16.8,52.7c0,6.3-1.4,17.6-3.7,23","M31.2,49.2c9,22.7,27,35.5,53.2,32.2c7.7-0.9,7.2-4.7,3-9.5","M50.2,26c2,5.1,7.5,13.7,8.7,7.7","M85.5,30c4,2.7,7.6,7,10.5,14"],"必":["M40.5,24.5c2,6.1,6.6,13.6,7.7,7.3","M69.6,24.8c0.1,1.5-0.2,3.0-0.7,5.2c-3.2,13.2-18.8,45.8-46.2,61.0","M31,44.5c9.6,23,21.1,42.5,47,43.4c10.2,0.3,7.7-3.8,3.5-9.3","M17.7,51.8c-0.5,8.4-1.6,14.4-3.7,21.6","M84.2,44.8c4.4,3.5,9.3,10.3,11.5,17.5"],"日":["M31.5,24.5c1.1,1.1,1.7,2.7,1.7,4.7c0,1.6-0.1,38.1-0.0,53.5c0.0,3.8,0.0,6.3,0.0,6.7","M33.4,26c0.8-0.0,37.6-3.0,40.7-3.2c3.1-0.2,5,1.7,5,4.2c0,4-0.2,40.8-0.2,56c0,3.4,0,5.7,0,6","M34.2,55.2c7.7-0.5,35.9-2.5,44.0-2.7","M34.2,86.5c10.5-0.7,34.1-2.1,43.8-2.2"],"春":["M28.3,25.1c1.4,0.3,4.1,0.5,5.6,0.3c12.8-1.1,22.3-2.3,36.2-3.5c2.4-0.2,4.2-0.0,6.1,0.3","M28.5,38.6c1.5,0.3,4.1,0.3,5.6,0.1c11.6-1.3,22.2-2.9,35.1-4.3c2.7-0.3,4.7-0.1,5.8,0.1","M15.3,53.4c3.0,1.0,6.4,0.7,9.6,0.2c20.1-2.8,36.3-5.7,54.1-7.7c3.0-0.3,5.9-0.3,8.9,0.1","M52.7,11.2c1,1.5,1.0,3.5,0.5,5.9C50.1,32.6,39.5,68,12.5,80.7","M53.2,41.2c2.2,0.1,29.6,28.0,35.9,32.9c2.2,1.6,5.0,2.3,7.2,2.8","M37.7,64.9c0.8,0.8,1.2,1.9,1.2,2.9c0,0.8-0.1,22.1-0.2,29.8c-0.0,1.5-0.0,2.5-0.0,2.6","M39.7,67.1c6.9-0.8,24.2-3.5,25.8-3.6c1.6-0.1,3.1,1.3,3.1,2.7c0,1.2-0.1,20.6-0.2,29.0c-0.0,2.1-0.0,3.5-0.0,3.7","M40.0,80.9c4.5-0.3,23.0-1.9,27.2-2.3","M40.0,96.9c4.2-0.2,22.7-1.7,27.4-1.8"],"木":["M19.5,39.8c2.4,0.5,5.2,0.8,8.0,0.5C40.7,39.3,63,36.5,79.7,36.1c2.8-0.0,4.5,0.1,7.3,0.5","M51.7,10.5c1.1,1.1,2,3,2,5c0,8.6,0,55.1-0.1,74.7c-0.0,4.1-0.0,7.1-0.1,8.2","M50.7,39.5c0,1.1-0.6,2.4-1.4,3.9C41.7,57.5,26.7,73.9,15.7,80.2","M54.5,39c4.6,6,23,25.7,31.7,34.6c2.2,2.2,4.6,4.3,7.4,5.6"],"水":["M52.7,15.0c1.0,1.0,1.6,2.4,1.7,5.5c0.4,14.5-0.2,62.1-0.2,67.1c0,9.7-7.5,0.0-9.0-1.2","M17.5,45.7c1.7,0.6,3.7,0.4,5.2,0C25.8,44.8,36.0,41,38.5,40s4.4,1.2,3.7,3.5C39,54,28.2,69,19,74.7","M81.2,27.5c-0.2,1.2-0.7,2.2-1.5,2.9c-5.6,5.1-12.4,9.7-22.4,13.7","M57,46c8.8,10.7,19.2,21.4,28.4,27.4c2.1,1.4,4.5,3,7.0,3.5"],"永":["M45.5,13.2c5.1,2.4,8.6,5.7,10.7,9","M31.7,37.2c1.8,0.7,4.1,1,6.0,0.5c3.6-0.8,9.4-2.5,13.0-3.3c3-0.7,5.1,0.8,5.1,4.0c0,14.5-0.2,45.4-0.2,50c0,12-7.0,2.8-8.5,1.7","M14.2,58.6c1.7,0.4,3.4,0.3,5-0.0c2.5-0.5,12.8-3.5,15.3-4.4c2.5-0.9,4.6,0.7,3.7,2.8C33.5,68.2,25.7,79.7,16,86.3","M81.2,36.5c-0.1,1.1-0.7,2.0-1.5,2.7c-4.8,4.3-13.9,9.7-21.4,11.9","M58,52.7c9.8,9.5,20.0,18.8,29.0,24.8c2.0,1.3,4.0,2.6,6.4,3.5"],"田":["M18.2,27.4c1.2,1.2,2.1,2.6,2.2,3.9C22,42.2,23.5,62.1,24.8,80c0.1,2.4,0.3,3.7,0.4,6","M20.8,29.2c8.5-0.5,50.0-3.1,61.5-4.0c4.8-0.3,7.3,2.0,7.0,5.6c-0.6,8.8-2.8,30.6-3.9,46.6c-0.1,2.4-0.3,4.7-0.4,6.8","M53.2,29c0.8,0.8,1.1,2.1,1.1,3.5c0,9.5,0.3,46.3,0.3,47.2","M24,55.5c5.7-0.5,55.1-3.2,62.5-3.5","M25.9,83.0c14.7-0.8,39.3-2.0,58.1-2.8"],"風":["M24.5,22.2c0.9,1.2,1.3,3.0,1.3,5.3c0,22.7,1.5,50.2-10.6,62.3","M26.7,23.5c1.4-0.2,3.3-0.5,5.4-0.8C46.0,20.6,63,17.7,74,17.2c4-0.1,6.0,0.9,5.5,4.7C76.2,42.7,77.2,71.7,92,87.7c6.9,7.5,5.7,1,6-5.5","M63.5,24.7C63.2,26,62.6,27,61.3,27.8C57.3,30.2,48.4,34.9,35.8,38","M33.2,49.4c0.7,0.7,1.4,1.6,1.5,2.1c0.6,2.8,1.2,5.5,2.0,10.4c0.1,0.9,0.3,1.9,0.4,2.9","M35.8,50.7c11.9-1.9,23.6-3.8,29.4-4.1c2.5-0.1,3.9,0.7,3.4,3.0c-0.8,3.3-1.4,4.5-2.5,8.5","M38.3,62.8c5.7-0.6,17.0-2.2,26.2-3.3c1.2-0.1,2.4-0.2,3.5-0.3","M50.0,36.5c1.0,1.0,1.3,2.2,1.3,3.6c0,3.8-0.2,30.8-0.2,37.8","M32.9,82.1c1.2,0.7,2.6,0.8,3.3,0.5c6.5-1.8,24.4-7.1,30.3-8.8","M63.7,67.8c3.5,3.5,7.6,10.1,9.3,15.3"],"林":["M11,40.7c0.7,0.2,3.0,0.4,5,0.2c5.8-0.5,15.5-1.3,24-2.5c1.9-0.2,3.2-0.2,4.5,0","M30.7,15.7c1.1,1.1,1.7,2.7,1.7,4.7c0,5,0.0,45.7-0.1,65.5c-0.0,4.1-0.0,7.1-0.1,8.2","M31.2,40.5c0,1.6-0.5,3.4-1.0,4.5C26.0,54.6,18.6,67,11.2,73.5","M35.2,48.7c3.5,2,7.2,6,9.2,9.5","M50.6,37.3c0.9,0.3,2.9,0.5,5.4,0.3c8.2-0.8,18.6-2.6,27.9-3.0c2.4-0.1,4.6-0.3,6.2,0","M67,13.5c1.2,1.2,1.7,3,1.7,4.5c0,0.8,0.0,47.5-0.1,67.7c-0.0,4.3-0.0,7.4-0.1,8.5","M68,38.2c0,1-0.6,2.8-1.3,4.5C61.2,55,55.3,66.3,45.5,77","M69.5,37.7c6.6,12.6,15.9,25.6,22.3,32.5c1.7,1.9,4.1,4.6,6.6,5.4"],"休":["M35,16.5c0.2,1.7,0.2,4.2-0.8,6.8C28.9,35.0,22.3,46.0,10.5,60.2","M26.2,42.5c0.7,1.2,1.2,3.4,1.2,4.7c0,12.7-0.0,29.8-0.2,42.2c-0.0,1.5-0.0,2.9-0.0,4.2","M37.6,38.8c2.4,0.9,5.1,0.7,7.7,0.5c11.7-0.9,24.9-3.3,37.4-4.0c2.6-0.1,5.3-0.2,7.9,0.3","M61.4,14c0.8,0.7,1.8,2.1,1.8,3.7c0,8.8,0.0,53.7-0.1,72.0c-0.0,2.8-0.0,4.9-0.0,5.7","M62.4,38.3c0,2.1-1.1,4.3-1.9,6.0C54.5,57.4,44.9,71.8,35,78.7","M64.1,38.0c4.4,8.3,16.2,25.3,24.9,33.1c1.9,1.7,4.3,4.1,6.9,5"],"字":["M52.7,9.5c1.0,1.0,1.7,2.2,1.7,3.7c0,3.5-0.0,5.7-0.1,8.9","M21.8,24c0,3.3-4.0,14.2-5.6,16.5","M24.0,26.6c16.6-1.9,42.1-5.2,63-5.7c10.9-0.2,4.6,5.3,0.5,8.4","M34.9,36.1c2.0,1.0,4.3,1.5,6.8,1.2c4.7-0.4,19.9-2.8,26.1-4.2c3.1-0.7,4.9,0.6,2.1,3.7c-2.1,2.3-9.3,9.4-14.2,12.7","M52.7,51.0c5.4,5.2,9.2,26.8,3.6,43.1c-2.5,7.4-8.5,2.7-10.5,0.8","M14.3,63.5c3.8,1.2,8.6,0.8,12.3,0.4c15.1-1.5,43-4.9,59.7-5.4c3.4-0.1,7.1-0.2,10.3,1.1"],"思":["M26.2,19.1c1.2,1.2,2.0,2.9,2.2,4.6c1.2,8.1,2.4,17.9,3.2,26.4c0.1,1.4,0.2,2.8,0.4,4.0","M28.7,21c18.1-2.2,36-4,48.6-4.5c3.8-0.1,4.7,2.8,4.5,4.2c-0.6,4.3-2.2,17.3-3.9,26.3c-0.2,1.5-0.5,2.9-0.8,4.1","M53.3,19.5c0.8,0.8,1.3,2.4,1.2,3.6c-0.0,6.5,0.0,22.7,0.0,24.6","M31.5,35.7c10.2-1.1,36.7-3.7,47.3-3.9","M33.2,51.2C44.0,49.8,67.5,48,77.3,47.5","M23.1,69.7C22.6,76,20.8,83.9,19,88.4","M34.3,64.4c5.1,15.8,21.3,30.4,47.2,28.1c8.8-0.7,8.3-2.7,3.2-8.1","M55.4,61.5c2.1,4.8,5.8,9.8,7.0,4.4","M83,60.7c3.6,2.5,7.7,6.6,10.2,11.7"],"国":["M19,16.8c1.0,1.0,1.6,2.5,1.6,4.4c0,14.6-0.2,44.9-0.2,71.5c0,1.9-0.0,3.8-0.0,5.7","M21.5,18.6C41.3,16.7,74.0,13.5,85,13.5c3.3,0,5,1.8,5,5.2c0,15.3-0.0,47.8-0.0,70.6c0,1.6,0,3.3,0,4.8","M35.1,33.8c1.3,0.2,4.2,0.4,5.5,0.2c10.4-1.2,20.6-2.5,28.6-3.1c2.0-0.1,3.8-0.1,5.5,0.0","M52.8,34.8c0.9,0.9,1.4,2.4,1.4,3.8c0,3.9-0.1,24.7-0.0,33.5","M37.5,52.1c1.7,0.2,3.4,0.1,5.3-0.0c7.5-0.8,17.5-1.9,25.3-2.8c1.2-0.1,4.0-0.1,5.8,0.1","M31.0,75.1c1.5,0.3,3.8,0.2,5.1,0.1c9.9-0.9,25.8-2.6,37.0-3.5c2.1-0.1,5.0-0.1,6.1,0.1","M67.7,56.6c3,1.7,6.1,5.1,8,8.3","M21.5,93.0c14.2-0.5,48.3-1.8,67-2.5"],"道":["M49.3,14.8c2.6,1.7,6.7,7.3,7.3,10.0","M77.2,12.5c0.0,0.8-0.0,1.6-0.3,2.4c-1.3,3.0-3.3,6.7-6.6,10.2","M42.0,32.6c1.7,0.4,4.9,0.3,6.7,0.2c9.9-1.0,25.8-2.9,36.8-3.2c2.9-0.0,4.8,0.1,6.1,0.4","M64.2,33.6c0.2,0.1-0.2,1.7-0.3,2.0c-1.0,1.9-2.0,4.5-4.5,7.0","M51.0,43.5c0.7,0.7,1.1,1.7,1.1,2.8c0,0.9-0.1,22.9-0.0,31.9c0.0,2.0,0.0,3.4,0.0,3.6","M53.0,45.0c6.2-0.7,22.6-2.7,24.6-2.8c1.9-0.1,3.3,0.5,3.3,2.8c0,1.0-0.5,23.4-0.8,32.2c-0.0,2-0.0,3.2-0.1,3.4","M52.9,55.9c6.1-0.4,20.8-2.1,26.6-2.3","M53.1,67.6c6.8-0.4,19.4-1.7,26.1-1.7","M53.3,79.2c5.1,0,18.6-1.0,25.3-1.0","M19.7,20c3.3,1.7,8,6.1,9.5,8.7","M13,51.5c2.2,0.8,3.7,0.4,4.7,0.2s9-3.4,10.5-3.9c2.9-0.8,4.2,0.2,2.4,3.0c-6.5,10.3-6.8,8.5-0.1,14.4c2.3,2.1,2.1,3.5-0.5,5.4C25.5,74,21.7,76.2,17.5,79.0","M12.5,81.7c3.1-0.4,9.2-0.8,13.9-0.7c7.1,0.2,31.1,8.2,35.7,9.4C74.6,93.7,81.6,95.5,91,96.0"],"店":["M56.8,11.1c1.2,1.2,2.0,2.7,2.0,4.1c0,0.7,0.0,4.6-0.0,9.4","M25.6,27.2c2.6,0.7,4.7,0.6,6.3,0.5C48,26.5,63.1,24.7,84.3,23.0c2.7-0.2,4.4,0.2,5.8,0.5","M28.9,28.5c0.8,0.8,1.1,2,1.1,3.3C29.8,54.8,27.2,78.7,14.5,91","M57.8,32.8c0.9,0.9,1.6,2.6,1.6,4.0c0,3.0-0.2,27.9-0.2,32.7","M60.2,50.8c8.2-0.9,16.2-1.9,22.1-2.8c1.0-0.1,2.9,0,3.8,0.2","M39.4,71.7c1,0.9,1.3,1.5,1.6,3c1.2,6.5,2.2,13.1,3.2,20.2c0.1,1.2,0.3,2.3,0.4,3.4","M41.7,73.1c12.3-1.7,32.9-3.6,39.9-4.3c3.3-0.3,4.4,2.3,4.1,3.7c-1.0,4.6-3.0,13.2-4.4,18.9","M45.8,95.6C51.6,95,67.7,93.7,78,92.8c1.9-0.1,3.7-0.3,5.1-0.4"],"頭":["M15.1,22.9c1.2,0.2,3.4,0.3,4.6,0.2C26.5,22.5,34,21,41.5,20.4c2-0.1,3.2,0.1,4.2,0.2","M15.7,35.3c0.8,0.4,1.3,1.3,1.5,2.1c0.9,4.1,1.8,8.4,2.6,12.7c0.2,1.1,0.4,2.3,0.6,3.4","M18.3,36.4c8.9-1.5,20.1-3.2,25.0-3.7c2.0-0.2,3.3,0.8,2.9,3.0c-0.7,3.9-1.6,7.0-2.6,11.8","M20.8,51.3c5.5-0.4,12.9-1.8,20.6-2.7c1.2-0.1,2.4-0.2,3.7-0.3","M22.1,61.3c1.9,2.1,4.9,8.9,5.3,12.3","M42.2,55c0.4,1.2,0.5,1.9,0.2,2.9c-1.4,5.8-2.7,9.2-5.2,15.0","M14,84.8c1.7,0.8,3.2,1.1,5.4,0.0c8.1-3.9,18.8-9.3,26.7-13.9","M53.6,19.1c2.6,0.3,4.8,0.3,7.1,0.1c9.2-0.7,21.2-2.7,30.2-2.7c2.4,0.0,3.9,0.2,5.1,0.4","M72.7,20.5c0.0,0.7-0.0,1.4-0.2,2.0c-0.7,2.4-2.8,6.2-4.6,8.7","M58.5,32.7c0.8,0.8,1.4,2.0,1.4,3.3c0,1.0,0.0,23.6-0.0,33.6c-0.0,2.7-0.0,4.4-0.0,4.6","M60.7,34.2c6.9-0.7,24.0-2.6,26.0-2.8c2.0-0.1,3.5,1.8,3.5,3.1c0,3.1-0.0,21.3-0.0,36.1c0,1.5,0.0,2.4,0.0,3.4","M60.9,47.1c6.0-0.9,22.3-2.3,28.2-2.6","M61.2,59.3c10.6-1.0,20.1-1.7,27.7-2.2","M61.1,71.9c6.3-1,19.9-1.8,27.9-2.3","M66.9,78.6c0.0,1.0-0.4,2.2-1.2,3.1c-2.3,2.6-9.3,8.8-13.9,11.9","M83.5,80.7c5.0,3.8,11.1,10.6,12.5,14"],"村":["M12.7,39.2c1.9,0.4,3.2,0.3,4.6,0.2c6.9-0.5,18.9-1.8,28.8-2.7c1.4-0.1,1.8-0.1,2.7,0","M34.1,13.5c1.1,1.1,2.2,3,2.2,5.3c0,0.8-0.0,48.9-0.2,67.9c-0.0,3.5-0.0,6.5-0.0,7.5","M35.4,39.3c0,0.9-0.2,1.5-0.6,2.3C30.3,51.7,23,63.5,15.1,72.7","M40.7,48.9c2.5,1.5,6.7,7.2,8.6,11.2","M52.6,41.5c2.2,0.4,4.1,0.6,6.0,0.4c13.3-1.4,23.8-3.3,34.1-3.7c1.8-0.0,4.2-0.2,5.8,0.1","M79.8,13.2c1.4,1.4,2.2,3.1,2.2,5.5c0,14.5,0.3,65.9,0.2,70.8c-0.1,8.7-5.1,4.7-9.7,0.2","M59.5,56.7c2.7,2.0,7.0,8.5,7.7,11.7"],"校":["M11.5,40.6c1.1,0.3,2.6,0.4,4.5,0.3c5.4-0.3,16.5-3,23.1-4.0c1.2-0.2,2.3-0.1,3.0,0","M28.9,17.2c1.0,1.0,1.7,3.2,1.7,5.2c0,0.7-0.0,48.0-0.1,65.2c-0.0,3.0-0.0,5.1-0.0,6","M30.2,40.7c0,1.2-0.4,2.6-0.9,3.7C25.2,53.9,20.8,62.2,15,70","M33.7,51.2c2.7,1.5,6,5.2,7.2,7.7","M66.3,15.5c0.9,0.9,1.3,1.8,1.3,3.6c0,4.2-0.0,7.6-0.0,10.4","M48.1,31.7c2.3,0.2,3.9,0.4,6.0,0.2c10.2-1.1,20.3-2.6,32.4-3.5c2.3-0.1,4.0-0.0,5.3,0.3","M59.2,38.9c0.2,0.5,0.0,2.2-0.4,3.1C57,45.5,53.7,49.5,50,52.5","M79.2,38.5c4.3,3.0,8.7,8.6,10.9,12.4","M79.1,49.1c0.3,1.3,0.1,2.6-0.5,4.1C72.2,67.2,58.7,83.2,44,91.2","M55.9,55.8c6.3,3.3,21.6,22.1,31.4,30.3c2.6,2.2,5.0,4.1,8.6,4.4"],"地":["M11.5,49.5c1.7,0.6,3.5,0.5,5.2,0.2c5.7-1.2,13.3-2.9,19.6-4.7c1.6-0.4,3.0-0.5,4.1-0.2","M25.3,26.2c1.0,0.5,1.7,2.2,1.9,3.2c0.1,0.8-0.1,43.4-0.2,44.5","M11,82.0c1.2,1.2,3.3,1.3,6-0.3c1.5-1,15.1-9.3,21.7-14.1","M41,53.0c2.1,0.6,4.8,0.6,7.3-0.0c11.3-3.3,29.4-9.6,37.1-12.2c3.5-1.2,5.2,0.7,4.7,3.6c-0.9,5.4-3.3,11.8-5.2,15.8c-2.5,5.2-5.6,2.7-7.7,0","M66.2,18c1.1,1.1,2,2.8,2,4.5c0,8.5,0.0,29.7-0.1,43.2c-0.0,2.9-0.0,4.6-0.1,5.7","M49.4,37.6c1.2,1.2,2.0,3.1,2.0,4.8c0,8.5-0.3,20.7-0.3,28.0c0,16.5,0.8,19,22.3,19c20,0,20.6-1.7,20.6-13.0"],"場":["M14.7,41.1c1.3,0.5,2.7,0.4,4.1,0.2c5.7-0.6,11.9-2.1,17.6-3.2c1.5-0.3,3.3-0.3,4.1-0.1","M27.8,19.3c1.1,1.1,1.5,2.5,1.5,4.3c0,9.5-0.0,36.5-0.0,38.2","M13.5,68.6c1.7,1.4,3.1,1.3,5.6-0.0c1.4-0.8,15-7.2,21.3-11.2","M51,13.5c0.8,0.8,1.3,1.6,1.5,3.2c0.7,5.2,1.0,10.3,2.2,19.5c0.1,1,0.2,2.0,0.4,3.1","M53.5,14.9c6.2-0.8,18.6-2.8,24.5-3.1c2.2-0.1,4.3,1.3,4.1,3.2c-0.7,7.7-1.1,13.6-2.0,18.8c-0.1,0.8-0.5,1.9-0.5,2.4","M54.8,25.7c6.0-0.8,20.0-2.2,25.3-2.4","M56.1,36.5c4.1-0.5,17.4-1.9,22.5-2.4","M43.6,47.7c1.8,0.3,4.5,0.5,6.3,0.3C63,46.6,74,45,89.1,44.0c3-0.1,5.2,0.1,6.7,0.3","M55,50.3c0.1,1.1-0.2,2.2-0.8,3.2c-3.0,4.9-8.3,10.4-15.3,14.8","M54.8,58.0c2.1,0.3,3.6,0.0,5.4-0.0c6.9-0.5,23.3-3.2,27.5-3.7c3.2-0.3,4.9,1.0,4.4,4.2C91,66.7,86.1,83.9,78.9,92.7c-2.1,2.6-3.4-0.4-5.3-2.3","M61.7,61.1c0.1,1-0.0,1.6-0.5,2.5c-2.7,5.6-9.2,13.5-18.4,18.0","M75.8,59.3c0.1,0.9-0.0,2.3-0.4,3.6C73.0,70.8,63.0,85.1,50,93.5"],"姉":["M28.1,20.3c0.3,1.1,0.5,2.9,0.3,4.6c-0.9,8.0-4.9,28-9.2,37.4c-0.8,1.9,0.3,2.8,0.8,2.8c6.0,0.7,13.6,5.2,19.1,12.2c1.2,1.5,2.3,3.2,3.2,4.9","M40.5,38.7c0.3,1.7,0.3,2.9,0.0,4.6C38.1,58.2,30,78.8,12.7,87.7","M10.2,48.7c1,0.9,2.5,1.2,4.5,0.7c7.1-1.6,19.5-5.2,30-7.7","M69.2,13c1.3,1.3,1.6,2.7,1.6,4.7c0,4.3-0.1,4.9-0.1,8.5","M44.5,29.2c3.0,0.4,5.9,0.5,7.7,0.3c11.4-1.1,30.2-3.4,40.6-4.0c2.9-0.1,4.5,0.0,6.7,0.4","M53.3,46.0c0.7,0.7,1.1,2.1,1.1,3.9c0,4.7,0,13.1-0.0,20.9c-0.0,2.2-0.0,3.6-0.0,4.6","M55.5,47.9c8.9-1.1,30.6-4.2,32.5-4.4c3.5-0.2,4.4,0.7,4.4,4.9c0,8.9-0.3,15.5-0.8,23.1c-0.4,6.9-3.4,3.6-5.9-0.2","M70.5,34.1c1.2,1.2,1.4,2.9,1.4,4.5c0,0.6-0.0,37.8-0.0,53.1c0,3.2-0.0,3.9-0.0,4.7"],"味":["M10.4,35.5c0.7,0.7,1.2,2.2,1.4,3.6c0.5,4.3,1.3,11.9,2.0,18.9c0.1,1.5,0.3,3.0,0.4,4.5","M12.6,37.3c4.5-0.7,13.7-2.2,18.7-2.7c3.0-0.3,4.7,1.1,4.0,4.2c-1.0,4.5-2.5,11.4-3.5,17.6","M14.1,58.8c3.1,0,10.3-0.9,15.9-1.4c1.5-0.1,2.9-0.2,4.1-0.2","M45.3,32.7c1.8,0.6,4.3,0.7,6.2,0.5c7.3-0.6,16.7-2.2,24.6-3.0c1.8-0.1,4.0-0.3,5.8,0.0","M40.1,51.5c2.3,0.7,5.0,0.7,7.5,0.3c8.6-1.2,23.3-3.0,36.1-4.3c2.4-0.2,5.1-0.2,7.6,0.1","M61.6,11.5c1.4,1.4,1.9,3.2,1.9,4.7c0,0.8-0.0,54.1-0.0,75.5c0,3.6,0,6.4,0,7.7","M61,51.1c0,1.9-0.9,3.6-1.9,5.2c-7.0,10.4-19.7,23.0-30.6,28.5","M64.6,50.6c3.7,5.8,16.4,19.9,23.7,26.8c2.0,1.9,3.6,3.5,6.3,4.7"],"花":["M17,29.7c3,0.7,6.3,0.5,9.3,0.2c16.2-1.3,36.3-4.6,56.7-4.7c2.4-0.0,4.7,0.0,7.1,0.5","M32.2,16c1.2,0.5,2.2,1.6,2.5,2.7c1.3,5.9,4.8,19.9,5,20.7","M71.2,12.5c0.4,1.1,0.4,3.0,0,4.5c-2.1,6.7-6.1,19.1-6.7,20.7","M38.2,48.2c0.2,1.7-0.3,3.3-0.9,4.4C33.2,60,24.8,69.6,19.5,74.5","M30.7,65.5c0.7,1,1.1,1.9,1.1,3c0,6.6-0.0,16.4-0.1,24c-0.0,1.9-0.0,3.8-0.0,5.5","M84.2,50.2c-0.1,1.6-0.8,2.8-2,3.7c-4.6,3.5-11,6.7-19,9.7","M58.2,43.7c1.0,1.0,1.5,2.5,1.5,4.7c0,2.9-0.2,20.5-0.2,31.2C59.5,93,63,94.1,77,94.1c16.2,0,18-2.6,18-11.1"]};
+const CN={"田":["M17.9 28.7 L21.7 31.9 L24.0 35.9 L26.9 57.8 L28.4 76.3 L30.3 82.6","M24.9 30.0 L29.5 31.9 L55.1 28.5 L78.7 24.0 L82.0 24.0 L85.6 26.1 L87.6 28.3 L84.3 53.1 L81.0 70.7 L79.4 74.9 L77.3 77.8 L77.1 84.3","M36.8 54.1 L40.8 54.2 L64.0 50.3 L68.3 50.0 L70.8 50.8","M49.8 31.1 L53.5 33.8 L53.4 69.1 L51.5 71.5","M32.5 77.6 L34.1 76.1 L41.8 75.2 L64.3 72.8 L74.1 72.7"],"右":["M15.2 41.9 L21.4 42.9 L41.9 39.1 L86.4 33.3 L92.8 33.7 L98.1 35.3","M49.7 11.5 L54.6 16.8 L53.1 26.9 L50.2 36.6 L42.5 53.1 L34.2 65.9 L28.4 72.6 L16.4 83.2 L6.9 89.1","M40.4 63.8 L45.1 94.5","M44.2 66.7 L46.3 64.9 L56.4 63.3 L69.6 59.9 L72.4 59.6 L74.8 60.4 L78.3 63.9 L74.4 79.1 L71.4 81.4","M47.5 90.3 L49.3 88.7 L70.5 84.8 L76.6 84.5 L79.4 85.5"],"必":["M19.9 45.9 L19.7 53.4 L15.8 69.4","M32.6 46.0 L35.2 49.9 L39.0 62.3 L42.9 69.8 L49.5 75.6 L56.9 78.6 L65.8 79.9 L74.4 79.6 L78.0 78.7 L81.8 76.0 L80.4 71.3 L74.8 60.0","M39.9 21.9 L48.6 31.4 L49.7 34.2","M65.9 15.0 L68.4 17.2 L69.9 19.7 L70.3 20.8 L69.3 24.7 L62.6 46.7 L57.4 57.7 L52.6 65.3 L49.1 69.8 L43.3 75.6 L37.9 79.7 L28.5 85.4 L21.1 88.9 L16.4 90.2","M80.2 39.9 L95.1 49.0 L99.3 55.6"],"左":["M28.4 38.6 L31.0 39.5 L38.0 39.6 L55.5 36.7 L74.6 32.6 L80.6 32.6","M50.0 7.9 L55.2 12.8 L54.5 20.5 L51.9 32.6 L44.4 50.9 L37.7 62.6 L29.6 73.3 L19.4 83.3 L7.2 91.8","M43.7 61.8 L46.0 62.6 L52.9 62.5 L73.9 58.3 L78.9 58.7","M56.5 64.6 L59.5 67.7 L58.9 83.5 L56.8 85.0","M30.1 90.2 L35.7 91.2 L54.1 88.8 L83.5 86.2 L88.0 86.8 L93.5 88.6"]};
+const GC='一二九七人入八力十三上下口大女山川工刀土千夕子小丁丸才中五六円天手文日月木水火犬王出右四左本正玉田白目石立万今元公内分切午友太少引心戸方牛父毛止兄冬北半古台外市広母用矢世主他代写去号央平打氷申皮皿礼休先名字年早気百竹糸耳虫村男町花見貝赤足車仕交会光同回多当毎池米羽考肉自色行西何体作図声売弟形来社角言谷走近里麦学林空金雨青草音化地両全向安州曲有次死羊血京国夜妹姉店明東歩画直知長前南室後思星活海点科茶食首由校夏家弱時紙記通高強教理組船週雪魚鳥黄黒住助医君対局役投決究身者研馬森場朝番答絵買道間雲数楽話電所事使具受和始定実服泳物苦表部乗客屋度待持界発相県美負送重談勝起速配酒院終習転進落葉軽運開集飲業漢路農鉄歌算聞語読鳴線横調親頭顔病命岸放昔波注育拾指洋神秒級追意味勉庭息旅根流消倍員島祭章第都動商悪族深球童陽階寒悲暑期植歯温港湯登着短野生合風予反新返問宿想感整暗様橋福緑練詩銀題館駅寺岩帰春昼晴秋計列区坂式園曜書遠門係取品守幸急真箱荷面原細薬鼻弓等汽笛委宮筆庫板遊豆湖油昭柱炭畑帳';
+const VOC={"日本":["にほん","nihon","Japan",0],"中国":["ちゅうごく","chūgoku","China",0],"書":["しょ","sho (chin. shū)","schreiben, Schrift",0],"書法":["","shūfǎ","Kalligraphie, „Methode des Schreibens“ (Langzeichen)",1],"书法":["","shūfǎ","Kalligraphie (Kurzzeichen)",1],"書道":["しょどう","shodō","Kalligraphie, „Weg des Schreibens“",0],"三筆":["さんぴつ","sanpitsu","„die drei Pinsel“: Kūkai, Kaiser Saga, Tachibana no Hayanari",0],"三跡":["さんせき","sanseki","„die drei Spuren“: Ono no Michikaze, Fujiwara no Sukemasa, Fujiwara no Yukinari",0],"甲骨":["こうこつ","kōkotsu","Orakelknochen",0],"篆":["てん","ten","Siegelschrift",0],"蘭亭序":["らんていじょ","rantei-jo (chin. lántíngxù)","Vorwort zum Orchideenpavillon (Wang Xizhi, 353)",0],"楷":["かい","kai","Regelschrift",0],"漢字":["かんじ","kanji","chinesische Schriftzeichen",0],"かな":["かな","kana","japanische Silbenschrift",0],"前衛":["ぜんえい","zen’ei","Avantgarde",0],"右":["みぎ","migi","rechts",0],"左":["ひだり","hidari","links",0],"田":["た・でん","ta, den","Reisfeld",0],"硯":["すずり","suzuri","Reibstein",0],"文房四宝":["ぶんぼうしほう","bunbō shihō","die vier Schätze des Studierzimmers",0],"筆":["ふで・ひつ","fude, hitsu","Pinsel",0],"墨":["すみ","sumi","Tusche, Tuschestab",0],"紙":["かみ","kami","Papier",0],"兼毫":["けんごう","kengō","Pinsel aus gemischtem Haar",0],"半紙":["はんし","hanshi","Übungspapier (24,2 × 33,3 cm)",0],"宣纸":["","xuānzhǐ","Xuan-Papier",1],"下敷き":["したじき","shitajiki","Filzunterlage",0],"文鎮":["ぶんちん","bunchin","Briefbeschwerer",0],"海":["うみ","umi","Meer: Mulde des Reibsteins",0],"陸":["おか","oka","Land: Reibfläche des Reibsteins",0],"墨汁":["ぼくじゅう","bokujū","flüssige Tusche",0],"姿勢":["しせい","shisei","Haltung",0],"単鉤法":["たんこうほう","tankōhō","Griff mit einem Finger vorn",0],"双鉤法":["そうこうほう","sōkōhō","Griff mit zwei Fingern vorn",0],"五指执笔法":["","wǔzhǐ zhíbǐ fǎ","Fünf-Finger-Griff",1],"直筆":["ちょくひつ","chokuhitsu","senkrecht gehaltener Pinsel",0],"枕腕法":["ちんわんほう","chinwanhō","Handgelenk auf der linken Hand",0],"提腕法":["ていわんほう","teiwanhō","Handgelenk angehoben, Ellenbogen liegt",0],"懸腕法":["けんわんほう","kenwanhō","ganzer Arm schwebt",0],"一":["いち","ichi","eins",0],"二":["に","ni","zwei",0],"三":["さん","san","drei",0],"十":["じゅう","jū","zehn",0],"中":["なか・ちゅう","naka, chū","Mitte, innen",0],"起筆":["きひつ","kihitsu","Einsatz des Strichs",0],"送筆":["そうひつ","sōhitsu","Zug des Strichs",0],"終筆":["しゅうひつ","shūhitsu","Abschluss des Strichs",0],"とめ":["とめ","tome","Halt am Strichende",0],"はね":["はね","hane","Haken",0],"はらい":["はらい","harai","auslaufender Schwung",0],"垂露":["すいろ","suiro","„hängender Tautropfen“: Senkrechtstrich mit Halt",0],"懸針":["けんしん","kenshin","„hängende Nadel“: spitz auslaufender Senkrechtstrich",0],"人":["ひと・じん","hito, jin","Mensch",0],"大":["おお・だい","ō, dai","groß",0],"小":["ちい・しょう","chii, shō","klein",0],"心":["こころ・しん","kokoro, shin","Herz",0],"点":["てん","ten","Punkt",0],"左払い":["ひだりはらい","hidari-harai","Links-Schwung",0],"右払い":["みぎはらい","migi-harai","Rechts-Schwung",0],"永":["えい","ei","ewig",0],"永字八法":["えいじはっぽう","eiji happō","die acht Prinzipien im Zeichen 永",0],"側":["そく","soku","„Seite“: Punkt",0],"勒":["ろく","roku","„Zügel“: Querstrich",0],"努":["ど","do","„Anstrengung“: Senkrechtstrich",0],"趯":["てき","teki","„springen“: Haken",0],"策":["さく","saku","„Peitsche“: ansteigender Strich",0],"掠":["りゃく","ryaku","„streifen“: langer Links-Schwung",0],"啄":["たく","taku","„picken“: kurzer Links-Schwung",0],"磔":["たく","taku","„zerteilen“: Rechts-Schwung",0],"筆順":["ひつじゅん","hitsujun","Strichfolge",0],"川":["かわ","kawa","Fluss",0],"木":["き","ki","Baum, Holz",0],"山":["やま","yama","Berg",0],"水":["みず","mizu","Wasser",0],"日":["ひ・にち","hi, nichi","Sonne, Tag",0],"間":["ま","ma","Zwischenraum, Weißraum",0],"布白":["","bùbái","Verteilung des Weißraums",1],"林":["はやし","hayashi","Hain, kleiner Wald",0],"部首":["ぶしゅ","bushu","Radikal (Ordnungsbauteil im Wörterbuch)",0],"偏旁冠脚":["へんぼうかんきゃく","henbō kankyaku","Bauteile links, rechts, oben, unten",0],"偏":["へん","hen","linkes Bauteil",0],"旁":["つくり","tsukuri","rechtes Bauteil",0],"冠":["かんむり","kanmuri","oberes Bauteil („Krone“)",0],"脚":["あし","ashi","unteres Bauteil („Bein“)",0],"垂":["たれ","tare","hängendes Bauteil (oben und links)",0],"繞":["にょう","nyō","umfassendes Bauteil (links und unten)",0],"構":["かまえ","kamae","umschließendes Bauteil",0],"休":["やすむ","yasumu","ruhen",0],"亻":["にんべん","ninben","„Mensch“ als linkes Bauteil",0],"頭":["あたま","atama","Kopf",0],"頁":["おおがい","ōgai","„Kopf“ als rechtes Bauteil",0],"字":["じ","ji","Schriftzeichen",0],"宀":["うかんむり","ukanmuri","„Dach“ als oberes Bauteil",0],"思":["おもう","omou","denken",0],"店":["みせ","mise","Laden",0],"广":["まだれ","madare","„Dach mit Wand“ als hängendes Bauteil",0],"道":["みち・どう","michi, dō","Weg",0],"辶":["しんにょう","shinnyō","„gehen“ als umfassendes Bauteil",0],"国":["くに","kuni","Land",0],"囗":["くにがまえ","kunigamae","Umrahmung als umschließendes Bauteil",0],"木偏":["きへん","kihen","„Baum“ als linkes Bauteil",0],"土":["つち","tsuchi","Erde",0],"地":["ち","chi","Boden",0],"場":["ば","ba","Ort",0],"提":["てい","tei","ansteigender Strich nach rechts oben",0],"女":["おんな","onna","Frau",0],"姉":["あね","ane","ältere Schwester",0],"口":["くち","kuchi","Mund",0],"味":["あじ","aji","Geschmack",0],"火":["ひ","hi","Feuer",0],"畑":["はたけ","hatake","Feld (trocken)",0],"艹":["くさかんむり","kusakanmuri","„Gras“ als oberes Bauteil",0],"起":["おきる","okiru","aufstehen",0],"走":["はしる","hashiru","laufen",0],"の":["の","no","Hiragana no",0],"女手":["おんなで","onnade","„Frauenhand“: frühe Hiragana",0],"かな書道":["かなしょどう","kana shodō","Kana-Kalligraphie",0],"安":["あん","an","ruhig; Ursprung von あ",0],"あ":["あ","a","Hiragana a",0],"以":["い","i","mittels; Ursprung von い",0],"い":["い","i","Hiragana i",0],"之":["し","shi","dieser (klassisch); Ursprung von し",0],"し":["し","shi","Hiragana shi",0],"つ":["つ","tsu","Hiragana tsu (aus 川)",0],"乃":["の","no","und dann (klassisch); Ursprung von の",0],"利":["り","ri","Nutzen; Ursprung von り",0],"り":["り","ri","Hiragana ri",0],"連綿":["れんめん","renmen","verbundenes Schreiben mehrerer Kana",0],"いの":["いの","i-no","Übungspaar い + の",0],"つり":["つり","tsuri","Angeln; Übungspaar つ + り",0],"五体":["ごたい","gotai","die fünf Schriftstile",0],"篆書":["てんしょ","tensho","Siegelschrift",0],"篆书":["","zhuànshū","Siegelschrift",1],"隷書":["れいしょ","reisho","Kanzleischrift",0],"隶书":["","lìshū","Kanzleischrift",1],"楷書":["かいしょ","kaisho","Regelschrift",0],"楷书":["","kǎishū","Regelschrift",1],"行書":["ぎょうしょ","gyōsho","Halbkursive",0],"行书":["","xíngshū","Halbkursive",1],"草書":["そうしょ","sōsho","Kursive",0],"草书":["","cǎoshū","Kursive",1],"行":["ぎょう","gyō","Halbkursive (kurz)",0],"草":["そう","sō","Kursive (kurz)",0],"○":["まる","maru","Kreis",0],"円相":["えんそう","ensō","Zen-Kreis",0],"墨跡":["ぼくせき","bokuseki","„Tuschespuren“: Kalligraphie von Zen-Mönchen",0],"一息":["ひといき","hitoiki","ein Atemzug",0],"飛白":["ひはく","hihaku","„fliegendes Weiß“: trockene Stellen im Strich",0],"春":["はる","haru","Frühling",0],"風":["かぜ","kaze","Wind",0],"春風":["しゅんぷう","shunpū","Frühlingswind",0],"和":["わ","wa","Harmonie",0],"名前":["なまえ","namae","Name",0],"印":["いん","in","Siegel",0],"落款":["らっかん","rakkan","Signatur und Siegel",0],"雅号":["がごう","gagō","Künstlername",0],"三绝":["","sānjué","die drei Vollkommenheiten: Gedicht, Kalligraphie, Malerei",1],"書き初め":["かきぞめ","kakizome","erste Schrift des neuen Jahres (2. Januar)",0],"希望":["きぼう","kibō","Hoffnung",0],"临":["","lín","abschreiben, mit der Vorlage daneben",1],"临帖":["","líntiè","Kopieren nach klassischer Vorlage",1],"帖":["","tiè","Vorlage, Abreibung",1],"臨書":["りんしょ","rinsho","Kopieren der Klassiker",0],"摹":["","mó","durchpausen",1],"背临":["","bèilín","aus dem Gedächtnis schreiben",1],"田字格":["","tiánzìgé","Übungsraster mit Kreuz",1],"米字格":["","mǐzìgé","Übungsraster mit Kreuz und Diagonalen",1],"藏锋":["","cángfēng","verborgener Einsatz der Pinselspitze",1],"露鋒":["ろほう","rohō (chin. lùfēng)","sichtbarer Einsatz der Pinselspitze",0],"简体":["","jiǎntǐ","Kurzzeichen",1],"繁體":["","fántǐ","Langzeichen",1],"书":["","shū","schreiben (Kurzzeichen von 書)",1],"新字体":["しんじたい","shinjitai","neue japanische Zeichenformen (1946)",0],"必":["ひつ","hitsu","notwendig",0],"級":["きゅう","kyū","Schülerstufe",0],"段":["だん","dan","Meistergrad",0],"九成宮醴泉銘":["きゅうせいきゅうれいせんめい","kyūseikyū reisen-mei (chin. jiǔchénggōng lǐquán míng)","Stele von Ouyang Xun (632)",0],"添削":["てんさく","tensaku","Korrektur durch den Lehrer",0],"朱墨":["しゅぼく","shuboku","rote Korrekturtusche",0],"風信帖":["ふうしんじょう","fūshinjō","Briefe von Kūkai an Saichō",0],"高野切":["こうやぎれ","kōya-gire","Kana-Handschrift des 11. Jahrhunderts",0],"漢字かな交じり書":["かんじかなまじりしょ","kanji-kana-majiri-sho","Kalligraphie aus Kanji und Kana gemischt",0],"散らし書き":["ちらしがき","chirashi-gaki","gestreute Anordnung",0],"篆刻":["てんこく","tenkoku","Siegelschnitzen",0],"条幅":["じょうふく","jōfuku","Hochformat, etwa 35 × 136 cm",0],"表装":["ひょうそう","hyōsō","Aufziehen eines Werks",0]};
+
+const L=[
+{id:'vergleich',k:'書',t:'Zwei Wege eines Pinsels',d:'Japan und China: was die beiden Traditionen verbindet und trennt',min:15,goal:'Du verstehst, woher Shodō kommt, worin es sich von der chinesischen Shūfǎ unterscheidet, und spürst den ersten Unterschied selbst in der Hand.',mat:['Bleistift oder Kugelschreiber','ein Blatt Papier'],chars:['右','左','田'],
+steps:[
+{h:'Eine Schrift, zwei Haltungen',sub:'書法 shūfǎ · 書道 shodō',p:['Die Pinselschrift entsteht in China. Über Orakelknochen (um 1200 v. Chr.), Siegelschrift und Kanzleischrift wachsen bis ins 4. Jahrhundert alle fünf großen Schriftstile heran. <b>Wang Xizhi</b> (303–361) gilt bis heute als „Heiliger der Kalligraphie“.','Ab dem 5. Jahrhundert kommen die Schriftzeichen über Korea nach Japan. Im 9. Jahrhundert schreiben die <span class="j">三筆</span> <i>Sanpitsu</i> (Kūkai, Kaiser Saga, Tachibana no Hayanari) noch ganz im chinesischen Stil. Ab dem 10. Jahrhundert entwickeln die <span class="j">三跡</span> <i>Sanseki</i> einen eigenen, weicheren japanischen Stil, den <i>wayō</i>, und am Hof entstehen die Kana.','Schon die Namen zeigen den Unterschied: China sagt <span class="j">书法</span> <i>shūfǎ</i>, „Methode des Schreibens“. Japan sagt <span class="j">書道</span> <i>shodō</i>, „Weg des Schreibens“, wie Judō oder Sadō. Dort ist das Schreiben auch eine Übung für den Geist.'],f:{k:'tl'}},
+{h:'Gleiche Zeichen, andere Strichfolge',sub:'右 · rechts',p:['Die meisten Zeichen schreibt man in beiden Ländern gleich. Bei einigen weicht die Strichfolge ab. Das bekannteste Beispiel ist <span class="j">右</span> („rechts“): In Japan kommt zuerst der kurze Schrägstrich, in China zuerst der Querstrich.','Bei <span class="j">左</span> („links“) ist es in beiden Ländern umgekehrt: erst der Querstrich. Japanische Schulkinder lernen genau dieses Paar als Merkhilfe.'],f:{k:'cmp',c:'右'}},
+{h:'Auch das Kästchen zählt',sub:'田 · Reisfeld',p:['Bei <span class="j">田</span> zieht Japan nach dem Rahmen zuerst den mittleren Senkrechtstrich, China zuerst den mittleren Querstrich. Der Rahmen wird in beiden Fällen zuletzt unten geschlossen.','<b>Übung (8 Minuten):</b> Schreibe mit dem Stift je fünfmal <span class="j">右</span> in japanischer und in chinesischer Folge. Dann fünfmal <span class="j">田</span> in beiden Folgen. Achte darauf, wie sich der Schwung von einem Strich zum nächsten verändert. Die Strichfolge ist kein Selbstzweck: Sie bestimmt, wie die Hand von Strich zu Strich fließt.'],f:{k:'cmp',c:'田'}}
+],check:['Ich kann erklären, was shodō und shūfǎ bedeuten','Ich habe 右 und 田 in beiden Strichfolgen geschrieben','Ich habe mir die Vergleichstabelle auf der Startseite angesehen']},
+
+{id:'werkzeug',k:'硯',t:'Die vier Schätze',d:'Pinsel, Tusche, Reibstein, Papier und ein ruhiger Arbeitsplatz',min:15,goal:'Dein Arbeitsplatz steht, deine Tusche ist angerieben und dein Pinsel ist bereit.',mat:['Pinsel (mittlere Größe)','Tuschestein oder flüssige Tusche','Reibstein (suzuri)','Hanshi-Papier','Filzunterlage','Briefbeschwerer','Wasser, Küchenpapier'],
+steps:[
+{h:'文房四宝: die vier Schätze des Studierzimmers',sub:'bunbō shihō · wénfáng sìbǎo',p:['Beide Traditionen nennen dieselben vier Werkzeuge: <b>Pinsel</b> (<span class="j">筆</span> fude), <b>Tuschestab</b> (<span class="j">墨</span> sumi), <b>Reibstein</b> (<span class="j">硯</span> suzuri) und <b>Papier</b> (<span class="j">紙</span> kami).','<b>Pinsel:</b> Für den Anfang eignet sich ein mittelgroßer Pinsel aus gemischtem Haar (<span class="j">兼毫</span>), etwa 10–12 mm dick und 4–5 cm lang. Neue Pinsel sind mit Leim gehärtet: Weiche sie in lauwarmem Wasser ein und lockere die Haare mit den Fingern, bis die ganze Spitze offen ist.','<b>Papier:</b> In Japan übt man auf <span class="j">半紙</span> <i>hanshi</i> (24,2 × 33,3 cm), in China auf <span class="j">宣纸</span> <i>xuānzhǐ</i>. Die glatte Seite liegt oben. Darunter kommt eine Filzunterlage (<span class="j">下敷き</span> shitajiki), oben hält ein Briefbeschwerer (<span class="j">文鎮</span> bunchin) das Blatt.'],f:{k:'svg',id:'tools'}},
+{h:'Tusche anreiben: die erste Meditation',sub:'5 Minuten',p:['Gib einen Teelöffel Wasser auf die flache Fläche des Reibsteins, das „Land“ (<span class="j">陸</span> oka). Halte den Tuschestab senkrecht und reibe ihn in ruhigen Kreisen oder Ellipsen, ohne zu drücken. Schiebe die fertige Tusche ins „Meer“ (<span class="j">海</span> umi) und wiederhole das.','Die Tusche ist fertig, wenn sie leicht ölig glänzt und eine Linie auf dem Probeblatt nicht mehr grau, sondern tiefschwarz trocknet. Atme dabei ruhig: In Japan gilt das Anreiben als Vorbereitung des Geistes.'],tip:'Für den Anfang ist flüssige Tusche (<span class="j">墨汁</span> bokujū) völlig in Ordnung. Viele Lehrer reiben trotzdem an, weil die Minuten davor den Kopf leeren.',f:{k:'svg',id:'suzuri'}},
+{h:'Der Arbeitsplatz',sub:'für Rechtshänder',p:['Der Tisch sollte etwa auf Höhe deiner Ellenbogen liegen. Das Blatt liegt gerade vor deiner Körpermitte, Reibstein und Pinsel liegen rechts oben, Wasser und Küchenpapier rechts daneben. Links ist frei, denn die linke Hand ruht auf dem Papier.','<b>Linkshänder:</b> Traditionell wird mit rechts geschrieben, weil Strichrichtung und Pinselspitze darauf ausgelegt sind. Heute schreiben viele Lehrer auch mit Linkshändern links. Versuche es zuerst rechts. Wenn es dich verkrampft, nimm links und spiegle den Aufbau.','<b>Nach dem Üben:</b> Spüle den Pinsel in lauwarmem Wasser, bis es klar bleibt. Benutze kein heißes Wasser und keine Seife. Forme die Spitze, tupfe sie ab und lass ihn liegend oder mit der Spitze nach unten trocknen.'],f:{k:'svg',id:'desk'}}
+],check:['Mein Pinsel ist eingeweicht und vollständig geöffnet','Ich habe Tusche angerieben oder bereitgestellt','Der Arbeitsplatz ist aufgebaut','Ich habe einige Probestriche gemacht']},
+
+{id:'haltung',k:'筆',t:'Haltung, Griff, Atem',d:'Den Pinsel senkrecht halten und aus dem Arm schreiben',min:10,goal:'Du hältst den Pinsel senkrecht, sitzt aufrecht und ziehst ruhige Linien ohne Zeichen.',mat:['Pinsel, Tusche, Papier','alternativ: Zeitungspapier zum Üben'],
+steps:[
+{h:'Sitzen wie ein Berg',sub:'姿勢 shisei',p:['Sitze aufrecht, die Füße flach am Boden. Zwischen Bauch und Tisch passt eine Faust. Die Schultern hängen locker. Die linke Hand liegt flach auf dem Papier und hält es ruhig.','Schreibe aus dem Arm, nicht aus den Fingern. Die Finger halten nur, die Bewegung kommt aus Ellenbogen und Schulter. Ausatmen, während der Strich läuft, und nur zwischen den Strichen einatmen.']},
+{h:'Der Griff',sub:'単鉤法 · 双鉤法',p:['<b><span class="j">単鉤法</span> tankōhō</b>: Daumen und Zeigefinger halten den Stiel vorne, der Mittelfinger stützt von hinten, ähnlich wie bei einem Stift. In Japan ist das für kleine Zeichen üblich.','<b><span class="j">双鉤法</span> sōkōhō</b>: Zeige- und Mittelfinger liegen vorne, der Daumen hält dagegen, Ring- und kleiner Finger stützen von hinten. Diese Haltung ist stabiler für große Zeichen. In China ist sie als Fünf-Finger-Methode (<span class="j">五指执笔法</span>) der Standard.','In beiden Fällen gilt: Der Pinsel steht senkrecht (<span class="j">直筆</span> chokuhitsu), du greifst ihn etwa in der Mitte des Stiels, und in der Handfläche bleibt Platz für ein Ei.'],f:{k:'svg',id:'grip'}},
+{h:'Drei Höhen für das Handgelenk',p:['<b><span class="j">枕腕法</span> chinwanhō</b>: Das rechte Handgelenk liegt auf dem Handrücken der linken Hand. Das ist für kleine Zeichen gedacht.','<b><span class="j">提腕法</span> teiwanhō</b>: Der Ellenbogen liegt auf, das Handgelenk schwebt. Das ist die Standardhaltung für Hanshi.','<b><span class="j">懸腕法</span> kenwanhō</b>: Der ganze Arm schwebt. Das brauchst du für große Zeichen und den Kursivstil.','<b>Übung (6 Minuten):</b> Fülle ein Blatt mit Linien ohne Zeichen: zehn waagerechte von links nach rechts, zehn senkrechte von oben nach unten, dann Spiralen. Lass jede Linie dünn beginnen, dick werden und wieder dünn enden. Der Pinsel bleibt senkrecht.'],f:{k:'svg',id:'lines'}}
+],check:['Ich sitze aufrecht, die linke Hand liegt auf dem Papier','Der Pinsel steht senkrecht','Ich habe ein Blatt mit Linien gefüllt','Ich atme während des Strichs aus']},
+
+{id:'striche',k:'一',t:'Der Querstrich und der Senkrechtstrich',d:'Die Anatomie eines Strichs: Einsatz, Zug, Abschluss',min:15,goal:'Du kannst einen Strich mit sauberem Einsatz, gleichmäßigem Zug und klarem Abschluss schreiben.',mat:['Pinsel, Tusche, 4–5 Blatt Hanshi'],chars:['一','二','三','十'],
+steps:[
+{h:'Jeder Strich hat drei Teile',sub:'起筆 · 送筆 · 終筆',p:['<b><span class="j">起筆</span> kihitsu, der Einsatz:</b> Setze die Spitze in einem Winkel von etwa 45° auf und drücke kurz an. Es entsteht eine kleine schräge „Schulter“.','<b><span class="j">送筆</span> sōhitsu, der Zug:</b> Hebe den Pinsel ein wenig an und ziehe gleichmäßig. Querstriche steigen nach rechts leicht an, das gibt dem Zeichen Spannung.','<b><span class="j">終筆</span> shūhitsu, der Abschluss:</b> Halte an, drücke leicht nach rechts unten und hebe den Pinsel zurück in den Strich. Das ist die <span class="j">とめ</span> <i>tome</i>, der Halt.'],f:{k:'svg',id:'anat'}},
+{h:'Zwei Arten, nach unten zu enden',sub:'垂露 · 懸針',p:['Der Senkrechtstrich beginnt ebenfalls mit dem 45°-Einsatz und läuft dann gerade nach unten.','<b><span class="j">垂露</span> suiro, „hängender Tautropfen“:</b> Der Strich endet mit einem Halt, rund wie ein Tropfen.','<b><span class="j">懸針</span> kenshin, „hängende Nadel“:</b> Der Pinsel wird beim Ziehen immer leichter und läuft spitz aus. Man nimmt ihn für den letzten, durchgehenden Strich, etwa in <span class="j">十</span> oder <span class="j">中</span>.'],f:{k:'svg',id:'vert'}},
+{h:'Die Übung: 一 二 三 十',sub:'10 Minuten',p:['Schreibe ein Blatt nur mit <span class="j">一</span>, sechsmal untereinander. Dann <span class="j">二</span>: Der obere Strich ist kürzer, der untere länger. Bei <span class="j">三</span> ist der mittlere Strich der kürzeste und der unterste der längste, und die Abstände sind gleich. Bei <span class="j">十</span> kommt zuerst der Querstrich, dann der Senkrechtstrich als Nadel.','Schau dir nach jedem Blatt das beste und das schlechteste Zeichen an. Was hat sich verändert? Meistens ist es das Tempo.'],f:{k:'str',c:'三'}}
+],check:['Mein Einsatz zeigt eine 45°-Schulter','Querstriche steigen leicht an','Ich habe einen Tautropfen und eine Nadel geschrieben','Ein Blatt 一, ein Blatt 二 / 三, ein Blatt 十']},
+
+{id:'enden',k:'人',t:'Punkt, Schwung und Haken',d:'Tome, Hane, Harai: die drei Arten, einen Strich zu beenden',min:15,goal:'Du schreibst Punkte, linke und rechte Schwünge und Haken und kombinierst sie in 人, 大, 小 und 心.',mat:['Pinsel, Tusche, 5 Blatt Hanshi'],chars:['人','大','小','心'],
+steps:[
+{h:'Drei Endungen',sub:'とめ · はね · はらい',p:['<b>Tome</b> (Halt) kennst du schon. <b>Hane</b> (Haken): Halte am Ende an, sammle die Spitze und schnelle sie kurz nach oben links heraus. <b>Harai</b> (Schwung): Der Pinsel wird während des Zugs leichter und verlässt das Papier in der Bewegung.','<b>Punkt</b> (<span class="j">点</span> ten): Setze im 45°-Winkel auf, drücke, drehe leicht und nimm den Pinsel zurück. Ein Punkt ist ein sehr kurzer Strich, kein Klecks.'],f:{k:'svg',id:'ends'}},
+{h:'Links und rechts schwingen',sub:'左払い · 右払い',p:['<b><span class="j">左払い</span> hidari-harai:</b> Beginne wie ein Senkrechtstrich, biege nach links unten und werde schneller. Der Pinsel hebt sich nach und nach ab.','<b><span class="j">右払い</span> migi-harai:</b> Beginne dünn, drücke beim Ziehen nach rechts unten immer stärker. Am Ende legst du den Pinsel kurz flach, als würdest du eine Stufe nehmen, und ziehst ihn dann waagerecht heraus.','In <span class="j">人</span> treffen beide Schwünge aufeinander. Der linke ist der Rücken, der rechte das Standbein.'],f:{k:'str',c:'人'}},
+{h:'Die Übung',sub:'10 Minuten',p:['Schreibe je ein halbes Blatt <span class="j">人</span> und <span class="j">大</span>. Bei <span class="j">大</span> kommt erst der Querstrich, dann der linke und danach der rechte Schwung. Dann <span class="j">小</span>: zuerst der Mittelstrich mit Haken, dann links, dann rechts. Zum Schluss <span class="j">心</span>, das fast nur aus Punkten und einem liegenden Haken besteht.'],tip:'Wenn der rechte Schwung ausfranst, war der Pinsel zu trocken oder du bist zu schnell herausgefahren. Lade mehr Tusche und mache die „Stufe“ am Ende bewusst.',f:{k:'str',c:'心'}}
+],check:['Ich kann tome, hane und harai unterscheiden','Mein rechter Schwung hat eine Stufe am Ende','Je ein halbes Blatt 人 大 小 心']},
+
+{id:'ei',k:'永',t:'Die acht Prinzipien in 永',d:'Eiji happō: ein Zeichen, das alle Grundstriche enthält',min:20,goal:'Du erkennst die acht Grundtechniken in 永 und schreibst das Zeichen zehnmal mit Aufmerksamkeit für jeden einzelnen Strich.',mat:['Pinsel, Tusche, 10 Blatt Hanshi'],chars:['永'],
+steps:[
+{h:'永字八法: das Übungszeichen der Tradition',sub:'eiji happō · yǒngzì bāfǎ',p:['<span class="j">永</span> bedeutet „ewig“. Seit der Tang-Zeit gilt es als Übungszeichen schlechthin, weil seine fünf Striche alle acht Grundtechniken des Regelstils enthalten. Die Lehre wird Wang Xizhi und seinen Nachfolgern zugeschrieben und ist in China und Japan gleich.','Tippe in der Liste auf eine Technik, um den Strich im Zeichen hervorzuheben.'],f:{k:'eight'}},
+{h:'Langsam, Strich für Strich',p:['Schau dir die Strichfolge zweimal an. Dann schreibe <span class="j">永</span> zehnmal, ein Zeichen pro halbes Blatt. Nimm dir für jedes Zeichen eine Minute: Einatmen, Pinsel laden, Spitze formen, und dann ein Atemzug pro Strich.','Beim dritten Strich (策 und 掠) hebst du den Pinsel kurz, nachdem er nach rechts gestiegen ist, und ziehst dann in einem Schwung nach links unten.'],warn:'Vergleiche erst nach dem zehnten Zeichen. Lege alle Blätter nebeneinander und markiere mit Bleistift das beste.',f:{k:'str',c:'永'}}
+],check:['Ich kann die acht Techniken den Strichen zuordnen','10 × 永 geschrieben','Ich habe mein bestes Zeichen markiert']},
+
+{id:'folge',k:'田',t:'Strichfolge und Gleichgewicht',d:'Sieben Regeln für die Reihenfolge, drei für die Balance',min:15,goal:'Du kennst die Grundregeln der Strichfolge und schreibst Zeichen mit gleichmäßigem Weißraum.',mat:['Pinsel, Tusche, 5 Blatt Hanshi'],chars:['川','山','木','日','田'],
+steps:[
+{h:'筆順: die Regeln der Strichfolge',sub:'hitsujun',p:['Die Strichfolge sorgt dafür, dass die Hand ohne Umwege von einem Strich zum nächsten kommt und die Proportionen stimmen.'],list:['<b>Von oben nach unten</b>: <span class="j">三</span>','<b>Von links nach rechts</b>: <span class="j">川</span>','<b>Quer vor senkrecht</b>, wenn sie sich kreuzen: <span class="j">十 木</span>','<b>Mitte vor den Seiten</b>: <span class="j">小 山 水</span>','<b>Links-Schwung vor Rechts-Schwung</b>: <span class="j">人 大</span>','<b>Erst der Rahmen, der Boden zuletzt</b>: <span class="j">日 田</span>','<b>Der durchgehende Strich zuletzt</b>: <span class="j">中</span>'],f:{k:'str',c:'木'}},
+{h:'Weißraum ist auch Schrift',sub:'間 ma · 布白 bùbái',p:['Ein Zeichen wirkt ausgewogen, wenn die weißen Flächen zwischen den Strichen ähnlich groß sind. Japan nennt diesen Zwischenraum <span class="j">間</span> <i>ma</i>, China <span class="j">布白</span> <i>bùbái</i>, „das Weiß verteilen“.'],list:['<b>Mittelachse</b>: Das Zeichen steht auf einer gedachten senkrechten Linie.','<b>Parallele Querstriche mit gleichen Abständen</b>: <span class="j">日</span> hat drei Fächer gleicher Höhe.','<b>Leicht ansteigend, unten stabil</b>: Querstriche steigen, der Boden liegt ruhig.'],f:{k:'str',c:'日'}},
+{h:'Die Übung',sub:'10 Minuten',p:['Schreibe ein Blatt mit <span class="j">川</span> und <span class="j">山</span>, eines mit <span class="j">木</span> und eines mit <span class="j">日</span> und <span class="j">田</span>. Lege nach jedem Blatt ein Lineal senkrecht auf die Mitte: Steht das Zeichen auf seiner Achse?'],tip:'Im Übungsblatt unten kannst du das Raster einblenden. Ziehe dein Zeichen dann nach und vergleiche es mit der Vorlage.',f:{k:'str',c:'田'}}
+],check:['Ich kenne die sieben Regeln','Ich habe den Weißraum in 日 geprüft','Drei Blätter geschrieben']},
+
+{id:'bau',k:'林',t:'Bauteile: wie Zeichen zusammengesetzt sind',d:'Hen, Tsukuri, Kanmuri: sieben Positionen und wie sich Teile anpassen',min:20,goal:'Du erkennst, aus welchen Bauteilen ein Kanji besteht, und weißt, wie ein Teil seine Form ändert, wenn es sich den Platz teilen muss.',mat:['Pinsel, Tusche, 6 Blatt Hanshi'],chars:['木','林','休','字','思','国','道'],
+steps:[
+{h:'Die meisten Kanji sind gebaut',sub:'部首 bushu · 偏旁冠脚',p:['Nur wenige Kanji sind einfache Bilder wie <span class="j">木</span>, <span class="j">日</span> oder <span class="j">山</span>. Die große Mehrheit besteht aus zwei oder mehr Bauteilen. Oft trägt ein Teil die Bedeutung und das andere den Laut. Den Teil, unter dem ein Zeichen im Wörterbuch steht, nennt man Radikal (<span class="j">部首</span> bushu). Die klassische Liste umfasst 214 Radikale.','Für die Kalligraphie ist entscheidend, <b>wo</b> ein Teil sitzt. Japan unterscheidet sieben Positionen:'],list:['<b><span class="j">偏</span> hen</b>, links: <span class="j">休</span> mit 亻 (Mensch)','<b><span class="j">旁</span> tsukuri</b>, rechts: <span class="j">頭</span> mit 頁 (Kopf)','<b><span class="j">冠</span> kanmuri</b>, oben: <span class="j">字</span> mit 宀 (Dach)','<b><span class="j">脚</span> ashi</b>, unten: <span class="j">思</span> mit 心 (Herz)','<b><span class="j">垂</span> tare</b>, hängt oben und links: <span class="j">店</span> mit 广','<b><span class="j">繞</span> nyō</b>, umfasst links und unten: <span class="j">道</span> mit 辶','<b><span class="j">構</span> kamae</b>, umschließt: <span class="j">国</span> mit 囗'],f:{k:'svg',id:'parts'}},
+{h:'Ein Bauteil macht Platz',sub:'木 → 林',p:['Steht <span class="j">木</span> allein, endet es mit einem breiten Rechts-Schwung. Als linkes Bauteil (<span class="j">木偏</span> kihen) wird es schmal: Der Querstrich endet früher, und aus dem letzten Strich wird ein kurzer Strich mit Halt. So macht der linke Baum dem rechten Platz.','Dasselbe Prinzip gilt für viele Bauteile:'],list:['<span class="j">土</span> in <span class="j">地 場</span>: Der untere Querstrich wird zu einem Strich, der nach rechts oben steigt (<span class="j">提</span>).','<span class="j">女</span> in <span class="j">姉</span>: Der Querstrich ragt nicht nach rechts hinaus.','<span class="j">口</span> in <span class="j">味</span>: Es wird klein und sitzt höher als die Mitte.','<span class="j">火</span> in <span class="j">畑</span>: Aus dem Rechts-Schwung wird ein kurzer Punkt.'],f:{k:'pair',a:'木',b:'林'}},
+{h:'Proportionen',sub:'Breite, Höhe, Gewicht',p:[],list:['<b>Links–rechts</b>: Das linke Teil ist meist schmaler, etwa ein Drittel bis zwei Fünftel der Breite. Es beginnt etwas höher und endet höher. Das rechte Teil steht tiefer und trägt das Gewicht.','<b>Oben–unten</b>: Ein Dach wie <span class="j">宀</span> oder <span class="j">艹</span> ist breit und flach und deckt den unteren Teil. Ein Fuß wie <span class="j">心</span> ist breit und bildet das Fundament.','<b>Umschließend</b>: Der Innenteil berührt den Rahmen nicht. Bei <span class="j">国</span> wird der Boden zuletzt geschlossen.','<b>Umfassend</b>: Bei <span class="j">道</span> kommt zuerst der Innenteil, dann <span class="j">辶</span>. Sein langer Schwung trägt das ganze Zeichen. Ausnahme: Bei <span class="j">起</span> schreibst du <span class="j">走</span> zuerst.'],f:{k:'str',c:'道'}},
+{h:'Die Übung',sub:'12 Minuten',p:['Schreibe erst ein halbes Blatt <span class="j">木</span>, dann ein halbes Blatt <span class="j">林</span>. Achte darauf, wie der linke Baum schmal wird. Danach je ein halbes Blatt <span class="j">休</span>, <span class="j">字</span>, <span class="j">思</span>, <span class="j">国</span> und <span class="j">道</span>, also eines für jede Position.','Im <a href="#zeichen">Glossar</a> kannst du nach Aufbau filtern und findest für jede Position weitere Zeichen.'],tip:'Teile dein Hanshi vor dem Schreiben gedanklich auf: links ein Drittel und rechts zwei Drittel, oder oben zwei Fünftel und unten drei Fünftel. Ein leicht gefaltetes Blatt hilft dabei.',f:{k:'str',c:'休'}}
+],check:['Ich kann die sieben Positionen benennen','Ich sehe den Unterschied zwischen 木 und 木偏','Je ein halbes Blatt für jede Position geschrieben']},
+{id:'kana',k:'の',t:'Hiragana: Fließen statt Bauen',d:'Kana-Kalligraphie, die eigenständige japanische Kunst',min:20,goal:'Du schreibst sechs Hiragana weich und in einem Fluss und weißt, aus welchen Kanji sie entstanden sind.',mat:['kleinerer Pinsel oder nur die Spitze des großen','verdünnte Tusche','5 Blatt Hanshi'],chars:['の','い','し','つ','り','あ'],
+steps:[
+{h:'Aus Kursivschrift geboren',sub:'女手 onnade',p:['Hiragana entstanden im 9. Jahrhundert aus der stark verkürzten Kursivschrift von Kanji, die nur ihres Lautes wegen benutzt wurden. Am Heian-Hof schrieben vor allem Frauen damit; das „Genji Monogatari“ ist in Kana geschrieben. Deshalb hießen sie <span class="j">女手</span> <i>onnade</i>, „Frauenhand“.','<b>Diese Kunst gibt es in China nicht.</b> Die Kana-Kalligraphie (<span class="j">かな書道</span>) ist in Japan eine eigene Disziplin mit eigenen Wettbewerben und Meistern.'],f:{k:'kana'}},
+{h:'Was bei Kana anders ist',p:[],list:['<b>Kleiner und leichter</b>: Kana sind etwa drei Viertel so groß wie Kanji, und du schreibst fast nur mit der Spitze.','<b>Rund statt eckig</b>: Es gibt keine 45°-Einsätze und keine harten Ecken. Die Bewegung kommt aus dem Handgelenk.','<b>Verbunden</b>: Im <span class="j">連綿</span> <i>renmen</i> laufen mehrere Zeichen in einem Zug ineinander, die Tusche wird dabei dünner. Dieser Wechsel von nass zu trocken ist gewollt.'],f:{k:'str',c:'あ'}},
+{h:'Die Übung',sub:'15 Minuten',p:['Beginne mit <span class="j">の</span>: eine einzige Spirale, die unten links offen endet. Schreibe ein Blatt voll. Danach <span class="j">い</span> (zwei Striche, die einander zuneigen), <span class="j">し</span>, <span class="j">つ</span>, <span class="j">り</span> und zum Schluss <span class="j">あ</span>.','Zum Abschluss schreibe senkrecht <span class="j">いの</span> und <span class="j">つり</span> und lass den Pinsel dabei zwischen den Zeichen in der Luft weiterlaufen.'],f:{k:'str',c:'の'}}
+],check:['Ich kenne die Herkunft von あ い し つ の り','Ein Blatt の','Alle sechs Zeichen geschrieben','Einen Versuch mit renmen gemacht']},
+
+{id:'stile',k:'水',t:'Drei Geschwindigkeiten',d:'Regelschrift, Halbkursive, Kursive: dasselbe Zeichen, anderes Tempo',min:15,goal:'Du unterscheidest die fünf Schriftstile und schreibst 水 als Regelschrift und als Halbkursive.',mat:['Pinsel, Tusche, 4 Blatt Hanshi'],chars:['水','永'],
+steps:[
+{h:'Die fünf Schriftstile',sub:'五体 gotai',p:[],tbl:[['Stil','japanisch / chinesisch','Charakter'],['Siegelschrift','篆書 tensho / 篆书 zhuànshū','gleichmäßig dicke Linien, unter der Qin-Dynastie (221 v. Chr.) vereinheitlicht; heute vor allem auf Siegeln'],['Kanzleischrift','隷書 reisho / 隶书 lìshū','breit und flach, mit dem „Schwalbenschwanz“ am Querstrich; Han-Zeit'],['Regelschrift','楷書 kaisho / 楷书 kǎishū','jeder Strich einzeln und klar; in der Tang-Zeit vollendet'],['Halbkursive','行書 gyōsho / 行书 xíngshū','Striche verbinden sich, Ecken werden rund; Alltagsschrift der Gebildeten'],['Kursive','草書 sōsho / 草书 cǎoshū','stark verkürzt, oft nur für Geübte lesbar; die Quelle der Hiragana']]},
+{h:'Dasselbe Zeichen in drei Tempi',sub:'楷 · 行 · 草',p:['In der Regelschrift setzt der Pinsel für jeden Strich neu an. In der Halbkursive wandert er sichtbar oder unsichtbar zum nächsten Strich, Ecken werden zu Bögen, und manchmal ändert sich die Strichfolge. In der Kursive wird das ganze Zeichen zu einer Bewegung.','Du lernst in derselben Reihenfolge, in der du schreibst: erst Regelschrift, dann Halbkursive. Kursive kommt erst, wenn du die Grundform sicher beherrschst.'],f:{k:'styles',c:'水'}},
+{h:'Die Übung',sub:'10 Minuten',p:['Schreibe ein Blatt <span class="j">水</span> in Regelschrift. Zuerst kommt der Mittelstrich mit Haken, dann die linke Seite, dann die rechte.','Dann ein Blatt in Halbkursive: Lass den Pinsel nach dem Haken nicht ganz vom Papier, sondern führe ihn in einem dünnen Faden zum linken Teil. Die beiden rechten Striche dürfen zu einem Bogen verschmelzen. Schreibe schneller, aber nicht hastig.'],f:{k:'str',c:'水'}}
+],check:['Ich kann die fünf Stile benennen','Ein Blatt 水 als Regelschrift','Ein Blatt 水 als Halbkursive']},
+
+{id:'enso',k:'○',t:'Ensō: ein Atemzug',d:'Der Zen-Kreis als Übung in Loslassen',min:10,goal:'Du malst Ensō in einem einzigen Zug, ohne zu korrigieren, und nimmst die Unvollkommenheit an.',mat:['großer Pinsel, viel Tusche','5–10 Blatt (auch Zeitungspapier)'],chars:['○'],
+steps:[
+{h:'円相: der Kreis der Zen-Mönche',sub:'ensō',p:['Das Ensō gehört zur Tradition der <span class="j">墨跡</span> <i>bokuseki</i>, der „Tuschespuren“ von Zen-Mönchen. Es steht für Leere, Ganzheit und den Augenblick. Ein Ensō wird in einem Atemzug gemalt und nie ausgebessert.','Ob der Kreis offen oder geschlossen bleibt, ist eine Entscheidung. Ein offener Kreis lässt Raum für das, was noch kommt.'],f:{k:'enso'}},
+{h:'Die Übung',sub:'8 Minuten',p:['Lade den Pinsel voll. Lege die linke Hand auf das Papier, atme ein und schau eine Sekunde auf das leere Blatt. Beim Ausatmen setzt du den Pinsel und ziehst den Kreis aus dem ganzen Arm, ohne Pause.','Male zehn Ensō, jedes auf ein eigenes Blatt. Bewerte nicht. Am Ende hängst du das Blatt auf, das dich am meisten überrascht hat, nicht das schönste.'],warn:'Wenn der Pinsel auf dem Weg trocken wird, entstehen „fliegende weiße“ Stellen (<span class="j">飛白</span> hihaku). Das ist kein Fehler, sondern gilt als besonders lebendig.'}
+],check:['10 Ensō gemalt, ohne zu korrigieren','Ein Blatt ausgewählt und aufgehängt']},
+
+{id:'werk',k:'春',t:'Ein Werk auf Hanshi',d:'Komposition, Signatur und Siegel',min:20,goal:'Du gestaltest ein vollständiges Blatt mit zwei Zeichen, Namenszeile und Siegelplatz.',mat:['Pinsel, Tusche, 6 Blatt Hanshi','kleiner Pinsel für die Signatur','optional: rote Siegelpaste oder ein roter Stift'],chars:['春','風','和'],
+steps:[
+{h:'Das Blatt als Raum',sub:'半紙 · 2 Zeichen',p:['Auf Hanshi stehen in Japan meistens zwei bis vier Zeichen, senkrecht von oben nach unten. Für den Anfang reichen zwei: <span class="j">春風</span> <i>shunpū</i>, „Frühlingswind“. Falte das Blatt vorher leicht in der Mitte, längs und quer. Die Falten geben dir Achse und Grenze.','Jedes Zeichen nimmt etwa zwei Drittel der Blattbreite ein. Oben bleibt etwas mehr Rand als unten. Die Achse läuft durch beide Zeichen.'],f:{k:'svg',id:'layout'}},
+{h:'Signatur und Siegel',sub:'落款 rakkan',p:['Links neben den Zeichen, kleiner und etwas tiefer angesetzt, steht dein Name. In Japan schreibt man ihn oft in Kana oder mit Künstlernamen (<span class="j">雅号</span> gagō). Darunter kommt das rote Siegel (<span class="j">印</span> in). Das Siegel ist der einzige Farbpunkt im Werk, und es schließt die Komposition ab.','In China gehört zum Werk oft noch eine Inschrift mit Datum und Anlass. Gedicht, Kalligraphie und Malerei galten dort als die „drei Vollkommenheiten“ (<span class="j">三绝</span>).'],tip:'In Japan schreibt man jedes Jahr am 2. Januar das <span class="j">書き初め</span> <i>kakizome</i>, das erste Werk des Jahres, mit einem Wunsch wie <span class="j">希望</span> (Hoffnung). Dein Frühlingswind ist ein guter Anfang.'},
+{h:'Die Übung',sub:'15 Minuten',p:['Schreibe zuerst <span class="j">春</span> und <span class="j">風</span> einzeln je auf ein halbes Blatt, um die Formen zu lernen. Dann fünf vollständige Blätter mit <span class="j">春風</span> und deiner Signatur. Wähle das beste aus und setze das Siegel. Wer kein Siegel hat, malt mit rotem Stift ein kleines Quadrat.','Alternativ: <span class="j">和</span> <i>wa</i>, „Harmonie“, als Einzelzeichen groß in der Blattmitte.'],f:{k:'str',c:'風'}}
+],check:['Blatt gefaltet, Achse gefunden','5 vollständige Blätter mit 春風','Signatur geschrieben','Das beste Blatt mit Siegel versehen']},
+
+{id:'china',k:'临',t:'Der chinesische Weg: Kopieren nach Meistern',d:'Líntiè, Yan Zhenqing und das Mi-Raster',min:20,goal:'Du kennst die chinesische Übungsmethode und kopierst 永 in drei Stufen nach einer Vorlage.',mat:['Pinsel, Tusche','dünnes Papier zum Durchpausen','Papier mit Mi-Raster (oder selbst falten)'],chars:['永','田','必'],cn:1,
+steps:[
+{h:'临帖: Lernen durch Kopieren',sub:'líntiè',p:['In China lernt man Kalligraphie seit über tausend Jahren vor allem durch genaues Kopieren klassischer Vorlagen (<span class="j">帖</span> tiè, Abreibungen von Steininschriften und Handschriften). Ein Schüler bleibt oft Jahre bei einem Meister, bevor er einen eigenen Stil entwickelt. Auch in Japan wird kopiert (<span class="j">臨書</span> rinsho), doch in China ist die Bindung an einen einzigen Meister oft strenger.'],list:['<b><span class="j">摹</span> mó</b>: dünnes Papier auf die Vorlage legen und nachfahren','<b><span class="j">临</span> lín</b>: die Vorlage daneben legen und abschreiben','<b><span class="j">背临</span> bèilín</b>: aus dem Gedächtnis schreiben und danach vergleichen'],f:{k:'svg',id:'mi'}},
+{h:'Die großen Vorbilder der Regelschrift',p:[],list:['<b>Ouyang Xun</b> (557–641): streng, schlank, hoch aufgerichtet. Seine „Jiuchenggong“-Stele (632) ist die klassische Anfängervorlage.','<b>Yan Zhenqing</b> (709–785): kräftig, breit, mit vollen, runden Strichen. Seine „Duobaota“-Stele (752) ist ebenso beliebt.','<b>Wang Xizhi</b> (303–361): Sein „Lantingxu“ (353) gilt als Gipfel der Halbkursive.'],p2:['Ein technischer Unterschied fällt beim Einsatz auf. Die chinesische Regelschrift betont oft den <b>verborgenen Einsatz</b> (<span class="j">藏锋</span> cángfēng): Der Pinsel setzt kurz gegen die Strichrichtung an und dreht dann um, sodass die Spitze im Strich verschwindet. Der japanische Schulunterricht übt meist den sichtbaren 45°-Einsatz (<span class="j">露鋒</span>).'],f:{k:'cmp',c:'必'}},
+{h:'Kurz- und Langzeichen',sub:'简体 · 繁體',p:['Seit 1956 nutzt die Volksrepublik China vereinfachte Zeichen. In der Kalligraphie schreibt man aber meist weiter Langzeichen, auch auf dem Festland: <span class="j">書</span> statt <span class="j">书</span>. Japan hat 1946 eigene, mildere Vereinfachungen eingeführt (<span class="j">新字体</span> shinjitai). Deshalb sieht dasselbe Wort in den drei Systemen manchmal dreimal anders aus.','<b>Übung (12 Minuten):</b> Schreibe <span class="j">永</span> dreimal im Modus 摹 (im Übungsblatt mit Vorlage), dreimal im Modus 临 (Vorlage aus, Animation daneben ansehen) und dreimal im Modus 背临 (ganz ohne Vorlage). Dann schreibe <span class="j">田</span> und <span class="j">必</span> in chinesischer Strichfolge.']}
+],check:['Ich kenne 摹, 临 und 背临','Ich habe 永 in allen drei Stufen kopiert','Ich habe den verborgenen Einsatz ausprobiert','田 und 必 in chinesischer Folge geschrieben']},
+{id:'weg',k:'道',t:'Der Weg geht weiter',d:'Was nach dem Kurs kommt: Glossar, Kopieren, Lehrer',min:10,goal:'Du hast einen Plan für die nächsten Monate und weißt, was dieser Kurs nicht abdecken kann.',mat:['Kalender oder Notizbuch'],
+steps:[
+{h:'Ehrlich gesagt: Meisterschaft dauert Jahre',p:['Dieser Kurs legt das Fundament: Werkzeug, Haltung, alle Grundstriche, Strichfolge, Aufbau der Zeichen, Kana, die Stile und ein erstes Werk. Das entspricht etwa den ersten Monaten in einem japanischen Kalligraphie-Kurs.','In Japan gibt es Ränge wie im Kampfsport (<span class="j">級</span> kyū und <span class="j">段</span> dan). Für den ersten Dan rechnet man mit einigen Jahren regelmäßiger Übung, für eine Lehrbefugnis mit deutlich mehr. Die Phasen rechts sind Richtwerte.'],f:{k:'road'}},
+{h:'Drei Dinge, die keine App ersetzt',p:[],list:['<b>Korrektur</b> (<span class="j">添削</span> tensaku): Ein Lehrer korrigiert dein Blatt mit roter Tusche (<span class="j">朱墨</span> shuboku) direkt auf dem Papier. Schneller kommst du nicht voran. Kurse gibt es an Volkshochschulen, in japanischen Kulturvereinen und online mit Fernkorrektur.','<b>Kopieren der Klassiker</b> (<span class="j">臨書</span> rinsho): Auch in Japan ist das Kopieren zentral, nicht nur in China. Übliche Vorlagen sind das <span class="j">九成宮醴泉銘</span> von Ouyang Xun für die Regelschrift, das <span class="j">蘭亭序</span> von Wang Xizhi für die Halbkursive, das <span class="j">風信帖</span> von Kūkai und für Kana das <span class="j">高野切</span> Kōya-gire aus dem 11. Jahrhundert. Gedruckte Vorlagenhefte gibt es im Fachhandel.','<b>Echtes Papier</b>: Wie die Tusche ins Papier läuft, wann sie ausfranst und wann sie glänzt, lernst du nur am Blatt.']},
+{h:'Was dieser Kurs noch nicht behandelt',p:[],list:['Katakana und die Mischung aus Kanji und Kana (<span class="j">漢字かな交じり書</span>)','Kana-Gedichte in gestreuter Anordnung (<span class="j">散らし書き</span> chirashi-gaki)','Siegel- und Kanzleischrift üben, Siegel schnitzen (<span class="j">篆刻</span> tenkoku)','Große Formate wie <span class="j">条幅</span> jōfuku (etwa 35 × 136 cm) und das Aufziehen von Werken (<span class="j">表装</span> hyōsō)'],tip:'<b>Tagesroutine (15 Minuten):</b> 3 Minuten Tusche anreiben, 4 Minuten Grundstriche oder 永, 8 Minuten ein Zeichen aus dem <a href="#zeichen">Glossar</a>. Mit zwei neuen Zeichen pro Woche schaffst du die 80 Zeichen der ersten Klasse in rund neun Monaten. Mit einem Zeichen pro Tag schaffst du alle 440 in etwa 15 Monaten.'}
+],check:['Ich habe eine feste Übungszeit im Kalender','Ich habe mein erstes Glossar-Zeichen ausgesucht','Ich habe nach einem Kurs oder Lehrer in meiner Nähe gesucht']}
+];
+
+const KEY='exinia-shodo-v1';
+let S={done:{},ck:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(!S.v){const OLD=['vergleich','werkzeug','haltung','striche','enden','ei','folge','kana','stile','enso','werk','china'],d={},c={};
+ for(const k in S.done)if(OLD[k])d[OLD[k]]=S.done[k];for(const k in S.ck)if(OLD[k])c[OLD[k]]=S.ck[k];S.done=d;S.ck=c;S.v=2}
+S.kj=S.kj||{};
+let CLOUD=null,cloudBusy=false,cloudAgain=false;
+const note=t=>{const n=document.getElementById('savenote');if(n)n.textContent=t};
+async function push(){if(!CLOUD)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
+  try{await CLOUD.set(JSON.parse(JSON.stringify({v:S.v,done:S.done,ck:S.ck,kj:S.kj,at:Date.now()})));note('Fortschritt in deinem Konto gespeichert, auf jedem Gerät.')}
+  catch(e){note('Speichern im Konto gerade nicht möglich. Der Fortschritt bleibt vorerst in diesem Browser.')}
+  cloudBusy=false;if(cloudAgain){cloudAgain=false;push()}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
+async function cloudInit(){
+  if(!window.claude||!claude.use){note('Dein Fortschritt bleibt in diesem Browser gespeichert.');return}
+  const t=setTimeout(()=>note('Dein Fortschritt bleibt vorerst in diesem Browser gespeichert.'),10000);
+  try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u){clearTimeout(t);note('Dein Fortschritt bleibt in diesem Browser gespeichert.');return}
+    const ref=db.doc('data/users/'+(await u.id())+'/progress');const snap=await ref.get();clearTimeout(t);
+    if(snap.metadata&&snap.metadata.fromCache&&!snap.exists)return;
+    const r=snap.exists?snap.data():{};
+    const or=(a,b)=>{const o=Object.assign({},a||{});for(const k in b||{})if(b[k])o[k]=b[k];return o};
+    S.done=or(r.done,S.done);S.kj=or(r.kj,S.kj);
+    const ck={};for(const k of new Set([...Object.keys(r.ck||{}),...Object.keys(S.ck||{})])){const a=(r.ck||{})[k]||[],b=(S.ck||{})[k]||[];ck[k]=Array.from({length:Math.max(a.length,b.length)},(_,i)=>!!(a[i]||b[i]))}
+    S.ck=ck;S.v=2;CLOUD=ref;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    note('Fortschritt in deinem Konto gespeichert, auf jedem Gerät.');
+    const changed=JSON.stringify({d:r.done||{},c:r.ck||{},k:r.kj||{}})!==JSON.stringify({d:S.done,c:S.ck,k:S.kj});
+    if(changed)push();
+    const m=location.hash.match(/^#lektion-(\d+)$/);
+    if(m&&L[+m[1]-1]){const id=L[+m[1]-1].id;$$('.ck input').forEach(c=>c.checked=!!(S.ck[id]||[])[+c.dataset.j]);const f=$('#fin');if(f){f.className='btn '+(S.done[id]?'s':'f');f.textContent=S.done[id]?'Als offen markieren':'Lektion abschließen'}updProg()}
+    else if(location.hash.startsWith('#zeichen')){$$('.gk').forEach(g=>g.classList.toggle('ok',!!S.kj[g.dataset.c]));gStat();updProg()}
+    else route();
+  }catch(e){clearTimeout(t);note('Dein Fortschritt bleibt vorerst in diesem Browser gespeichert.')}
+}
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+
+/* stroke figure */
+function grid(){return '<path class="gl" d="M54.5 0V109M0 54.5H109"/>'}
+function chSVG(paths,opt={}){
+  const ghost=opt.ghost?paths.map(d=>`<path class="gh" d="${d}"/>`).join(''):'';
+  const st=paths.map((d,i)=>`<path class="st" data-i="${i}" d="${d}"/>`).join('');
+  const nums=paths.map((d,i)=>{const m=d.match(/M\s*([\d.]+)[ ,]([\d.]+)/);return m?`<text class="nm" x="${(+m[1]-3).toFixed(1)}" y="${(+m[2]-2).toFixed(1)}">${i+1}</text>`:''}).join('');
+  return `<svg viewBox="0 0 109 109" role="img" aria-label="${opt.label||''}">${grid()}${ghost}<g filter="url(#ink)">${st}</g>${nums}</svg>`;
+}
+function player(paths,cap,opt={}){
+  return `<div class="fig plr"><div class="lens">${opt.ro?`<span class="ro tl">${opt.ro[0]}</span><span class="ro br">${opt.ro[1]}</span>`:''}<div class="paper">${chSVG(paths,{ghost:1,label:cap})}</div></div>
+  <div class="ctl"><button class="btn s sm" data-a="play">Abspielen</button><button class="btn s sm" data-a="step">Nächster Strich</button><button class="btn g sm" data-a="num">Nummern</button></div>${cap?`<figcaption>${cap}</figcaption>`:''}</div>`;
+}
+function bindPlayer(fig){
+  const ps=$$('.st',fig);let k=ps.length,anims=[];
+  const len=p=>p.getTotalLength();
+  const reset=()=>{anims.forEach(a=>a.cancel());anims=[];ps.forEach(p=>{const l=len(p);p.style.strokeDasharray=l;p.style.strokeDashoffset=l;p.classList.remove('hi')})};
+  const show=p=>{p.style.strokeDashoffset=0};
+  const play=()=>{reset();k=ps.length;if(RM){ps.forEach(show);return}
+    let t=0;ps.forEach(p=>{const l=len(p),d=Math.max(380,l*14);
+      const a=p.animate([{strokeDashoffset:l},{strokeDashoffset:0}],{duration:d,delay:t,easing:'cubic-bezier(.45,.05,.4,1)',fill:'forwards'});anims.push(a);t+=d+260});};
+  const step=()=>{if(k>=ps.length){reset();k=0}ps.forEach(p=>p.classList.remove('hi'));const p=ps[k];const l=len(p);
+    if(RM)show(p);else anims.push(p.animate([{strokeDashoffset:l},{strokeDashoffset:0}],{duration:Math.max(380,l*14),easing:'ease-in-out',fill:'forwards'}));p.classList.add('hi');k++};
+  fig.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a==='play')play();if(b.dataset.a==='step')step();if(b.dataset.a==='num')$$('.nm',fig).forEach(n=>n.classList.toggle('off'))});
+  fig._play=play;
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){play();o.disconnect()}},{threshold:.4}).observe(fig);
+}
+
+/* illustrations */
+const I={
+tools:`<svg viewBox="0 0 400 230" role="img" aria-label="Pinsel, Tuschestab, Reibstein und Papier">
+<g fill="none" stroke="var(--line2)" stroke-width="1"><rect x="10" y="10" width="380" height="170"/></g>
+<rect x="30" y="34" width="12" height="110" fill="#6b4a2b"/><rect x="29" y="140" width="14" height="8" fill="#222"/><path d="M29 148 Q36 190 36 196 Q36 190 43 148Z" fill="#1a1a1a"/>
+<rect x="100" y="60" width="26" height="96" fill="#1c1c1c"/><rect x="104" y="80" width="18" height="40" fill="none" stroke="#c9a54a" stroke-width="1.5"/><text x="113" y="106" font-size="14" text-anchor="middle" fill="#c9a54a" font-family="Yuji Syuku,serif">墨</text>
+<rect x="160" y="54" width="90" height="110" rx="6" fill="#2b2f33"/><rect x="170" y="64" width="70" height="26" rx="10" fill="#0d0f10"/><rect x="170" y="98" width="70" height="56" rx="3" fill="#3a3f44"/>
+<rect x="278" y="40" width="94" height="128" fill="#3c3f44"/><rect x="284" y="34" width="94" height="128" fill="#f6f3ea"/><path d="M331 34V162" stroke="var(--teal)" stroke-dasharray="3 3" opacity=".6"/><rect x="284" y="26" width="94" height="10" fill="#555"/>
+<g font-family="Share Tech Mono,monospace" font-size="12" fill="var(--muted)" text-anchor="middle"><text x="36" y="214">筆 Pinsel</text><text x="113" y="214">墨 Tusche</text><text x="205" y="214">硯 Reibstein</text><text x="331" y="214">紙 Papier</text></g>
+<g font-family="Share Tech Mono,monospace" font-size="10" fill="var(--teal)"><text x="205" y="81" text-anchor="middle">海 umi</text><text x="205" y="130" text-anchor="middle" fill="#cfd6dc">陸 oka</text><text x="331" y="22" text-anchor="middle">文鎮</text></g></svg>`,
+suzuri:`<svg viewBox="0 0 400 240" role="img" aria-label="Reibstein von oben mit kreisender Bewegung"><rect x="110" y="10" width="180" height="220" rx="10" fill="#2b2f33"/><rect x="126" y="24" width="148" height="52" rx="22" fill="#08090a"/><rect x="126" y="86" width="148" height="128" rx="4" fill="#3a3f44"/>
+<ellipse cx="200" cy="150" rx="44" ry="30" fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M240 140l6 10-11 2" fill="none" stroke="var(--teal)" stroke-width="1.5"/>
+<rect x="186" y="120" width="28" height="56" fill="#141414" stroke="#c9a54a"/><path d="M200 112V84" stroke="var(--teal)" stroke-width="1.5"/><path d="M194 92l6-10 6 10" fill="none" stroke="var(--teal)" stroke-width="1.5"/>
+<g font-family="Share Tech Mono,monospace" font-size="12" fill="var(--muted)"><text x="300" y="55">海 umi: Tusche sammeln</text><text x="300" y="155">陸 oka: reiben</text></g><g font-family="Share Tech Mono,monospace" font-size="12" fill="var(--muted)" text-anchor="end"><text x="100" y="155">Kreise, kein Druck</text><text x="100" y="100">nach oben schieben</text></g></svg>`,
+desk:`<svg viewBox="0 0 400 260" role="img" aria-label="Arbeitsplatz von oben"><rect x="10" y="10" width="380" height="200" fill="var(--s2)"/><rect x="40" y="40" width="76" height="140" fill="#3c3f44" opacity=".7"/><rect x="150" y="30" width="110" height="152" fill="#3c3f44"/><rect x="156" y="36" width="98" height="140" fill="#f6f3ea"/><rect x="156" y="36" width="98" height="10" fill="#555"/>
+<rect x="290" y="30" width="44" height="64" rx="4" fill="#2b2f33"/><rect x="296" y="36" width="32" height="14" rx="6" fill="#08090a"/><rect x="350" y="36" width="6" height="70" fill="#6b4a2b"/><circle cx="312" cy="130" r="16" fill="none" stroke="var(--teal)"/><rect x="290" y="160" width="56" height="30" fill="#fff" opacity=".8"/>
+<path d="M70 180q8-40 30-46" stroke="var(--muted)" fill="none" stroke-width="10" stroke-linecap="round" opacity=".5"/>
+<path d="M205 252V214" stroke="var(--teal)" stroke-dasharray="3 3"/><g font-family="Share Tech Mono,monospace" font-size="11" fill="var(--muted)" text-anchor="middle"><text x="78" y="200">linke Hand</text><text x="205" y="200">Hanshi + Filz</text><text x="318" y="24">Reibstein · Pinsel</text><text x="312" y="134" font-size="10">Wasser</text><text x="318" y="206">Küchenpapier</text><text x="205" y="236" fill="var(--teal)">Körpermitte</text></g></svg>`,
+grip:`<svg viewBox="0 0 400 260" role="img" aria-label="Pinselgriff seitlich: senkrecht, zwei Varianten">
+<g><line x1="0" y1="230" x2="400" y2="230" stroke="var(--line2)"/>
+<rect x="96" y="30" width="10" height="170" fill="#6b4a2b"/><path d="M95 200 Q101 232 101 232 Q101 232 107 200Z" fill="#1a1a1a"/>
+<ellipse cx="90" cy="110" rx="12" ry="8" fill="var(--teal)" opacity=".9"/><ellipse cx="114" cy="104" rx="11" ry="8" fill="var(--teal)" opacity=".55"/><ellipse cx="113" cy="124" rx="11" ry="8" fill="var(--teal)" opacity=".55"/>
+<path d="M140 230 A 40 40 0 0 0 101 190" fill="none" stroke="var(--teal)" stroke-dasharray="3 3"/><text x="146" y="210" font-family="Share Tech Mono" font-size="12" fill="var(--teal)">90°</text>
+<text x="101" y="252" text-anchor="middle" font-family="Share Tech Mono" font-size="12" fill="var(--muted)">単鉤法 · 1 Finger vorn</text></g>
+<g transform="translate(200 0)"><rect x="96" y="30" width="10" height="170" fill="#6b4a2b"/><path d="M95 200 Q101 232 101 232 Q101 232 107 200Z" fill="#1a1a1a"/>
+<ellipse cx="88" cy="110" rx="12" ry="8" fill="var(--teal)" opacity=".9"/><ellipse cx="116" cy="98" rx="11" ry="8" fill="var(--teal)" opacity=".55"/><ellipse cx="117" cy="116" rx="11" ry="8" fill="var(--teal)" opacity=".55"/><ellipse cx="114" cy="134" rx="10" ry="7" fill="var(--forest)" opacity=".7"/>
+<text x="101" y="252" text-anchor="middle" font-family="Share Tech Mono" font-size="12" fill="var(--muted)">双鉤法 · 2 Finger vorn</text></g>
+<g font-family="Share Tech Mono" font-size="11" fill="var(--muted)"><text x="20" y="96">Daumen</text><text x="236" y="40">Zeige- und</text><text x="236" y="54">Mittelfinger</text><text x="330" y="150">Ringfinger</text></g></svg>`,
+lines:`<svg viewBox="0 0 400 220" role="img" aria-label="Übungslinien: dünn, dick, dünn"><rect width="400" height="220" fill="var(--paper)"/>
+<g fill="#141414" filter="url(#ink)"><path d="M30 40 Q120 30 200 36 T370 34 L370 36 Q290 46 200 44 T30 42Z"/><path d="M30 80 Q200 64 370 74 Q200 96 30 84Z"/><path d="M30 120 Q200 100 370 112 Q200 136 30 124Z"/>
+<path d="M60 150 Q55 185 62 205 Q68 185 64 150Z"/><path d="M110 150 Q102 185 112 208 Q120 185 116 150Z"/></g>
+<g fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round" filter="url(#ink)"><path d="M250 180 a40 28 0 1 1 30 10 a28 18 0 1 1 -22 -8 a14 10 0 1 1 10 4"/></g></svg>`,
+anat:`<svg viewBox="0 0 400 220" role="img" aria-label="Querstrich mit Einsatz, Zug und Abschluss"><rect width="400" height="220" fill="var(--paper)"/>
+<path filter="url(#ink)" fill="#141414" d="M60 92 L84 74 Q96 80 98 92 Q200 84 318 70 Q332 64 342 74 Q352 90 340 104 Q330 108 318 98 Q200 112 96 116 Q74 118 64 108 Z"/>
+<path d="M58 60 l26 -26" stroke="var(--teal)" stroke-dasharray="3 3"/><text x="88" y="38" font-family="Share Tech Mono" font-size="11" fill="var(--teal)">45°</text>
+<g stroke="var(--teal)" fill="none"><path d="M80 130V160"/><path d="M200 120V160"/><path d="M336 120V160"/><path d="M120 56 L280 40" marker-end="url(#ar)"/></g>
+<g font-family="Share Tech Mono" font-size="12" fill="var(--muted)" text-anchor="middle"><text x="80" y="178">起筆 Einsatz</text><text x="200" y="178">送筆 Zug</text><text x="336" y="178">終筆 tome</text><text x="200" y="198" font-size="10">leicht anheben</text><text x="336" y="198" font-size="10">drücken, zurück</text><text x="80" y="198" font-size="10">aufsetzen, drücken</text><text x="200" y="34" font-size="10" fill="var(--teal)">leicht ansteigend</text></g></svg>`,
+vert:`<svg viewBox="0 0 400 260" role="img" aria-label="Senkrechtstrich: Tautropfen und Nadel"><rect width="400" height="260" fill="var(--paper)"/>
+<g filter="url(#ink)" fill="#141414"><path d="M110 24 L132 16 Q142 24 138 36 Q136 120 138 196 Q146 206 140 214 Q128 224 118 212 Q116 120 116 40 Z"/>
+<path d="M270 24 L292 16 Q302 24 298 36 Q296 140 286 236 Q282 240 280 236 Q276 140 276 40 Z"/></g>
+<g font-family="Share Tech Mono" font-size="12" fill="var(--muted)" text-anchor="middle"><text x="128" y="244">垂露 Tautropfen</text><text x="200" y="130" fill="var(--teal)">↔</text><text x="320" y="200" text-anchor="start">懸針</text><text x="320" y="216" text-anchor="start">Nadel</text></g></svg>`,
+ends:`<svg viewBox="0 0 400 220" role="img" aria-label="Punkt, Haken und Schwung"><rect width="400" height="220" fill="var(--paper)"/>
+<g filter="url(#ink)" fill="#141414"><path d="M44 70 Q60 62 74 80 Q82 98 70 104 Q56 104 50 88Z"/>
+<path d="M150 30 L168 24 Q176 30 172 40 Q170 120 172 160 Q172 172 162 168 L130 150 L160 156 Q152 120 152 42Z"/>
+<path d="M300 30 L318 24 Q326 30 322 42 Q316 120 250 180 Q262 150 296 100 Q302 70 302 40Z"/><path d="M300 100 Q330 140 370 160 Q382 168 396 168 Q360 178 340 168 Q316 150 296 110Z"/></g>
+<g font-family="Share Tech Mono" font-size="12" fill="var(--muted)" text-anchor="middle"><text x="62" y="140">点 Punkt</text><text x="160" y="200">はね Haken</text><text x="300" y="200">はらい Schwung</text></g></svg>`,
+layout:`<svg viewBox="0 0 400 300" role="img" aria-label="Hanshi mit zwei Zeichen, Signatur und Siegel"><rect x="104" y="8" width="192" height="264" fill="var(--paper)"/>
+<g stroke="var(--teal)" stroke-dasharray="3 3" opacity=".6" fill="none"><path d="M200 8V272"/><path d="M104 140H296"/><rect x="132" y="22" width="136" height="236"/></g>
+<text x="200" y="128" text-anchor="middle" font-size="108" font-family="Yuji Syuku,serif" fill="#141414">春</text><text x="200" y="248" text-anchor="middle" font-size="108" font-family="Yuji Syuku,serif" fill="#141414">風</text>
+<text x="120" y="214" font-size="13" font-family="Yuji Syuku,serif" fill="#141414" writing-mode="tb">名前</text><rect x="113" y="252" width="15" height="15" fill="var(--seal)"/>
+<g font-family="Share Tech Mono" font-size="11" fill="var(--muted)"><text x="300" y="30">Rand oben</text><text x="300" y="44">etwas größer</text><text x="300" y="144" fill="var(--teal)">Faltlinie</text><text x="4" y="210">Signatur</text><text x="4" y="264">Siegel 印</text><text x="300" y="268">Rand unten</text></g></svg>`,
+mi:`<svg viewBox="0 0 400 240" role="img" aria-label="Tian- und Mi-Raster"><g transform="translate(40 20)"><rect width="140" height="140" fill="var(--paper)" stroke="var(--seal)"/><path d="M70 0V140M0 70H140" stroke="var(--seal)" stroke-dasharray="4 4" opacity=".7"/><text x="70" y="114" text-anchor="middle" font-size="96" font-family="Ma Shan Zheng,Yuji Syuku,serif" fill="#141414">永</text></g>
+<g transform="translate(220 20)"><rect width="140" height="140" fill="var(--paper)" stroke="var(--seal)"/><path d="M70 0V140M0 70H140M0 0L140 140M140 0L0 140" stroke="var(--seal)" stroke-dasharray="4 4" opacity=".7"/><text x="70" y="114" text-anchor="middle" font-size="96" font-family="Ma Shan Zheng,Yuji Syuku,serif" fill="#141414">永</text></g>
+<g font-family="Share Tech Mono" font-size="12" fill="var(--muted)" text-anchor="middle"><text x="110" y="190">田字格 tiánzìgé</text><text x="290" y="190">米字格 mǐzìgé</text><text x="200" y="216" font-size="11">Die Diagonalen helfen bei Schwüngen und Punkten</text></g></svg>`
+};
+I.parts=`<svg viewBox="0 0 400 250" role="img" aria-label="Die sieben Positionen von Bauteilen">${[['hen','偏','休',[[0,0,.38,1]]],['tsukuri','旁','頭',[[.55,0,.45,1]]],['kanmuri','冠','字',[[0,0,1,.36]]],['ashi','脚','思',[[0,.6,1,.4]]],['tare','垂','店',[[0,0,1,.22],[0,0,.24,1]]],['nyō','繞','道',[[0,0,.3,1],[0,.76,1,.24]]],['kamae','構','国',[[0,0,1,.16],[0,0,.16,1],[.84,0,.16,1],[0,.84,1,.16]]]].map(([n,j,c,r],i)=>{const X=8+(i%4)*98,Y=i<4?8:128,W=80;return `<g transform="translate(${X} ${Y})"><rect width="${W}" height="${W}" fill="var(--paper)"/>${r.map(q=>`<rect x="${q[0]*W}" y="${q[1]*W}" width="${q[2]*W}" height="${q[3]*W}" fill="var(--teal)" opacity=".22"/>`).join('')}<text x="40" y="62" text-anchor="middle" font-size="52" font-family="Yuji Syuku,serif" fill="#141414">${c}</text><text x="40" y="98" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="var(--muted)">${j} ${n}</text></g>`}).join('')}<g transform="translate(302 128)"><text x="40" y="30" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="var(--teal)">Fläche des</text><text x="40" y="46" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="var(--teal)">Bauteils</text><rect x="28" y="56" width="24" height="12" fill="var(--teal)" opacity=".22"/></g></svg>`;
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--teal)"/></marker></defs></svg>`;
+
+const EIGHT=[['側','soku · cè','Punkt: „der seitlich liegende Vogel“',0],['勒','roku · lè','Querstrich: „das Zügeln des Pferdes“',1],['努','do · nǔ','Senkrechtstrich: „die Kraft des Armbrustbogens“',1],['趯','teki · tì','Haken: „das Springen“',1],['策','saku · cè','ansteigender Strich: „die Peitsche“',2],['掠','ryaku · lüè','langer Links-Schwung: „das Streifen“',2],['啄','taku · zhuó','kurzer Links-Schwung: „das Picken des Vogels“',3],['磔','taku · zhé','Rechts-Schwung: „das Zerteilen“',4]];
+
+function fig(f){
+  if(!f)return'';
+  if(f.k==='str')return player(KVG[f.c],`${f.c} · ${KVG[f.c].length} Striche · japanische Strichfolge`);
+  if(f.k==='svg')return `<figure class="fig" style="margin:0"><div class="lens">${I[f.id]}</div></figure>`;
+  if(f.k==='cmp')return `<div class="duo"><div>${player(KVG[f.c],'')}<p class="cap" style="color:var(--teal)">日本 · Japan</p></div><div>${player(CN[f.c],'')}<p class="cap" style="color:var(--ftext)">中国 · China</p></div></div>`;
+  if(f.k==='styles')return `<div class="styles">${[['Ma Shan Zheng','楷 Regelschrift'],['Zhi Mang Xing','行 Halbkursive'],['Liu Jian Mao Cao','草 Kursive']].map(([ff,c])=>`<div><div class="paper" style="font-family:'${ff}',serif">${f.c}</div><p class="cap">${c}</p></div>`).join('')}</div><p class="cap" style="text-align:left">Computerschriften als Annäherung an die drei Stile</p>`;
+  if(f.k==='kana')return `<div class="kana">${[['安','あ'],['以','い'],['之','し'],['川','つ'],['乃','の'],['利','り']].map(([a,b])=>`<div class="paper"><span class="a">${a}</span><span class="arr">→</span><span class="b">${b}</span></div>`).join('')}</div><p class="cap" style="text-align:left;color:var(--muted)">Kanji in Kursivschrift → Hiragana</p>`;
+  if(f.k==='eight')return `<div class="eight">${player(KVG['永'],'永 · 5 Striche, 8 Techniken')}<ol>${EIGHT.map((e,i)=>`<li data-s="${e[3]}"><b>${e[0]}</b> ${e[1]}<br><span style="color:var(--muted)">${i+1}. ${e[2]}</span></li>`).join('')}</ol></div>`;
+  if(f.k==='enso')return `<figure class="fig" style="margin:0"><div class="lens"><span class="ro tl">REC // 一息</span><div class="paper"><svg viewBox="0 0 200 200" role="img" aria-label="Ensō"><path id="enso" filter="url(#ink)" d="M120 168 C70 182 28 150 30 100 C32 52 74 24 116 30 C160 36 178 80 166 118 C158 140 146 152 136 158" fill="none" stroke="#141414" stroke-width="13" stroke-linecap="round"/></svg></div></div><div class="ctl"><button class="btn s sm" id="ensoB">Abspielen</button></div></figure>`;
+  if(f.k==='pair')return `<div class="duo"><div>${player(KVG[f.a],'')}<p class="cap">${f.a} allein</p></div><div>${player(KVG[f.b],'')}<p class="cap">${f.b}: ${f.a} als linkes Bauteil</p></div></div>`;
+  if(f.k==='road')return `<div class="road">${[['Monat 1–3',0,8,'dieser Kurs: Werkzeug, Striche, Aufbau, Kana, erstes Werk'],['Monat 3–12',8,33,'Glossar Klasse 1 und 2, Regelschrift nach dem 九成宮醴泉銘'],['Jahr 2',33,67,'Klasse 3, Halbkursive nach dem 蘭亭序, Kana mit renmen'],['ab Jahr 3',67,100,'Kursive, eigene Werke, große Formate, Dan-Prüfungen']].map(([a,x,y,t],i)=>`<div class="rr"><div class="rh"><b>${a}</b><span>${t}</span></div><div class="rb"><i style="margin-left:${x}%;width:${y-x}%;opacity:${1-i*.18}"></i></div></div>`).join('')}<p class="cap" style="text-align:left;color:var(--muted)">Richtwerte bei etwa 15 Minuten Übung am Tag</p></div>`;
+  if(f.k==='tl')return `<figure class="fig" style="margin:0">${TL}</figure>`;
+  return'';
+}
+const TL=`<div class="lens"><svg viewBox="0 0 400 300" role="img" aria-label="Zeitleiste China und Japan" style="display:block;width:100%">
+<line x1="16" y1="150" x2="384" y2="150" stroke="var(--line2)"/>
+${[[-1200,'甲骨','Orakelknochen',0,0],[-221,'篆','Siegelschrift',0,1],[353,'蘭亭序','Wang Xizhi',0,0],[632,'楷','Ouyang Xun',0,1],[500,'漢字','Kanji kommen',1,0],[820,'三筆','Sanpitsu',1,1],[1000,'かな','Kana · Sanseki',1,2],[1950,'前衛','Avantgarde',1,0]].map(([y,k,t,j,v])=>{const x=24+(y+1300)/3300*352,c=j?'var(--teal)':'var(--ftext)',an=x>330?'end':x<70?'start':'middle';const ky=j?180+v*40:126-v*44,cy=j?ky+14:ky-22;return `<line x1="${x}" y1="150" x2="${x}" y2="${j?ky-16:ky+6}" stroke="${c}" opacity=".6"/><circle cx="${x}" cy="150" r="3" fill="${c}"/><text x="${x}" y="${ky}" font-family="Yuji Syuku,serif" font-size="17" fill="var(--bright)" text-anchor="${an}">${k}</text><text x="${x}" y="${cy}" font-family="Share Tech Mono" font-size="10" fill="var(--muted)" text-anchor="${an}">${t}</text>`}).join('')}
+<g font-family="Share Tech Mono" font-size="10" fill="var(--muted)"><text x="16" y="166">1200 v. Chr.</text><text x="16" y="18" fill="var(--ftext)">中国 China</text><text x="16" y="292" fill="var(--teal)">日本 Japan</text></g></svg></div>`;
+
+function stepHTML(s,i){
+  const p=(s.p||[]).map(x=>`<p>${x}</p>`).join('');
+  const li=s.list?`<ul>${s.list.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+  const p2=(s.p2||[]).map(x=>`<p>${x}</p>`).join('');
+  const tb=s.tbl?`<div class="scroll"><table class="stack"><thead><tr>${s.tbl[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${s.tbl.slice(1).map(r=>`<tr>${r.map((c,j)=>`<td>${j===1?`<span class="j">${c}</span>`:c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+  const tip=s.tip?`<div class="tip">${s.tip}</div>`:'',warn=s.warn?`<div class="warn">${s.warn}</div>`:'';
+  const body=`<div><h2>${s.sub?`<small>${s.sub}</small>`:''}${s.h}</h2>${p}${li}${p2}${tip}${warn}</div>`;
+  if(s.tbl)return `<div class="step" style="grid-template-columns:minmax(0,1fr)">${body}${tb}</div>`;
+  return `<div class="step">${body}<div>${fig(s.f)}</div></div>`;
+}
+
+/* practice canvas */
+function practiceHTML(l,i,compact){
+  if(!l.chars)return'';
+  return `<div class="prac" id="pr"><div>${compact?'':`<p class="eb">Übungsblatt</p><h2>Jetzt du</h2>`}<p class="lead" style="font-size:${compact?15:17}px;${compact?'display:none':''}">Schreibe mit Finger, Stift oder Maus über die Vorlage. Langsame Bewegungen werden dick, schnelle dünn, und ein Stift mit Druck reagiert wie ein Pinsel. Das ersetzt nicht das Papier, hilft dir aber, Form und Strichfolge zu verinnerlichen.</p>
+  <div class="chips" role="group" aria-label="Zeichen wählen" ${compact?'hidden':''}>${l.chars.map((c,j)=>`<button class="chip" aria-pressed="${j===0}" data-c="${c}">${c}</button>`).join('')}</div>
+  <div class="row"><label class="tog"><input type="checkbox" id="tg" checked> Vorlage</label><label class="tog"><input type="checkbox" id="tm"> Mi-Raster</label>${l.cn?'<label class="tog"><input type="checkbox" id="tc"> chinesische Folge</label>':''}</div>
+  <div class="row" style="margin-top:8px"><button class="btn s sm" id="pu">Rückgängig</button><button class="btn s sm" id="pc">Leeren</button><button class="btn g sm" id="ps">Strichfolge zeigen</button></div></div>
+  <div class="lens"><span class="ro tl" id="pro">${compact?'ÜBUNGSBLATT':'LENS 書-'+String(i+1).padStart(2,'0')}</span><span class="ro br" id="prc"></span><canvas class="cv" id="cv" width="800" height="800" aria-label="Übungsfläche zum Schreiben"></canvas></div></div>`;
+}
+function bindPractice(l){
+  const cv=$('#cv');if(!cv)return;
+  const x=cv.getContext('2d');let ch=l.chars[0],strokes=[],cur=null,anim=null,demoT=0;
+  const tg=$('#tg'),tm=$('#tm'),tc=$('#tc');
+  const src=()=>(tc&&tc.checked&&CN[ch])?CN[ch]:(KVG[ch]||[]);
+  function bg(){const W=cv.width,s=W/109;x.clearRect(0,0,W,W);
+    x.save();x.strokeStyle='rgba(0,150,160,.45)';x.setLineDash([8,8]);x.lineWidth=1.5;x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,W);x.moveTo(0,W/2);x.lineTo(W,W/2);
+    if(tm.checked){x.moveTo(0,0);x.lineTo(W,W);x.moveTo(W,0);x.lineTo(0,W)}x.stroke();x.restore();
+    if(ch==='○'&&tg.checked){x.save();x.strokeStyle='rgba(120,112,98,.25)';x.lineWidth=60;x.lineCap='round';x.beginPath();x.arc(W/2,W/2,W*.32,.6,Math.PI*2.25);x.stroke();x.restore()}
+    else if(tg.checked){x.save();x.scale(s,s);x.strokeStyle='rgba(120,112,98,.28)';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';src().forEach(d=>x.stroke(new Path2D(d)));x.restore()}}
+  function dot(p){x.beginPath();x.arc(p.x,p.y,p.w/2,0,7);x.fill()}
+  function seg(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++){const t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t})}}
+  function draw(){bg();x.fillStyle='#141414';strokes.forEach(st=>{dot(st[0]);for(let i=1;i<st.length;i++)seg(st[i-1],st[i])});$('#prc').textContent=strokes.length+' / '+(ch==='○'?1:src().length)+' STRICHE'}
+  const pos=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k,t:e.timeStamp,pt:e.pointerType,pr:e.pressure}};
+  const base=()=>cv.width*.06;
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cancelAnimationFrame(anim);cv.setPointerCapture(e.pointerId);const p=pos(e);p.w=base()*(p.pt==='pen'&&p.pr?(.3+p.pr*1.1):.7);cur=[p];strokes.push(cur);x.fillStyle='#141414';dot(p)});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;const p=pos(e),a=cur[cur.length-1];const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<2)return;const v=d/Math.max(1,p.t-a.t);
+    let tw=p.pt==='pen'&&p.pr?base()*(.25+p.pr*1.2):base()*Math.min(1.25,Math.max(.28,1.25-v*.45));p.w=a.w*.75+tw*.25;cur.push(p);x.fillStyle='#141414';seg(a,p)});
+  const up=()=>{if(!cur)return;const a=cur[cur.length-1];if(cur.length>2){const b={x:a.x,y:a.y,w:a.w*.4,t:a.t};cur.push(b);}cur=null;draw()};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  $('#pu').onclick=()=>{strokes.pop();draw()};$('#pc').onclick=()=>{strokes=[];draw()};
+  [tg,tm,tc].forEach(c=>c&&(c.onchange=draw));
+  $$('.chip').forEach(b=>b.onclick=()=>{$$('.chip').forEach(o=>o.setAttribute('aria-pressed',o===b));ch=b.dataset.c;strokes=[];draw()});
+  $('#ps').onclick=()=>{cancelAnimationFrame(anim);if(ch==='○')return;const ps=src().map(d=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);return p});
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.style.cssText='position:absolute;width:0;height:0';ps.forEach(p=>svg.appendChild(p));document.body.appendChild(svg);
+    const pts=ps.map(p=>{const L=p.getTotalLength(),n=Math.ceil(L);return Array.from({length:n+1},(_,i)=>p.getPointAtLength(i/n*L))});svg.remove();
+    const s=cv.width/109;let si=0,pi=0;draw();
+    const tick=()=>{x.save();x.fillStyle='rgba(6,150,170,.85)';for(let r=0;r<(RM?1e9:2)&&si<pts.length;r++){const q=pts[si][pi];x.beginPath();x.arc(q.x*s,q.y*s,3.2*s,0,7);x.fill();pi++;if(pi>=pts[si].length){si++;pi=0}}x.restore();if(si<pts.length)anim=requestAnimationFrame(tick)};tick()};
+  draw();
+}
+
+/* views */
+function updProg(){const n=L.filter(l=>S.done[l.id]).length;$('#pt').textContent=n+' / '+L.length;$('#pb').style.width=(n/L.length*100)+'%'}
+function nextIdx(){const i=L.findIndex(l=>!S.done[l.id]);return i<0?0:i}
+function home(){
+  const ni=nextIdx(),mins=L.reduce((a,l)=>a+l.min,0);
+  $('#app').innerHTML=DEFS+`<div class="w"><div class="hero">
+  <div><p class="eb">書道 · 书法</p><h1>Der Weg<br>des Pinsels.</h1>
+  <p class="lead">Japanische Kalligraphie in vierzehn Lektionen zu je 10 bis 20 Minuten: von Werkzeug, Haltung und Grundstrichen über 永, den Aufbau der Zeichen und die Hiragana bis zu deinem ersten Werk mit Siegel. Dazu ein Glossar mit 440 Zeichen zum Nachschreiben. Dazu der Blick auf den chinesischen Weg, von dem alles ausging.</p>
+  <div class="row"><a class="btn p" href="#lektion-${ni+1}">${L.some(l=>S.done[l.id])?'Lektion '+(ni+1)+' fortsetzen':'Erste Lektion starten'}</a><button class="btn s" id="toCmp">Japan oder China?</button></div>
+  <div class="stats"><div><b>${L.length}</b>Lektionen</div><div><b>${mins}</b>Minuten gesamt</div><div><b>${GC.length}</b>Zeichen im Glossar</div></div></div>
+  ${player(KVG['永'],'永 ei · „ewig“ · das Übungszeichen der acht Prinzipien',{ro:['REC // 永 · 5 STRICHE','LENS 書-00']})}
+  </div></div>
+  <section class="band" id="cmp"><div class="w"><p class="eb">Vergleich</p><h2>Shodō und Shūfǎ:<br>was ist anders?</h2><p class="lead">Dieselben Werkzeuge, dieselben Grundstriche, meist dieselbe Strichfolge. Die Unterschiede liegen in der Schrift, im Ideal und in der Art zu lernen.</p>
+  <div class="cmp"><div class="jp"><h3><span>書道</span> Japan</h3><p class="sub">shodō · „Weg des Schreibens“</p><dl>
+  <div><dt>Schriften</dt><dd>Kanji plus Hiragana und Katakana. Die Kana-Kalligraphie ist eine eigene Kunst, die es nur in Japan gibt.</dd></div>
+  <div><dt>Ideal</dt><dd>Ein „Weg“ wie Judō: Disziplin, Konzentration, Zen. Bewundert werden auch die rohen Tuschespuren von Mönchen (bokuseki) und Ensō.</dd></div>
+  <div><dt>Moderne</dt><dd>Nach 1945 entstand die Avantgarde-Kalligraphie (zen’ei shodō): große Einzelzeichen, Nähe zur abstrakten Malerei.</dd></div>
+  <div><dt>Lernen</dt><dd>Kopieren der Klassiker (rinsho) wie in China. Dazu das Schulfach shosha, das kakizome am 2. Januar und Rangprüfungen (kyū und dan).</dd></div>
+  <div><dt>Format</dt><dd>Übungsblatt hanshi (24 × 33 cm), meist 2–4 Zeichen. Der Einsatz in 45° ist oft sichtbar.</dd></div></dl></div>
+  <div class="cn"><h3><span>書法</span> China</h3><p class="sub" style="color:var(--ftext)">shūfǎ · „Methode des Schreibens“</p><dl>
+  <div><dt>Schriften</dt><dd>Nur Hanzi. Seit 1956 gibt es Kurzzeichen, in der Kalligraphie schreibt man aber meist Langzeichen.</dd></div>
+  <div><dt>Ideal</dt><dd>Die Kunst der Gelehrten. Gedicht, Kalligraphie und Malerei sind die „drei Vollkommenheiten“. Charakter zeigt sich in der Linie.</dd></div>
+  <div><dt>Moderne</dt><dd>Die Tradition der Stelen und Meister lebt fort, daneben gibt es zeitgenössische und experimentelle Kalligraphie.</dd></div>
+  <div><dt>Lernen</dt><dd>Líntiè: jahrelanges Kopieren klassischer Vorlagen wie Yan Zhenqing oder Ouyang Xun, oft im Mi-Raster. Das Kopieren gilt als Kern der Ausbildung.</dd></div>
+  <div><dt>Format</dt><dd>Xuan-Papier in vielen Formaten, Rollbilder, Paare von Spruchbändern. Der Einsatz ist oft „verborgen“ (cángfēng).</dd></div></dl></div></div>
+  <div class="same"><div><h3 style="font-size:24px;font-weight:400;margin-bottom:10px">Dieselben Zeichen, andere Strichfolge</h3><p>Bei <span class="j">右</span> („rechts“) setzt Japan zuerst den Schrägstrich, China den Querstrich. Probiere beide Animationen aus. In Lektion 1 und 12 übst du den Unterschied.</p>
+  <ul><li><b>Gleich</b>: die vier Schätze, die fünf Schriftstile, 永字八法, die Grundstriche</li><li><b>Verschieden</b>: Kana, das Ideal des „Weges“, die Gewichtung beim Lernen, einige Strichfolgen (<span class="j">右 田 必</span>), die Zeichenformen nach den Schriftreformen</li></ul></div>
+  ${fig({k:'cmp',c:'右'})}</div></div></section>
+  <section class="band" id="kurs"><div class="w"><p class="eb">Lehrplan</p><h2>Vierzehn Lektionen,<br>eine pro Übungstag.</h2><p class="lead">Am besten zwei bis drei Lektionen pro Woche. Wiederhole an den Tagen dazwischen die Übung der letzten Lektion. Japanische Lektionen sind teal markiert, die chinesische grün.</p>
+  <ol class="path">${L.map((l,i)=>`<li class="${S.done[l.id]?'done':''}"><a href="#lektion-${i+1}"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="kj">${l.k}</span><span><span class="tt">${l.t}</span><div class="ds">${l.d}</div></span><span class="mn">${l.min} min</span></a></li>`).join('')}</ol></div></section>
+  <section class="band"><div class="w gt"><div><p class="eb">Glossar</p><h2>440 Zeichen<br>zum Nachschreiben.</h2><p class="lead">Die Kanji der ersten drei Grundschulklassen in Japan, in der Reihenfolge, in der japanische Kinder sie lernen. Zu jedem Zeichen gibt es Bedeutung, Lesungen, Strichfolge, Bauteile und ein Übungsblatt.</p><div class="row" style="margin-top:24px"><a class="btn p" href="#zeichen">Glossar öffnen</a></div></div>
+  <a class="gtk" href="#zeichen" aria-label="Glossar öffnen">${GC.slice(0,40).split('').map(c=>`<span>${c}</span>`).join('')}</a></div></section>`;
+  $$('.plr').forEach(bindPlayer);
+  $('#toCmp').onclick=()=>$('#cmp').scrollIntoView({behavior:RM?'auto':'smooth'});
+}
+let timer=null,timerRun=false;
+function vocab(){
+  const box=$('#vb');if(!box)return;const seen=[],w=document.createTreeWalker($('#app'),NodeFilter.SHOW_TEXT);let t;
+  while(t=w.nextNode()){if(box.contains(t))continue;(t.textContent.match(/[぀-ヿ㐀-鿿⺀-⿿○]+/g)||[]).forEach(x=>{if(!seen.includes(x))seen.push(x)})}
+  const card=x=>{const v=VOC[x]||['','','',''];return `<div class="vc"><b lang="${v[3]?'zh':'ja'}">${x}</b><span class="vr">${v[0]&&v[0]!==x?`<span lang="ja">${v[0]}</span> · `:''}${v[1]||'–'}${v[3]?' <em>chin.</em>':''}</span><span class="vd">${v[2]||''}</span></div>`};
+  box.innerHTML=`<summary><span class="eb" style="margin:0">Zeichen in dieser Lektion</span><span class="vn">${seen.length} Begriffe · Aussprache und Bedeutung</span></summary><div class="vg">${seen.map(card).join('')}</div>`;
+  $$('#app .j').forEach(j=>{const v=VOC[j.textContent.trim()];if(v){j.title=(v[0]?v[0]+' · ':'')+v[1]+' – '+v[2];j.classList.add('jt')}});
+}
+function lesson(i){
+  const l=L[i],id=l.id;clearInterval(timer);
+  S.ck[id]=S.ck[id]||[];
+  $('#app').innerHTML=DEFS+`<div class="w">
+  <div class="lh"><div><a class="btn g" href="#" style="padding-left:0">← Übersicht</a>
+  <p class="eb" style="margin-top:12px">Lektion ${String(i+1).padStart(2,'0')} / ${L.length} ${l.cn?'· 中国':'· 日本'}</p>
+  <h1>${l.t}</h1><p class="lead">${l.goal}</p>
+  <div class="meta"><span>⏱ ${l.min} Minuten</span><span>Material: ${l.mat.join(', ')}</span></div>
+  <div class="timer"><span class="clock" id="clk">${l.min}:00</span><button class="btn p sm" id="tgo">Timer starten</button><button class="btn g sm" id="trs">Zurücksetzen</button></div></div>
+  <div class="kjb" aria-hidden="true">${l.k}</div></div>
+  <details class="vb" id="vb" open></details>
+  ${l.steps.map(stepHTML).join('')}
+  ${practiceHTML(l,i)}
+  <div class="prac" style="grid-template-columns:minmax(0,1fr)"><div><p class="eb">Checkliste</p><h2>Bevor du weitergehst</h2>
+  <ul class="ck">${l.check.map((c,j)=>`<li><label><input type="checkbox" data-j="${j}" ${S.ck[id][j]?'checked':''}> <span>${c}</span></label></li>`).join('')}</ul></div></div>
+  <div class="endrow"><button class="btn ${S.done[id]?'s':'f'}" id="fin">${S.done[id]?'Als offen markieren':'Lektion abschließen'}</button>
+  <div class="row">${i>0?`<a class="btn g" href="#lektion-${i}">← Lektion ${i}</a>`:''}${i<L.length-1?`<a class="btn s" href="#lektion-${i+2}">Lektion ${i+2}: ${L[i+1].t} →</a>`:'<a class="btn s" href="#">Zur Übersicht</a>'}</div></div></div>`;
+  vocab();
+  $$('.plr').forEach(bindPlayer);
+  bindPractice(l);
+  /* eight principles */
+  $$('.eight li').forEach(li=>li.onclick=()=>{const f=li.closest('.eight');$$('li',f).forEach(o=>o.classList.toggle('on',o===li));$$('.st',f).forEach(p=>{p.style.strokeDashoffset=0;p.classList.toggle('hi',+p.dataset.i===+li.dataset.s)})});
+  const eb=$('#ensoB');if(eb){const p=$('#enso'),len=p.getTotalLength();const go=()=>{p.style.strokeDasharray=len;if(RM){p.style.strokeDashoffset=0;return}p.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:1800,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'})};eb.onclick=go;go()}
+  /* timer */
+  let left=l.min*60,run=false;const clk=$('#clk'),b=$('#tgo');
+  const fmt=()=>{clk.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');clk.classList.toggle('end',left===0)};
+  b.onclick=()=>{run=!run;timerRun=run;b.textContent=run?'Pause':'Weiter';if(run){timer=setInterval(()=>{if(left>0){left--;fmt()}if(left===0){clearInterval(timer);run=false;timerRun=false;b.textContent='Zeit ist um';clk.textContent='Pinsel ablegen'}},1000)}else clearInterval(timer)};
+  $('#trs').onclick=()=>{clearInterval(timer);run=false;timerRun=false;left=l.min*60;b.textContent='Timer starten';fmt()};
+  $$('.ck input').forEach(c=>c.onchange=()=>{S.ck[id][+c.dataset.j]=c.checked;save()});
+  $('#fin').onclick=()=>{S.done[id]=!S.done[id];if(!S.done[id])delete S.done[id];save();updProg();if(S.done[id]&&i<L.length-1)location.hash='lektion-'+(i+2);else lesson(i)};
+}
+
+/* glossary */
+let G=null,GI={},gq='',gk=0,gt='',gsel=null,gload=null;
+const POS={left:'links · 偏 hen',right:'rechts · 旁 tsukuri',top:'oben · 冠 kanmuri',bottom:'unten · 脚 ashi',tare:'hängend · 垂 tare',nyo:'umfassend · 繞 nyō',kamae:'umschließend · 構 kamae'};
+const TY=[['','Alle Aufbauarten'],['lr','links–rechts · 偏旁'],['tb','oben–unten · 冠脚'],['ta','hängend · 垂'],['ny','umfassend · 繞'],['ka','umschließend · 構'],['ei','einfach oder anders']];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function typ(o){const p=o.p.map(x=>x[1]);return p.includes('nyo')?'ny':p.includes('tare')?'ta':p.includes('kamae')?'ka':(p.includes('left')||p.includes('right'))?'lr':(p.includes('top')||p.includes('bottom'))?'tb':'ei'}
+function loadG(){if(gload)return gload;gload=(async()=>{const r=await fetch('kanji.json');if(!r.ok)throw new Error(r.status);
+  const rd=r.body&&r.body.getReader?r.body.getReader():null;let txt;
+  if(rd){const parts=[];let n=0;const dec=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;parts.push(dec.decode(value,{stream:true}));n+=value.length;const m=$('#gprog');if(m)m.textContent='Zeichen werden geladen … '+Math.round(n/1024)+' KB'}parts.push(dec.decode());txt=parts.join('')}else txt=await r.text();
+  G=JSON.parse(txt);G.forEach((o,i)=>{o.i=i;o.t=typ(o);GI[o.c]=o;if(!KVG[o.c])KVG[o.c]=o.s;o.h=(o.c+' '+o.m+' '+o.on.join(' ')+' '+o.kun.join(' ').replace(/[.\-]/g,'')+' '+o.e+' '+o.r).toLowerCase()});return G})();return gload}
+function gFilter(){const q=gq.trim().toLowerCase();return G.filter(o=>(!gk||o.g===gk)&&(!gt||o.t===gt)&&(!q||o.h.includes(q)))}
+function gGrid(){const list=gFilter();$('#gcount').textContent=list.length+' von '+G.length;
+  const by=[1,2,3].map(g=>[g,list.filter(o=>o.g===g)]).filter(x=>x[1].length);
+  $('#gg').innerHTML=by.length?by.map(([g,a])=>`<h3>Klasse ${g} · ${a.length} Zeichen</h3><div class="gl2">${a.map(o=>`<button class="gk${S.kj[o.c]?' ok':''}" data-c="${esc(o.c)}" aria-pressed="${gsel===o.c}"><b>${esc(o.c)}</b><small>${esc(o.m)}</small></button>`).join('')}</div>`).join(''):'<p class="lead">Kein Zeichen passt zu dieser Suche.</p>'}
+function gDetail(c,scroll){const o=GI[c];if(!o)return;gsel=c;$$('.gk').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+  try{history.replaceState(null,'','#zeichen-'+c.codePointAt(0).toString(16))}catch(e){}
+  const parts=o.p.filter(p=>p[0]);
+  $('#gd').innerHTML=`${player(o.s,'',{ro:['KLASSE '+o.g+' · '+o.s.length+' STRICHE','Nr. '+(o.i+1)]})}
+  <h2>${esc(o.m)}</h2>
+  <dl><dt>On</dt><dd class="j">${esc(o.on.join('、')||'–')}</dd><dt>Kun</dt><dd class="j">${esc(o.kun.join('、')||'–')}</dd><dt>Radikal</dt><dd><span class="j">${esc(o.r||'–')}</span></dd>
+  <dt>Aufbau</dt><dd>${parts.length?`<div class="pt">${parts.map(p=>`<button data-q="${esc(p[0])}" title="Alle Zeichen mit ${esc(p[0])}"><b>${esc(p[0])}</b>${esc(POS[p[1]]||'Teil')}</button>`).join('')}</div>`:'einfaches Zeichen, nicht weiter zerlegt'}</dd></dl>
+  <div class="row"><button class="btn ${S.kj[c]?'s':'f'} sm" id="gok">${S.kj[c]?'Geübt ✓':'Als geübt markieren'}</button><button class="btn g sm" id="gpv">← Vorheriges</button><button class="btn g sm" id="gnx">Nächstes →</button></div>
+  ${practiceHTML({chars:[c]},0,1)}`;
+  bindPlayer($('#gd .plr'));bindPractice({chars:[c]});
+  $$('#gd .pt button').forEach(b=>b.onclick=()=>{gq=b.dataset.q;$('#gq').value=gq;gGrid()});
+  $('#gok').onclick=()=>{S.kj[c]=!S.kj[c];if(!S.kj[c])delete S.kj[c];save();gDetail(c);const t=$(`.gk[data-c="${c}"]`);if(t)t.classList.toggle('ok',!!S.kj[c]);gStat()};
+  const nav=d=>{const l=gFilter();let k=l.findIndex(x=>x.c===c);if(k<0)k=0;const n=l[(k+d+l.length)%l.length];if(n)gDetail(n.c,1)};
+  $('#gpv').onclick=()=>nav(-1);$('#gnx').onclick=()=>nav(1);
+  if(scroll&&innerWidth<860)$('#gd').scrollIntoView({behavior:RM?'auto':'smooth'})}
+function gStat(){const n=Object.keys(S.kj).filter(k=>S.kj[k]).length;const e=$('#gst');if(e)e.textContent=n+' geübt'}
+function glossary(c){
+  $('#app').innerHTML=DEFS+`<div class="w"><div class="lh" style="grid-template-columns:minmax(0,1fr)"><div><a class="btn g" href="#" style="padding-left:0">← Übersicht</a>
+  <p class="eb" style="margin-top:12px">Glossar · 漢字</p><h1>440 Zeichen zum Nachschreiben</h1>
+  <p class="lead">Die Kanji der ersten drei Grundschulklassen in Japan (80, 160 und 200 Zeichen), in der Reihenfolge, in der japanische Kinder sie lernen. Wähle ein Zeichen: Du siehst Bedeutung, Lesungen, Bauteile und Strichfolge und kannst es direkt nachschreiben. Tippe auf ein Bauteil, um alle Zeichen zu finden, die es enthalten.</p>
+  <div class="meta"><span id="gst"></span><span>Lesungen: On in Katakana (sino-japanisch), Kun in Hiragana (japanisch)</span></div></div></div>
+  <div class="gctl"><input id="gq" type="search" placeholder="Suche: Wasser, みず, 木 …" aria-label="Zeichen suchen" value="${esc(gq)}">
+  <div class="seg" role="group" aria-label="Klasse">${[[0,'Alle'],[1,'1'],[2,'2'],[3,'3']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${gk===k}">${k?'Kl. '+t:t}</button>`).join('')}</div>
+  <select id="gt" aria-label="Aufbau">${TY.map(([v,t])=>`<option value="${v}" ${gt===v?'selected':''}>${t}</option>`).join('')}</select><span class="gcount" id="gcount"></span></div>
+  <div class="gx"><div class="gg" id="gg"><p class="lead" id="gprog">Zeichen werden geladen …</p></div><aside class="gd" id="gd"></aside></div></div>`;
+  gStat();
+  loadG().then(()=>{gGrid();gDetail(c&&GI[c]?c:(gsel||G[0].c));
+    $('#gq').oninput=e=>{gq=e.target.value;gGrid()};
+    $('#gt').onchange=e=>{gt=e.target.value;gGrid()};
+    $$('.seg button').forEach(b=>b.onclick=()=>{gk=+b.dataset.k;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));gGrid()});
+    $('#gg').onclick=e=>{const b=e.target.closest('.gk');if(b)gDetail(b.dataset.c,1)};
+  }).catch(()=>{$('#gg').innerHTML='<p class="lead">Die Zeichendaten konnten nicht geladen werden. Lade die Seite bitte neu.</p>'});
+}
+function route(){timerRun=false;const h=location.hash,m=h.match(/^#lektion-(\d+)$/),z=h.match(/^#zeichen(?:-([0-9a-f]+))?$/);const i=m?+m[1]-1:-1;clearInterval(timer);
+  $('#nk').classList.toggle('on',!z);$('#nz').classList.toggle('on',!!z);
+  if(z){glossary(z[1]?String.fromCodePoint(parseInt(z[1],16)):null);scrollTo(0,0)}
+  else if(i>=0&&i<L.length){lesson(i);scrollTo(0,0)}else{home();if(h==='#vergleich')$('#cmp').scrollIntoView()}updProg()}
+addEventListener('hashchange',route);route();
+cloudInit();
+/* fonts: brush fonts loaded only for the glyphs used */
+{const all=JSON.stringify(L)+Object.values(I).join('')+TL+JSON.stringify(EIGHT)+GC+'書道法右左田永水春風和の安以之川乃利いしつりあ必書书漢字、偏旁冠脚垂繞構';
+ const t=[...new Set(all.match(/[぀-ヿ㐀-鿿⺀-⿿○]/g))].join('');
+ const add=(fam,txt)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap&text='+encodeURIComponent(txt);document.head.appendChild(l)};
+ add(['Yuji+Syuku','Klee+One:wght@600'],t+'ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろゎわゐゑをんァアィイゥウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチヂッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロヮワヰヱヲンヴー');
+ add(['Ma+Shan+Zheng','Zhi+Mang+Xing','Liu+Jian+Mao+Cao'],'水永安以之川乃利');}
+}
+</script>
+</body>
+</html>
