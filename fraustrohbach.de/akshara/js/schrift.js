@@ -106,20 +106,37 @@ export function chunks(text, max = 4) {
   return String(text).split(/\s+/).filter(w => /[a-zāīūṛṝḷ]/i.test(w)).flatMap(w => { const a = aksharas(w); if (/^o[ṃm]$/.test(w) || a.length <= max) return [w]; const n = Math.ceil(a.length / max), k = Math.ceil(a.length / n), o = []; for (let i = 0; i < a.length; i += k) o.push(a.slice(i, i + k).join('')); return o; });
 }
 
+// ---------- Stift und Handballen ----------
+// Sobald ein Stift schreibt, zählt auf der Tafel nur noch er; die Hand darf aufliegen. Gilt je Gerät (nicht im Spielstand).
+const PEN = 'akshara.stift';
+let penOn = false, penAt = -1e9, penDown = false, lastDown = '', palmUp = -1e9; const touches = new Map(), pads = new Set();
+try { penOn = localStorage.getItem(PEN) === '1'; } catch (_) {}
+function setPen(v) { if (penOn === v) return; penOn = v; try { localStorage.setItem(PEN, v ? '1' : '0'); } catch (_) {} for (const p of pads) p.host.isConnected ? p.tag() : pads.delete(p); }
+const penBusy = () => penOn && (penDown || performance.now() - penAt < 500), padThere = () => [...pads].some(p => p.host.isConnected);
+// Berührungen neben der Tafel, während geschrieben wird, dürfen weder scrollen noch Knöpfe auslösen.
+window.addEventListener('pointerdown', e => { lastDown = e.pointerType; if (e.pointerType === 'pen') { penDown = true; penAt = performance.now(); for (const t of touches.values()) t.palm = true; } else if (e.pointerType === 'touch') touches.set(e.pointerId, { t: performance.now(), palm: penBusy() }); }, true);
+for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, e => { if (e.pointerType === 'pen') { penDown = false; penAt = performance.now(); return; } const t = touches.get(e.pointerId); touches.delete(e.pointerId); if (t && penOn && padThere() && (t.palm || performance.now() - t.t > 700)) palmUp = performance.now(); }, true);
+window.addEventListener('pointermove', e => { if (e.pointerType === 'pen') penAt = performance.now(); }, true);
+for (const n of ['touchstart', 'touchmove']) window.addEventListener(n, e => { if (padThere() && penBusy() && (n === 'touchmove' || lastDown === 'touch') && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+window.addEventListener('click', e => { if (performance.now() - palmUp < 350 && lastDown === 'touch' && padThere()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
 // ---------- Leinwand ----------
 export class Pad {
   constructor(host, { ratio = 1, onStroke, onStart } = {}) {
     this.host = host; this.ratio = ratio; this.onStroke = onStroke; this.onStart = onStart; this.strokes = []; this.cur = null; this.under = null; this.locked = false;
-    this.cv = document.createElement('canvas'); this.cv.className = 'pad-cv'; this.cv.setAttribute('aria-label', 'Schreibfläche'); host.appendChild(this.cv);
+    this.cv = document.createElement('canvas'); this.cv.className = 'pad-cv'; this.cv.setAttribute('aria-label', 'Schreibfläche'); host.appendChild(this.cv); pads.add(this); this.tag();
     this.x = this.cv.getContext('2d'); this.fit();
     this.ro = new ResizeObserver(() => { if (!host.isConnected) return this.ro.disconnect(); if (Math.abs(host.clientWidth - this.w) > 1) this.fit(); }); this.ro.observe(host);
     const c = this.cv, pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * this.w / r.width, (e.clientY - r.top) * this.h / r.height]; };
-    c.addEventListener('pointerdown', e => { if (this.locked || e.button > 0 || this.cur) return; e.preventDefault(); this.pid = e.pointerId; try { c.setPointerCapture(e.pointerId); } catch (_) {} this.cur = [pos(e)]; this.onStart && this.onStart(); this.draw(); });
+    c.addEventListener('pointerdown', e => { if (this.locked || e.button > 0) return; e.preventDefault(); const pen = e.pointerType === 'pen';
+      if (pen) { if (this.cur && !this.penCur) this.cur = null; setPen(true); } else if (penOn && e.pointerType === 'touch') return; // Handballen
+      if (this.cur) return; this.penCur = pen; this.pid = e.pointerId; try { c.setPointerCapture(e.pointerId); } catch (_) {} this.cur = [pos(e)]; this.onStart && this.onStart(); this.draw(); });
     c.addEventListener('pointermove', e => { if (!this.cur || e.pointerId !== this.pid) return; e.preventDefault(); for (const q of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { const p = pos(q); if (dist(p, this.cur[this.cur.length - 1]) > 1.2) this.cur.push(p); } this.draw(); });
-    const up = e => { if (!this.cur || e.pointerId !== this.pid) return; const s = this.cur; this.cur = null; if (e.type === 'pointercancel') return this.draw(); this.strokes.push(s); this.draw(); this.onStroke && this.onStroke(s); };
+    const up = e => { if (!this.cur || e.pointerId !== this.pid) return; const s = this.cur; this.cur = null; if (e.type === 'pointercancel' && !(this.penCur && s.length > 3)) return this.draw(); this.strokes.push(s); this.draw(); this.onStroke && this.onStroke(s); };
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     c.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   }
+  tag() { let t = this.host.querySelector('.pad-pen'); if (!penOn) { if (t) t.remove(); return; } if (t) return; t = document.createElement('button'); t.className = 'pad-pen'; t.type = 'button'; t.textContent = 'Stift · Hand frei'; t.title = 'Antippen, um wieder mit dem Finger zu schreiben'; t.setAttribute('aria-label', 'Stift-Modus. Antippen, um wieder mit dem Finger zu schreiben'); t.onclick = () => setPen(false); this.host.appendChild(t); }
   fit() { const ow = this.w, dpr = Math.min(3, window.devicePixelRatio || 1); this.w = Math.max(120, this.host.clientWidth); this.h = Math.round(this.w * this.ratio); this.cv.width = this.w * dpr; this.cv.height = this.h * dpr; this.cv.style.height = this.h + 'px'; this.x.setTransform(dpr, 0, 0, dpr, 0, 0); if (ow) this.strokes = this.strokes.map(s => s.map(p => [p[0] * this.w / ow, p[1] * this.w / ow])); this.draw(); }
   clear() { this.strokes = []; this.cur = null; this.draw(); }
   undo() { this.strokes.pop(); this.draw(); }

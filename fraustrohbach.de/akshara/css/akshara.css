@@ -534,3 +534,5 @@ body.has-buddy .view { padding-bottom: 110px; }
 @media (max-width: 560px) { .zn { grid-template-columns: 84px 1fr; } .zn-g svg { width: 72px; height: 72px; } .z-t .dv { font-size: 1.5rem; } .m-big { font-size: 1.9rem; } .glyph { font-size: 4.6rem; } .nav a { font-size: .58rem; } .z-t { grid-template-columns: 1fr; } .z-t .say { justify-self: start; } }
 .lv-head h1.dv { font-size: 2.4rem; line-height: 1.5; font-weight: 400; } .atlas-l summary { align-items: center; } .atlas-l summary .tag { flex: none; }
 .wcard .tabs { justify-content: space-between; } .wcard .tab { padding-inline: 6px; font-size: .84rem; }
+.pad-pen { position: absolute; top: 0; right: 0; min-height: 32px; padding: 4px 10px; background: rgba(2,6,23,.75); border: 0; border-left: 1px solid #334155; border-bottom: 1px solid #334155; color: #67e8f9; font: 400 .72rem "Share Tech Mono", monospace; cursor: pointer; }
+.wcard, .t-write, .pad, .pad-tools, .pad-msg { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
