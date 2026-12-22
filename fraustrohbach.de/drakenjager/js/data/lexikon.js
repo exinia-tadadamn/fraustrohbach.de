@@ -609,4 +609,21 @@ kaartspellen|Kartenspiele|het kaartspel
 beurt|Reihe, Zug|aan de beurt zijn = dran sein
 gewonnen|gewonnen|von winnen
 potje|Runde (Spiel)|nog een potje? = noch eine Runde?
+blogposts|Blogposts|de blogpost
+blog|Blog|
+tekstblog|Text-Blog|
+beheer|Verwaltung|in eigen beheer uitgeven = im Selbstverlag veröffentlichen
+uitgegeven|herausgegeben, veröffentlicht|von uitgeven
+uitgeven|herausgeben, veröffentlichen|
+uitgever|Verleger(in)|
+gedichtenbundel|Gedichtsammlung, Gedichtband|
+bestaat|besteht|von bestaan
+viraal|viral|
+bewerkt|bearbeitet, umgearbeitet|von bewerken
+tweeduizend|zweitausend|
+volgers|Follower|de volger
+exemplaar|Exemplar|
+online|online|
+signeer|signiere|von signeren
+gepubliceerd|veröffentlicht|von publiceren
 `.trim().split('\n');
