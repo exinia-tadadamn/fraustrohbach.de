@@ -195,4 +195,24 @@ test.describe('Drakenjager', () => {
     await expect(page.locator('.atlas-lv', { hasText: 'Grammatik-Werkstatt' })).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('Medien: Abhaken zählt für die Tagesmission, eigene Sätze landen in der Schmiede', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => { if (!localStorage.getItem('drakenjager.save.v1')) localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false, buddy: false } })); });
+    await page.goto('/drakenjager/#/kit/medien');
+    await expect(page.locator('a[target="_blank"]').first()).toHaveAttribute('rel', /noopener/);
+    await page.locator('[data-heard="nos-mt"]').click();
+    await expect(page.locator('[data-heard="nos-mt"]')).toBeDisabled();
+    await page.fill('#mine-nl', 'Dat is echt gezellig.');
+    await page.fill('#mine-de', 'Das ist echt gemütlich.');
+    await page.click('#mine-add');
+    await expect(page.locator('.mine-list li')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').kitDay?.n || 0)).toBe(3);
+    await page.goto('/drakenjager/#/kit/schmiede');
+    await page.selectOption('#fcat', 'mine');
+    await page.click('#fstart');
+    await expect(page.locator('.de-big')).toHaveText('Das ist echt gemütlich.');
+    expect(errors).toEqual([]);
+  });
 });

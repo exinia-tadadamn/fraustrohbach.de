@@ -21,7 +21,9 @@ export function fresh() {
     cards: {},
     kit: {},                    // Satz-Schmiede: Fach pro Kit-Satz
     kitDay: { day: '', n: 0, streak: 0, best: 0, last: '' },
-    talks: {},                  // Gesprächs-Simulator: beste Runde
+    talks: {},
+    media: { day: '', done: [], log: {} }, // Medien: heute gehört + Zähler
+    mine: [],                   // eigene Sätze für die Satz-Schmiede                  // Gesprächs-Simulator: beste Runde
     cardDeck: 'frei',
     conj: {},
     strong: {},                 // Jetpack-Flug: richtig/falsch pro starkem Verb
