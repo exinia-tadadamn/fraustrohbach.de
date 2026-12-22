@@ -3,16 +3,17 @@
 'use strict';
 const $ = id => document.getElementById(id), { SCENES, DEFAULTS } = Klang, KEY = 'klangdrift.v1';
 const WORLDS = [
-  ['bruecke', 'Brücke', 'Nachtschicht am Steuerpult'], ['zeit', 'Zeitmaschine', 'Uhren, Strudel, Sprünge'],
-  ['warp', 'Warpantrieb', 'Reisetempo, Maschine läuft'], ['gefecht', 'Raumgefecht', 'Lasersalven und ferne Treffer'],
-  ['orbit', 'Orbit', 'weit und schwerelos'], ['pulsar', 'Pulsar', 'ein Takt, der trägt'],
-  ['neon', 'Neonregen', 'Synthesizer, nasse Stadt'], ['archiv', 'Archiv', 'Datenfunk, konzentriert'],
-  ['void', 'Void', 'dunkel, tief, gespannt'], ['resonator', 'Resonator', 'Chor und Herzschlag'],
-  ['moos', 'Moosplanet', 'warm, klein, tropfend'], ['kryo', 'Kryoschlaf', 'atmend, zum Einschlafen']];
-const NAME = Object.fromEntries(WORLDS.map(w => [w[0], w[1]]));
+  ['zeit', 'Zeitmaschine', 'das Original: Uhren, Strudel, Sprünge'], ['rueck', 'Rückreise', 'alles fällt zurück ins Gestern'],
+  ['schleife', 'Zeitschleife', 'Motive kehren wieder, die Zeit hakt'], ['uhrwerk', 'Uhrwerk', 'vier Uhren, jede mit eigenem Takt'],
+  ['strudel', 'Zeitstrudel', 'nur noch Sog, kaum Uhren'], ['paradox', 'Paradox', 'steigt und fällt zugleich'],
+  ['riss', 'Zeitriss', 'dunkel, stotternd, bricht durch'], ['sturm', 'Zeitsturm', 'schnellster Strudel, voller Antrieb'],
+  ['morgen', 'Fernes Morgen', 'hell, weit voraus'], ['urzeit', 'Urzeit', 'tief, langsam, sehr lange her'],
+  ['stillstand', 'Stillstand', 'fast angehalten, zum Einschlafen'], ['ankunft', 'Ankunft', 'warm, die Reise geht gut aus']];
+const OLD = { bruecke: 'Brücke', warp: 'Warpantrieb', gefecht: 'Raumgefecht', orbit: 'Orbit', pulsar: 'Pulsar', neon: 'Neonregen', archiv: 'Archiv', void: 'Void', resonator: 'Resonator', moos: 'Moosplanet', kryo: 'Kryoschlaf' }; // nur noch fürs Logbuch
+const NAME = { ...OLD, ...Object.fromEntries(WORLDS.map(w => [w[0], w[1]])) };
 const MIX = [['pad', 'Flächen'], ['bass', 'Tiefe'], ['mel', 'Melodie'], ['bell', 'Glocken'], ['pulse', 'Puls']];
 const NOISE = [['ship', 'Schiff'], ['laser', 'Laser'], ['time', 'Zeitreise'], ['sig', 'Funk'], ['air', 'Atmosphäre']];
-const FX = [['laser', 'Laser', 'crosshair'], ['salve', 'Salve', 'dots-three'], ['strahl', 'Strahl', 'lightning'], ['boom', 'Treffer', 'fire'], ['warp', 'Warp', 'rocket-launch'], ['sprung', 'Zeitsprung', 'hourglass'], ['schleuse', 'Schleuse', 'door'], ['scan', 'Scan', 'scan'], ['funk', 'Funk', 'radio'], ['alarm', 'Alarm', 'siren']];
+const FX = [['sprung', 'Zeitsprung', 'hourglass'], ['rueck', 'Rücksprung', 'clock-counter-clockwise'], ['riss', 'Zeitriss', 'lightning'], ['sanft', 'Landung', 'planet'], ['strudel', 'Strudel', 'spiral'], ['uhren', 'Uhren', 'clock'], ['sog', 'Sog', 'arrows-in'], ['warp', 'Warp', 'rocket-launch'], ['laser', 'Laser', 'crosshair'], ['salve', 'Salve', 'dots-three']];
 const FINE = [['bright', 'Helligkeit', 0, 100, v => v + ' %'], ['room', 'Raum', 0, 100, v => v + ' %'], ['bpm', 'Tempo', 40, 84, v => v + ' bpm']];
 const mixDef = () => ({ ...DEFAULTS.mix });
 const code = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(6)); return [...r].map(x => a[x % a.length]).join(''); };
@@ -20,7 +21,8 @@ const inFrame = window.claude && typeof claude.use === 'function';
 
 /* ---------- Zustand ---------- */
 let S = { ...DEFAULTS, seed: code(), mix: mixDef() }, X = { len: 5, format: 'mp3', loop: false }, vol = 80, log = [], bg = matchMedia('(pointer: coarse)').matches;
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S = { ...S, ...o.S, mix: { ...S.mix, ...o.S?.mix } }; X = { ...X, ...o.X }; vol = o.vol ?? 80; log = Array.isArray(o.log) ? o.log : []; bg = o.bg ?? bg; if (!SCENES[S.scene]) S.scene = 'orbit'; } } catch {}
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S = { ...S, ...o.S, mix: { ...S.mix, ...o.S?.mix } }; X = { ...X, ...o.X }; vol = o.vol ?? 80; log = Array.isArray(o.log) ? o.log : []; bg = o.bg ?? bg; if (!WORLDS.some(w => w[0] === S.scene)) S = { ...S, scene: 'zeit', energy: SCENES.zeit.energy, bpm: SCENES.zeit.bpm };
+  log = log.filter(l => l && SCENES[l.scene]); } } catch {}
 if (inFrame) X.format = 'mp3';
 let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ S, X, vol, log, bg })); } catch {} }, 250); };
 
@@ -59,7 +61,7 @@ function queueFx(d) { let t = fxAt.get(d.id); if (t === undefined || t < ctx.cur
 async function fire(kind) {
   if (!ctx) boot(); clearTimeout(suspendT); try { await ctx.resume(); } catch {}
   fxGain.gain.value = level(); worker.postMessage({ cmd: 'fx', kind, id: ++fxId, sr: ctx.sampleRate, settings: S }); draw(); idleCtx(16);
-  if (kind === 'sprung' && playing) { clearTimeout(jumpT); jumpT = setTimeout(() => { if (playing) { S = { ...S, seed: code() }; ui(); changed(1); } }, 3700); } // Ankunft in einer anderen Zeit: neues Stück
+  if (['sprung', 'rueck', 'riss', 'sanft'].includes(kind) && playing) { clearTimeout(jumpT); jumpT = setTimeout(() => { if (playing) { S = { ...S, seed: code() }; ui(); changed(1); } }, 3700); } // Ankunft in einer anderen Zeit: neues Stück
 }
 let jumpT;
 const level = () => Math.min(1, (vol / 100) ** 2 * 1.4);
@@ -196,7 +198,7 @@ function endExport() { xjob?.(); xjob = null; $('prog').hidden = true; $('go').d
 $('go').onclick = () => {
   $('player').pause(); $('ready').hidden = true; $('prog').hidden = false; $('go').disabled = true; $('bar').style.width = 0; $('prog-text').textContent = '0 %'; say(''); t0 = Date.now();
   if (url) { $('player').removeAttribute('src'); URL.revokeObjectURL(url); url = blob = null; }
-  fname = `klangdrift-${NAME[S.scene].toLowerCase().replace('ü', 'ue')}-${S.seed.toLowerCase()}-${String(X.len).replace('.', '-')}min${X.loop ? '-schleife' : ''}.${X.format}`;
+  fname = `klangdrift-${NAME[S.scene].toLowerCase().replace(/ü/g, 'ue').replace(/ /g, '-')}-${S.seed.toLowerCase()}-${String(X.len).replace('.', '-')}min${X.loop ? '-schleife' : ''}.${X.format}`;
   xjob = record({ settings: S, seconds: X.len * 60, format: X.format, loop: X.loop },
     p => { const s = (Date.now() - t0) / 1000, left = s / p - s; $('bar').style.width = p * 100 + '%'; $('prog-text').textContent = `${Math.round(p * 100)} %` + (s > 2 ? `, noch etwa ${left < 60 ? Math.ceil(left) + ' s' : Math.ceil(left / 60) + ' min'}` : ''); },
     b => { endExport(); blob = b; url = URL.createObjectURL(blob); $('player').src = url; $('file').textContent = `${fname} · ${de(blob.size / 1e6, 1)} MB`; $('ready').hidden = false; },

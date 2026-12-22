@@ -12,8 +12,8 @@ test.describe('Klangdrift', () => {
     await page.click('#play2');
     await expect(page.locator('#status-text')).toHaveText('Auf Sendung');
     await expect(page.locator('#ro-time')).toHaveText(/00:00:0[2-9]/, { timeout: 8000 });
-    await page.click('[data-w=void]');
-    await expect(page.locator('#ro-scene')).toContainText('Void');
+    await page.click('[data-w=urzeit]');
+    await expect(page.locator('#ro-scene')).toContainText('Urzeit');
     await page.click('#play2');
     await expect(page.locator('#status-text')).toHaveText('Standby');
     expect(errors).toEqual([]);
@@ -39,6 +39,15 @@ test.describe('Klangdrift', () => {
     expect(errors).toEqual([]);
   });
 
+  test('gemerkte Stücke aus früheren Welten bleiben spielbar', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('klangdrift.v1', JSON.stringify({ S: { scene: 'orbit', seed: 'ALT234' }, log: [{ scene: 'gefecht', seed: 'ALT567', energy: 0.7, bpm: 70, bright: 0.4, room: 0.6, mix: { pad: 0.8 } }] })));
+    await page.goto('/klangdrift/');
+    await expect(page.locator('[data-w=zeit]')).toHaveAttribute('aria-checked', 'true');
+    await page.click('#log .go');
+    await expect(page.locator('#ro-scene')).toHaveText('Raumgefecht // ALT567');
+    await expect(page.locator('#status-text')).toHaveText('Auf Sendung');
+  });
+
   for (const [format, magic] of [['mp3', 0xff], ['wav', 0x52]] as const) {
     test(`exportiert eine Minute als ${format}`, async ({ page }) => {
       await page.goto('/klangdrift/');
@@ -48,7 +57,7 @@ test.describe('Klangdrift', () => {
       await page.click('#go');
       await expect(page.locator('#ready')).toBeVisible({ timeout: 25_000 });
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
-      expect(dl.suggestedFilename()).toMatch(new RegExp(`^klangdrift-bruecke-.*-1min-schleife\\.${format}$`));
+      expect(dl.suggestedFilename()).toMatch(new RegExp(`^klangdrift-zeitmaschine-.*-1min-schleife\\.${format}$`));
       const fs = await import('fs');
       const buf = fs.readFileSync((await dl.path())!);
       expect(buf[0]).toBe(magic);
