@@ -91,4 +91,36 @@ test.describe('Akshara', () => {
     await page.locator('.text .w').first().click();
     await expect(page.locator('.lupe-ia')).toHaveText('dharmakṣetre');
   });
+
+  test('Mit Stift wird der Handballen ignoriert', async ({ page }) => {
+    await page.goto('/akshara/#/schreiben/' + encodeURIComponent('क'));
+    await page.locator('[data-ph=kopf]').click();
+    const r = await page.evaluate(async () => {
+      const cv = document.querySelector('.pad-cv')!, b = cv.getBoundingClientRect();
+      const ev = (el: Element, n: string, type: string, id: number, x: number, y: number) =>
+        el.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, pointerType: type, pointerId: id, clientX: b.left + x, clientY: b.top + y }));
+      const ink = () => { const c = cv as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 90 && d[i + 2] > 220 && d[i + 3] > 200) n++; return n; };
+      const line = (type: string, id: number, y: number) => { ev(cv, 'pointerdown', type, id, 60, y); for (let x = 60; x < 200; x += 10) ev(cv, 'pointermove', type, id, x, y); ev(cv, 'pointerup', type, id, 200, y); };
+      const none = ink();
+      line('touch', 11, 40); const finger = ink();               // ohne Stift schreibt der Finger
+      (document.querySelector('[data-tool=clear]') as HTMLElement).click();
+      ev(cv, 'pointerdown', 'touch', 12, 200, 250);              // Ballen liegt schon auf …
+      line('pen', 13, 100); const pen = ink();                   // … und der Stift schreibt trotzdem
+      ev(cv, 'pointerup', 'touch', 12, 200, 250);
+      line('touch', 14, 180); const palm = ink();                // weitere Berührung hinterlässt nichts
+      const btn = document.querySelector('[data-tool=clear]') as HTMLElement; // Ballen auf dem Knopf „Leeren“
+      ev(btn, 'pointerdown', 'touch', 15, 0, 0); ev(btn, 'pointerup', 'touch', 15, 0, 0); btn.click(); const guarded = ink();
+      await new Promise(q => setTimeout(q, 700));
+      ev(btn, 'pointerdown', 'touch', 16, 0, 0); ev(btn, 'pointerup', 'touch', 16, 0, 0); btn.click(); const cleared = ink();
+      (document.querySelector('.pad-pen') as HTMLElement).click();
+      line('touch', 17, 60);
+      return { none, finger, pen, palm, guarded, cleared, again: ink() };
+    });
+    expect(r.finger).toBeGreaterThan(r.none);
+    expect(r.pen).toBeGreaterThan(r.none);
+    expect(r.palm).toBe(r.pen);
+    expect(r.guarded).toBe(r.pen);
+    expect(r.cleared).toBe(r.none);
+    expect(r.again).toBeGreaterThan(r.none);
+  });
 });

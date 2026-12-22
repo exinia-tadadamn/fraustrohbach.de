@@ -34,7 +34,7 @@ function round(view, q) {
     $('#show').onclick = () => {
       let r = null; if (wp) { r = wp.check(); wp.solve(); }
       $('.flip').classList.add('flipped'); speech.say(c.w);
-      $('#act').innerHTML = `${wp ? `<p class="notice">${r && r.ok ? 'Gut geschrieben!' : 'Vergleiche mit der goldenen Vorlage.'}</p>` : ''}<div class="quick"><button class="btn" id="no">${ICON.repeat} Nochmal</button><button class="btn primary" id="yes">${ICON.check} Gewusst</button></div>`;
+      $('#act').innerHTML = `${wp ? `<p class="notice">${r && r.ok ? 'Gut geschrieben!' : 'Vergleiche mit der violetten Vorlage.'}</p>` : ''}<div class="quick"><button class="btn" id="no">${ICON.repeat} Nochmal</button><button class="btn primary" id="yes">${ICON.check} Gewusst</button></div>`;
       const rate = good => { const s = st(c); if (good) { if (!again.has(c.id)) { S.cards[c.id] = { box: Math.min(5, s.box + 1), t: Date.now() }; ok++; } else S.cards[c.id] = { box: Math.max(1, s.box), t: Date.now() }; G.gain(5, $('#yes')); if (wp) G.wrote(null, true); } else { again.add(c.id); S.cards[c.id] = { box: 0, t: Date.now() }; q.push(c); } save(); G.hud(); i++; next(); };
       $('#yes').onclick = () => rate(true); $('#no').onclick = () => rate(false);
     };
