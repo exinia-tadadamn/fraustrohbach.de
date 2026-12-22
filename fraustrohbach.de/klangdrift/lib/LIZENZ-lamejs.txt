@@ -1,0 +1,3 @@
+lamejs.iife.js: @breezystack/lamejs 1.2.7, unverändert (https://github.com/shijinyu/lamejs,
+Fork von https://github.com/zhuker/lamejs). JavaScript-Portierung des MP3-Encoders LAME
+(https://lame.sourceforge.net), Lizenz: LGPL.
