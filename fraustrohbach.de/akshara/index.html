@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/tiro-deva.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/akshara.css">
 <style>
-/* admin gate (fraustrohbach.de) */
+/* sign-in gate (fraustrohbach.de) */
 html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
 #ex-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.6 Inter,system-ui,sans-serif;color:#e2e8f0;background:#020617}
 #ex-gate[hidden],#ex-gate [hidden]{display:none!important}
@@ -29,17 +29,19 @@ html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
 #ex-gate p{color:#94a3b8;margin:0 0 20px}
 #ex-gate a,#ex-gate button{display:inline-block;padding:12px 22px;background:#06b6d4;color:#020617;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer}
 #ex-gate .ghost{background:transparent;color:#94a3b8;margin-top:12px}
+#ex-gate *{box-sizing:border-box;max-width:100%}
+@media (max-width:400px){#ex-gate{padding:16px}#ex-gate .box{padding:22px 18px}#ex-gate h2{font-size:25px;overflow-wrap:anywhere}}
 </style>
 <script>try{if(!navigator.onLine&&localStorage.getItem('ex-gate-ok:akshara')==='1')document.documentElement.classList.add('ex-ok')}catch(e){}</script>
 </head>
 <body>
-<div id="ex-gate" data-remember="akshara" role="main">
+<div id="ex-gate" data-gate="signedin" data-remember="akshara" data-text-signedout="Bitte melde dich an." role="main">
   <div class="box">
     <p class="eyebrow">Operator Access</p>
     <h2>Akṣara</h2>
-    <p data-gate-state>Checking access…</p>
-    <a href="../blog.html#auth-terminal" data-gate-signedout hidden>Sign in</a>
-    <button type="button" class="ghost" data-gate-logout data-gate-signedin hidden>Sign out</button>
+    <p data-gate-state>Zugang wird geprüft …</p>
+    <div data-gate-login data-gate-signedout hidden></div>
+    <button type="button" class="ghost" data-gate-logout data-gate-signedin hidden>Abmelden</button>
     <p style="margin:20px 0 0"><a href="../index.html" class="ghost" style="padding:0">← EXINIA.</a></p>
   </div>
 </div>
@@ -65,5 +67,6 @@ html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="../js/admin-nav.js"></script>
+<script src="../js/ex-login.js"></script>
 </body>
 </html>

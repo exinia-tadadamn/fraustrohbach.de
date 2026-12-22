@@ -1,6 +1,6 @@
 // Akṣara service worker: hält die ganze App offline verfügbar (Flugmodus).
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften: Cache zuerst.
-const CACHE = 'akshara-v1';
+const CACHE = 'akshara-v2';
 // Aufnahmen ändern sich nie (Dateiname = Hash) → eigener Cache, Cache zuerst
 const AUDIO = 'akshara-audio';
 const SHELL = [
@@ -43,7 +43,8 @@ const SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
-  '../js/admin-nav.js'
+  '../js/admin-nav.js',
+  '../js/ex-login.js'
 ];
 // www.gstatic.com: Firebase scripts for the admin check (website sign-in)
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
