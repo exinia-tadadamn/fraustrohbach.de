@@ -45,16 +45,31 @@ export const exact = text => !!has(text);
 export function ready() { return !!idx && Object.keys(idx.clips).length > 0; }
 export function count() { return idx ? Object.keys(idx.clips).length : 0; }
 
-const el = typeof Audio !== 'undefined' ? new Audio() : null;
-if (el) { el.preload = 'auto'; el.setAttribute('playsinline', ''); }
-// iPhone/Android: das eine Audio-Element beim ersten Fingertipp entsperren
-let unlocked = false;
-function silentWav() { const n = 400, b = new Uint8Array(44 + n), d = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0)); s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, 'data'); d.setUint32(40, n, true); b.fill(128, 44); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
-function unlock() {
-  if (unlocked || !el) return; unlocked = true;
-  try { el.src = silentWav(); const p = el.play(); if (p && p.catch) p.catch(() => { unlocked = false; }); } catch (_) { unlocked = false; }
+// Zwei Wege zum Ton: Web-Audio zuerst (einmal per Tipp gestartet, spielt es danach frei), sonst ein <audio>-Element.
+// iPad/iPhone: Beides darf nur in touchend/click beginnen, nicht schon in pointerdown.
+const iOS = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 && /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+const el = typeof Audio !== 'undefined' ? new Audio() : null, still = iOS ? new Audio() : null;
+for (const x of [el, still]) if (x) { x.preload = 'auto'; x.setAttribute('playsinline', ''); }
+let ac = null, unlocked = false, route = '', stillT = 0, taps = 0;
+function silentWav(sec) { const n = 8000 * sec, b = new Uint8Array(44 + n), d = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0)); s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, 'data'); d.setUint32(40, n, true); b.fill(128, 44); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+export function context() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (_) {}
+  try { if (!ac || ac.state === 'closed') { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac = new AC(); } if (ac.state !== 'running') ac.resume().catch(() => {}); } catch (_) {}
+  return ac;
 }
-if (typeof window !== 'undefined') ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+// Stummer Modus am iPad schaltet Web-Audio ab, solange kein <audio>-Element läuft. Darum läuft beim Sprechen ein stilles mit.
+function carry(on) { if (!still) return; clearTimeout(stillT); if (on) { if (!still.src) { still.src = silentWav(1); still.loop = true; } if (still.paused) { const p = still.play(); p && p.catch && p.catch(() => {}); } } else stillT = setTimeout(() => { try { still.pause(); } catch (_) {} }, 1500); }
+function unlock(e) {
+  if (e.type !== 'pointerdown') { // ein hängen gebliebener Kontext wird durch einen neuen ersetzt
+    if (ac && ac.state !== 'running') { if (++taps > 3) { taps = 0; try { ac.close(); } catch (_) {} ac = null; } } else taps = 0;
+  }
+  const fresh = !ac, c = context();
+  if (c && (fresh || c.state !== 'running')) try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (_) {}
+  if (e.type === 'pointerdown' || unlocked || !el || !el.paused) return;
+  carry(true); carry(false);
+  try { el.src = silentWav(.05); const p = el.play(); if (p && p.then) p.then(() => { unlocked = true; }, () => {}); else unlocked = true; } catch (_) {}
+}
+if (typeof window !== 'undefined') ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
 
 const packs = new Map(), blobs = new Map();
 function pack(i) {
@@ -70,8 +85,46 @@ async function blobUrl(id) {
   return url;
 }
 
-let token = 0, release = null;
-export function stopClip() { token++; if (el) { try { el.pause(); } catch (_) {} } if (release) { release(); release = null; } }
+// Tempo ändern, ohne die Tonhöhe zu ändern (überlappende Fenster, jeweils an der ähnlichsten Stelle angesetzt)
+export function stretch(x, sr, rate) {
+  if (Math.abs(rate - 1) < .02) return x;
+  const N = Math.round(sr * .032) & ~1, H = N / 2, R = Math.round(sr * .008), st = 4;
+  if (x.length < N * 3) return x;
+  const out = new Float32Array(Math.ceil(x.length / rate) + N), win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  for (let i = 0; i < N; i++) out[i] = i < H ? x[i] : x[i] * win[i];
+  let prev = 0, o = H;
+  for (; ; o += H) {
+    const want = Math.round(o * rate), ref = prev + H; if (want + R + N >= x.length || ref + N >= x.length) break;
+    let best = want, top = -Infinity;
+    for (let k = Math.max(0, want - R); k <= want + R; k += st) { let c = 0, e = 1e-6; for (let i = 0; i < H; i += st) { const v = x[k + i]; c += v * x[ref + i]; e += v * v; } c /= Math.sqrt(e); if (c > top) { top = c; best = k; } }
+    for (let i = 0; i < N; i++) out[o + i] += x[best + i] * win[i];
+    prev = best;
+  }
+  // Rest unverändert anhängen
+  let p = prev + H; for (let i = 0; p < x.length && o + i < out.length; i++, p++) out[o + i] = i < H ? out[o + i] + x[p] * win[i] : x[p];
+  return out;
+}
+const bufs = new Map();
+async function buffer(id, rate) {
+  const k = id + rate; if (bufs.has(k)) return bufs.get(k);
+  const [p, o, n] = idx.clips[id], raw = (await pack(p)).slice(o, o + n);
+  const b = await new Promise((res, rej) => { const q = ac.decodeAudioData(raw, res, rej); if (q && q.catch) q.catch(rej); });
+  const y = stretch(b.getChannelData(0), b.sampleRate, rate), out = ac.createBuffer(1, y.length, b.sampleRate); out.getChannelData(0).set(y);
+  bufs.set(k, out); if (bufs.size > 60) bufs.delete(bufs.keys().next().value);
+  return out;
+}
+const running = async () => { const c = context(); if (!c) return false; for (let i = 0; i < 10 && ac && ac.state !== 'running'; i++) await new Promise(r => setTimeout(r, 50)); return !!ac && ac.state === 'running'; };
+
+let token = 0, release = null, node = null;
+export function stopClip() { token++; if (node) { try { node.stop(); } catch (_) {} node = null; } if (el) { try { el.pause(); } catch (_) {} } if (release) { release(); release = null; } }
+function playBuffer(b, my) {
+  return new Promise((resolve, reject) => {
+    if (my !== token) return resolve(); release = resolve;
+    const s = node = ac.createBufferSource(), t0 = ac.currentTime; s.buffer = b; s.connect(ac.destination); s.onended = () => resolve(); s.start();
+    setTimeout(() => my === token && ac.currentTime === t0 ? reject(new Error('Ausgabe steht')) : 0, 700);
+    setTimeout(resolve, b.duration * 1000 + 900);
+  });
+}
 function playOne(url, rate, my) {
   return new Promise((resolve, reject) => {
     if (my !== token) return resolve();
@@ -86,21 +139,26 @@ function playOne(url, rate, my) {
   });
 }
 export async function playText(text, rate = 1) {
-  if (!el) return false;
+  const live = running(); // sofort anstoßen, solange der Fingertipp noch gilt
   await loadIndex();
   const ids = clipsFor(text); if (!ids) return false;
   stopClip();
-  const my = token, r = Math.max(0.5, Math.min(1.6, rate));
+  const my = token, r = Math.max(0.5, Math.min(1.6, rate)); let web = await live;
+  if (my !== token) return true;
+  carry(true);
   try {
     for (const id of ids) {
       if (my !== token) return true;
       if (!id) { await new Promise(res => setTimeout(res, 90)); continue; }
-      const u = await blobUrl(id); await playOne(u, r, my);
+      if (web) try { await playBuffer(await buffer(id, r), my); route = 'Web-Audio'; continue; } catch (e) { if (/^http|fetch/i.test(e.message || '')) throw e; web = false; }
+      if (!el) throw new Error('kein Audio');
+      const u = await blobUrl(id); await playOne(u, r, my); route = 'Audio-Element';
     }
     lastOk = Date.now(); lastError = null; return true;
-  } catch (e) { lastError = e && e.name === 'NotAllowedError' ? 'blockiert (erst auf den Bildschirm tippen)' : (e && e.message) || 'Fehler'; return false; }
+  } catch (e) { lastError = e && e.name === 'NotAllowedError' ? 'vom Browser blockiert, bitte nochmal tippen' : (e && e.message) || 'Fehler'; return false; }
+  finally { if (my === token) carry(false); }
 }
-export function audioDiag() { return { count: count(), unlocked, lastOk, lastError }; }
+export function audioDiag() { return { count: count(), unlocked, lastOk, lastError, route, state: ac ? ac.state : 'noch nicht gestartet' }; }
 
 // alles für den Offline-Betrieb laden
 export const CACHE_NAME = 'akshara-audio';

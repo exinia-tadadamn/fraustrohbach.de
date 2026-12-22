@@ -154,4 +154,34 @@ test.describe('Akshara', () => {
     await expect(p.locator('.tab.on')).toHaveText('Nachziehen 2/3');
     await ctx.close();
   });
+
+  // Ton: Web-Audio und Audio-Element sichern sich gegenseitig ab. Gemessen wird, ob wirklich ein Signal gespielt wird.
+  for (const [name, breakIt, weg] of [
+    ['normal', () => {}, 'Web-Audio'],
+    ['Audio-Element blockiert', () => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('x', 'NotAllowedError')); }, 'Web-Audio'],
+    ['kein Web-Audio', () => { delete (window as any).AudioContext; delete (window as any).webkitAudioContext; }, 'Audio-Element'],
+    ['Web-Audio bleibt angehalten', () => { AudioContext.prototype.resume = () => Promise.resolve(); Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended' }); }, 'Audio-Element']
+  ] as [string, () => void, string][]) test('Ton nach dem ersten Tipp: ' + name, async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 820, height: 1180 }, baseURL }), p = await ctx.newPage();
+    await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.classList.add('ex-ok'); document.getElementById('ex-gate')?.remove(); }));
+    await p.addInitScript(() => { const w = window as any, st = AudioBufferSourceNode.prototype.start; w.peak = 0; AudioBufferSourceNode.prototype.start = function (...a: any[]) { for (const v of this.buffer!.getChannelData(0)) w.peak = Math.max(w.peak, Math.abs(v)); return (st as any).apply(this, a); }; });
+    await p.addInitScript(breakIt);
+    await p.route(/admin-nav\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await p.goto('/akshara/#/schreiben/' + encodeURIComponent('क'));
+    await p.locator('.modal [data-close]').tap();
+    await p.locator('[data-say]').first().tap();
+    const diag = () => p.evaluate(async () => (await import('/akshara/js/audio.js' as string)).audioDiag());
+    await expect.poll(async () => (await diag()).route, { timeout: 8000 }).toBe(weg);
+    await expect.poll(async () => (await diag()).lastError).toBe(null);
+    if (weg === 'Web-Audio') expect(await p.evaluate(() => (window as any).peak)).toBeGreaterThan(.05);
+    await ctx.close();
+  });
+
+  test('Langsamer sprechen ändert die Länge, nicht die Tonhöhe', async ({ page }) => {
+    const r = await page.evaluate(async () => {
+      const { stretch } = await import('/akshara/js/audio.js' as string), sr = 44100, x = Float32Array.from({ length: sr }, (_, i) => .5 * Math.sin(2 * Math.PI * 220 * i / sr));
+      return [.6, .9, 1.3].map(rate => { const y = stretch(x, sr, rate), m = y.subarray(4000, y.length - 6000); let z = 0, max = 0; for (let i = 1; i < m.length; i++) { if (m[i - 1] < 0 && m[i] >= 0) z++; max = Math.max(max, Math.abs(m[i])); } return { len: y.length * rate / sr, hz: z * sr / m.length, max }; });
+    });
+    for (const q of r) { expect(q.len).toBeGreaterThan(.95); expect(q.len).toBeLessThan(1.1); expect(Math.abs(q.hz - 220)).toBeLessThan(5); expect(q.max).toBeLessThan(.6); expect(q.max).toBeGreaterThan(.4); }
+  });
 });
