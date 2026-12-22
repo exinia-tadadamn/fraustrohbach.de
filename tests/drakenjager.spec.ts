@@ -154,4 +154,45 @@ test.describe('Drakenjager', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').jetpack?.best || 0)).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
+
+  test('Kit: Satz-Schmiede und Gesprächs-Simulator zählen für die Tagesmission', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => { if (!localStorage.getItem('drakenjager.save.v1')) localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false, buddy: false } })); });
+    const esc = (t: string) => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+    await page.goto('/drakenjager/#/kit/schmiede');
+    await page.locator('#fstart').click();
+    const de = await page.locator('.de-big').textContent();
+    const nl = await page.evaluate(async de => { const { PHRASES } = await import('./js/content.js'); return PHRASES.flatMap((c: any) => c.items).find((i: any) => i[1] === de)[0]; }, de);
+    const toks: string[] = await page.evaluate(async nl => (await import('./js/kitspiel.js')).tokens(nl), nl);
+    for (const t of toks) await page.locator('#tiles .tile:not(.used)').filter({ hasText: esc(t) }).first().click();
+    await page.locator('#fcheck').click();
+    await expect(page.locator('.fb.ok')).toBeVisible();
+    await page.goto('/drakenjager/#/kit/gespraech');
+    await page.locator('.talk-pick[data-id="aankomst"]').click();
+    const u = await page.evaluate(async () => (await import('./js/data/gespraeche.js')).default[0].turns[0]);
+    await page.locator('#step1 .opt', { hasText: u.aDe }).click();
+    const t2: string[] = await page.evaluate(async nl => (await import('./js/kitspiel.js')).tokens(nl), u.a);
+    for (const t of t2) await page.locator('#tiles .tile:not(.used)').filter({ hasText: esc(t) }).first().click();
+    await page.locator('#tcheck').click();
+    await expect(page.locator('#tfb .fb.ok')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('drakenjager.save.v1') || '{}').kitDay?.n || 0)).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('Grammatik-Werkstatt ist sofort offen, ohne Drachen', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => { if (!localStorage.getItem('drakenjager.save.v1')) localStorage.setItem('drakenjager.save.v1', JSON.stringify({ v: 1, seenIntro: true, settings: { autoplay: false, buddy: false } })); });
+    await page.goto('/drakenjager/#/karte/A1.0');
+    await page.locator('.extra-line [data-go="#/karte/GW"]').click();
+    await expect(page.locator('h1')).toHaveText('Grammatik-Werkstatt');
+    await expect(page.locator('.planet.open')).toHaveCount(7);
+    await expect(page.locator('[data-boss]')).toHaveCount(0);
+    await page.locator('.planet.open').first().click();
+    await expect(page).toHaveURL(/#\/lektion\/gw-1$/);
+    await page.goto('/drakenjager/#/atlas');
+    await expect(page.locator('.atlas-lv', { hasText: 'Grammatik-Werkstatt' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

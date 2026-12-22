@@ -232,5 +232,31 @@ export default [
     ['Komen jullie ook eens naar Duitsland?', 'Kommt ihr auch mal nach Deutschland?'],
     ['Ik ga jullie missen.', 'Ich werde euch vermissen.'],
     ['Doei! Tot ziens!', 'Tschüss! Auf Wiedersehen!']
+  ] },
+  { cat: 'Grammatik im Alltag', items: [
+    ['Wat ben je aan het doen?', 'Was machst du gerade?'],
+    ['Ik ben net aan het eten, ik bel je zo terug.', 'Ich esse gerade, ich rufe dich gleich zurück.'],
+    ['Ik zit te lezen.', 'Ich sitze und lese.'],
+    ['Ik ben een nieuw gedicht aan het schrijven.', 'Ich schreibe gerade ein neues Gedicht.'],
+    ['Ik voel me goed.', 'Ich fühle mich gut.'],
+    ['Ik ben blij dat ik jullie zie.', 'Ich freue mich, euch zu sehen.'],
+    ['Ik verheug me op morgen.', 'Ich freue mich auf morgen.'],
+    ['Je vergist je.', 'Du irrst dich.'],
+    ['Kun je me even helpen?', 'Kannst du mir kurz helfen?'],
+    ['Waar is de sleutel? Hij ligt op tafel.', 'Wo ist der Schlüssel? Er liegt auf dem Tisch.'],
+    ['Mooie jas! Waar heb je hem gekocht?', 'Schöne Jacke! Wo hast du sie gekauft?'],
+    ['Die film? Die is echt goed.', 'Der Film? Der ist echt gut.'],
+    ['Waar denk je aan?', 'Woran denkst du?'],
+    ['Ik geniet van elke dag met jullie.', 'Ich genieße jeden Tag mit euch.'],
+    ['Ik ben trots op je.', 'Ich bin stolz auf dich.'],
+    ['Luister naar me!', 'Hör mir zu!'],
+    ['Ik begrijp het niet helemaal.', 'Ich verstehe es nicht ganz.'],
+    ['Ik kan vanavond niet komen.', 'Ich kann heute Abend nicht kommen.'],
+    ['Bel me zodra je er bent.', 'Ruf mich an, sobald du da bist.'],
+    ['Hoewel het koud is, gaan we wandelen.', 'Obwohl es kalt ist, gehen wir spazieren.'],
+    ['Ik had het nog nooit gezien.', 'Ich hatte es noch nie gesehen.'],
+    ['Kom maar binnen.', 'Komm ruhig rein.'],
+    ['Dat hoeft niet, dank je.', 'Das ist nicht nötig, danke.'],
+    ['Je hoeft niets mee te nemen.', 'Du musst nichts mitbringen.']
   ] }
 ];

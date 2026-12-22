@@ -520,3 +520,23 @@ body.has-buddy .view { padding-bottom: 110px; }
 .pbar-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6); transition: width .6s ease; }
 .pbar-sub { margin: 0; font-size: 12px; opacity: .7; }
 .pbar.mini { margin: -4px 0 10px; max-width: 420px; } .pbar.mini .pbar-track { height: 6px; }
+
+/* Kit-Spiele */
+.kit-tabs { margin-top: 4px; }
+.kit-mission { margin: 0 0 16px; }
+.sess-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.forge textarea { width: 100%; font-size: 17px; resize: vertical; margin-bottom: 8px; }
+.talk-list { display: grid; gap: 10px; }
+@media (min-width: 720px) { .talk-list { grid-template-columns: 1fr 1fr; } }
+.talk-pick { display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; color: inherit; font: inherit; border: 1px solid var(--line-strong); }
+.talk-pick:hover { border-color: var(--teal); }
+.talk-pick b { font-size: 18px; color: var(--ink-bright); }
+.chat { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
+.bubble { max-width: 88%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; }
+.bubble.them { align-self: flex-start; background: rgba(148, 163, 184, .12); border-bottom-left-radius: 4px; }
+.bubble.me { align-self: flex-end; background: var(--teal-wash); color: var(--ink-bright); border-bottom-right-radius: 4px; }
+.bubble.now { border: 1px solid var(--teal); }
+.bubble .row { margin-top: 6px; gap: 6px; align-items: center; }
+.hid { filter: blur(6px); user-select: none; }
+#qde.hid { display: none; }
+.talk .opts { display: grid; gap: 8px; }

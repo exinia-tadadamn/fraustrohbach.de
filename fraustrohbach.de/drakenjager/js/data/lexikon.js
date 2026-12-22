@@ -520,4 +520,34 @@ applaus|der Applaus
 gereedschap|das Werkzeug
 politie|die Polizei
 rijksmuseum|Rijksmuseum (Nationalmuseum in Amsterdam)
+speciaal|extra, speziell
+maatschappij|die Gesellschaft
+jammer|schade
+weggaat|weggehst|von weggaan
+weggaan|weggehen
+stoor|störe|von storen
+notenbrood|Nussbrot|
+haha|haha|
+hen|sie, ihnen|Objekt, geschrieben
+schamen|schämen|zich schamen
+freu|(falsch: kein nl. Wort)|sich freuen = blij zijn
+treffen|treffen (Ziel)|sich treffen = afspreken
+gefreut|(falsch: kein nl. Wort)|
+kop|Tasse; Kopf|
+kapstok|Garderobe|
+autosleutel|Autoschlüssel|
+bidt|betet|von bidden
+kapot|kaputt|
+gouda|Gouda (Stadt)|
+dekt|deckt|de tafel dekken
+aankwamen|ankamen|von aankomen
+voorgedragen|vorgetragen|von voordragen
+nauwelijks|kaum|
+verstonden|verstanden|von verstaan
+thuiskwam|nach Hause kam|von thuiskomen
+bericht|Nachricht|
+romantisch|romantisch|
+hoef|muss (verneint)|von hoeven
+pan|Pfanne, Topf|
+jus|Bratensoße|
 `.trim().split('\n');

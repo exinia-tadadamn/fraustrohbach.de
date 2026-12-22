@@ -5,6 +5,7 @@ import { speech, listen, similarity, voiceHelp, micReason } from './speech.js';
 import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal, audioState } from './ui.js';
+import { kitGameView, kitTabs, missionCard } from './kitspiel.js';
 import * as G from './game.js';
 import { cacheAll, cachedCount } from './audio.js';
 import { startBuddy, setBuddy, resetBuddyPos } from './buddy.js';
@@ -106,24 +107,26 @@ function vocabLine(levelId) {
 
 // Fortschrittsbalken: jede Kernlektion zählt 4 Schritte (Lernen, Training, Quest, Prüfung), jeder Drache 4
 function levelProgress(lv) {
-  const core = lv.lessons.filter(l => !l.extra);
-  const done = core.reduce((n, l) => n + G.stepsDone(l.id), 0) + (S.bosses[lv.id] ? 4 : 0);
-  const max = core.length * 4 + 4;
+  const core = lv.workshop ? lv.lessons : lv.lessons.filter(l => !l.extra);
+  const boss = lv.workshop ? 0 : 4;
+  const done = core.reduce((n, l) => n + G.stepsDone(l.id), 0) + (S.bosses[lv.id] ? boss : 0);
+  const max = core.length * 4 + boss;
   return { done, max, pct: Math.round(100 * done / max), planets: core.filter(l => lessonState(l.id).passed).length, total: core.length };
 }
 function progressBars(levelId) {
   const lv = LEVEL[levelId];
   const here = levelProgress(lv);
-  const all = LEVELS.map(levelProgress).reduce((a, p) => ({ done: a.done + p.done, max: a.max + p.max, planets: a.planets + p.planets, total: a.total + p.total }), { done: 0, max: 0, planets: 0, total: 0 });
+  const JOURNEY = LEVELS.filter(l => !l.workshop);
+  const all = JOURNEY.map(levelProgress).reduce((a, p) => ({ done: a.done + p.done, max: a.max + p.max, planets: a.planets + p.planets, total: a.total + p.total }), { done: 0, max: 0, planets: 0, total: 0 });
   const allPct = Math.round(100 * all.done / all.max);
-  const dragons = LEVELS.filter(l => S.bosses[l.id]).length;
-  const ex = LESSONS.filter(l => l.extra), exDone = ex.filter(l => lessonState(l.id).passed).length;
+  const dragons = JOURNEY.filter(l => S.bosses[l.id]).length;
+  const ex = LESSONS.filter(l => l.extra && !LEVEL[l.level].workshop), exDone = ex.filter(l => lessonState(l.id).passed).length;
   const bar = (label, pct, sub, hue) => `<div class="pbar"><div class="pbar-top"><span>${label}</span><b>${pct} %</b></div>
     <div class="pbar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%;${hue ? `background:${hue}` : ''}"></i></div>
     <p class="pbar-sub">${sub}</p></div>`;
   return `<div class="pbars">
-    ${bar(`Sektor ${esc(lv.id)}`, here.pct, `${here.planets}/${here.total} Planeten erobert${S.bosses[lv.id] ? ' · Drache besiegt' : ' · Drache offen'}`, lv.hue)}
-    ${bar('Gesamte Reise', allPct, `${all.planets}/${all.total} Planeten · ${dragons}/${LEVELS.length} Drachen${ex.length ? ` · Extra-Planeten ${exDone}/${ex.length}` : ''}`)}
+    ${bar(lv.workshop ? 'Werkstatt' : `Sektor ${esc(lv.id)}`, here.pct, `${here.planets}/${here.total} Planeten erobert${lv.workshop ? '' : S.bosses[lv.id] ? ' · Drache besiegt' : ' · Drache offen'}`, lv.hue)}
+    ${bar('Gesamte Reise', allPct, `${all.planets}/${all.total} Planeten · ${dragons}/${JOURNEY.length} Drachen${ex.length ? ` · Extra-Planeten ${exDone}/${ex.length}` : ''}`)}
   </div>`;
 }
 
@@ -133,7 +136,7 @@ window.addEventListener('hashchange', route);
 
 function route() {
   speech.stop();
-  const [, page, arg] = (location.hash || '#/karte').split('/');
+  const [, page, arg, sub] = (location.hash || '#/karte').split('/');
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#/${page}`));
   document.body.dataset.page = page || 'karte';
   window.scrollTo(0, 0);
@@ -146,7 +149,7 @@ function route() {
     case 'spiel': return current ? current.render() : (location.hash = '#/karte');
     case 'atlas': return atlasView(arg);
     case 'karten': return kartenView(view, arg);
-    case 'kit': return kitView();
+    case 'kit': return arg ? kitGameView(view, arg, sub) : kitView();
     case 'shop': return shopView(arg);
     case 'kater': return katerView();
     default: return mapView(arg);
@@ -156,23 +159,24 @@ function route() {
 // ---------- Karte ----------
 // Extra-Planeten sind immer offen – Schnellzugriff von jeder Karte aus
 function extraLine(here) {
-  const ex = LESSONS.filter(l => l.extra && l.level !== here);
+  const ex = LESSONS.filter(l => l.extra && l.level !== here && !LEVEL[l.level].workshop);
+  const ws = here === 'GW' ? '' : `<button class="btn sm primary" data-go="#/karte/GW">Grammatik-Werkstatt</button>`;
   if (!ex.length) return '';
-  return `<div class="notice info extra-line"><span>${ICON.star} Extra-Planeten, jederzeit offen:</span> ${ex.map(l => `<button class="btn sm" data-go="#/lektion/${l.id}">${esc(l.planet)} <small>${l.level}</small></button>`).join(' ')}</div>`;
+  return `<div class="notice info extra-line"><span>${ICON.star} Extra-Planeten, jederzeit offen:</span> ${ex.map(l => `<button class="btn sm" data-go="#/lektion/${l.id}">${esc(l.planet)} <small>${l.level}</small></button>`).join(' ')} ${ws}</div>`;
 }
 function mapView(levelArg) {
   const lv = LEVEL[levelArg] || LEVEL[S.tab] || LEVELS[0];
   S.tab = lv.id; save();
   const open = G.levelUnlocked(lv.id);
   const lessons = lv.lessons;
-  const core = lessons.filter(l => !l.extra), passed = core.filter(l => lessonState(l.id).passed).length;
+  const core = lessons.filter(l => !l.extra || lv.workshop), passed = core.filter(l => lessonState(l.id).passed).length;
   const nRev = Object.keys(S.review).length;
 
   const W = 360, rowH = 128, top = 70;
   const pos = lessons.map((l, i) => ({ x: [90, 270, 180, 80, 270][i % 5], y: top + i * rowH }));
   const boss = { x: 180, y: top + lessons.length * rowH + 20 };
-  const H = boss.y + 110;
-  const pts = [...pos, boss];
+  const H = lv.workshop ? top + (lessons.length - 1) * rowH + 90 : boss.y + 110;
+  const pts = lv.workshop ? pos : [...pos, boss];
   const path = pts.map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ');
   const stars = Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 97) % W}" cy="${(i * 211) % H}" r="${(i % 3) * .5 + .4}" fill="#fff" opacity="${.2 + (i % 5) * .12}"/>`).join('');
 
@@ -188,22 +192,22 @@ function mapView(levelArg) {
       ${un ? '' : `<circle cx="${p.x}" cy="${p.y}" r="${r + 14}" fill="url(#fog)"/>`}
       ${ring}${glints}
       <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" class="pl-n">${un ? (st.passed ? '✓' : i + 1) : '?'}</text>
-      <text x="${p.x}" y="${p.y + r + 26}" text-anchor="middle" class="pl-t">${esc(un ? l.planet : 'Unentdeckt')}</text>${l.extra ? `<text x="${p.x}" y="${p.y - r - 12}" text-anchor="middle" class="pl-x">★ EXTRA</text>` : ''}
+      <text x="${p.x}" y="${p.y + r + 26}" text-anchor="middle" class="pl-t">${esc(un ? l.planet : 'Unentdeckt')}</text>${l.extra && !lv.workshop ? `<text x="${p.x}" y="${p.y - r - 12}" text-anchor="middle" class="pl-x">★ EXTRA</text>` : ''}
     </g>`;
   }).join('');
   const ready = G.bossReady(lv.id), beaten = !!S.bosses[lv.id];
-  const bossG = `<g class="planet boss ${ready ? 'open' : 'locked'} ${beaten ? 'passed' : ''}" ${ready ? `data-boss="${lv.id}" tabindex="0" role="button"` : ''}>
+  const bossG = lv.workshop ? '' : `<g class="planet boss ${ready ? 'open' : 'locked'} ${beaten ? 'passed' : ''}" ${ready ? `data-boss="${lv.id}" tabindex="0" role="button"` : ''}>
     <foreignObject x="${boss.x - 70}" y="${boss.y - 50}" width="140" height="110"><div xmlns="http://www.w3.org/1999/xhtml" class="fo-dragon ${ready ? '' : 'dim'}">${dragonSVG(lv.id, { size: 130 })}</div></foreignObject>
     <text x="${boss.x}" y="${boss.y + 76}" text-anchor="middle" class="pl-t">${beaten ? 'Besiegt: ' : ''}${esc(DRAGONS[lv.id].name)}</text>
   </g>`;
 
   view.innerHTML = `
-    <section class="tabs" role="tablist">${LEVELS.map(l => `<button role="tab" class="tab ${l.id === lv.id ? 'on' : ''} ${G.levelUnlocked(l.id) ? '' : 'locked'}" data-go="#/karte/${l.id}">${G.levelUnlocked(l.id) ? '' : ICON.lock}${l.id}</button>`).join('')}</section>
+    <section class="tabs" role="tablist">${LEVELS.map(l => `<button role="tab" class="tab ${l.id === lv.id ? 'on' : ''} ${G.levelUnlocked(l.id) ? '' : 'locked'}" data-go="#/karte/${l.id}">${G.levelUnlocked(l.id) ? '' : ICON.lock}${l.short || l.id}</button>`).join('')}</section>
     <header class="lv-head">
-      <p class="eyebrow">Sektor ${lv.id}${lv.bonus ? ' · Bonus' : ''}</p>
+      <p class="eyebrow">${lv.workshop ? 'Werkstatt · immer offen' : `Sektor ${lv.id}${lv.bonus ? ' · Bonus' : ''}`}</p>
       <h1>${esc(lv.name)}</h1>
       <p class="muted">${esc(lv.sub)} · ${passed}/${core.length} Planeten erobert${lessons.length > core.length ? ` · + ${lessons.length - core.length} Extra-Planet${lessons.length - core.length > 1 ? 'en' : ''}` : ''}${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p>
-      ${vocabLine(lv.id)}
+      ${lv.workshop ? '<p class="muted tiny">Sieben Planeten für die Grammatik, die man beim freien Sprechen ständig braucht. Kein Drache – jeder Planet ist sofort offen.</p>' : vocabLine(lv.id)}
       ${progressBars(lv.id)}
     </header>
     ${beaten && nextLevel(lv.id) ? `<div class="notice next-sector"><span>${ICON.star} Sektor ${lv.id} ist geschafft! <b>Sektor ${nextLevel(lv.id).id}</b> ist offen.</span><button class="btn primary sm" data-go="#/karte/${nextLevel(lv.id).id}">Weiter zu ${nextLevel(lv.id).id}</button></div>` : ''}
@@ -224,6 +228,7 @@ function mapView(levelArg) {
       ${planets}${bossG}
     </svg>`;
 
+  $('.tabs .tab.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   $('#q-review').onclick = () => startSession({ title: 'Fehler-Wiederholung', items: G.reviewItems(), mode: 'review' });
   $('#q-flight').onclick = () => startSession({ title: 'Flug-Training', items: G.flightItems(), mode: 'flight' });
   const bossEl = $('[data-boss]');
@@ -245,9 +250,9 @@ function lessonView(id) {
       ${enabled ? btn : `<span class="lockico">${ICON.lock}</span>`}
     </li>`;
   view.innerHTML = `
-    <button class="btn ghost back" data-go="#/karte/${L.level}">${ICON.back} Karte ${L.level}</button>
+    <button class="btn ghost back" data-go="#/karte/${L.level}">${ICON.back} Karte ${LEVEL[L.level].short || L.level}</button>
     <header class="lv-head">
-      <p class="eyebrow">Planet ${esc(L.planet)} · ${L.level}</p>
+      <p class="eyebrow">Planet ${esc(L.planet)} · ${LEVEL[L.level].short || L.level}</p>
       <h1>${esc(L.title)}</h1>
       <p class="lead">${esc(L.goal)}</p>
     </header>
@@ -272,7 +277,7 @@ function learnView(id) {
   if (!L) { location.hash = '#/karte'; return; }
   view.innerHTML = `
     <button class="btn ghost back" data-go="#/lektion/${id}">${ICON.back} ${esc(L.planet)}</button>
-    <header class="lv-head"><p class="eyebrow">Lernstation · ${L.level}</p><h1>${esc(L.title)}</h1>
+    <header class="lv-head"><p class="eyebrow">Lernstation · ${LEVEL[L.level].short || L.level}</p><h1>${esc(L.title)}</h1>
     <p class="muted">Tippe auf ${ICON.play} zum Anhören und auf jedes niederländische Wort für die <b>Lese-Lupe</b> (Silben, Laute, Betonung).</p></header>
     ${L.concepts.map((c, i) => `
       <article class="card concept">
@@ -554,7 +559,7 @@ function summaryCard(id, fresh = false) {
 function nextLevel(levelId) {
   const i = LEVELS.findIndex(l => l.id === levelId);
   const n = LEVELS[i + 1];
-  return n && G.levelUnlocked(n.id) ? n : null;
+  return n && !n.workshop && G.levelUnlocked(n.id) ? n : null;
 }
 function nextSectorBtn(s) {
   if (s.mode !== 'boss' || !S.bosses[s.level]) return '';
@@ -598,7 +603,7 @@ function questView(id) {
   }).join('');
   view.innerHTML = `
     <button class="btn ghost back" data-go="#/lektion/${id}">${ICON.back} ${esc(L.planet)}</button>
-    <header class="lv-head"><p class="eyebrow">Quest · ${L.level}</p><h1>${esc(Q.title)}</h1><p class="lead">${esc(Q.intro)}</p>
+    <header class="lv-head"><p class="eyebrow">Quest · ${LEVEL[L.level].short || L.level}</p><h1>${esc(Q.title)}</h1><p class="lead">${esc(Q.intro)}</p>
     <p class="muted tiny">Richtig: +15 · Falsch: −5 Sternenstaub und −5 HP. Absätze mit ${ICON.play} anhören (Lücken werden übersprungen, bis du sie gelöst hast). Jedes Wort antippen = Lese-Lupe.</p></header>
     <article class="card quest">${paras}</article>
     <div id="quest-end"></div>`;
@@ -654,14 +659,14 @@ function questDone(id, gaps) {
 function atlasView() {
   view.innerHTML = `
     <header class="lv-head"><p class="eyebrow">Sternatlas</p><h1>Deine entdeckten Karten</h1>
-    ${(() => { const all = LEVELS.map(levelProgress).reduce((a, p) => ({ d: a.d + p.done, m: a.m + p.max }), { d: 0, m: 0 }); const pct = Math.round(100 * all.d / all.m); return `<div class="pbar"><div class="pbar-top"><span>Gesamte Reise</span><b>${pct} %</b></div><div class="pbar-track" role="progressbar" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`; })()}
+    ${(() => { const all = LEVELS.filter(l => !l.workshop).map(levelProgress).reduce((a, p) => ({ d: a.d + p.done, m: a.m + p.max }), { d: 0, m: 0 }); const pct = Math.round(100 * all.d / all.m); return `<div class="pbar"><div class="pbar-top"><span>Gesamte Reise</span><b>${pct} %</b></div><div class="pbar-track" role="progressbar" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`; })()}
     <p class="muted">Jede abgeschlossene Station deckt ein Stück der Zusammenfassung auf. Bestandene Prüfungen zeigen die ganze Sternkarte, besiegte Drachen die Übersicht des Sektors. Perfekt zum Wiederholen im Flugzeug.</p></header>
     ${LEVELS.map(lv => {
       const unlocked = G.levelUnlocked(lv.id);
       return `<section class="atlas-lv ${unlocked ? '' : 'locked'}">
         <h2><span class="lvdot" style="background:${lv.hue}"></span>${lv.id} · ${esc(lv.name)}</h2>
         ${(() => { const pr = levelProgress(lv); return `<div class="pbar mini"><div class="pbar-track" role="progressbar" aria-valuenow="${pr.pct}"><i style="width:${pr.pct}%;background:${lv.hue}"></i></div><p class="pbar-sub">${pr.pct} % · ${pr.planets}/${pr.total} Planeten${S.bosses[lv.id] ? ' · Drache besiegt' : ''}</p></div>`; })()}
-        ${S.bosses[lv.id] ? `<div class="frag reveal"><p class="eyebrow">${esc(lv.overview.title)}</p><ul class="summary">${lv.overview.points.map(p => `<li>${md(p)}</li>`).join('')}</ul></div>` : `<p class="muted tiny">${ICON.lock} Sektor-Übersicht nach dem Sieg über ${esc(DRAGONS[lv.id].name)}.</p>`}
+        ${S.bosses[lv.id] || (lv.workshop && lv.lessons.every(l => lessonState(l.id).passed)) ? `<div class="frag reveal"><p class="eyebrow">${esc(lv.overview.title)}</p><ul class="summary">${lv.overview.points.map(p => `<li>${md(p)}</li>`).join('')}</ul></div>` : `<p class="muted tiny">${ICON.lock} ${lv.workshop ? 'Übersicht, sobald alle Werkstatt-Planeten bestanden sind.' : `Sektor-Übersicht nach dem Sieg über ${esc(DRAGONS[lv.id].name)}.`}</p>`}
         ${lv.lessons.map(L => {
           const rev = G.revealedCount(L.id);
           if (!rev) return `<details class="atlas-l dim"><summary>${esc(L.planet)} · ${esc(L.title)} <span class="tag">0/${L.summary.length}</span></summary><p class="muted">Noch unentdeckt.</p></details>`;
@@ -676,6 +681,8 @@ function kitView() {
   view.innerHTML = `
     <header class="lv-head"><p class="eyebrow">Überlebens-Kit</p><h1>Sätze für den Besuch</h1>
     <p class="muted">Immer verfügbar. ${ICON.play} normal, ${ICON.slow} langsam, Wort antippen = Lese-Lupe.</p></header>
+    ${kitTabs('')}
+    ${missionCard()}
     <input class="search" id="kit-q" type="search" placeholder="Suchen (deutsch oder niederländisch) …" aria-label="Sätze durchsuchen">
     <div class="kit-chips" role="tablist"><button class="chip-btn on" data-cat="">Alle</button>${PHRASES.map((k, i) => `<button class="chip-btn" data-cat="${i}">${esc(k.cat)}</button>`).join('')}</div>
     <div id="kit">${PHRASES.map((c, i) => `<section class="kit-cat" data-cat="${i}"><h2>${esc(c.cat)}</h2>${c.items.map(([nl, de]) => `
