@@ -109,12 +109,12 @@ export function chunks(text, max = 4) {
 // ---------- Stift und Handballen ----------
 // Sobald ein Stift schreibt, zählt auf der Tafel nur noch er; die Hand darf aufliegen. Gilt je Gerät (nicht im Spielstand).
 const PEN = 'akshara.stift';
-let penOn = false, penAt = -1e9, penDown = false, lastDown = '', palmUp = -1e9; const touches = new Map(), pads = new Set();
+let penOn = false, penAt = -1e9, lastDownAt = -1e9, penDown = false, lastDown = '', palmUp = -1e9; const touches = new Map(), pads = new Set();
 try { penOn = localStorage.getItem(PEN) === '1'; } catch (_) {}
 function setPen(v) { if (penOn === v) return; penOn = v; try { localStorage.setItem(PEN, v ? '1' : '0'); } catch (_) {} for (const p of pads) p.host.isConnected ? p.tag() : pads.delete(p); }
 const penBusy = () => penOn && (penDown || performance.now() - penAt < 500), padThere = () => [...pads].some(p => p.host.isConnected);
 // Berührungen neben der Tafel, während geschrieben wird, dürfen weder scrollen noch Knöpfe auslösen.
-window.addEventListener('pointerdown', e => { lastDown = e.pointerType; if (e.pointerType === 'pen') { penDown = true; penAt = performance.now(); for (const t of touches.values()) t.palm = true; } else if (e.pointerType === 'touch') touches.set(e.pointerId, { t: performance.now(), palm: penBusy() }); }, true);
+window.addEventListener('pointerdown', e => { lastDown = e.pointerType; lastDownAt = performance.now(); if (e.pointerType === 'pen') { penDown = true; penAt = performance.now(); for (const t of touches.values()) t.palm = true; } else if (e.pointerType === 'touch') touches.set(e.pointerId, { t: performance.now(), palm: penBusy() }); }, true);
 for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, e => { if (e.pointerType === 'pen') { penDown = false; penAt = performance.now(); return; } const t = touches.get(e.pointerId); touches.delete(e.pointerId); if (t && penOn && padThere() && (t.palm || performance.now() - t.t > 700)) palmUp = performance.now(); }, true);
 window.addEventListener('pointermove', e => { if (e.pointerType === 'pen') penAt = performance.now(); }, true);
 for (const n of ['touchstart', 'touchmove']) window.addEventListener(n, e => { if (padThere() && penBusy() && (n === 'touchmove' || lastDown === 'touch') && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
@@ -127,14 +127,38 @@ export class Pad {
     this.cv = document.createElement('canvas'); this.cv.className = 'pad-cv'; this.cv.setAttribute('aria-label', 'Schreibfläche'); host.appendChild(this.cv); pads.add(this); this.tag();
     this.x = this.cv.getContext('2d'); this.fit();
     this.ro = new ResizeObserver(() => { if (!host.isConnected) return this.ro.disconnect(); if (Math.abs(host.clientWidth - this.w) > 1) this.fit(); }); this.ro.observe(host);
-    const c = this.cv, pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * this.w / r.width, (e.clientY - r.top) * this.h / r.height]; };
-    c.addEventListener('pointerdown', e => { if (this.locked || e.button > 0) return; e.preventDefault(); const pen = e.pointerType === 'pen';
-      if (pen) { if (this.cur && !this.penCur) this.cur = null; setPen(true); } else if (penOn && e.pointerType === 'touch') return; // Handballen
-      if (this.cur) return; this.penCur = pen; this.pid = e.pointerId; try { c.setPointerCapture(e.pointerId); } catch (_) {} this.cur = [pos(e)]; this.onStart && this.onStart(); this.draw(); });
-    c.addEventListener('pointermove', e => { if (!this.cur || e.pointerId !== this.pid) return; e.preventDefault(); for (const q of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { const p = pos(q); if (dist(p, this.cur[this.cur.length - 1]) > 1.2) this.cur.push(p); } this.draw(); });
-    const up = e => { if (!this.cur || e.pointerId !== this.pid) return; const s = this.cur; this.cur = null; if (e.type === 'pointercancel' && !(this.penCur && s.length > 3)) return this.draw(); this.strokes.push(s); this.draw(); this.onStroke && this.onStroke(s); };
+    // Eingabe: Zeiger-Ereignisse zuerst, Touch-Ereignisse als Netz darunter. Liefert ein Browser (z. B. auf dem iPad)
+    // bei einem der beiden Wege nichts, zeichnet der andere trotzdem.
+    const c = this.cv, pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * this.w / (r.width || 1), (e.clientY - r.top) * this.h / (r.height || 1)]; };
+    const okP = p => Number.isFinite(p[0]) && Number.isFinite(p[1]);
+    const add = p => { if (okP(p) && dist(p, this.cur[this.cur.length - 1]) > 1.2) this.cur.push(p); };
+    const start = (p, pen, id) => { if (this.locked) { if (!this.onLocked || !this.onLocked()) return false; } this.cur = [p]; this.penCur = pen; this.pid = id; this.ghost = null; this.onStart && this.onStart(); this.draw(); return true; };
+    const end = () => { const st = this.cur; this.cur = null; if (!st) return; this.strokes.push(st); this.draw(); this.onStroke && this.onStroke(st); };
+    c.addEventListener('pointerdown', e => {
+      if (e.button > 0) return; e.preventDefault(); const pen = e.pointerType === 'pen', p = pos(e);
+      if (pen) { if (this.cur && !this.penCur) this.cur = null; setPen(true); }
+      else if (penOn && e.pointerType === 'touch') { this.ghost = { id: e.pointerId, p: [p] }; return; } // wohl der Handballen
+      if (this.cur) { if (e.pointerType === 'touch' && !e.isPrimary) return; this.cur = null; } // hängen gebliebener Strich
+      if (start(p, pen, e.pointerId)) try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    c.addEventListener('pointermove', e => {
+      const g = this.ghost; if (g && g.id === e.pointerId) { g.p.push(pos(e)); return; }
+      if (!this.cur || e.pointerId !== this.pid) return; e.preventDefault(); const here = pos(e); let list = [];
+      try { list = e.getCoalescedEvents ? e.getCoalescedEvents().map(pos) : []; } catch (_) {}
+      // Zwischenpunkte nur nehmen, wenn sie wirklich zu diesem Ereignis gehören (manche Browser liefern leere oder falsche Listen)
+      if (list.length && list.every(okP) && dist(list[list.length - 1], here) < 6) list.forEach(add);
+      add(here); this.soon();
+    });
+    const up = e => {
+      const g = this.ghost; if (g && g.id === e.pointerId) { this.ghost = null; // Ein klarer Strich ohne Stift in der Nähe: Es wird wieder mit dem Finger geschrieben.
+        if (!this.cur && len(g.p) > 50 && performance.now() - penAt > 3000) { setPen(false); if (start(g.p[0], false, -1)) { this.cur = g.p; end(); } } return; }
+      if (!this.cur || e.pointerId !== this.pid) return; if (e.type === 'pointercancel' && this.cur.length < 4) { this.cur = null; return this.draw(); } if (e.type === 'pointerup') add(pos(e)); end();
+    };
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
-    c.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+    const mine = l => { const a = this.cur[this.cur.length - 1]; return [...l].filter(t => !this.penCur || !t.touchType || t.touchType === 'stylus').map(t => pos(t)).filter(p => okP(p) && (l.length === 1 || dist(p, a) < 120)).sort((p, q) => dist(p, a) - dist(q, a))[0]; };
+    c.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); const t = e.changedTouches[0]; if (this.cur || this.ghost || !t || performance.now() - lastDownAt < 300) return; const pen = t.touchType === 'stylus'; if (penOn && !pen) return; if (pen) setPen(true); start(pos(t), pen, 't'); }, { passive: false });
+    c.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); if (!this.cur) return; const p = mine(e.changedTouches); if (p) { add(p); this.soon(); } }, { passive: false });
+    c.addEventListener('touchend', () => { if (this.cur && this.pid === 't') end(); }); c.addEventListener('touchcancel', () => { if (this.cur && this.pid === 't') end(); });
   }
   tag() { let t = this.host.querySelector('.pad-pen'); if (!penOn) { if (t) t.remove(); return; } if (t) return; t = document.createElement('button'); t.className = 'pad-pen'; t.type = 'button'; t.textContent = 'Stift · Hand frei'; t.title = 'Antippen, um wieder mit dem Finger zu schreiben'; t.setAttribute('aria-label', 'Stift-Modus. Antippen, um wieder mit dem Finger zu schreiben'); t.onclick = () => setPen(false); this.host.appendChild(t); }
   fit() { const ow = this.w, dpr = Math.min(3, window.devicePixelRatio || 1); this.w = Math.max(120, this.host.clientWidth); this.h = Math.round(this.w * this.ratio); this.cv.width = this.w * dpr; this.cv.height = this.h * dpr; this.cv.style.height = this.h + 'px'; this.x.setTransform(dpr, 0, 0, dpr, 0, 0); if (ow) this.strokes = this.strokes.map(s => s.map(p => [p[0] * this.w / ow, p[1] * this.w / ow])); this.draw(); }
@@ -149,14 +173,15 @@ export class Pad {
     for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i]; x.beginPath(); x.moveTo(a - nx, b - ny); x.lineTo(a + nx, b + ny); x.lineTo(c + nx, d + ny); x.lineTo(c - nx, d - ny); x.closePath(); x.fill(); x.stroke(); }
     x.restore();
   }
+  soon() { this.raf ||= requestAnimationFrame(() => { this.raf = 0; this.draw(); }); } // höchstens einmal je Bild zeichnen
   draw() { const x = this.x; if (!this.w) return; x.clearRect(0, 0, this.w, this.h); this.under && this.under(x, this); for (const s of this.strokes) this.ink(s, this.color); if (this.cur) this.ink(this.cur, '#a5f3fc'); this.over && this.over(x, this); }
 }
 
 const rule = (x, y, w, c, dash) => { x.save(); x.strokeStyle = c; x.lineWidth = 1; if (dash) x.setLineDash(dash); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); x.restore(); };
 
 // Ein Zeichen: zeigen → nachziehen → aus dem Kopf. done({ ok, tries, tip, other })
-export function signPad(host, z, phase, { onDone, onMsg = () => {}, pool, manual } = {}) {
-  const T = strokesOf(z), F = frame(z); let step = 0, tries = 0, anim = null, prog = 0, flash = 0, dead = false, miss = 0;
+export function signPad(host, z, phase, { onDone, onSwitch, onMsg = () => {}, pool } = {}) {
+  const T = strokesOf(z), F = frame(z); let step = 0, tries = 0, anim = null, prog = 0, flash = 0, dead = false, miss = 0, wrong = null;
   const pad = new Pad(host, { ratio: 1, onStart: () => { if (phase === 'zeigen') return; if (anim && phase !== 'zeigen') { cancelAnimationFrame(anim); anim = null; prog = 0; } }, onStroke: s => phase === 'nachziehen' ? trace(s) : null });
   const k = () => pad.w / F.s, to = p => [(p[0] - F.x) * k(), (p[1] - F.y) * k()], back = p => [p[0] / k() + F.x, p[1] / k() + F.y];
   const line = (x, P, c, w, frac = 1) => { x.save(); x.strokeStyle = x.fillStyle = c; x.lineWidth = w * k(); x.lineCap = x.lineJoin = 'round'; if (P.length < 2) { if (frac > .1) { const q = to(P[0]); x.beginPath(); x.arc(q[0], q[1], w * k() * .85, 0, 7); x.fill(); } x.restore(); return P[0]; }
@@ -169,17 +194,26 @@ export function signPad(host, z, phase, { onDone, onMsg = () => {}, pool, manual
     if (phase === 'kopf' && !pad.reveal) return;
     T.forEach((P, i) => line(x, P, phase === 'kopf' ? 'rgba(167,139,250,.5)' : 'rgba(148,163,184,.2)', 24));
     if (phase === 'kopf') return;
+    if (wrong) pad.ink(wrong, 'rgba(251,113,133,.8)');
     for (let i = 0; i < step; i++) line(x, T[i], '#67e8f9', 22);
     if (step < T.length) { if (phase === 'nachziehen') line(x, T[step], flash ? 'rgba(251,113,133,.45)' : 'rgba(167,139,250,.3)', 24); if (anim) { const tip = line(x, T[step], phase === 'zeigen' ? '#67e8f9' : 'rgba(167,139,250,.85)', 22, prog); const q = to(tip); x.save(); x.fillStyle = '#fff'; x.shadowColor = '#22d3ee'; x.shadowBlur = 16; x.beginPath(); x.arc(q[0], q[1], 7, 0, 7); x.fill(); x.restore(); } mark(x, T[step], step + 1); }
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function show(all, then) { cancelAnimationFrame(anim); let t0 = null; const dur = () => still ? 60 : 260 + len(T[step]) * 2.4; const f = t => { if (dead || !host.isConnected) return; t0 ??= t; prog = Math.min(1, (t - t0) / dur()); anim = requestAnimationFrame(f); pad.draw(); if (prog >= 1) { if (all) step++; if (all && step < T.length) { t0 = t + 160; prog = 0; } else { cancelAnimationFrame(anim); anim = null; prog = 0; pad.draw(); then && then(); } } }; anim = requestAnimationFrame(f); }
+  // Wer beim Zuschauen schon losschreibt, ist sofort beim Nachziehen
+  pad.onLocked = () => { if (phase !== 'zeigen') return false; cancelAnimationFrame(anim); anim = null; prog = 0; step = 0; phase = 'nachziehen'; pad.locked = false; onSwitch && onSwitch(); return true; };
   function trace(s) {
     pad.strokes = []; const P = T[step], U = s.map(back); let why = '';
-    if (P.length < 2 || len(P) < 30) { if (dist(U[0], P[0]) > 62) why = 'Der Punkt sitzt woanders.'; }
-    else { const a = bySteps(P, 24), b = bySteps(U, 24), m = q => q.reduce((n, p, i) => n + dist(p, a[i]), 0) / 24; const d = m(b), r = m(b.slice().reverse()); const shape = near(resample(P, 10), resample(U, 6), 42) * .5 + near(resample(U, 6), resample(P, 10), 42) * .5; if (!(d < 44 && dist(b[0], a[0]) < 75 || shape > .93 && d < 62)) why = r < 40 ? 'Andere Richtung! Beginne beim violetten Punkt.' : dist(b[0], a[0]) > 75 ? 'Beginne beim violetten Punkt.' : 'Bleib näher auf der Spur.'; }
-    if (why) { tries++; miss++; flash = 1; pad.draw(); onMsg(why, false); setTimeout(() => { flash = 0; if (host.isConnected) pad.draw(); }, 350); if (miss >= 2) show(false); return; }
-    miss = 0; step++; onMsg(step < T.length ? `Strich ${step} von ${T.length} sitzt.` : 'Geschafft!', true); pad.draw(); if (step >= T.length) { pad.locked = true; onDone && onDone({ ok: true, tries }); }
+    if (P.length < 2 || len(P) < 30) { if (dist(U[0], P[0]) > 85) why = 'Der Punkt sitzt woanders.'; }
+    else { const a = bySteps(P, 24), b = bySteps(U, 24), m = q => q.reduce((n, p, i) => n + dist(p, a[i]), 0) / 24; const d = m(b), r = m(b.slice().reverse()); const shape = near(resample(P, 10), resample(U, 6), 42) * .5 + near(resample(U, 6), resample(P, 10), 42) * .5; const n = joined(U); if (n > 1) return good(n);
+      if (!(d < 62 && r > d * .8 || shape > .85 && d < 90 || miss >= 2 && shape > .72 && d < r)) why = r < 60 && r < d ? 'Andere Richtung! Beginne beim violetten Punkt.' : dist(b[0], a[0]) > 95 ? 'Beginne beim violetten Punkt.' : 'Bleib näher auf der Spur.'; }
+    if (why) { tries++; miss++; flash = 1; wrong = s; pad.draw(); onMsg(why, false); setTimeout(() => { flash = 0; wrong = null; if (host.isConnected) pad.draw(); }, 650); if (miss >= 2) show(false); return; }
+    good(1);
+  }
+  // mehrere Striche in einem Zug geschrieben? Das ist erlaubt.
+  function joined(U) { let best = 0; const u = resample(U, 8); for (let n = 2; step + n <= T.length; n++) { const X = T.slice(step, step + n); if (X.every(P => near(resample(P, 8), u, 36) > .85) && near(u, X.flatMap(P => resample(P, 8)), 36) > .85) best = n; } return best; }
+  function good(n) {
+    miss = 0; step += n; onMsg(step < T.length ? `Strich ${step} von ${T.length} sitzt.` : 'Geschafft!', true); pad.draw(); if (step >= T.length) { pad.locked = true; onDone && onDone({ ok: true, tries }); }
   }
   if (phase === 'zeigen') { pad.locked = true; loadFonts(); show(true, () => onDone && onDone({ ok: true, tries: 0, shown: true })); }
   else pad.draw();
