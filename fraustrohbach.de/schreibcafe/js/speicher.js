@@ -6,7 +6,7 @@ const KONTO = 'schreibcafe.uid';
 const FELDER = ['kat', 'titel', 'text', 'tags', 'prompt', 'form', 'zutat', 'woerter', 'felder', 'erstellt', 'geaendert', 'geloescht', 'sprache'];
 const alle = new Map();
 const hoerer = new Set();
-let uid = null, db = null, abmelden = null, nurLesen = false, timer = null, laeuft = false, nochmal = false;
+let uid = null, db = null, abmelden = null, timer = null, laeuft = false, nochmal = false;
 
 export const status = { art: 'laden', text: 'Lädt …' };
 export const beiAenderung = fn => hoerer.add(fn);
@@ -55,14 +55,14 @@ export function sichern(e) {
 export function loeschen(id) { const e = alle.get(id); if (e) sichern({ ...e, geloescht: true }); return e; }
 export function zurueckholen(e) { return sichern({ ...e, geloescht: false }); }
 
-function planen(ms = 1500) { if (!db || nurLesen) return; clearTimeout(timer); timer = setTimeout(hochladen, ms); }
+function planen(ms = 1500) { if (!db) return; clearTimeout(timer); timer = setTimeout(hochladen, ms); }
 
 const inhalt = e => JSON.stringify([e.titel, e.text, e.tags, e.kat, !!e.geloescht]);
 const fuersKonto = e => { const o = {}; for (const k of FELDER) if (e[k] !== undefined) o[k] = e[k]; if (e.geloescht) { o.text = ''; o.titel = ''; o.prompt = ''; } return o; };
 
 export async function hochladen() {
   clearTimeout(timer);
-  if (!db || nurLesen) return;
+  if (!db) return;
   if (laeuft) { nochmal = true; return; }
   const offen = [...alle.values()].filter(e => e.offen);
   if (!offen.length) { setze('konto', 'Im Konto gespeichert'); return; }
@@ -103,7 +103,7 @@ const wbKey = () => `schreibcafe.${uid}.wb`, wbDoc = () => db.collection('schrei
 function wbLaden() { try { wb = new Set(JSON.parse(localStorage.getItem(wbKey())) || []); } catch (_) { wb = new Set(); } }
 function wbAblegen() { try { localStorage.setItem(wbKey(), JSON.stringify([...wb])); } catch (_) { /* bleibt im Konto */ } }
 function wbSenden(art, woerter) {
-  if (db && !nurLesen) wbDoc().set({ woerter: window.firebase.firestore.FieldValue[art](...woerter) }, { merge: true }).catch(err => console.warn('Wörterbuch', err));
+  if (db) wbDoc().set({ woerter: window.firebase.firestore.FieldValue[art](...woerter) }, { merge: true }).catch(err => console.warn('Wörterbuch', err));
 }
 function wbAbgleich(konto) {
   const fehlt = [...wb].filter(w => !konto.includes(w)); konto.forEach(w => wb.add(w)); wbAblegen();
@@ -139,8 +139,7 @@ function betreten(neueUid, bereit) {
 }
 
 // bereit() läuft, sobald feststeht, wessen Einträge geladen sind (auch bei Kontowechsel).
-export function start({ bereit, lesen = false }) {
-  nurLesen = lesen;
+export function start({ bereit }) {
   const fb = window.firebase, letzte = localStorage.getItem(KONTO);
   if (!fb || !fb.auth || !fb.firestore) {
     if (letzte) { betreten(letzte, bereit); setze('lokal', 'Offline: auf diesem Gerät gespeichert'); }
@@ -161,7 +160,7 @@ export function start({ bereit, lesen = false }) {
   });
 }
 
-// Andere Fenster (Schreibfenster ↔ Baumfenster) teilen sich denselben Gerätespeicher.
+// Andere Fenster teilen sich denselben Gerätespeicher.
 window.addEventListener('storage', ev => {
   const pre = `schreibcafe.${uid}.e.`;
   if (!uid || !ev.key || !ev.key.startsWith(pre)) return;

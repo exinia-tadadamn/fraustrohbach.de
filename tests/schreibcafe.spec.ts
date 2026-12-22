@@ -39,7 +39,7 @@ test.describe('Café Katzmos', () => {
     expect(r).toEqual([['Hand', 'Katze'], 7]);
   });
 
-  test('Schreiben, speichern, neu laden, Baum in eigenem Fenster', async ({ page, context }) => {
+  test('Schreiben, speichern, neu laden, Baum als Ansicht der Seite', async ({ page, context }) => {
     await page.locator('[data-kat=gedicht]').click();
     await page.locator('#titel').fill('Orbit');
     await page.locator('[data-wort]').first().click();
@@ -51,17 +51,31 @@ test.describe('Café Katzmos', () => {
     await expect(page.locator('#titel')).toHaveValue('Orbit');
     expect(await page.locator('#text').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"American Typewriter"/);
 
-    const [baum] = await Promise.all([context.waitForEvent('page'), page.locator('#baum-auf').click()]);
-    await auf(baum);
-    await expect(baum.locator('[data-k="/gedicht/nacht/mond"]')).toBeVisible();
-    await baum.locator('.blatt').click();
-    await expect(baum.locator('#lese h2')).toHaveText('Orbit');
+    await page.locator('[data-nav=baum]').click();
+    expect(context.pages()).toHaveLength(1);
+    await expect(page.locator('[data-nav=baum]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-k="/gedicht/nacht/mond"]')).toBeVisible();
+    await page.locator('.blatt').click();
+    await expect(page.locator('#lese h2')).toHaveText('Orbit');
+    // Direkt geöffnet, während die Anmeldesperre noch davor liegt: Der Baum muss trotzdem im Bild sein
+    await page.reload();
+    await auf(page);
+    await page.waitForTimeout(300);
+    const feld = (await page.locator('.baumfeld').boundingBox())!, stern = (await page.locator('.blatt').boundingBox())!;
+    expect(stern.x > feld.x && stern.y > feld.y && stern.x + stern.width < feld.x + feld.width).toBe(true);
+    await page.locator('.blatt').click();
+    await page.locator('#lese a').click();
+    await expect(page.locator('#titel')).toHaveValue('Orbit');
 
     await page.locator('#weg').click();
     await page.locator('#weg').click();
-    await expect(baum.locator('.blatt')).toHaveCount(0);
+    await page.locator('[data-nav=baum]').click();
+    await expect(page.locator('.knoten')).toHaveCount(3);
+    await expect(page.locator('.blatt')).toHaveCount(0);
+    await page.goBack();
     await page.locator('#toast button').click();
-    await expect(baum.locator('.blatt')).toHaveCount(1);
+    await page.locator('[data-nav=baum]').click();
+    await expect(page.locator('.blatt')).toHaveCount(1);
   });
 
   test('Vier Katzen geben Tipps', async ({ page }) => {
@@ -85,8 +99,11 @@ test.describe('Rechtschreibung', () => {
     await text.fill('Der Schmeterling trinkt Mondlicht, wie geht’s?');
     await expect(marken).toHaveText(['Schmeterling']);
     await page.locator('#fehler').click();
-    const wort = (await marken.first().boundingBox())!, menue = (await page.locator('.korrektur').boundingBox())!;
-    expect(Math.abs(menue.y - wort.y - wort.height)).toBeLessThan(20);   // Vorschläge stehen direkt unter dem Wort
+    // Vorschläge stehen direkt unter dem Wort
+    await expect.poll(async () => {
+      const wort = await marken.first().boundingBox(), menue = await page.locator('.korrektur').boundingBox();
+      return wort && menue ? Math.abs(menue.y - wort.y - wort.height) : 999;
+    }).toBeLessThan(20);
     await page.locator('.vorschlaege button', { hasText: /^Schmetterling$/ }).click();
     await expect(text).toHaveValue('Der Schmetterling trinkt Mondlicht, wie geht’s?');
     await expect(marken).toHaveCount(0);
