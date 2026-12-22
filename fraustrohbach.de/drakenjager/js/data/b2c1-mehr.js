@@ -172,9 +172,9 @@ export const b2more = [
         'Bezoeker: Het straalt veel rust {{uit|op|aan}}. Maar deze grote tekening vind ik spannender.',
         'Ik: Dat is inkt op papier. Ik heb er drie maanden {{aan|op|over}} gewerkt.',
         'Bezoeker: Schrijft u ook? Uw titels zijn zo {{poëtisch|poëzie|poëet}}.',
-        'Ik: Ja, ik ben ook schrijfster. Mijn nieuwe roman leest als een {{trein|bus|boot}}, zeggen ze!'
+        'Ik: Ja, ik ben ook schrijfster. Mijn nieuwe gedichtenbundel leest als een {{trein|bus|boot}}, zeggen ze!'
       ],
-      de: 'Besucher: Sind Sie die Künstlerin? Was mir auffällt, ist das Licht in allen Werken. – Ich: Danke! In dieser Serie untersuche ich die Grenze zwischen Traum und Wirklichkeit. – Besucher: Im Vordergrund sehe ich immer eine Katze. Ist das ein Selbstporträt? – Ich: Ein bisschen, ja. Ich lasse mich von meinen eigenen Geschichten inspirieren. – Besucher: Es strahlt viel Ruhe aus. Aber diese große Leinwand finde ich spannender. – Ich: Das ist Öl. Ich habe drei Monate daran gearbeitet. – Besucher: Schreiben Sie auch? Ihre Titel sind so poetisch. – Ich: Ja, ich bin auch Schriftstellerin. Mein neuer Roman liest sich wie im Flug, sagt man!'
+      de: 'Besucher: Sind Sie die Künstlerin? Was mir auffällt, ist das Licht in allen Werken. – Ich: Danke! In dieser Serie untersuche ich die Grenze zwischen Traum und Wirklichkeit. – Besucher: Im Vordergrund sehe ich immer eine Katze. Ist das ein Selbstporträt? – Ich: Ein bisschen, ja. Ich lasse mich von meinen eigenen Geschichten inspirieren. – Besucher: Es strahlt viel Ruhe aus. Aber diese große Leinwand finde ich spannender. – Ich: Das ist Öl. Ich habe drei Monate daran gearbeitet. – Besucher: Schreiben Sie auch? Ihre Titel sind so poetisch. – Ich: Ja, ich bin auch Schriftstellerin. Mein neuer Gedichtband liest sich wie im Flug, sagt man!'
     },
     summary: [
       'Bild: [[op de voorgrond / achtergrond]], [[linksboven]], [[olieverf op doek]].',
