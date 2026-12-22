@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skizzonaut</title>
+<meta name="claude:search" content="Zeichenkurs als Weltraumspiel: zwölf Sektoren für ein Jahr, von Linie und Silhouette über Fraktale, Perspektive und Rückkopplung bis zu Farbe und Comic. Mit Zeichenschritten, gemessenen Handübungen, Hausaufgaben mit Foto-Upload, Galerie mit Vorher-Nachher-Vergleich, Drachen und einem Kater zum Einkleiden. Dunkle Sternenkarte in Türkis. Auch: Zeichnen lernen, Sci-Fi-Zeichenkurs, Lernspiel.">
+<meta name="theme-color" content="#020617">
+<!-- website:start -->
+<meta name="robots" content="noindex, nofollow">
+<style>
+html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
+#ex-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.6 Inter,system-ui,sans-serif;color:#e2e8f0;background:#020617}
+#ex-gate[hidden],#ex-gate [hidden]{display:none!important}
+#ex-gate .box{max-width:420px;width:100%;border:1px solid #1e293b;background:#0f172a;padding:28px;text-align:center}
+#ex-gate h2{font:700 32px/1.1 "Space Grotesk",system-ui,sans-serif;margin:0 0 12px;color:#fff}
+#ex-gate p{color:#94a3b8;margin:0 0 20px}
+#ex-gate a,#ex-gate button{display:inline-block;padding:12px 22px;background:#06b6d4;color:#020617;font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
+#ex-gate .ghost{background:transparent;color:#94a3b8;margin-top:12px}
+</style>
+<!-- website:end -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="css/skizzonaut.css">
+</head>
+<body>
+<!-- website:start -->
+<div id="ex-gate" role="main">
+  <div class="box">
+    <h2>Skizzonaut</h2>
+    <p data-gate-state>Checking access…</p>
+    <a href="../blog.html#auth-terminal" data-gate-signedout hidden>Sign in</a>
+    <button type="button" class="ghost" data-gate-logout data-gate-signedin hidden>Sign out</button>
+    <p style="margin:20px 0 0"><a href="../index.html" class="ghost" style="padding:0">← EXINIA.</a></p>
+  </div>
+</div>
+<!-- website:end -->
+<header class="top"><a class="wortmarke" href="#karte">SKIZZONAUT<span>.</span></a>
+<!-- website:start -->
+<a href="../index.html">EXINIA.</a>
+<!-- website:end -->
+</header>
+<div class="kopf"><div id="hud"></div></div>
+<main id="view"><h1>Zeichnen lernen, quer durch die Galaxie</h1></main>
+<nav id="nav" aria-label="Hauptnavigation">
+  <a href="#karte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Karte</a>
+  <a href="#labor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>Labor</a>
+  <a href="#frei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>Freiflug</a>
+  <a href="#galerie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 5"/></svg>Galerie</a>
+  <a href="#katze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8l2-5 4 4h4l4-4 2 5v12z"/></svg>Kater</a>
+</nav>
+<div id="begleiter" hidden><p hidden role="status"></p><button type="button" aria-label="Tipp vom Kater"></button></div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="dlg" aria-label="Werk"></dialog>
+<!-- website:start -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js"></script>
+<script src="../js/admin-nav.js"></script>
+<script>window.EX_APP = { app: 'skizzonaut' };</script>
+<script src="../js/claude-shim.js"></script>
+<!-- website:end -->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
