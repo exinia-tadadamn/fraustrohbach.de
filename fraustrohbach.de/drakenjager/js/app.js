@@ -931,7 +931,10 @@ window.addEventListener('dj-sync-loaded', e => {
   renderHud();
   if (current) return; // laufende Übung nicht unterbrechen
   const page = (location.hash || '#/karte').split('/')[1];
-  if (page !== 'kater') route();
+  // Nur reine Übersichtsseiten neu zeichnen – nie mitten in Karte, Quest, Übung oder Spiel
+  const [, , sub] = (location.hash || '#/karte').split('/');
+  const safe = ['karte', 'atlas', 'shop', 'lektion', ''].includes(page) || (page === 'karten' && (!sub || sub === 'verben'));
+  if (safe) route();
   if (!(e.detail && e.detail.quiet)) toast('Spielstand vom Konto geladen und zusammengeführt.');
 });
 

@@ -239,9 +239,15 @@ function renderCard(view) {
   const t = { spoken: false, typed: false, listened: false, tries: 0 };
   // Richtung: nl = Niederländisch vorne (Deutsch eintippen), de = Deutsch vorne (Niederländisch eintippen)
   const mode = S.cardDir || 'mix';
-  const last = run.dirs.get(c.id);
-  const dir = mode !== 'mix' ? mode : last ? (last === 'nl' ? 'de' : 'nl') : (Math.random() < 0.5 ? 'nl' : 'de');
-  run.dirs.set(c.id, dir);
+  // Die Richtung gehört zu dieser Position in der Runde – wird die Karte neu gezeichnet, bleibt sie gleich
+  run.dirAt = run.dirAt || {};
+  let dir = run.dirAt[run.i];
+  if (!dir) {
+    const last = run.dirs.get(c.id);
+    dir = mode !== 'mix' ? mode : last ? (last === 'nl' ? 'de' : 'nl') : (Math.random() < 0.5 ? 'nl' : 'de');
+    run.dirAt[run.i] = dir;
+    run.dirs.set(c.id, dir);
+  }
   const toNl = dir === 'de';
 
   view.innerHTML = `

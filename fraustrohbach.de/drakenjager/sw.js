@@ -1,6 +1,6 @@
 // Drakenjager service worker: hält die ganze App offline verfügbar (Flugmodus).
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften: Cache zuerst.
-const CACHE = 'drakenjager-v15';
+const CACHE = 'drakenjager-v16';
 // Aufnahmen ändern sich nie (Dateiname = Hash) → eigener Cache, Cache zuerst
 const AUDIO = 'drakenjager-audio';
 const SHELL = [
