@@ -102,6 +102,16 @@ service cloud.firestore {
         && request.resource.data.updated is int;
     }
 
+    // Akṣara (Sanskrit): same shape, one save per account.
+    match /akshara/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid && secondFactorOk();
+      allow create, update: if request.auth != null && request.auth.uid == uid && secondFactorOk()
+        && request.resource.data.keys().hasOnly(['save', 'updated', 'updatedAt'])
+        && request.resource.data.save is string
+        && request.resource.data.save.size() <= 500000
+        && request.resource.data.updated is int;
+    }
+
     // Gegenwartsplaner: every signed-in user owns exactly their own planner.
     // The Gegenwartsplaner is for admins only (signed in with a second factor).
     match /planner/{uid} {
