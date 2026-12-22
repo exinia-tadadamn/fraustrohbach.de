@@ -1,7 +1,8 @@
 // Verbindet das Schreibfenster mit der Prüfung: Wellenlinien liegen in einer Ebene hinter dem Text,
 // ein Klick auf ein markiertes Wort öffnet Vorschläge.
 import * as Sp from './speicher.js';
-import { woerter as artikelwoerter, pruefen as artikelPruefen } from './artikel.js';
+import { pruefen as artikelPruefen } from './artikel.js';
+import { daten as grammatikdaten, pruefen as grammatikPruefen } from './grammatik.js';
 
 export const SPRACHEN = { de: 'Deutsch', en: 'English', nl: 'Nederlands', alle: 'Alle drei gemischt', aus: 'Prüfung aus' };
 const h = s => s.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`);
@@ -22,16 +23,16 @@ function frage(msg) {
 
 let feld, ebene, knopf, aknopf, schalter, sprache = 'aus', erlaubt = new Set(), fehler = [], takt, menue, menueFuer = 0;
 
-// Artikelprüfung: nur für deutschen Text, abschaltbar, „Passt so“ merkt sich das Gerät
+// Grammatik (Artikel, Endungen, Verbformen, Wortstellung): nur für deutschen Text, abschaltbar, „Passt so“ merkt sich das Gerät
 const AN = 'schreibcafe.artikel', OK = 'schreibcafe.artikelok';
-let artikelAn = true, W = null, gewollt = new Set(), hinweise = [];
+let artikelAn = true, D = null, gewollt = new Set(), hinweise = [];
 try { artikelAn = localStorage.getItem(AN) !== 'aus'; gewollt = new Set(JSON.parse(localStorage.getItem(OK) || '[]')); } catch (_) { /* Standard */ }
 const deutsch = () => sprache === 'de' || sprache === 'alle';
 const kennung = f => `${f.art}:${f.art === 'fehlt' ? '' : feld.value.slice(f.a, f.e).toLowerCase() + ' '}${f.wort}`;
 let zuletzt = {};
 function artikelHinweise(t) {
-  if (!artikelAn || !W || !deutsch()) return [];
-  if (zuletzt.t !== t) zuletzt = { t, l: artikelPruefen(t, W) };
+  if (!artikelAn || !D || !deutsch()) return [];
+  if (zuletzt.t !== t) { const l = artikelPruefen(t, D.W); zuletzt = { t, l: [...l, ...grammatikPruefen(t, D.W, D.V).filter(f => !l.some(x => x.a < f.bis && f.a < x.bis))].sort((x, y) => x.a - y.a) }; }
   return zuletzt.l.filter(f => !gewollt.has(kennung(f)));
 }
 
@@ -52,7 +53,7 @@ export function anschliessen({ text, marken, status, artikel, artikelschalter, l
 }
 
 let aDefekt = false;
-function artikelHolen() { if (W || !artikelAn || !deutsch()) return; aDefekt = false; artikelwoerter().then(w => { W = w; }, err => { console.warn(err); aDefekt = true; }).then(() => { if (feld.isConnected) malen(); }); }
+function artikelHolen() { if (D || !artikelAn || !deutsch()) return; aDefekt = false; grammatikdaten().then(d => { D = d; }, err => { console.warn(err); aDefekt = true; }).then(() => { if (feld.isConnected) malen(); }); }
 
 export function pruefen(ms = 350) {
   schliessen(); malen(); clearTimeout(takt);
@@ -85,7 +86,7 @@ function malen() {
   knopf.disabled = !fehler.length;
   knopf.textContent = sprache === 'aus' ? '' : defekt ? 'Browser prüft mit' : fehler.length ? `${fehler.length} ${fehler.length === 1 ? 'Wort' : 'Wörter'} prüfen` : offen ? 'Prüft …' : t.trim() ? 'Keine Tippfehler' : '';
   aknopf.disabled = !hinweise.length;
-  aknopf.textContent = !artikelAn || !deutsch() ? '' : hinweise.length ? `${hinweise.length} Artikel prüfen` : aDefekt ? 'Artikelprüfung nicht geladen' : W && t.trim() ? 'Artikel in Ordnung' : '';
+  aknopf.textContent = !artikelAn || !deutsch() ? '' : hinweise.length ? `${hinweise.length} ${hinweise.length === 1 ? 'Hinweis' : 'Hinweise'} zur Grammatik` : aDefekt ? 'Grammatikprüfung nicht geladen' : D && t.trim() ? 'Keine Grammatikhinweise' : '';
 }
 
 function ersetzen(f, neu) {
@@ -98,7 +99,7 @@ function anlegen(m, f) {
   m.style.left = Math.max(12, Math.min(document.documentElement.clientWidth - m.offsetWidth - 12, r.left)) + scrollX + 'px'; m.style.top = r.bottom + 6 + scrollY + 'px';
 }
 function artikelOeffnen(f) {
-  const m = menue = document.createElement('div'); m.className = 'korrektur artikel'; m.setAttribute('role', 'group'); m.setAttribute('aria-label', `Artikel bei ${f.wort}`);
+  const m = menue = document.createElement('div'); m.className = 'korrektur artikel'; m.setAttribute('role', 'group'); m.setAttribute('aria-label', `Grammatik bei ${f.wort}`);
   m.addEventListener('mousedown', e => e.preventDefault());
   m.innerHTML = `<p>${h(f.text)}</p><div class="vorschlaege"></div><div class="mehr"><button type="button">Passt so</button></div>`;
   for (const v of f.vorschlaege) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = h(v.wort) + (v.info ? ` <small>${h(v.info)}</small>` : ''); b.onclick = () => ersetzen(v, v.neu); m.querySelector('.vorschlaege').append(b); }

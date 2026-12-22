@@ -58,7 +58,7 @@ function schreiben() {
         <input class="titel" id="titel" placeholder="Titel" aria-label="Titel" maxlength="200" autocomplete="off" value="${h(b.titel)}">
         <div class="textfeld"><div class="marken" id="marken" aria-hidden="true"></div><textarea id="text" placeholder="Schreib los …" aria-label="Dein Text" maxlength="200000"></textarea></div>
         <div class="messer"><span id="zaehler"></span><span id="mass"></span><span id="stand" role="status"></span></div>
-        <div class="messer pruefung"><select id="sprache" aria-label="Sprache der Rechtschreibprüfung">${Object.entries(Rs.SPRACHEN).map(([k, n]) => `<option value="${k}" ${k === (b.sprache || 'de') ? 'selected' : ''}>${n}</option>`).join('')}</select><button type="button" id="fehler"></button><button type="button" class="art" id="artikel"></button><button type="button" class="schalt" id="artikelschalter">Artikelprüfung</button></div>
+        <div class="messer pruefung"><select id="sprache" aria-label="Sprache der Rechtschreibprüfung">${Object.entries(Rs.SPRACHEN).map(([k, n]) => `<option value="${k}" ${k === (b.sprache || 'de') ? 'selected' : ''}>${n}</option>`).join('')}</select><button type="button" id="fehler"></button><button type="button" class="art" id="artikel"></button><button type="button" class="schalt" id="artikelschalter">Grammatikprüfung</button></div>
         <div class="tagzeile">
           <div class="tags" id="tags"></div>
           <p class="pfad" id="pfad"></p>

@@ -32,9 +32,9 @@ for z in gzip.open(quelle, 'rb'):
     m = {}
     def dazu(form, g, k): m[form] = m.get(form, 0) | 1 << (4 * g + k)
     for f in d.get('forms', []):
-        t = set(f.get('tags', [])); ks = [K[x] for x in t if x in K]; w = f.get('form', '')
+        t = set(f.get('tags', [])); ks = [K[x] for x in t if x in K]; w = f.get('form', ''); a = (f.get('article') or '').strip('()')
+        if not a and (y := re.fullmatch(r'\(?(der|die|das|des|dem|den)\)? (\S+)', w)): a, w = y.groups()     # manche Einträge: „der Fall“ in einem Feld
         if not ks or not re.fullmatch(r"[A-ZÄÖÜ][\w'’-]*", w): continue
-        a = (f.get('article') or '').strip('()')
         for k in ks:
             if 'plural' in t: dazu(w, 3, k)
             else:
@@ -49,9 +49,10 @@ for z in gzip.open(quelle, 'rb'):
     # Der Beamte, ein Beamter: wird wie ein Adjektiv gebeugt
     if d['word'].endswith(('e', 'er')) and {d['word'].removesuffix('r'), d['word'].removesuffix('r') + 'r'} <= set(m) and d['word'].removesuffix('r').endswith('e'): BEUGT.update(m)
     for w, x in m.items():
-        if F.get(w.lower(), 999) <= 660: M[w] = M.get(w, 0) | x
+        if F.get(w.casefold(), F.get(w.lower(), 999)) <= 660: M[w] = M.get(w, 0) | x
 for w in M:
     if w[0].lower() + w[1:] in INF: M[w] |= 0xd00                 # das Vermieten
+    if w[-1] == 'n' and M.get(w[:-1], 0) & 0x1000: M[w] |= 0x4000       # den Fällen
     if re.search('(chen|lein)$', w) and M[w] & 0xd00: M[w] |= 0xf000
 with open(ziel + '/formen.tsv', 'w') as o:
     for w in sorted(M): o.write(f"{w}\t{M[w]:x}\t{'o' if w in ORT else ''}{'e' if w in NAME else ''}{'j' if w[0].lower() + w[1:] in ADJ or w in BEUGT or re.search('(isch|t)(e|en|er|es|em)$', w) and w[0].lower() + w[1:] in ADJ or re.search('(.isch)(e|en|er|es|em)$', w) else ''}\n")
