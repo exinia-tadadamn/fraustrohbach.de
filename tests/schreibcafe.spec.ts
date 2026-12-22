@@ -73,3 +73,58 @@ test.describe('Café Katzmos', () => {
     }
   });
 });
+
+test.describe('Rechtschreibung', () => {
+  test('Deutsch, Englisch, Niederländisch: markieren, ersetzen, lernen', async ({ page, context }) => {
+    await context.route(/firebasejs|admin-nav\.js|fonts\.g/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(() => localStorage.setItem('schreibcafe.uid', 'test'));
+    await page.goto('/schreibcafe/');
+    await auf(page);
+    const text = page.locator('#text'), marken = page.locator('.marken mark');
+
+    await text.fill('Der Schmeterling trinkt Mondlicht, wie geht’s?');
+    await expect(marken).toHaveText(['Schmeterling']);
+    await page.locator('#fehler').click();
+    const wort = (await marken.first().boundingBox())!, menue = (await page.locator('.korrektur').boundingBox())!;
+    expect(Math.abs(menue.y - wort.y - wort.height)).toBeLessThan(20);   // Vorschläge stehen direkt unter dem Wort
+    await page.locator('.vorschlaege button', { hasText: /^Schmetterling$/ }).click();
+    await expect(text).toHaveValue('Der Schmetterling trinkt Mondlicht, wie geht’s?');
+    await expect(marken).toHaveCount(0);
+
+    await text.fill('Katzmos schnurrt.');
+    await expect(marken).toHaveText(['Katzmos']);
+    await page.locator('#fehler').click();
+    await page.locator('.mehr button').first().click();
+    await expect(marken).toHaveCount(0);
+
+    await page.locator('#sprache').selectOption('en');
+    await text.fill('I don’t recieve the colour or color of moonlight.');
+    await expect(marken).toHaveText(['recieve']);
+
+    await page.locator('#sprache').selectOption('nl');
+    await text.fill('Het is gezelig in zo’n kattencafé.');
+    await expect(marken).toHaveText(['gezelig']);
+
+    await page.locator('#sprache').selectOption('alle');
+    await text.fill('Die Katze says goedemorgen, xqzt nochmal.');
+    await expect(marken).toHaveText(['xqzt']);
+    await page.reload();
+    await auf(page);
+    await expect(page.locator('#sprache')).toHaveValue('alle');
+
+    await page.locator('#sprache').selectOption('aus');
+    await expect(marken).toHaveCount(0);
+  });
+
+  test('Das deutsche Wörterbuch kennt fast alle Hauptwörter der App', async ({ page }) => {
+    await page.goto('/schreibcafe/');
+    const falsch = await page.evaluate(async () => {
+      const W = await import('/schreibcafe/js/woerter.js' as string);
+      const w = new Worker('/schreibcafe/js/spell-worker.js', { type: 'module' });
+      return new Promise(ok => { w.onmessage = e => ok(e.data); w.postMessage({ nr: 1, art: 'pruefen', sprachen: ['de'], woerter: Object.values(W.FELDER).flat() }); });
+    }) as { antwort: string[]; fehler?: string };
+    expect(falsch.fehler).toBeUndefined();
+    console.log('unbekannt:', falsch.antwort.join(' '));
+    expect(falsch.antwort.length).toBeLessThan(12);
+  });
+});

@@ -117,7 +117,8 @@ service cloud.firestore {
     match /schreibcafe/{uid}/eintraege/{id} {
       allow read, delete: if isAdmin() && request.auth.uid == uid;
       allow create, update: if isAdmin() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['kat', 'titel', 'text', 'tags', 'prompt', 'form', 'zutat', 'woerter', 'felder', 'erstellt', 'geaendert', 'geloescht'])
+        && request.resource.data.keys().hasOnly(['kat', 'titel', 'text', 'tags', 'prompt', 'form', 'zutat', 'woerter', 'felder', 'erstellt', 'geaendert', 'geloescht', 'sprache'])
+        && request.resource.data.get('sprache', 'de') in ['de', 'en', 'nl', 'alle', 'aus']
         && request.resource.data.kat in ['gedicht', 'journal', 'fiktion', 'frei']
         && request.resource.data.titel is string && request.resource.data.titel.size() <= 300
         && request.resource.data.text is string && request.resource.data.text.size() <= 200000
@@ -125,6 +126,14 @@ service cloud.firestore {
         && request.resource.data.woerter is list && request.resource.data.woerter.size() <= 15
         && request.resource.data.geaendert is int
         && request.resource.data.geloescht is bool;
+    }
+
+    // Café Katzmos: the personal spell-check dictionary.
+    match /schreibcafe/{uid}/einstellungen/woerterbuch {
+      allow read, delete: if isAdmin() && request.auth.uid == uid;
+      allow create, update: if isAdmin() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['woerter'])
+        && request.resource.data.woerter is list && request.resource.data.woerter.size() <= 10000;
     }
 
     // Gegenwartsplaner: every signed-in user owns exactly their own planner.

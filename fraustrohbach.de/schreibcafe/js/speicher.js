@@ -3,7 +3,7 @@
 // Admin-Konto lesbar (firestore.rules). Bei Konflikten zwischen zwei Geräten geht nie Text
 // verloren: Die andere Fassung bleibt als Kopie erhalten.
 const KONTO = 'schreibcafe.uid';
-const FELDER = ['kat', 'titel', 'text', 'tags', 'prompt', 'form', 'zutat', 'woerter', 'felder', 'erstellt', 'geaendert', 'geloescht'];
+const FELDER = ['kat', 'titel', 'text', 'tags', 'prompt', 'form', 'zutat', 'woerter', 'felder', 'erstellt', 'geaendert', 'geloescht', 'sprache'];
 const alle = new Map();
 const hoerer = new Set();
 let uid = null, db = null, abmelden = null, nurLesen = false, timer = null, laeuft = false, nochmal = false;
@@ -58,7 +58,7 @@ export function zurueckholen(e) { return sichern({ ...e, geloescht: false }); }
 function planen(ms = 1500) { if (!db || nurLesen) return; clearTimeout(timer); timer = setTimeout(hochladen, ms); }
 
 const inhalt = e => JSON.stringify([e.titel, e.text, e.tags, e.kat, !!e.geloescht]);
-const fuersKonto = e => { const o = {}; for (const k of FELDER) o[k] = e[k]; if (e.geloescht) { o.text = ''; o.titel = ''; o.prompt = ''; } return o; };
+const fuersKonto = e => { const o = {}; for (const k of FELDER) if (e[k] !== undefined) o[k] = e[k]; if (e.geloescht) { o.text = ''; o.titel = ''; o.prompt = ''; } return o; };
 
 export async function hochladen() {
   clearTimeout(timer);
@@ -97,9 +97,27 @@ export async function hochladen() {
   }
 }
 
+// Eigenes Wörterbuch der Rechtschreibprüfung: gleiches Prinzip, erst Gerät, dann Konto.
+let wb = new Set();
+const wbKey = () => `schreibcafe.${uid}.wb`, wbDoc = () => db.collection('schreibcafe').doc(uid).collection('einstellungen').doc('woerterbuch');
+function wbLaden() { try { wb = new Set(JSON.parse(localStorage.getItem(wbKey())) || []); } catch (_) { wb = new Set(); } }
+function wbAblegen() { try { localStorage.setItem(wbKey(), JSON.stringify([...wb])); } catch (_) { /* bleibt im Konto */ } }
+function wbSenden(art, woerter) {
+  if (db && !nurLesen) wbDoc().set({ woerter: window.firebase.firestore.FieldValue[art](...woerter) }, { merge: true }).catch(err => console.warn('Wörterbuch', err));
+}
+function wbAbgleich(konto) {
+  const fehlt = [...wb].filter(w => !konto.includes(w)); konto.forEach(w => wb.add(w)); wbAblegen();
+  if (fehlt.length) wbSenden('arrayUnion', fehlt);
+  hoerer.forEach(fn => fn({ woerterbuch: true }));
+}
+export const imWoerterbuch = w => wb.has(w) || wb.has(w.toLocaleLowerCase('de'));
+export function wortDazu(w) { wb.add(w); wbAblegen(); wbSenden('arrayUnion', [w]); }
+export function wortWeg(w) { wb.delete(w); wbAblegen(); wbSenden('arrayRemove', [w]); }
+
 function lauschen() {
   if (abmelden) abmelden();
-  abmelden = db.collection('schreibcafe').doc(uid).collection('eintraege').onSnapshot(snap => {
+  const wbAus = wbDoc().onSnapshot(s => wbAbgleich((s.exists && s.data().woerter) || []), () => {});
+  const aus = db.collection('schreibcafe').doc(uid).collection('eintraege').onSnapshot(snap => {
     snap.docChanges().forEach(c => {
       if (c.type === 'removed') return;
       const id = c.doc.id, d = c.doc.data(), hier = alle.get(id);
@@ -111,12 +129,13 @@ function lauschen() {
     if ([...alle.values()].some(e => e.offen)) planen(300); else setze('konto', 'Im Konto gespeichert');
   }, err => {
     setze('fehler', err.code === 'permission-denied' ? 'Nur auf diesem Gerät: Konto verweigert den Zugriff' : 'Keine Verbindung zum Konto');
-    abmelden = null; setTimeout(() => { if (db && !abmelden) lauschen(); }, 30000);
+    if (abmelden) abmelden(); abmelden = null; setTimeout(() => { if (db && !abmelden) lauschen(); }, 30000);
   });
+  abmelden = () => { wbAus(); aus(); };
 }
 
 function betreten(neueUid, bereit) {
-  uid = neueUid; lade(); bereit(); melde();
+  uid = neueUid; lade(); wbLaden(); bereit(); melde();
 }
 
 // bereit() läuft, sobald feststeht, wessen Einträge geladen sind (auch bei Kontowechsel).

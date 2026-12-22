@@ -3,6 +3,7 @@ import { fuenfzehn, benutzt } from './woerter.js';
 import { TIPPS, QUELLEN } from './tipps.js';
 import { katzenSetzen } from './katzen.js';
 import * as Sp from './speicher.js';
+import * as Rs from './rechtschreibung.js';
 
 window.name = 'schreibcafe';               // das Baumfenster öffnet Einträge gezielt hier
 const $ = (s, el = document) => el.querySelector(s);
@@ -14,7 +15,7 @@ const ENTWURF = 'schreibcafe.entwurf';      // letzte Bestellung, auch wenn noch
 let blatt = null;                           // { id, kat, prompt, form, zutat, woerter, felder, titel, text, tags }
 let kat = 'gedicht', formWahl = '', suche = '', tagFilter = '', tippFilter = '', uhr = null, bereit = false;
 
-const leeresBlatt = b => ({ id: Sp.neueId(), titel: '', text: '', tags: [], ...b });
+const leeresBlatt = b => ({ id: Sp.neueId(), titel: '', text: '', tags: [], sprache: localStorage.getItem('schreibcafe.sprache') || 'de', ...b });
 const merken = () => { try { localStorage.setItem(ENTWURF, JSON.stringify(blatt)); } catch (_) { /* nur Komfort */ } };
 
 /* ---------- Meldungen ---------- */
@@ -54,8 +55,9 @@ function schreiben() {
       <div class="fenster">
         <svg class="ohren" viewBox="0 0 96 26" aria-hidden="true"><path d="M1 26Q3 9 9 1Q22 7 32 26M64 26Q74 7 87 1Q93 9 95 26" fill="currentColor" stroke-width="1"/></svg>
         <input class="titel" id="titel" placeholder="Titel" aria-label="Titel" maxlength="200" autocomplete="off" value="${h(b.titel)}">
-        <textarea id="text" placeholder="Schreib los …" aria-label="Dein Text" maxlength="200000" spellcheck="true" lang="de"></textarea>
+        <div class="textfeld"><div class="marken" id="marken" aria-hidden="true"></div><textarea id="text" placeholder="Schreib los …" aria-label="Dein Text" maxlength="200000"></textarea></div>
         <div class="messer"><span id="zaehler"></span><span id="mass"></span><span id="stand" role="status"></span></div>
+        <div class="messer pruefung"><select id="sprache" aria-label="Sprache der Rechtschreibprüfung">${Object.entries(Rs.SPRACHEN).map(([k, n]) => `<option value="${k}" ${k === (b.sprache || 'de') ? 'selected' : ''}>${n}</option>`).join('')}</select><button type="button" id="fehler"></button></div>
         <div class="tagzeile">
           <div class="tags" id="tags"></div>
           <p class="pfad" id="pfad"></p>
@@ -68,8 +70,10 @@ function schreiben() {
     </section>
   </div>`;
   $('#text').value = b.text;
-  zeichneWoerter(); zeichneTags(); messen(); standZeigen(); uhrZeigen();
+  zeichneWoerter(); zeichneTags(); messen(); standZeigen(); uhrZeigen(); pruefungAn();
 }
+
+const pruefungAn = () => Rs.anschliessen({ text: $('#text'), marken: $('#marken'), status: $('#fehler'), lang: blatt.sprache || 'de', woerter: blatt.woerter });
 
 function hoehe() { const t = $('#text'), y = scrollY; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; if (scrollY !== y) scrollTo(0, y); }
 
@@ -148,7 +152,7 @@ function listeZeichnen() {
 function exportieren() {
   const txt = Sp.liste().map(e => `${e.titel || 'Ohne Titel'}\n${datum(e.erstellt)} · ${[KATEGORIEN[e.kat].name, ...e.tags].join(' › ')}\n\n${e.text}\n${e.prompt ? `\n(Impuls: ${e.prompt})\n` : ''}`).join('\n* * *\n\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
-  a.download = `schnurrversum-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  a.download = `cafe-katzmos-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 /* ---------- Tipps ---------- */
@@ -161,9 +165,12 @@ function tipps() {
 }
 
 /* ---------- Wegweiser ---------- */
+ansicht.addEventListener('wort-gelernt', e => toast(`„${e.detail}“ steht jetzt in deinem Wörterbuch.`, 'Rückgängig', () => { Sp.wortWeg(e.detail); Rs.auffrischen(); }));
+
 let ort = '';
 function route() {
   if (!bereit) return;
+  Rs.schliessen();
   const [, seite = '', id] = location.hash.split('/');
   ort = seite === 'eintraege' || seite === 'tipps' ? seite : 'schreiben';
   if (ort === 'schreiben') {
@@ -178,11 +185,12 @@ addEventListener('resize', () => { if (bereit && ort === 'schreiben') hoehe(); }
 
 ansicht.addEventListener('input', e => {
   const { id, value } = e.target;
-  if (id === 'titel' || id === 'text') { blatt[id] = value; sichern(); if (id === 'text') messen(); zeichneWoerter(); standZeigen(); }
+  if (id === 'titel' || id === 'text') { blatt[id] = value; sichern(); if (id === 'text') { messen(); Rs.pruefen(); } zeichneWoerter(); standZeigen(); }
   if (id === 'suche') { suche = value; listeZeichnen(); }
 });
 ansicht.addEventListener('change', e => {
   if (e.target.id === 'form') formWahl = e.target.value;
+  if (e.target.id === 'sprache') { blatt.sprache = e.target.value; localStorage.setItem('schreibcafe.sprache', blatt.sprache); sichern(); schreiben(); $('#sprache').focus({ preventScroll: true }); }
   if (e.target.id === 'tag' && e.target.value.trim()) { tagDazu(e.target.value); zeichneTags(); }
 });
 ansicht.addEventListener('keydown', e => {
@@ -228,8 +236,9 @@ $('#baum-auf').addEventListener('click', e => {
   if (w) { e.preventDefault(); w.focus(); }
 });
 
-Sp.beiAenderung(({ id, fremd }) => {
+Sp.beiAenderung(({ id, fremd, woerterbuch }) => {
   if (!bereit) return;
+  if (woerterbuch) return Rs.auffrischen();
   if (ort === 'eintraege' && id) listeZeichnen();
   if (ort !== 'schreiben' || !blatt) return;
   if (fremd && id === blatt.id) {             // Anderes Gerät oder Fenster hat genau dieses Blatt geändert
