@@ -201,7 +201,7 @@ export function kartenView(view, arg) {
       <div class="boxes" aria-label="Fächer">${boxes.map((n, b) => `<div class="box b${b}"><i style="height:${list.length ? Math.max(n ? 6 : 0, 100 * n / list.length) : 0}%"></i><b>${n}</b><span>${BOX_NAME[b]}</span></div>`).join('')}</div>
       ${list.length ? `<button class="btn primary big" id="start">${ICON_CARDS} Runde starten (${Math.min(ROUND, list.length)} Karten)</button>`
         : '<p class="notice">In diesem Stapel sind noch keine Wörter freigeschaltet.</p>'}
-      <p class="muted tiny">${listen.available() ? `${ICON.mic} Aussprache wird per Mikrofon geprüft.` : `${ICON.mic} Mikrofon-Prüfung gerade nicht verfügbar${listen.blocked() ? ` (${esc(listen.blocked())})` : navigator.onLine === false ? ' (offline)' : ''} – du hörst dir das Wort an, sprichst laut nach und bestätigst selbst.`}</p>
+      <p class="muted tiny">Jede Karte: Wort anhören, laut mitsprechen und die Übersetzung eintippen.</p>
     </article>
 
     ${goalCard()}
@@ -235,7 +235,6 @@ function renderCard(view) {
   }
   const c = run.cards[run.i];
   const st = cardState(c.id);
-  const micOk = listen.available();
   const t = { spoken: false, typed: false, listened: false, tries: 0 };
   // Richtung: nl = Niederländisch vorne (Deutsch eintippen), de = Deutsch vorne (Niederländisch eintippen)
   const mode = S.cardDir || 'mix';
@@ -290,11 +289,9 @@ function renderCard(view) {
 
     <article class="card tasks ${toNl ? 'to-nl' : ''}">
       <div class="task" id="t-speak">
-        <h3><span class="tick">${toNl ? 2 : 1}</span> Aussprechen</h3>
-        ${toNl ? '<p class="muted tiny wait-type">Erst das Wort eintippen – dann wird die Karte umgedreht und du sprichst es nach.</p>' : ''}
-        <div id="speak-ui">${micOk
-          ? `<button class="btn primary" id="mic">${ICON.mic} Jetzt sprechen</button>`
-          : `<p class="muted tiny">Mikrofon-Prüfung nicht verfügbar. Hör dir das Wort an, sprich es laut nach und bestätige ehrlich.</p><button class="btn" id="self-ok" disabled>${ICON.check} Laut &amp; richtig ausgesprochen</button>`}</div>
+        <h3><span class="tick">${toNl ? 2 : 1}</span> Anhören</h3>
+        ${toNl ? '<p class="muted tiny wait-type">Erst das Wort eintippen – dann wird die Karte umgedreht und du hörst es dir an.</p>' : ''}
+        <div id="speak-ui"><p class="muted tiny">Tippe auf ▶ (oder langsam) und sprich laut mit – ganz ohne Mikrofon.</p></div>
         <div id="heard"></div>
       </div>
       <div class="task" id="t-type">
@@ -309,7 +306,12 @@ function renderCard(view) {
       <div id="next"></div>
     </article>`;
 
-  const play = rate => { t.listened = true; const so = $('#self-ok'); if (so) so.disabled = false; return speech.say(c.nl, { rate }); };
+  // Anhören hakt die erste Aufgabe ab (bei DE→NL erst nach dem Eintippen)
+  const play = rate => {
+    t.listened = true;
+    if (!t.spoken && (!toNl || t.typed)) { t.spoken = true; markTask('t-speak', true); setTimeout(maybeDone, 0); }
+    return speech.say(c.nl, { rate });
+  };
   $('#play').onclick = () => play(1);
   $('#slow').onclick = () => play(0.6);
   if (S.settings.autoplay && !toNl) setTimeout(() => play(1), 250);
@@ -328,7 +330,8 @@ function renderCard(view) {
   const markTask = (id, ok) => { const el = $('#' + id); el.classList.toggle('done', ok); el.classList.toggle('bad', !ok); if (ok) el.querySelector('.tick').innerHTML = ICON.check; };
 
   const maybeDone = () => {
-    if (!(t.spoken && t.typed)) return;
+    if (!(t.spoken && t.typed) || t.finished) return;
+    t.finished = true;
     // Karte abgehakt
     const box = Math.min(5, (st ? st.box : 0) + 1);
     setCard(c.id, { box, due: Date.now() + BOX_WAIT[box], ok: ((st && st.ok) || 0) + 1, bad: (st && st.bad) || 0 });
@@ -360,47 +363,6 @@ function renderCard(view) {
     $('#flip').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // 1) Aussprechen
-  const mic = $('#mic');
-  if (mic) mic.onclick = async () => {
-    speech.stop();
-    mic.disabled = true; mic.classList.add('rec'); mic.innerHTML = `${ICON.mic} Ich höre zu …`;
-    try {
-      const alts = await listen.once('nl-NL');
-      const bare = c.nl.replace(/^(de|het|een) /i, '');
-      const best = alts.reduce((m, a) => Math.max(m, similarity(c.nl, a), similarity(bare, a)), 0);
-      mic.classList.remove('rec');
-      if (!alts.length) { mic.disabled = false; mic.innerHTML = `${ICON.mic} Nochmal sprechen`; $('#heard').innerHTML = '<p class="muted tiny">Nichts gehört – nochmal, etwas lauter.</p>'; return; }
-      const pct = Math.round(best * 100);
-      if (best >= SPEAK_OK) {
-        t.spoken = true; fx('ok'); markTask('t-speak', true); mic.remove();
-        $('#heard').innerHTML = `<p class="ok-txt">Gehört: <b>${esc(alts[0])}</b> · ${pct}% ✓</p>`;
-        if (!toNl) $('#tr').focus(); maybeDone();
-      } else {
-        t.tries++;
-        mic.disabled = false; mic.innerHTML = `${ICON.mic} Nochmal sprechen`;
-        $('#heard').innerHTML = `<p class="bad-txt">Gehört: <b>${esc(alts[0])}</b> · ${pct}% – noch nicht ganz. Hör genau hin (${ICON.slow} langsam) und versuch’s nochmal.</p>`;
-        fx('bad');
-        if (t.tries === 2) speech.say(c.nl, { rate: 0.6 });
-      }
-    } catch (err) {
-      mic.remove();
-      $('#speak-ui').innerHTML = `<div class="notice warn"><b>Mikrofon-Prüfung nicht möglich (${esc(err.message)}).</b> ${esc(micReason(err.message))}</div>
-        <p class="muted tiny">Hör dir das Wort an, sprich es laut nach und bestätige ehrlich.</p><button class="btn" id="self-ok">${ICON.check} Laut &amp; richtig ausgesprochen</button>`;
-      bindSelf(true);
-    }
-  };
-  const bindSelf = enabled => {
-    const so = $('#self-ok'); if (!so) return;
-    if (enabled) so.disabled = false;
-    so.onclick = () => {
-      if (!t.listened) { toast('Erst anhören, dann nachsprechen.'); return; }
-      t.spoken = true; markTask('t-speak', true); so.remove();
-      $('#heard').innerHTML = '<p class="muted tiny">Selbst bestätigt.</p>';
-      if (!toNl) $('#tr').focus(); maybeDone();
-    };
-  };
-  bindSelf(false);
 
   // 2) Übersetzung
   $('#tf').onsubmit = e => {
@@ -413,7 +375,7 @@ function renderCard(view) {
       t.typed = true; markTask('t-type', true);
       $('#tr').disabled = true; $('#tf button').remove();
       $('#tfb').innerHTML = `<p class="ok-txt">${r.exact ? 'Richtig!' : `Fast richtig – genau: <b>${esc(sol)}</b>`}</p>${r.note ? `<p class="muted tiny">${r.note}</p>` : ''}`;
-      if (!t.spoken) { fx('ok'); $('#tfb').innerHTML += '<p class="muted tiny">Jetzt noch aussprechen.</p>'; }
+      if (!t.spoken) { fx('ok'); $('#tfb').innerHTML += '<p class="muted tiny">Jetzt noch anhören.</p>'; }
       revealNl();
       maybeDone();
     } else {

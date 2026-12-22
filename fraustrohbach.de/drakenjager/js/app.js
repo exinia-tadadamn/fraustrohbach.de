@@ -331,7 +331,7 @@ function renderItem(s) {
   } else if (it.t === 'speak') {
     const mic = listen.available();
     body = `${qHtml}${nlBlock(it.nl)}<p class="de-hint">${esc(it.de || '')}</p>
-      <div class="speak-box">${mic ? `<button class="btn primary big" id="mic">${ICON.mic} Jetzt sprechen</button><p class="muted tiny">Erst anhören, dann aufs Mikrofon tippen und deutlich nachsprechen.</p>` : `<p class="muted">Spracherkennung ist offline bzw. in diesem Browser nicht verfügbar. Sprich laut nach und bewerte dich selbst:</p><div class="row"><button class="btn primary" id="self-ok">${ICON.check} Klang gut</button><button class="btn" id="self-again">Nochmal anhören</button></div>`}
+      <div class="speak-box">${mic ? `<button class="btn primary big" id="mic">${ICON.mic} Jetzt sprechen</button><p class="muted tiny">Erst anhören, dann aufs Mikrofon tippen und deutlich nachsprechen.</p>` : `<p class="muted">Hör gut zu und sprich laut mit.</p><div class="row"><button class="btn primary" id="self-ok">${ICON.check} Angehört – weiter</button><button class="btn" id="self-again">${ICON.slow} Langsam anhören</button></div>`}
       <div id="heard"></div></div>
       <button class="btn ghost" id="skip">Überspringen</button>`;
   }
@@ -781,9 +781,6 @@ function katerView() {
       <button class="btn" data-say="Goedemorgen! Ik ben een drakenjager en ik leer Nederlands. Het is heel gezellig!">${ICON.play} Stimme testen</button>
       <details class="diag"><summary>Kein Ton? Diagnose</summary>${speechDiag()}
         <button class="btn" id="say-default">${ICON.play} Test mit Standardstimme des Geräts</button></details>
-      <p class="muted tiny">Spracherkennung zum Nachsprechen: ${listen.available() ? 'verfügbar (online)' : listen.blocked() ? `ausgefallen (${esc(listen.blocked())}) – ${esc(micReason(listen.blocked()))}` : 'nicht verfügbar – du bewertest dich dann selbst'}.</p>
-      ${listen.blocked() ? `<button class="btn" id="mic-retry">${ICON.mic} Mikrofon erneut versuchen</button>` : ''}
-      <p class="muted tiny">${MIC_TIP}</p>
     </article>
 
     <article class="card"><p class="eyebrow">Spiel</p><h2>Einstellungen</h2>
