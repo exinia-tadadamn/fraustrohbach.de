@@ -1,6 +1,6 @@
 // Akṣara service worker: hält die ganze App offline verfügbar (Flugmodus).
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften: Cache zuerst.
-const CACHE = 'akshara-v5';
+const CACHE = 'akshara-v6';
 // Aufnahmen ändern sich nie (Dateiname = Hash) → eigener Cache, Cache zuerst
 const AUDIO = 'akshara-audio';
 const SHELL = [

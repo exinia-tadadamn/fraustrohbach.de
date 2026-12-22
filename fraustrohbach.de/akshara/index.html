@@ -33,6 +33,7 @@ html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
 @media (max-width:400px){#ex-gate{padding:16px}#ex-gate .box{padding:22px 18px}#ex-gate h2{font-size:25px;overflow-wrap:anywhere}}
 </style>
 <script>try{if(!navigator.onLine&&localStorage.getItem('ex-gate-ok:akshara')==='1')document.documentElement.classList.add('ex-ok')}catch(e){}</script>
+<style>.ex-home{font:700 13px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.2em;color:#94a3b8;text-decoration:none;white-space:nowrap}.ex-home:hover,.ex-home:focus-visible{color:#22d3ee}</style>
 </head>
 <body>
 <div id="ex-gate" data-gate="signedin" data-remember="akshara" data-text-signedout="Bitte melde dich an." role="main">
@@ -48,7 +49,7 @@ html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
 <div class="ambient" aria-hidden="true"></div>
 <div class="starfield" aria-hidden="true"></div>
 <header class="top">
-  <a class="wordmark" href="#/karte">AKṢARA<span>.</span></a>
+  <span style="display:flex;align-items:center;gap:16px;min-width:0"><a class="ex-home" href="../index.html" title="Zur Startseite fraustrohbach.de">EXINIA.</a><a class="wordmark" href="#/karte">AKṢARA<span>.</span></a></span>
   <span class="ex-tag"><span class="ex-tag-dot" aria-hidden="true"></span>Mission Sanskrit</span>
 </header>
 <div id="hud" class="hud"></div>

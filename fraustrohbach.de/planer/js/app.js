@@ -287,7 +287,7 @@ function renderHeader() {
     h.innerHTML = `
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex justify-between items-center h-20 gap-4">
-                <a href="https://fraustrohbach.de/" class="hidden md:inline font-display font-bold text-slate-500 hover:text-neon-cyan tracking-widest text-sm transition-colors" title="fraustrohbach.de">EXINIA.</a>
+                <a href="https://fraustrohbach.de/" class="absolute top-2 left-6 md:static md:shrink-0 font-display font-bold text-slate-500 hover:text-neon-cyan tracking-widest text-[10px] md:text-sm transition-colors" title="fraustrohbach.de">EXINIA.</a>
                 <a href="#/" class="flex items-baseline gap-3 min-w-0 md:mr-auto md:ml-6">
                     <span class="text-[13px] sm:text-xl md:text-2xl font-display font-bold text-white tracking-normal sm:tracking-widest glow-text truncate">GEGENWARTSPLANER</span>
                 </a>
