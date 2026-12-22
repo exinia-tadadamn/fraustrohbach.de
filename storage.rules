@@ -17,7 +17,7 @@ service firebase.storage {
     // Images uploaded by admins in the Meditationsnotizen (js/claude-shim.js)
     match /exAssets/{app}/{id} {
       allow read: if true;
-      allow write: if isAdmin() && app in ['tangle']
+      allow write: if isAdmin() && app in ['tangle', 'skizzonaut']
         && (request.resource == null || (request.resource.size < 8 * 1024 * 1024
             && request.resource.contentType.matches('image/.*')));
     }

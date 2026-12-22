@@ -1,0 +1,444 @@
+// Skizzonaut: Ansichten, Spielmechanik, Navigation (nur #name-Adressen, läuft auch im Artefakt)
+import { SEKTOREN, SEKTOR, KAPSEL, IMPULS, TIPPS } from './kurs.js';
+import { FIGUREN, figurSVG } from './figuren.js';
+import { UEBUNGEN, GROESSE, strichMalen, farbWert, neueFarbe, POSEN } from './labor.js';
+import { avatarSVG, dragonSVG, DRAGONS, SHOP, FUR } from './avatar.js';
+import * as St from './store.js';
+
+const { S, cloud, speichern } = St;
+const $ = (q, el = document) => el.querySelector(q);
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const wahl = a => a[Math.floor(Math.random() * a.length)];
+const view = $('#view');
+let raeumAuf = [], beschaeftigt = false;
+
+// ---------- Zeit ----------
+const tag = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const montag = (d = new Date()) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - (m.getDay() + 6) % 7); return m; };
+const datum = ms => new Date(ms).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+function wochentage() { const m = montag(); return Array.from({ length: 7 }, (_, i) => { const d = new Date(m.getFullYear(), m.getMonth(), m.getDate() + i); return { k: tag(d), n: 'MDMDFSS'[i], an: !!S.tage[tag(d)], heute: tag(d) === tag() }; }); }
+const ZIEL = 4;
+
+// ---------- Spiel ----------
+const braucht = l => 100 + (l - 1) * 50;
+function level() { let x = S.verdient, l = 1; while (x >= braucht(l)) { x -= braucht(l); l++; } return { l, x, n: braucht(l) }; }
+const punkte = () => S.verdient - S.ausgegeben;
+const fertig = k => !!S.fertig[k];
+const treffer = n => [1, 2, 3, 'boss'].filter(k => fertig(`${n}-${k}`)).length;
+const aktuell = () => (SEKTOREN.find(s => !fertig(`${s.n}-boss`)) || SEKTOREN[11]).n;
+const offen = n => n === 1 || S.set.frei || fertig(`${n - 1}-boss`) || n <= aktuell();
+const plan = () => { if (!S.start) return null; const t = Math.max(0, Math.floor((Date.now() - S.start) / 864e5)); return { s: Math.min(12, Math.floor(t / 30.44) + 1), w: Math.min(4, Math.floor(t % 30.44 / 7) + 1) }; };
+let serie = 0, booster = 0;
+
+let ac;
+function klang(toene) {
+  if (!S.set.ton) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    toene.forEach(([f, t], i) => { const o = ac.createOscillator(), g = ac.createGain(), a = ac.currentTime + i * .09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, a); g.gain.exponentialRampToValueAtTime(.001, a + t); o.connect(g).connect(ac.destination); o.start(a); o.stop(a + t); });
+  } catch (_) { /* kein Ton */ }
+}
+function toast(html, art = '') { const e = document.createElement('div'); e.className = 'toast ' + art; e.innerHTML = html; $('#toasts').append(e); setTimeout(() => e.remove(), 4200); }
+function gewinn(basis, text) {
+  const vorher = level().l, bonus = SHOP.weapon.items[S.eq.weapon]?.pts || 0;
+  const p = (basis + bonus) * (booster > 0 ? 2 : 1);
+  S.verdient += p;
+  if (text) toast(`<b>+${p} Sternenstaub</b> ${text}`);
+  if (level().l > vorher) { klang([[523, .2], [659, .2], [784, .2], [1047, .4]]); toast(`<b>Level ${level().l}!</b> Dein Kater ist stolz.`, 'stark'); }
+  return p;
+}
+function aktiv() {
+  S.tage[tag()] = 1;
+  const w = tag(montag()), n = wochentage().filter(t => t.an).length;
+  if (n >= ZIEL && !S.wochen[w]) { S.wochen[w] = 1; gewinn(50, 'Wochenziel geschafft, vier Tage gezeichnet'); }
+  speichern(); hud();
+}
+
+function hud() {
+  const l = level();
+  $('#hud').innerHTML = `<a class="ava" href="#katze" aria-label="Dein Kater">${avatarSVG(S.eq, { size: 40 })}</a>
+    <div class="lv"><span>Level ${l.l}</span><div class="bar"><i style="width:${l.x / l.n * 100}%"></i></div></div>
+    <span class="staub" title="Sternenstaub">${STERN}<b>${punkte()}</b></span>
+    <span class="woche" aria-label="${wochentage().filter(t => t.an).length} von ${ZIEL} Zeichentagen diese Woche">${wochentage().map(t => `<i class="${t.an ? 'an' : ''} ${t.heute ? 'jz' : ''}">${t.n}</i>`).join('')}</span>`;
+}
+const STERN = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.600 2.400L12 22l-2.400-7.600L2 12l7.600-2.400z" fill="currentColor"/></svg>';
+const HAKEN = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+
+// ---------- Karte ----------
+const ORT = SEKTOREN.map((_, i) => { const w = -2.5 + i * .78, r = 72 * Math.exp(.12 * i); return { x: 322 + Math.cos(w) * r, y: 268 + Math.sin(w) * r, r: r * .155 + 10 }; });
+const FELD = (() => { const x0 = Math.min(...ORT.map(o => o.x - o.r)) - 12, y0 = Math.min(...ORT.map(o => o.y - o.r)) - 12, x1 = Math.max(...ORT.map(o => o.x + o.r)) + 12, y1 = Math.max(...ORT.map(o => o.y + o.r)) + 24; return [x0, y0, x1 - x0, y1 - y0].map(Math.round).join(' '); })();
+function karteSVG() {
+  const a = aktuell(), pfad = []; for (let i = -.6; i <= 11.4; i += .1) { const w = -2.5 + i * .78, r = 72 * Math.exp(.12 * i); pfad.push(`${(322 + Math.cos(w) * r).toFixed(1)} ${(268 + Math.sin(w) * r).toFixed(1)}`); }
+  const p = ORT[a - 1], g = 58;
+  return `<svg class="karte" viewBox="${FELD}" role="group" aria-label="Sternenkarte mit zwölf Planeten">
+    <defs><radialGradient id="kugel" cx=".34" cy=".3" r=".8"><stop offset=".25" stop-color="#22d3ee" stop-opacity="0"/><stop offset=".7" stop-color="#020617" stop-opacity=".4"/><stop offset="1" stop-color="#020617" stop-opacity=".95"/></radialGradient>
+    ${ORT.map((o, i) => `<clipPath id="pl${i + 1}"><circle cx="${o.x}" cy="${o.y}" r="${o.r}"/></clipPath>`).join('')}</defs>
+    <polyline points="${pfad.join(' ')}" class="bahn"/>
+    ${SEKTOREN.map((s, i) => { const o = ORT[i], z = fertig(`${s.n}-boss`) ? 'fertig' : s.n === a ? 'jetzt' : offen(s.n) ? '' : 'zu'; return `<a href="#sektor-${s.n}" class="planet ${z}" aria-label="Sektor ${s.n}: ${s.name}, ${s.thema}"><circle cx="${o.x}" cy="${o.y}" r="${o.r + 6}" class="ring"/><image href="muster/s${s.n}.jpg" x="${o.x - o.r}" y="${o.y - o.r}" width="${o.r * 2}" height="${o.r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pl${s.n})"/><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="url(#kugel)"/><circle cx="${o.x + o.r * .72}" cy="${o.y + o.r * .72}" r="12" class="nr"/><text x="${o.x + o.r * .72}" y="${o.y + o.r * .72 + 4.500}">${s.n}</text></a>`; }).join('')}
+    <g transform="translate(${p.x - g / 2} ${p.y - p.r - g * 1.08})" class="reiter">${avatarSVG({ ...S.eq, cape: S.eq.cape || 'jetpack' }, { size: g })}</g></svg>`;
+}
+
+function heute() {
+  const n = aktuell(), s = SEKTOR(n), d = s.drills[Math.floor(Date.now() / 864e5) % s.drills.length];
+  const m = [1, 2, 3, 'boss'].find(k => !fertig(`${n}-${k}`)) ?? 'boss', mi = m === 'boss' ? s.boss : s.missionen[m - 1];
+  const uebtHeute = Object.values(S.labor).some(l => l.some(x => tag(new Date(x[0])) === tag()));
+  const freiHeute = St.werke.some(w => w.typ === 'frei' && tag(new Date(w.zeit)) === tag());
+  return `<ol class="heute">
+    <li class="${uebtHeute ? 'ok' : ''}"><a href="#labor-${d}"><b>Aufwärmen</b><span>${UEBUNGEN[d].name}</span><em>3 Min</em></a></li>
+    <li><a href="#mission-${n}-${m}"><b>${m === 'boss' ? 'Bossbild' : 'Mission'}</b><span>${mi.t}</span><em>10 Min davon</em></a></li>
+    <li class="${freiHeute ? 'ok' : ''}"><a href="#frei"><b>Freiflug</b><span>Zeichne, was du willst</span><em>10 Min</em></a></li></ol>`;
+}
+
+function vKarte() {
+  const p = plan(), n = aktuell(), s = SEKTOR(n), ende = fertig('12-boss');
+  view.innerHTML = `<section class="held"><div class="text">
+      ${S.start ? `<h1>${ende ? 'Du hast die Galaxie durchquert.' : 'Heute an Bord'}</h1>
+      <p class="lead">${ende ? 'Alle zwölf Sektoren sind geschafft. Deine Galerie ist jetzt dein Lehrbuch.' : `Du bist in Sektor ${n}, ${s.name}. ${p.s > n ? `Der Jahresplan wäre schon bei Sektor ${p.s}. Kein Drama, die Sterne warten.` : p.s < n ? 'Du bist dem Jahresplan voraus.' : `Der Jahresplan sagt: Woche ${p.w} von 4.`}`}</p>${heute()}
+      ${fertig('kapsel-1') ? '' : `<a class="hinweis" href="#kapsel-1"><b>Deine erste Zeitkapsel fehlt noch.</b> 15 Minuten, damit du in einem Jahr den Unterschied siehst.</a>`}`
+    : `<h1>Zeichnen lernen, quer durch die Galaxie</h1>
+      <p class="lead">Zwölf Sektoren, ein Jahr. Jeden Monat eine andere Art zu denken, von der Linie bis zur eigenen Welt. Die Planeten auf der Karte sind aus deinen eigenen Mustern gebaut.</p>
+      <ul class="kurz"><li>Vier Tage pro Woche, etwa 20 Minuten</li><li>Zeichnen auf Papier oder Tablet, dann Foto hochladen</li><li>Nichts geht verloren, es gibt keine Strafen</li></ul>
+      <button class="btn p" id="los">Reise heute starten</button>`}
+    </div><div class="bild">${karteSVG()}</div></section>
+    <section><h2>Die zwölf Sektoren</h2><div class="sektoren">${SEKTOREN.map(x => `<a href="#sektor-${x.n}" class="${offen(x.n) ? '' : 'zu'}"><img src="muster/s${x.n}.jpg" alt="" loading="lazy"><div><h3>${x.n}. ${x.name}</h3><p><b>${x.thema}.</b> ${x.kurz}</p>${hp(x.n)}</div></a>`).join('')}</div></section>`;
+  $('#los')?.addEventListener('click', () => { S.start = Date.now(); speichern(); klang([[392, .2], [523, .2], [784, .4]]); location.hash = '#kapsel-1'; });
+}
+const hp = n => `<span class="hp" aria-label="${treffer(n)} von 4 Aufgaben geschafft">${[0, 1, 2, 3].map(i => `<i class="${i < treffer(n) ? 'an' : ''}"></i>`).join('')}</span>`;
+
+// ---------- Sektor ----------
+function vSektor(n) {
+  const s = SEKTOR(n); if (!s) return vKarte();
+  const f = FIGUREN[n], d = DRAGONS[n], besiegt = fertig(`${n}-boss`);
+  view.innerHTML = `<section class="skopf"><img src="muster/s${n}.jpg" alt="Eines deiner eigenen Muster"><div>
+      <h1>${n}. ${s.name}</h1><p class="lead">${s.theorie}</p><p>${s.idee}</p></div></section>
+    ${offen(n) ? '' : `<div class="hinweis"><b>Dieser Sektor kommt später.</b> Schau dich gern um. Wenn du nicht warten willst: <button class="btn klein" id="frei">Alle Sektoren öffnen</button></div>`}
+    <section class="zwei"><div><h2>${f.t}, Schritt für Schritt</h2><div class="rahmen" id="fig"></div>
+      <div class="player"><button class="btn klein" id="zur" aria-label="Schritt zurück">Zurück</button><span id="fno"></span><button class="btn klein p" id="vor">Weiter</button></div><p id="ftx" class="ftx" aria-live="polite"></p></div>
+      <div><h2>Drei Werkzeuge</h2><ul class="regeln">${s.regeln.map(r => `<li>${r}</li>`).join('')}</ul>
+      <h3>Das kannst du schon</h3><p>${s.muster}</p></div></section>
+    <section class="drache"><div class="tier">${dragonSVG(n, { size: 190, hurt: besiegt })}</div><div><h2>${d.name}${besiegt ? ' ist besiegt' : ''}</h2><p>${s.drache}</p>${hp(n)}<p class="leise">${besiegt ? 'Er sitzt jetzt schnurrend auf deiner Schulter.' : 'Jede Mission ist ein Treffer. Das Bossbild besiegt ihn.'}</p></div></section>
+    <section><h2>Vier Wochen, vier Aufgaben</h2><div class="missionen">
+      ${s.missionen.map((m, i) => zeile(n, i + 1, `Woche ${i + 1}`, m)).join('')}${zeile(n, 'boss', 'Woche 4, Bossbild', s.boss)}
+      ${zeile(n, 'mal', 'Malspur, freiwillig', { t: s.mal, min: 30 })}
+      ${s.kapsel ? `<a href="#kapsel-${n}" class="${fertig(`kapsel-${n}`) ? 'ok' : ''}"><small>Zeitkapsel</small><b>Dasselbe Motiv wie am ersten Tag</b><em>15 Min</em></a>` : ''}</div></section>
+    <section><h2>Zum Aufwärmen</h2><div class="uebungen">${s.drills.map(uebKarte).join('')}</div></section>
+    <nav class="weiter" aria-label="Sektoren">${n > 1 ? `<a href="#sektor-${n - 1}">← ${SEKTOR(n - 1).name}</a>` : '<span></span>'}${n < 12 ? `<a href="#sektor-${n + 1}">${SEKTOR(n + 1).name} →</a>` : ''}</nav>`;
+  let i = 0;
+  const zeig = () => { $('#fig').innerHTML = figurSVG(n, i); $('#fno').textContent = `${i + 1} von ${f.s.length}`; $('#ftx').textContent = f.s[i][0]; $('#zur').disabled = !i; $('#vor').textContent = i === f.s.length - 1 ? 'Von vorn' : 'Weiter'; };
+  $('#zur').onclick = () => { i--; zeig(); }; $('#vor').onclick = () => { i = (i + 1) % f.s.length; zeig(); };
+  $('#frei')?.addEventListener('click', () => { S.set.frei = true; speichern(); zeichne(); });
+  zeig();
+}
+const zeile = (n, k, w, m) => `<a href="#mission-${n}-${k}" class="${fertig(`${n}-${k}`) ? 'ok' : ''} ${k === 'boss' ? 'boss' : ''}"><small>${w}</small><b>${m.t}</b><em>${fertig(`${n}-${k}`) ? HAKEN : m.min + ' Min'}</em></a>`;
+
+// ---------- Mission ----------
+const LOHN = { mission: 60, boss: 200, mal: 60, kapsel: 60, frei: 30 };
+function vMission(n, k) {
+  const s = SEKTOR(n); if (!s || !(k === 'boss' || k === 'mal' || s.missionen[k - 1])) return vKarte();
+  const m = k === 'boss' ? s.boss : k === 'mal' ? { t: 'Malspur: ' + s.thema, min: 30, s: [s.mal], c: ['Ich habe mich etwas getraut.', 'Hell und dunkel sind klar getrennt.', 'Es gibt eine Stelle, die ich mag.'] } : s.missionen[k - 1];
+  aufgabe({ zurueck: [`#sektor-${n}`, s.name], art: k === 'boss' ? 'Bossbild' : k === 'mal' ? 'Freiwillig' : `Woche ${k}`, m, typ: k === 'boss' || k === 'mal' ? k : 'mission', key: `${n}-${k}`, sektor: n });
+}
+function vKapsel(n) {
+  aufgabe({ zurueck: ['#karte', 'Karte'], art: 'Zeitkapsel', m: { t: 'Eine Katze steuert ein Raumschiff', min: 15, s: [KAPSEL.text], c: ['Ich habe nicht nachgeschaut.', 'Ich habe nach 15 Minuten aufgehört.', 'Datum steht auf dem Blatt.'] }, typ: 'kapsel', key: `kapsel-${n}`, sektor: n });
+}
+const neuerImpuls = () => ({ wer: wahl(IMPULS.wer), wo: wahl(IMPULS.wo), was: wahl(IMPULS.was), regel: wahl(IMPULS.regel) });
+let impuls = neuerImpuls();
+function vFrei() {
+  aufgabe({
+    zurueck: ['#karte', 'Karte'], art: 'Freiflug', typ: 'frei', key: 'frei', sektor: aktuell(),
+    m: { t: 'Zeichne, was du willst', min: 10, s: ['Hier gibt es nichts zu üben und nichts richtig zu machen. Die Hälfte deiner Zeichenzeit gehört hierher.', 'Keine Idee? Der Zufallsgenerator hat eine. Du darfst jeden Teil einzeln austauschen oder alles ignorieren.'], c: [] },
+    extra: `<div class="wuerfel">${Object.entries({ wer: 'Wer', was: 'Was passiert', wo: 'Wo', regel: 'Einschränkung' }).map(([k, t]) => `<button data-w="${k}"><small>${t}</small><b></b></button>`).join('')}</div><button class="btn" id="alle">Alles neu würfeln</button>`,
+    nachher() {
+      const z = () => $$('[data-w]').forEach(b => { $('b', b).textContent = impuls[b.dataset.w]; });
+      $$('[data-w]').forEach(b => { b.onclick = () => { const k = b.dataset.w; impuls[k] = wahl(IMPULS[k].filter(x => x !== impuls[k])); z(); }; });
+      $('#alle').onclick = () => { impuls = neuerImpuls(); z(); klang([[330, .1], [440, .1], [587, .2]]); }; z();
+    }
+  });
+}
+
+function aufgabe({ zurueck, art, m, typ, key, sektor, extra = '', nachher }) {
+  view.innerHTML = `<p class="zurueck"><a href="${zurueck[0]}">← ${zurueck[1]}</a></p>
+    <section class="zwei auf"><div><p class="art">${art}</p><h1>${m.t}</h1><ol class="schritte ${m.s.length === 1 || typ === 'frei' ? 'lose' : ''}">${m.s.map(x => `<li>${x}</li>`).join('')}</ol>${extra}
+      <div class="uhr"><b id="zeit">${m.min}:00</b><button class="btn klein" id="uhrstart">Timer starten</button></div>
+      <p class="leise">${m.min > 30 ? 'Das passt gut auf mehrere Sitzungen verteilt.' : 'Hör auf, wenn der Timer klingelt. Unfertig ist erlaubt.'}</p></div>
+    <form id="abgabe"><h2>In die Galerie legen</h2>
+      <label class="ablage" id="ablage"><input type="file" id="foto" accept="image/*"><span id="vorschau"><b>Foto wählen</b><small>Aus deiner Galerie oder direkt mit der Kamera</small></span></label>
+      ${m.c.length ? `<fieldset><legend>Schau dein Bild kurz an. Was stimmt?</legend>${m.c.map((c, i) => `<div class="frage"><span>${c}</span><div>${['noch nicht', 'fast', 'sitzt'].map((t, v) => `<label><input type="radio" name="c${i}" value="${v}"><i>${t}</i></label>`).join('')}</div></div>`).join('')}</fieldset>` : ''}
+      <label class="feld" for="notiz">Notiz für dein Zukunfts-Ich, freiwillig<textarea id="notiz" rows="2" maxlength="600"></textarea></label>
+      <p id="meldung" role="status"></p><button class="btn p gross" id="ab" disabled>Abgeben</button></form></section>
+    <section id="fruehere"></section>`;
+  nachher?.();
+  uhr(m.min * 60);
+  const alt = St.werke.filter(w => w.key === key).slice(0, 12);
+  if (alt.length) { $('#fruehere').innerHTML = `<h2>${typ === 'frei' ? 'Deine letzten Freiflüge' : 'Deine Fassungen'}</h2><div class="galerie">${alt.map(kachel).join('')}</div>`; ladeBilder(); }
+  let bild = null, url = null;
+  const nimm = async datei => {
+    if (!datei) return;
+    $('#meldung').textContent = 'Bild wird vorbereitet …'; $('#ab').disabled = true;
+    try {
+      bild = await St.verkleinere(datei); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(bild.blob);
+      const im = new Image(); im.src = url; im.alt = 'Dein Bild'; $('#vorschau').replaceChildren(im);
+      $('#meldung').textContent = ''; $('#ab').disabled = false; beschaeftigt = true;
+    } catch (_) { bild = null; $('#meldung').textContent = 'Dieses Bild kann der Browser nicht öffnen. Speichere es als JPG oder PNG, oder mach einen Screenshot davon.'; }
+  };
+  $('#foto').onchange = e => nimm(e.target.files[0]);
+  const ab = $('#ablage');
+  ab.ondragover = e => { e.preventDefault(); ab.classList.add('drauf'); }; ab.ondragleave = () => ab.classList.remove('drauf');
+  ab.ondrop = e => { e.preventDefault(); ab.classList.remove('drauf'); nimm(e.dataTransfer.files[0]); };
+  $('#notiz').oninput = () => { beschaeftigt = true; };
+  $('#abgabe').onsubmit = async e => {
+    e.preventDefault(); if (!bild) return;
+    $('#ab').disabled = true; $('#ab').textContent = 'Wird gespeichert …';
+    try {
+      const check = m.c.map((_, i) => { const r = $(`input[name=c${i}]:checked`); return r ? +r.value : null; });
+      const { w, hinweis } = await St.neuesWerk({ typ, key, sektor, titel: m.t, fragen: m.c, check, notiz: $('#notiz').value.trim(), ...(typ === 'frei' ? { impuls: Object.values(impuls).join(' · ') } : {}), w: bild.w, h: bild.h }, bild.blob);
+      beschaeftigt = false;
+      belohne(typ, key, sektor, check);
+      if (hinweis) toast(hinweis);
+      zeichne(); oeffne(w);
+    } catch (err) { console.warn(err); $('#meldung').textContent = 'Speichern hat nicht geklappt. Dein Bild ist noch da, versuch es gleich noch einmal.'; $('#ab').disabled = false; $('#ab').textContent = 'Abgeben'; }
+  };
+}
+function belohne(typ, key, n, check) {
+  const neu = typ !== 'frei' && !fertig(key);
+  const p = typ === 'frei' ? LOHN.frei : neu ? LOHN[typ] : 25;
+  if (typ !== 'frei') S.fertig[key] = S.fertig[key] || Date.now();
+  gewinn(p, typ === 'frei' ? 'für den Freiflug' : neu ? 'Abgegeben!' : 'für eine neue Fassung');
+  if (check.length && check.every(c => c !== null)) gewinn(15, 'fürs genaue Hinschauen');
+  if (neu && typ === 'mission') toast(`Treffer! <b>${DRAGONS[n].name}</b> wackelt.`, 'stark');
+  if (neu && typ === 'boss') { toast(`<b>${DRAGONS[n].name} ist besiegt!</b> ${n < 12 ? `Sektor ${n + 1}, ${SEKTOR(n + 1).name}, ist offen.` : 'Die ganze Galaxie gehört dir.'}`, 'stark'); klang([[392, .2], [494, .2], [587, .2], [784, .5]]); } else klang([[523, .15], [784, .3]]);
+  aktiv();
+}
+function uhr(sek) {
+  let rest = sek, ende = 0, t = null;
+  const b = $('#uhrstart'), z = $('#zeit'), zeig = () => { z.textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`; };
+  const halt = () => { clearInterval(t); t = null; };
+  b.onclick = () => {
+    if (t) { halt(); b.textContent = 'Weiter'; return; }
+    if (!rest) rest = sek;
+    ende = Date.now() + rest * 1000; b.textContent = 'Pause';
+    t = setInterval(() => { rest = Math.max(0, Math.round((ende - Date.now()) / 1000)); zeig(); if (!rest) { halt(); b.textContent = 'Noch einmal'; klang([[784, .3], [659, .3], [784, .5]]); toast('Zeit ist um. Stift hinlegen, Foto machen.'); } }, 250);
+  };
+  raeumAuf.push(halt);
+}
+
+// ---------- Handlabor ----------
+const schnitt = l => l && l.length ? Math.round(l.slice(-5).reduce((a, x) => a + x[1], 0) / Math.min(5, l.length)) : null;
+const uebKarte = d => { const u = UEBUNGEN[d], l = S.labor[d]; return `<a href="#labor-${d}"><b>${u.name}</b><span>${u.warum}</span>${u.timer ? `<em>${l ? l.length + ' Skizzen' : '30 bis 120 Sekunden'}</em>` : verlauf(l)}</a>`; };
+function verlauf(l) {
+  if (!l || !l.length) return '<em>Noch nicht geflogen</em>';
+  const q = l.slice(-20), x = i => q.length === 1 ? 50 : 3 + i * 94 / (q.length - 1);
+  return `<div class="verlauf"><svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${q.map((v, i) => `${x(i)},${28 - v[1] * .26}`).join(' ')}"/></svg><em>zuletzt ${schnitt(l)}</em></div>`;
+}
+function vLabor() {
+  view.innerHTML = `<h1>Handlabor</h1><p class="lead">Kurze Übungen mit Finger, Stift oder Maus. Das Labor misst, wie genau du triffst. Zwei bis drei Minuten vor dem Zeichnen reichen.</p>
+    <p class="leise">Drei gute Züge hintereinander zünden den Booster: Die nächsten drei zählen doppelt.</p><div class="uebungen gross">${Object.keys(UEBUNGEN).map(uebKarte).join('')}</div>`;
+}
+const RUNDE = 6;
+function vUebung(d) {
+  const u = UEBUNGEN[d]; if (!u) return vLabor();
+  serie = 0; booster = 0;
+  if (u.timer) return vBlitz(u, d);
+  view.innerHTML = `<p class="zurueck"><a href="#labor">← Handlabor</a></p><div class="lkopf"><h1>${u.name}</h1><span id="lstand"></span></div><p id="lwas" class="lead">${u.was}</p>
+    ${u.regler ? '<div class="farben"><div id="soll"><span>Ziel</span></div><div id="ist"><span>Deine</span></div></div><div id="regler"></div>' : `<canvas id="cv" width="${GROESSE[0] * 2}" height="${GROESSE[1] * 2}" aria-label="Zeichenfläche"></canvas>`}
+    <div class="ergebnis" aria-live="polite"><b id="lp"></b><span id="lt"></span><button class="btn p" id="lnext">${u.regler ? 'Vergleichen' : 'Los'}</button></div><div id="lpunkte" class="lpunkte"></div>`;
+  const werte = []; let A, strich = [], phase = 'aus', zeit = null;
+  const cv = $('#cv'), c = cv?.getContext('2d'), next = $('#lnext');
+  raeumAuf.push(() => clearTimeout(zeit));
+  const mal = ph => { c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, ...GROESSE); u.zeichne(c, A, ph); if (strich.length > 1) strichMalen(c, strich); };
+  const stand = () => { $('#lstand').textContent = booster ? `Booster: noch ${booster}× doppelt` : ''; $('#lpunkte').innerHTML = Array.from({ length: RUNDE }, (_, i) => `<i style="--h:${werte[i] ?? 0}%" class="${i < werte.length ? 'an' : ''}">${werte[i] ?? ''}</i>`).join(''); };
+  const urteil = ({ p, text }) => {
+    phase = 'fertig'; werte.push(p);
+    $('#lp').textContent = p; $('#lt').textContent = text;
+    gewinn(Math.max(1, Math.round(p / 12))); if (booster) booster--;
+    serie = p >= 75 ? serie + 1 : 0;
+    if (serie && serie % 3 === 0) { booster = 3; toast('<b>Booster!</b> Drei gute Züge in Folge.', 'stark'); klang([[523, .1], [659, .1], [880, .3]]); } else klang(p >= 75 ? [[660, .15]] : [[300, .12]]);
+    stand(); hud();
+    if (werte.length === RUNDE) {
+      const m = Math.round(werte.reduce((a, b) => a + b) / RUNDE), l = S.labor[d] = S.labor[d] || [], best = Math.max(0, ...l.map(x => x[1]));
+      l.push([Date.now(), m]); if (l.length > 200) l.shift();
+      $('#lwas').textContent = `Runde fertig: Durchschnitt ${m}${best && m > best ? ', dein neuer Rekord' : best ? `, dein Rekord ist ${best}` : ''}.`;
+      next.textContent = 'Neue Runde'; aktiv();
+    } else { next.textContent = 'Nächster'; speichern(); }
+  };
+  const start = () => {
+    if (werte.length === RUNDE) werte.length = 0;
+    strich = []; $('#lp').textContent = ''; $('#lt').textContent = ''; stand();
+    if (u.regler) {
+      const ziel = neueFarbe(u.nurGrau), ich = [u.nurGrau ? 0 : 180, u.nurGrau ? 0 : 50, 50]; phase = 'regler'; next.textContent = 'Vergleichen'; $('#lwas').textContent = u.was;
+      const css = f => `hsl(${f[0]} ${f[1]}% ${f[2]}%)`; $('#soll').style.background = css(ziel);
+      $('#regler').innerHTML = [['Farbton', 359], ['Sättigung', 100], ['Helligkeit', 100]].map(([t, mx], i) => u.nurGrau && i < 2 ? '' : `<label for="r${i}">${t}<input type="range" id="r${i}" min="0" max="${mx}" value="${ich[i]}"></label>`).join('');
+      const zeig = () => { $('#ist').style.background = css(ich); }; zeig();
+      $$('#regler input').forEach(r => { r.oninput = () => { ich[+r.id[1]] = +r.value; zeig(); }; });
+      A = () => { $$('#regler input').forEach(r => { r.disabled = true; }); return farbWert(ziel, ich); };
+      return;
+    }
+    A = u.neu(); $('#lwas').textContent = A.was || u.was; next.textContent = 'Andere Aufgabe';
+    if (u.geist) { phase = 'zeigen'; mal('zeigen'); next.disabled = true; zeit = setTimeout(() => { phase = 'bereit'; next.disabled = false; mal('vor'); $('#lt').textContent = 'Jetzt du.'; }, u.geist); } else { phase = 'bereit'; mal('vor'); }
+  };
+  next.onclick = () => phase === 'regler' ? urteil(A()) : start();
+  if (cv) {
+    const ort = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GROESSE[0], (e.clientY - r.top) / r.height * GROESSE[1]]; };
+    let finger = null;
+    cv.onpointerdown = e => { if (phase !== 'bereit' || finger !== null) return; e.preventDefault(); finger = e.pointerId; cv.setPointerCapture(finger); strich = [ort(e)]; };
+    cv.onpointermove = e => { if (e.pointerId !== finger) return; (e.getCoalescedEvents?.() || []).concat(e).forEach(x => strich.push(ort(x))); mal('vor'); };
+    const ende = e => {
+      if (e.pointerId !== finger) return; finger = null;
+      if (u.tippen) strich = [strich[strich.length - 1]];
+      else if (strich.length < 5 || Math.hypot(...['0', '1'].map(i => Math.max(...strich.map(p => p[i])) - Math.min(...strich.map(p => p[i])))) < 40) { strich = []; mal('vor'); return; }
+      const r = u.werte(strich, A); mal('auf'); if (u.tippen) { c.fillStyle = '#22d3ee'; c.beginPath(); c.arc(...strich[0], 6, 0, 7); c.fill(); } urteil(r);
+    };
+    cv.onpointerup = ende; cv.onpointercancel = e => { if (e.pointerId === finger) { finger = null; strich = []; mal('vor'); } };
+  }
+  start();
+}
+function vBlitz(u, d) {
+  let sek = 30, t = null;
+  view.innerHTML = `<p class="zurueck"><a href="#labor">← Handlabor</a></p><h1>${u.name}</h1><p class="lead">${u.was}</p>
+    <div class="seg" role="group" aria-label="Dauer">${[30, 60, 120].map(s => `<button data-s="${s}" aria-pressed="${s === 30}">${s} Sekunden</button>`).join('')}</div>
+    <div class="blitz"><p id="pose">${wahl(POSEN)}</p><b id="bz">30</b><div class="bar"><i id="bb" style="width:100%"></i></div></div>
+    <button class="btn p gross" id="bstart">Start</button><p class="leise">Beginne mit einer einzigen Schwunglinie. Heute gezeichnet: <span id="bn"></span></p>`;
+  const zahl = () => { $('#bn').textContent = (S.labor[d] || []).filter(x => tag(new Date(x[0])) === tag()).length; }; zahl();
+  $$('[data-s]').forEach(b => { b.onclick = () => { if (t) return; sek = +b.dataset.s; $$('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#bz').textContent = sek; }; });
+  $('#bstart').onclick = () => {
+    if (t) { clearInterval(t); t = null; $('#bstart').textContent = 'Start'; return; }
+    $('#pose').textContent = wahl(POSEN.filter(p => p !== $('#pose').textContent)); const ende = Date.now() + sek * 1000; $('#bstart').textContent = 'Abbrechen';
+    t = setInterval(() => {
+      const r = Math.max(0, ende - Date.now()); $('#bz').textContent = Math.ceil(r / 1000); $('#bb').style.width = r / sek / 10 + '%';
+      if (!r) { clearInterval(t); t = null; $('#bstart').textContent = 'Nächste Pose'; (S.labor[d] = S.labor[d] || []).push([Date.now(), 100]); if (S.labor[d].length > 200) S.labor[d].shift(); klang([[784, .3], [988, .4]]); gewinn(5, 'Blitz!'); aktiv(); zahl(); }
+    }, 100);
+  };
+  raeumAuf.push(() => clearInterval(t));
+}
+
+// ---------- Galerie ----------
+const kachel = w => `<button class="kachel" data-werk="${esc(w.id)}"><span class="bildplatz" data-bild="${esc(w.id)}"></span><b>${esc(w.titel)}</b><small>${datum(w.zeit)}</small></button>`;
+function ladeBilder(el = document) {
+  $$('[data-bild]', el).forEach(async p => {
+    const w = St.werke.find(x => x.id === p.dataset.bild); if (!w) return;
+    const u = await St.bildUrl(w);
+    if (!u) { p.textContent = 'Dieses Bild liegt auf einem anderen Gerät.'; return; }
+    const im = new Image(); im.alt = w.titel; im.loading = 'lazy'; im.onerror = () => { p.textContent = 'Bild gerade nicht erreichbar.'; }; im.src = u; p.replaceChildren(im);
+  });
+}
+let filter = '';
+function vGalerie() {
+  const q = St.werke, da = [...new Set(q.map(w => w.sektor))].sort((a, b) => a - b);
+  const zeigt = q.filter(w => !filter || (filter === 'frei' ? w.typ === 'frei' : filter === 'kapsel' ? w.typ === 'kapsel' : String(w.sektor) === filter && w.typ !== 'frei'));
+  view.innerHTML = `<h1>Galerie</h1>${q.length ? `<p class="lead">${q.length} ${q.length === 1 ? 'Werk' : 'Werke'} seit ${datum(Math.min(...q.map(w => w.zeit)))}.</p>
+    ${q.length > 1 ? `<section class="vergleich"><h2>Damals und heute</h2><div class="wahl"><label for="va">Links<select id="va"></select></label><label for="vb">Rechts<select id="vb"></select></label></div><div class="rahmen paar"><div id="ia"></div><div id="ib"></div></div><label class="schieb" for="vs">Schieben<input type="range" id="vs" min="0" max="100" value="50"></label></section>` : ''}
+    <div class="ghead"><h2>Alle Werke</h2><label for="gf">Zeigen<select id="gf"><option value="">Alles</option><option value="frei">Freiflug</option><option value="kapsel">Zeitkapseln</option>${da.map(n => `<option value="${n}">Sektor ${n}: ${SEKTOR(n)?.name || ''}</option>`).join('')}</select></label></div>
+    <div class="galerie">${zeigt.map(kachel).join('') || '<p>Hier ist noch nichts.</p>'}</div>`
+    : `<div class="leer">${avatarSVG(S.eq, { size: 150 })}<div><p class="lead">Noch hängt hier nichts. Fang mit der Zeitkapsel an: 15 Minuten, eine Katze, ein Raumschiff.</p><a class="btn p" href="#kapsel-1">Zeitkapsel zeichnen</a></div></div>`}`;
+  const gf = $('#gf'); if (gf) { gf.value = filter; gf.onchange = () => { filter = gf.value; vGalerie(); }; }
+  ladeBilder();
+  if ($('#va')) {
+    const alt = [...q].sort((a, b) => a.zeit - b.zeit), kap = alt.filter(w => w.typ === 'kapsel'), paar = kap.length > 1 ? kap : alt;
+    const opt = alt.map(w => `<option value="${esc(w.id)}">${datum(w.zeit)}: ${esc(w.titel)}</option>`).join('');
+    const setz = async (sel, ziel) => { const w = alt.find(x => x.id === sel.value), u = w && await St.bildUrl(w); const im = new Image(); im.alt = w.titel; if (u) im.src = u; $(ziel)?.replaceChildren(im); };
+    const a = $('#va'), b = $('#vb'); a.innerHTML = b.innerHTML = opt; a.value = paar[0].id; b.value = paar[paar.length - 1].id;
+    a.onchange = () => setz(a, '#ia'); b.onchange = () => setz(b, '#ib'); a.onchange(); b.onchange();
+    $('#vs').oninput = e => $('.paar').style.setProperty('--t', e.target.value + '%');
+  }
+}
+document.addEventListener('click', e => { const k = e.target.closest('[data-werk]'); if (k) { const w = St.werke.find(x => x.id === k.dataset.werk); if (w) oeffne(w); } });
+
+function oeffne(w) {
+  const d = $('#dlg'), wort = ['noch nicht', 'fast', 'sitzt'];
+  d.innerHTML = `<button class="zu" aria-label="Schließen">×</button><div class="bildplatz gross" data-bild="${esc(w.id)}"></div><h2>${esc(w.titel)}</h2><p class="leise">${datum(w.zeit)}${w.typ === 'frei' ? ', Freiflug' : w.typ === 'kapsel' ? ', Zeitkapsel' : `, Sektor ${esc(w.sektor)}`}</p>
+    ${w.impuls ? `<p>${esc(w.impuls)}</p>` : ''}
+    ${w.check?.some(c => c !== null) ? `<ul class="checks">${w.fragen.map((f, i) => w.check[i] === null ? '' : `<li class="c${+w.check[i]}"><span>${esc(f)}</span><b>${wort[w.check[i]]}</b></li>`).join('')}</ul>` : ''}
+    <label class="feld" for="dn">Notiz<textarea id="dn" rows="2" maxlength="600">${esc(w.notiz)}</textarea></label>
+    <div id="kritik" class="kritik" ${w.kritik ? '' : 'hidden'}></div>
+    <div class="reihe">${cloud.sample ? `<button class="btn p" id="frag">${w.kritik ? 'Noch einmal fragen' : 'Kater um Rat fragen'}</button>` : ''}<button class="btn" id="weg">Löschen</button></div>`;
+  if (w.kritik) $('#kritik').textContent = w.kritik;
+  ladeBilder(d);
+  $('.zu', d).onclick = () => d.close();
+  $('#dn').onchange = e => St.aendereWerk(w, { notiz: e.target.value.trim() });
+  const weg = $('#weg'); weg.onclick = async () => {
+    if (!weg.dataset.sicher) { weg.dataset.sicher = 1; weg.textContent = 'Wirklich endgültig löschen?'; return; }
+    weg.disabled = true;
+    try { await St.loescheWerk(w); d.close(); zeichne(); } catch (e) { console.warn(e); weg.disabled = false; weg.textContent = 'Hat nicht geklappt, noch einmal?'; }
+  };
+  $('#frag')?.addEventListener('click', () => kritik(w));
+  if (!d.open) d.showModal();
+}
+async function kritik(w) {
+  const k = $('#kritik'), b = $('#frag'), s = SEKTOR(w.sektor);
+  k.hidden = false; k.textContent = 'Der Kater setzt seine Brille auf …'; b.disabled = true;
+  try {
+    const { blob } = await St.verkleinere(await St.bildBlob(w), 1100);
+    const gr = await cloud.sample.limits(); if (!gr.images) throw { code: 'keine_bilder' };
+    const aufgabe = w.typ === 'frei' ? `Freies Zeichnen ohne Lernziel. Impuls war: ${w.impuls}` : `Aufgabe „${w.titel}“ aus dem Sektor „${s.name}“ (${s.theorie}). Regeln des Sektors: ${s.regeln.join(' ')} Prüffragen: ${(w.fragen || []).map((f, i) => `${f} (eigene Einschätzung: ${['noch nicht', 'fast', 'sitzt'][w.check?.[i]] || 'keine'})`).join(' ')}`;
+    const r = await cloud.sample(`Du bist ein erfahrener Zeichenlehrer für Science-Fiction-Kunst und sprichst als freundlicher, ehrlicher Weltraumkater. Schau dir das Bild genau an. Die Person will fantasievolle Sci-Fi-Bilder zeichnen und kein akademisches Zeichnen. Sie zeichnet schon lange dichte Tuschemuster und kann das gut.
+${aufgabe}
+Antworte auf Deutsch, per du, ohne Anrede und ohne Geschlecht zu unterstellen, in genau drei kurzen Absätzen ohne Überschriften, Listen oder Sternchen:
+1. Was in diesem Bild konkret funktioniert, mit genauer Stelle im Bild.
+2. Der eine Punkt, der am meisten bringen würde, mit Stelle und Grund.
+3. Eine Fünf-Minuten-Übung genau dafür.
+Lobe nichts, was du nicht siehst. Wenn das Bild nichts Gezeichnetes zeigt, sag das einfach.`, { images: [blob], onText: ({ text }) => { k.textContent = text; } });
+    k.textContent = r.text; St.aendereWerk(w, { kritik: r.text });
+  } catch (e) {
+    console.warn(e); k.textContent = w.kritik || (e?.code === 'rate_limited' ? 'Der Kater braucht eine Pause. Versuch es später noch einmal.' : 'Der Kater kann das Bild gerade nicht ansehen. Deine Selbstkritik zählt trotzdem.');
+  } finally { if (b.isConnected) b.disabled = false; }
+}
+
+// ---------- Kater ----------
+const LADEN = { fur: { label: 'Fell', items: FUR, must: true }, weapon: SHOP.weapon, outfit: SHOP.outfit, glasses: SHOP.glasses, hat: SHOP.hat, wig: SHOP.wig, cape: SHOP.cape, pet: SHOP.pet, aura: SHOP.aura };
+let regal = 'weapon';
+function vKatze() {
+  const l = level(), r = LADEN[regal];
+  view.innerHTML = `<section class="zwei kat"><div class="buehne">${avatarSVG(S.eq, { size: 260 })}</div><div><h1>Dein Kater</h1><p class="lead">Level ${l.l}, noch ${l.n - l.x} Sternenstaub bis Level ${l.l + 1}.</p>
+      <dl class="zahlen"><div><dt>Zeichentage</dt><dd>${Object.keys(S.tage).length}</dd></div><div><dt>Werke</dt><dd>${St.werke.length}</dd></div><div><dt>Drachen besiegt</dt><dd>${SEKTOREN.filter(s => fertig(`${s.n}-boss`)).length}</dd></div></dl>
+      <p>Werkzeuge bringen bei jeder Belohnung ein bisschen mehr Sternenstaub. Alles andere ist nur schön.</p></div></section>
+    <section><h2>Laden</h2><div class="seg" role="group" aria-label="Regal">${Object.entries(LADEN).map(([k, v]) => `<button data-r="${k}" aria-pressed="${k === regal}">${v.label}</button>`).join('')}</div>
+      <div class="laden">${Object.entries(r.items).map(([id, it]) => { const k = `${regal}:${id}`, hat = !it.price || S.besitz.includes(k), an = S.eq[regal] === id; return `<button data-i="${id}" class="${an ? 'an' : ''}" ${!hat && punkte() < it.price ? 'disabled' : ''}>${avatarSVG({ ...S.eq, ...(regal === 'hat' ? { wig: null } : {}), [regal]: id }, { size: 84 })}<b>${it.name}</b><small>${an ? 'angelegt' : hat ? 'gehört dir' : it.price + ' Sternenstaub'}${it.pts ? `, +${it.pts} Bonus` : ''}</small></button>`; }).join('')}</div></section>
+    <section class="einst"><h2>Einstellungen</h2>
+      ${[['kater', 'Kater fliegt mit und gibt Tipps'], ['ton', 'Töne'], ['frei', 'Alle Sektoren sofort öffnen']].map(([k, t]) => `<label class="schalter"><input type="checkbox" id="s-${k}" ${S.set[k] ? 'checked' : ''}><i></i>${t}</label>`).join('')}
+      ${S.start ? `<label class="feld" for="startd">Start deiner Reise<input type="date" id="startd" value="${tag(new Date(S.start))}" max="${tag()}"></label>` : ''}
+      <p class="leise">${{ konto: 'Spielstand und Bilder sind in deinem Konto gespeichert.', lokal: 'Spielstand und Bilder liegen nur in diesem Browser.', suche: 'Verbindung zum Konto wird gesucht …', fehler: 'Das Konto ist gerade nicht erreichbar. Dein Stand ist in diesem Browser gesichert.' }[cloud.status]}</p></section>`;
+  $$('[data-r]').forEach(b => { b.onclick = () => { regal = b.dataset.r; vKatze(); }; });
+  $$('[data-i]').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.i, k = `${regal}:${id}`, it = r.items[id];
+      if (it.price && !S.besitz.includes(k)) { if (punkte() < it.price) return; S.ausgegeben += it.price; S.besitz.push(k); klang([[659, .1], [880, .2]]); toast(`<b>${it.name}</b> gehört dir.`); }
+      S.eq[regal] = S.eq[regal] === id && !r.must ? null : id;
+      speichern(); hud(); vKatze(); kater();
+    };
+  });
+  ['kater', 'ton', 'frei'].forEach(k => { $('#s-' + k).onchange = e => { S.set[k] = e.target.checked; speichern(); kater(); }; });
+  if ($('#startd')) $('#startd').onchange = e => { const [y, m, d] = e.target.value.split('-').map(Number); if (y) { S.start = new Date(y, m - 1, d).getTime(); speichern(); } };
+}
+
+// ---------- Begleiter ----------
+const bd = $('#begleiter'); let blase = null;
+function kater() {
+  const r = location.hash.slice(1);
+  bd.hidden = !S.set.kater || /^(labor-|katze)/.test(r) || (innerWidth < 700 && /^(mission|frei|kapsel)/.test(r));
+  $('button', bd).innerHTML = avatarSVG({ ...S.eq, cape: 'jetpack', weapon: 'none' }, { size: 58 });
+}
+function sag(t, ms = 8000) { const p = $('p', bd); p.textContent = t; p.hidden = false; clearTimeout(blase); blase = setTimeout(() => { p.hidden = true; }, ms); }
+{
+  let zug = null; const b = $('button', bd);
+  b.onpointerdown = e => { const r = bd.getBoundingClientRect(); zug = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, weit: false }; b.setPointerCapture(e.pointerId); };
+  b.onpointermove = e => { if (!zug) return; const dx = e.clientX - zug.x, dy = e.clientY - zug.y; if (!zug.weit && Math.hypot(dx, dy) < 8) return; zug.weit = true; bd.style.inset = `${Math.max(60, Math.min(innerHeight - 150, zug.t + dy))}px auto auto ${Math.max(4, Math.min(innerWidth - 66, zug.l + dx))}px`; bd.classList.toggle('links', zug.l + dx < innerWidth / 2); };
+  b.onpointerup = () => { const w = zug?.weit; zug = null; b.dataset.zog = w ? 1 : ''; };
+  b.onpointercancel = () => { zug = null; };
+  b.onclick = () => { if (b.dataset.zog) { b.dataset.zog = ''; return; } const m = location.hash.match(/^#(?:sektor|mission)-(\d+)/); sag(m && Math.random() < .6 ? wahl(SEKTOR(+m[1])?.regeln || TIPPS) : wahl(TIPPS)); };
+}
+
+// ---------- Navigation ----------
+function zeichne() {
+  raeumAuf.forEach(f => f()); raeumAuf = []; beschaeftigt = false;
+  const r = location.hash.slice(1) || 'karte', [a, b, c] = r.split('-');
+  ({ karte: vKarte, sektor: () => vSektor(+b), mission: () => vMission(+b, /^\d$/.test(c) ? +c : c), kapsel: () => [1, 4, 8, 12].includes(+b) ? vKapsel(+b) : vKarte(), frei: vFrei, labor: () => b ? vUebung(b) : vLabor(), galerie: vGalerie, katze: vKatze }[a] || vKarte)();
+  const haupt = { sektor: 'karte', mission: 'karte', kapsel: 'karte' }[a] || a;
+  $$('#nav a').forEach(x => x.getAttribute('href') === '#' + haupt ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  hud(); kater();
+}
+addEventListener('hashchange', () => { $('#dlg').close(); zeichne(); scrollTo(0, 0); });
+St.beiAenderung(() => { hud(); if (!beschaeftigt && !$('#dlg').open && !/^#(labor-|mission|kapsel|frei)/.test(location.hash)) { const y = scrollY; zeichne(); scrollTo(0, y); } });
+$('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+zeichne();
+St.verbinde();
