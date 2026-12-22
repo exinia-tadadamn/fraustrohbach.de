@@ -71,7 +71,7 @@ export default [
     turns: [
       { q: 'Wat vind je van dit schilderij?', qDe: 'Was hältst du von diesem Bild?', a: 'Wat me opvalt, is het licht.', aDe: 'Was mir auffällt, ist das Licht.', x: ['Das Museum schließt um fünf.', 'Ich habe Durst.'] },
       { q: 'Het is wel heel donker, toch?', qDe: 'Es ist schon sehr dunkel, oder?', a: 'Ja, maar het schilderij straalt veel rust uit.', aDe: 'Ja, aber das Bild strahlt viel Ruhe aus.', x: ['Ja, mach bitte das Licht an.', 'Nein, es ist erst Mittag.'] },
-      { q: 'Schilder jij ook zo?', qDe: 'Malst du auch so?', a: 'Ik schilder vooral met olieverf, maar abstracter.', aDe: 'Ich male vor allem mit Ölfarbe, aber abstrakter.', x: ['Ich streiche gerade meine Küche.', 'Ich male nie.'] },
+      { q: 'Schilder jij ook zo?', qDe: 'Malst du auch so?', a: 'Nee, ik teken meestal met inkt.', aDe: 'Nein, ich zeichne meistens mit Tinte.', x: ['Ich streiche gerade meine Küche.', 'Ich male nie etwas.'] },
       { q: 'Waar laat jij je door inspireren?', qDe: 'Wovon lässt du dich inspirieren?', a: 'Ik laat me inspireren door dromen en dieren.', aDe: 'Ich lasse mich von Träumen und Tieren inspirieren.', x: ['Vom Fahrplan der Bahn.', 'Von meinem Steuerberater.'] },
       { q: 'Vind je kunst belangrijk voor de maatschappij?', qDe: 'Findest du Kunst wichtig für die Gesellschaft?', a: 'Ja, kunst is geen luxe, maar een noodzaak.', aDe: 'Ja, Kunst ist kein Luxus, sondern eine Notwendigkeit.', x: ['Nein, ich gehe lieber einkaufen.', 'Das weiß ich nicht.'] }
     ]
@@ -83,6 +83,20 @@ export default [
       { q: 'Vond je het leuk hier?', qDe: 'Hat es dir hier gefallen?', a: 'Het was heel leuk om jullie te leren kennen.', aDe: 'Es war sehr schön, euch kennenzulernen.', x: ['Ich habe Kopfschmerzen.', 'Ich weiß den Weg nicht.'] },
       { q: 'Je bent altijd welkom, hoor.', qDe: 'Du bist immer willkommen.', a: 'Komen jullie ook eens naar Duitsland?', aDe: 'Kommt ihr auch mal nach Deutschland?', x: ['Wann fährt der Bus?', 'Ich esse kein Fleisch.'] },
       { q: 'Goede reis en tot snel!', qDe: 'Gute Reise und bis bald!', a: 'Bedankt voor alles! Tot de volgende keer!', aDe: 'Danke für alles! Bis zum nächsten Mal!', x: ['Gute Nacht und schlaf gut!', 'Prost!'] }
+    ]
+  },
+  {
+    id: 'tijdmachine', title: 'Meine Zeitmaschine', who: 'Neef', intro: 'Peiks Cousin hat dein YouTube-Video gesehen und will alles wissen.',
+    turns: [
+      { q: 'Ik heb je video gezien! Wat is dat voor project?', qDe: 'Ich habe dein Video gesehen! Was ist das für ein Projekt?', a: 'Op dit moment werk ik aan een tijdmachineproject.', aDe: 'Gerade arbeite ich an einem Zeitmaschinen-Projekt.', x: ['Ich habe meine Uhr verloren.', 'Ich repariere gerade mein Fahrrad.'] },
+      { q: 'Hoe maak je die beelden?', qDe: 'Wie machst du diese Bilder?', a: 'Met de recursieve optiek van mijn tijdmachine.', aDe: 'Mit der rekursiven Optik meiner Zeitmaschine.', x: ['Mit dem Handy meiner Mutter.', 'Die kaufe ich im Internet.'] },
+      { q: 'Is dat allemaal digitaal?', qDe: 'Ist das alles digital?', a: 'Nee, alles is volledig analoog.', aDe: 'Nein, alles ist komplett analog.', x: ['Ja, nur mit künstlicher Intelligenz.', 'Das weiß ich nicht genau.'] },
+      { q: 'En die patronen dan?', qDe: 'Und diese Muster?', a: 'Digitaal maak ik fractals om mijn video’s interessanter te maken.', aDe: 'Digital erstelle ich Fraktale, um meine Videos interessanter zu machen.', x: ['Die sind ein Fehler der Kamera.', 'Die hat mein Nachbar gemalt.'] },
+      { q: 'Wie schrijft het verhaal?', qDe: 'Wer schreibt die Geschichte?', a: 'Ik schrijf de verhaallijnen zelf en neem de audio zelf op.', aDe: 'Ich schreibe die Handlungen selbst und nehme die Audios selbst auf.', x: ['Das schreibt ein Freund von mir.', 'Es gibt keine Geschichte.'] },
+      { q: 'Kan ik je werk ook echt zien?', qDe: 'Kann ich deine Werke auch wirklich sehen?', a: 'Ja! Volgend jaar wordt mijn werk tentoongesteld in een nieuwe galerie.', aDe: 'Ja! Nächstes Jahr werden meine Werke in einer neuen Galerie ausgestellt.', x: ['Nein, alles ist geheim.', 'Nur im Fernsehen.'] },
+      { q: 'Wat doe je nog meer, naast de tijdmachine?', qDe: 'Was machst du sonst noch, neben der Zeitmaschine?', a: 'Ik schrijf, ik maak sieraden van edelstenen en ik teken met inkt.', aDe: 'Ich schreibe, ich mache Schmuck aus Edelsteinen und ich zeichne mit Tinte.', x: ['Ich schlafe vor allem viel.', 'Ich arbeite in einer Bank.'] },
+      { q: 'Wauw. En wat is dat instrument op je kamer?', qDe: 'Wow. Und was ist das für ein Instrument in deinem Zimmer?', a: 'Dat is een mondharp – in het Russisch heet die vargan.', aDe: 'Das ist eine Maultrommel – auf Russisch heißt sie Vargan.', x: ['Das ist eine Gitarre ohne Saiten.', 'Das gehört Peik.'] },
+      { q: 'Zullen we straks een spelletje doen?', qDe: 'Wollen wir nachher ein Spiel spielen?', a: 'Graag! Ik speel heel graag bordspellen en kaartspellen.', aDe: 'Gern! Ich spiele sehr gern Brett- und Kartenspiele.', x: ['Nein, ich hasse Spiele.', 'Ich muss leider schon schlafen.'] }
     ]
   }
 ];
