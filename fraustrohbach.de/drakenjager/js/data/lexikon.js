@@ -200,4 +200,23 @@ drieëndertig|dreiunddreißig
 vijfendertig|fünfunddreißig
 vijfenveertig|fünfundvierzig
 negenennegentig|neunundneunzig
+vertaalster|die Übersetzerin
+lerares|die Lehrerin
+arts|der Arzt, die Ärztin
+docent|der Dozent, die Dozentin; Lehrkraft
+schilder|der Maler
+zzp’er|der/die Selbstständige|zelfstandige zonder personeel
+zzp'er|der/die Selbstständige|zelfstandige zonder personeel
+draak|der Drache
+daarvan|davon
+galerie|die Galerie
+schrijveres|(falsche Form)|richtig: schrijfster
+schrijverin|(falsche Form)|richtig: schrijfster
+kunstenaarster|(falsche Form)|richtig: kunstenares
+kunstenarin|(falsche Form)|richtig: kunstenares
+jagen|jagen|op iets jagen = auf etwas Jagd machen
+jaagt|jagt|von jagen
+gejaagd|gejagt|Partizip von jagen
+bezet|besetzt
+moeite|die Mühe
 `.trim().split('\n');

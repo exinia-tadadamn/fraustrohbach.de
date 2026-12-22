@@ -185,6 +185,68 @@ export default [
       'Weichmacher: [[even]], [[maar]], [[hoor]], [[toch]].',
       'Abschied: [[Bedankt voor de gezellige avond!]]'
     ]
+  },
+  {
+    id: 'a2-4', level: 'A2', planet: 'Atelier', title: 'Mein Beruf: Künstlerin, Schriftstellerin, Dolmetscherin',
+    goal: 'Am Familientisch erzählen, was du machst – und die neugierigen Fragen beantworten.',
+    concepts: [
+      { h: 'Den Beruf nennen – ohne Artikel', p: 'Wie im Deutschen steht beim Beruf **kein Artikel**: [[Ik ben kunstenares.]] Mit [[Ik werk als …]] sagst du, als was du arbeitest. Gefragt wirst du meist so: [[Wat doe je voor werk?]] oder [[Wat voor werk doe je?]]', ex: [['Wat doe je voor werk?', 'Was machst du beruflich?'], ['Ik ben kunstenares en schrijfster.', 'Ich bin Künstlerin und Schriftstellerin.'], ['Daarnaast werk ik als tolk.', 'Außerdem arbeite ich als Dolmetscherin.']] },
+      { h: 'Weibliche Berufe: -es, -ster, -e', p: 'Viele Berufe haben eine weibliche Form: [[kunstenaar → kunstenares]], [[schrijver → schrijfster]], [[vertaler → vertaalster]], [[leraar → lerares]]. Manche sind für alle gleich: [[tolk]] (Dolmetscher/in), [[arts]] (Ärztin), [[docent]]. Heute sagen viele Frauen auch einfach [[schrijver]] oder [[kunstenaar]] – beides ist richtig.', ex: [['de kunstenaar – de kunstenares', 'der Künstler – die Künstlerin'], ['de schrijver – de schrijfster', 'der Schriftsteller – die Schriftstellerin'], ['de tolk', 'der Dolmetscher / die Dolmetscherin']] },
+      { h: 'Über deine Arbeit erzählen', p: 'Mit Verben im Präsens: [[Ik schrijf romans en korte verhalen.]] · [[Ik schilder grote schilderijen.]] · [[Ik tolk Duits–Nederlands.]] · [[Ik vertaal boeken.]] Was du gerade machst: [[Ik ben bezig met een nieuw boek.]] = Ich arbeite gerade an einem neuen Buch.', ex: [['Ik schrijf romans en gedichten.', 'Ich schreibe Romane und Gedichte.'], ['Ik werk thuis in mijn atelier.', 'Ich arbeite zu Hause in meinem Atelier.'], ['Ik ben bezig met een nieuw boek.', 'Ich arbeite gerade an einem neuen Buch.']] },
+      { h: 'Sagen, was du daran liebst: om … te', p: 'Nach [[Ik vind het mooi / leuk / spannend]] folgt [[om … te]] + Infinitiv am Ende – wie „zu“ im Deutschen: [[Ik vind het mooi om met taal te werken.]] Frei arbeiten heißt in den Niederlanden übrigens [[zzp’er]] sein (zelfstandige zonder personeel = Selbstständige ohne Angestellte).', ex: [['Ik vind het mooi om met taal te werken.', 'Ich finde es schön, mit Sprache zu arbeiten.'], ['Ik vind het spannend om te tolken.', 'Ich finde es spannend zu dolmetschen.'], ['Ik ben zzp’er.', 'Ich bin selbstständig.']] },
+      { h: 'Dialog am Familientisch', p: 'So ungefähr läuft das Gespräch mit der Familie deines Freundes. Tippe ▶ und sprich deine Antworten laut mit.', ex: [['Moeder: Wat doe je eigenlijk voor werk?', 'Mutter: Was machst du eigentlich beruflich?'], ['Ik: Ik ben schrijfster en kunstenares, en ik werk als tolk.', 'Ich: Ich bin Schriftstellerin und Künstlerin, und ich arbeite als Dolmetscherin.'], ['Vader: Wat bijzonder! Waar gaat je boek over?', 'Vater: Wie besonders! Worum geht es in deinem Buch?'], ['Ik: Het gaat over een draak en een kat.', 'Ich: Es geht um einen Drachen und eine Katze.'], ['Tante: Kun je daarvan leven?', 'Tante: Kannst du davon leben?'], ['Ik: Het is soms spannend, maar het lukt.', 'Ich: Es ist manchmal aufregend, aber es klappt.'], ['Oom: Hoeveel talen spreek je?', 'Onkel: Wie viele Sprachen sprichst du?'], ['Ik: Duits, Engels en een beetje Nederlands – nog!', 'Ich: Deutsch, Englisch und ein bisschen Niederländisch – noch!']] }
+    ],
+    vocab: [
+      ['de kunstenares', 'die Künstlerin'], ['de kunstenaar', 'der Künstler'], ['de schrijfster', 'die Schriftstellerin'], ['de schrijver', 'der Schriftsteller'],
+      ['de tolk', 'der Dolmetscher, die Dolmetscherin'], ['de vertaler', 'der Übersetzer'], ['tolken', 'dolmetschen'], ['vertalen', 'übersetzen'],
+      ['schilderen', 'malen'], ['het schilderij', 'das Gemälde'], ['de tentoonstelling', 'die Ausstellung'], ['het atelier', 'das Atelier'],
+      ['de roman', 'der Roman'], ['het gedicht', 'das Gedicht'], ['het verhaal', 'die Geschichte'], ['de taal', 'die Sprache'],
+      ['het congres', 'der Kongress'], ['de opdracht', 'der Auftrag'], ['de zzp’er', 'der/die Selbstständige'], ['bezig zijn met', 'gerade arbeiten an, beschäftigt sein mit'],
+      ['daarnaast', 'außerdem, daneben'], ['eigenlijk', 'eigentlich'], ['bijzonder', 'besonders, außergewöhnlich'], ['het lukt', 'es klappt']
+    ],
+    pairs: [['de schrijver', 'de schrijfster'], ['tolken', 'vertalen'], ['het schilderij', 'schilderen']],
+    drills: [
+      { t: 'mc', q: 'Wie fragt man „Was machst du beruflich?“', o: ['Wat doe je voor werk?', 'Wat werk je voor doe?', 'Wat ben je voor werk?'], oNl: true },
+      { t: 'mc', q: 'Weibliche Form von [[schrijver]]?', o: ['schrijfster', 'schrijveres', 'schrijverin'], oNl: true, why: '-ster wie bei vertaalster; v → f vor der Endung.' },
+      { t: 'mc', q: 'Weibliche Form von [[kunstenaar]]?', o: ['kunstenares', 'kunstenaarster', 'kunstenarin'], oNl: true, why: 'Auf -aar endende Berufe bekommen oft -es: leraar → lerares.' },
+      { t: 'mc', q: 'Was heißt [[de tolk]]?', o: ['Dolmetscher/in', 'Übersetzer/in (schriftlich)', 'Lehrer/in'], why: 'tolken = mündlich, vertalen = schriftlich.' },
+      { t: 'mc', q: '„Ich bin Künstlerin.“ – welcher Satz ist richtig?', o: ['Ik ben kunstenares.', 'Ik ben een de kunstenares.', 'Ik heb kunstenares.'], oNl: true, why: 'Beim Beruf kein Artikel – genau wie im Deutschen.' },
+      { t: 'mc', q: 'Was bedeutet [[Ik ben bezig met een nieuw boek.]]?', o: ['Ich arbeite gerade an einem neuen Buch.', 'Ich habe ein neues Buch gekauft.', 'Ich bin mit dem Buch fertig.'] },
+      { t: 'listen', nl: 'Ik werk als tolk.', o: ['Ik werk als tolk.', 'Ik werk als tante.', 'Ik werk met taal.'], q: 'Was hörst du?' },
+      { t: 'gap', nl: 'Ik werk ___ tolk Duits–Nederlands.', o: ['als', 'van', 'met'], de: 'Ich arbeite als Dolmetscherin Deutsch–Niederländisch.' },
+      { t: 'gap', nl: 'Ik vind het mooi om met taal te ___.', o: ['werken', 'werkt', 'gewerkt'], de: 'Ich finde es schön, mit Sprache zu arbeiten.' },
+      { t: 'gap', nl: 'Waar ___ je boek over?', o: ['gaat', 'gaan', 'is'], de: 'Worum geht es in deinem Buch?' },
+      { t: 'gap', nl: 'Mijn schilderijen ___ nu in een galerie in Berlijn.', o: ['hangen', 'hangt', 'liggen'], de: 'Meine Bilder hängen gerade in einer Galerie in Berlin.' },
+      { t: 'gap', nl: 'Ik ___ romans en korte verhalen.', o: ['schrijf', 'schrijft', 'schrijven'], de: 'Ich schreibe Romane und Kurzgeschichten.' },
+      { t: 'order', nl: 'Daarnaast werk ik als tolk.', de: 'Außerdem arbeite ich als Dolmetscherin.' },
+      { t: 'order', nl: 'Ik ben bezig met een nieuw boek.', de: 'Ich arbeite gerade an einem neuen Buch.' },
+      { t: 'order', nl: 'Wanneer is je volgende tentoonstelling?', de: 'Wann ist deine nächste Ausstellung?' },
+      { t: 'speak', nl: 'Ik ben kunstenares en schrijfster.', de: 'Ich bin Künstlerin und Schriftstellerin.' },
+      { t: 'speak', nl: 'Ik vind het mooi om met taal te werken.', de: 'Ich finde es schön, mit Sprache zu arbeiten.' },
+      { t: 'speak', nl: 'Mag ik je een verhaal sturen?', de: 'Darf ich dir eine Geschichte schicken?' }
+    ],
+    quest: {
+      title: 'Kerstdiner: Wat doe jij eigenlijk?', intro: 'Beim Weihnachtsessen will die ganze Familie wissen, was du beruflich machst. Wähle in jeder Lücke das richtige Wort.',
+      text: [
+        'Moeder: Wat {{doe|doet|doen}} je eigenlijk voor werk?',
+        'Ik: Ik {{ben|heb|is}} schrijfster en kunstenares. Daarnaast werk ik {{als|van|voor}} tolk.',
+        'Vader: Wat bijzonder! Waar {{gaat|gaan|ga}} je nieuwe boek over?',
+        'Ik: Het gaat over een kat die op een draak {{jaagt|jagen|gejaagd}}. Ik ben er nu mee {{bezig|bezet|beslist}}.',
+        'Tante: En tolken? Is dat niet {{moeilijk|moeilijke|moeite}}?',
+        'Ik: Soms wel, maar ik vind het mooi om met taal te {{werken|werkt|gewerkt}}.',
+        'Oom: Mogen we ook een keer een {{schilderij|schilderen|schilder}} van je zien?',
+        'Ik: Natuurlijk! Ik {{stuur|stuurt|sturen}} jullie foto’s van mijn atelier.'
+      ],
+      de: 'Mutter: Was machst du eigentlich beruflich? – Ich: Ich bin Schriftstellerin und Künstlerin. Außerdem arbeite ich als Dolmetscherin. – Vater: Wie besonders! Worum geht es in deinem neuen Buch? – Ich: Es geht um eine Katze, die einen Drachen jagt. Ich arbeite gerade daran. – Tante: Und Dolmetschen? Ist das nicht schwer? – Ich: Manchmal schon, aber ich finde es schön, mit Sprache zu arbeiten. – Onkel: Dürfen wir auch mal ein Bild von dir sehen? – Ich: Natürlich! Ich schicke euch Fotos von meinem Atelier.'
+    },
+    summary: [
+      'Beruf ohne Artikel: [[Ik ben kunstenares.]] · [[Ik werk als tolk.]]',
+      'Frage: [[Wat doe je voor werk?]]',
+      'Weiblich: [[kunstenares]], [[schrijfster]], [[vertaalster]] – [[tolk]] gilt für alle.',
+      '[[tolken]] = mündlich dolmetschen, [[vertalen]] = schriftlich übersetzen.',
+      'Gerade dabei: [[Ik ben bezig met een nieuw boek.]]',
+      'Begeisterung: [[Ik vind het mooi om met taal te werken.]]'
+    ]
   }
 ];
 
@@ -196,6 +258,7 @@ export const overview = {
     'Trennbare Verben: Vorsilbe ans Ende, [[opgebeld]].',
     'Modalverben, [[mogen]] = dürfen; Gast-Joker [[Zal ik helpen?]]',
     '[[er is / er zijn]] = es gibt.',
-    'Smalltalk-Retter, Komplimente, Feiertagswünsche, Weichmacher.'
+    'Smalltalk-Retter, Komplimente, Feiertagswünsche, Weichmacher.',
+    'Über deinen Beruf erzählen: [[Ik ben kunstenares en schrijfster en ik werk als tolk.]]'
   ]
 };
