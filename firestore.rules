@@ -112,6 +112,21 @@ service cloud.firestore {
         && request.resource.data.updated is int;
     }
 
+    // Schnurrversum (Schreibcafé): one document per text. Admins only (second factor),
+    // and each admin account sees nothing but its own texts.
+    match /schreibcafe/{uid}/eintraege/{id} {
+      allow read, delete: if isAdmin() && request.auth.uid == uid;
+      allow create, update: if isAdmin() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kat', 'titel', 'text', 'tags', 'prompt', 'form', 'zutat', 'woerter', 'felder', 'erstellt', 'geaendert', 'geloescht'])
+        && request.resource.data.kat in ['gedicht', 'journal', 'fiktion', 'frei']
+        && request.resource.data.titel is string && request.resource.data.titel.size() <= 300
+        && request.resource.data.text is string && request.resource.data.text.size() <= 200000
+        && request.resource.data.tags is list && request.resource.data.tags.size() <= 12
+        && request.resource.data.woerter is list && request.resource.data.woerter.size() <= 15
+        && request.resource.data.geaendert is int
+        && request.resource.data.geloescht is bool;
+    }
+
     // Gegenwartsplaner: every signed-in user owns exactly their own planner.
     // The Gegenwartsplaner is for admins only (signed in with a second factor).
     match /planner/{uid} {
