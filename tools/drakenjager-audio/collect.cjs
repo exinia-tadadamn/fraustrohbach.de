@@ -37,6 +37,8 @@ const fs = require('fs');
       }
     }
     for (const c of PHRASES) for (const [nl] of c.items) add(nl);
+    const DLG = (await import(base + 'js/data/gespraeche.js')).default;
+    for (const d of DLG) for (const t of d.turns) { add(t.q); add(t.a); }
     for (const w of WORDS) add(w.nl);
     for (const v of VERBS) {
       add(v.inf); if (v.ex) add(v.ex[0]);

@@ -520,4 +520,9 @@ applaus|der Applaus
 gereedschap|das Werkzeug
 politie|die Polizei
 rijksmuseum|Rijksmuseum (Nationalmuseum in Amsterdam)
+speciaal|extra, speziell
+maatschappij|die Gesellschaft
+jammer|schade
+weggaat|weggehst|von weggaan
+weggaan|weggehen
 `.trim().split('\n');

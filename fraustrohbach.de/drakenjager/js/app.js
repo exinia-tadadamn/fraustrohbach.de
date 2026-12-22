@@ -5,6 +5,7 @@ import { speech, listen, similarity, voiceHelp, micReason } from './speech.js';
 import { analyzeWord, sylString } from './lesen.js';
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, GEAR, FUR } from './avatar.js';
 import { $, $$, esc, attr, ICON, words, chip, nlBlock, md, shuffle, fx, toast, floatText, modal, audioState } from './ui.js';
+import { kitGameView, kitTabs, missionCard } from './kitspiel.js';
 import * as G from './game.js';
 import { cacheAll, cachedCount } from './audio.js';
 import { startBuddy, setBuddy, resetBuddyPos } from './buddy.js';
@@ -133,7 +134,7 @@ window.addEventListener('hashchange', route);
 
 function route() {
   speech.stop();
-  const [, page, arg] = (location.hash || '#/karte').split('/');
+  const [, page, arg, sub] = (location.hash || '#/karte').split('/');
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#/${page}`));
   document.body.dataset.page = page || 'karte';
   window.scrollTo(0, 0);
@@ -146,7 +147,7 @@ function route() {
     case 'spiel': return current ? current.render() : (location.hash = '#/karte');
     case 'atlas': return atlasView(arg);
     case 'karten': return kartenView(view, arg);
-    case 'kit': return kitView();
+    case 'kit': return arg ? kitGameView(view, arg, sub) : kitView();
     case 'shop': return shopView(arg);
     case 'kater': return katerView();
     default: return mapView(arg);
@@ -676,6 +677,8 @@ function kitView() {
   view.innerHTML = `
     <header class="lv-head"><p class="eyebrow">Überlebens-Kit</p><h1>Sätze für den Besuch</h1>
     <p class="muted">Immer verfügbar. ${ICON.play} normal, ${ICON.slow} langsam, Wort antippen = Lese-Lupe.</p></header>
+    ${kitTabs('')}
+    ${missionCard()}
     <input class="search" id="kit-q" type="search" placeholder="Suchen (deutsch oder niederländisch) …" aria-label="Sätze durchsuchen">
     <div class="kit-chips" role="tablist"><button class="chip-btn on" data-cat="">Alle</button>${PHRASES.map((k, i) => `<button class="chip-btn" data-cat="${i}">${esc(k.cat)}</button>`).join('')}</div>
     <div id="kit">${PHRASES.map((c, i) => `<section class="kit-cat" data-cat="${i}"><h2>${esc(c.cat)}</h2>${c.items.map(([nl, de]) => `
