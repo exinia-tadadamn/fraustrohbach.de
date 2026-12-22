@@ -550,4 +550,23 @@ romantisch|romantisch|
 hoef|muss (verneint)|von hoeven
 pan|Pfanne, Topf|
 jus|Bratensoße|
+gefascineerd|fasziniert|
+computational|computational (engl.)|computational science
+science|science (engl.)|computational science
+wetenschappelijk|wissenschaftlich|
+rekenen|rechnen|
+computers|Computer (Mz.)|
+persoon|Person|in de eerste persoon = in der Ich-Form
+aantekeningen|Notizen|aantekeningen maken
+ukrainisch|(falsch: deutsch)|nl.: Oekraïens
+vloeien|fließen|vloeiend = fließend
+tol|Maut; Kreisel|nicht: tolk
+vlug|schnell|
+wauw|wow|
+mondeling|mündlich|
+schriftelijk|schriftlich|
+geheimtaal|Geheimsprache|
+plichten|Pflichten|
+erbij|dazu|
+lol|Spaß|voor de lol = zum Spaß
 `.trim().split('\n');
