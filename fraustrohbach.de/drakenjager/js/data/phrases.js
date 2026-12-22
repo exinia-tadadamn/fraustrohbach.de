@@ -258,5 +258,27 @@ export default [
     ['Kom maar binnen.', 'Komm ruhig rein.'],
     ['Dat hoeft niet, dank je.', 'Das ist nicht nötig, danke.'],
     ['Je hoeft niets mee te nemen.', 'Du musst nichts mitbringen.']
+  ] },
+  { cat: 'Dolmetschen & Sprachen', items: [
+    ['Ik spreek vijf talen vloeiend: Hebreeuws, Duits, Engels, Russisch en Oekraïens.', 'Ich spreche fünf Sprachen fließend: Hebräisch, Deutsch, Englisch, Russisch und Ukrainisch.'],
+    ['Daarnaast leer ik Nederlands en Sanskriet.', 'Außerdem lerne ich Niederländisch und Sanskrit.'],
+    ['Ik ben gefascineerd door talen en taalkunde.', 'Ich bin fasziniert von Sprachen und Linguistik.'],
+    ['Ik ben gek op talen.', 'Ich bin verrückt nach Sprachen.'],
+    ['Ik heb taalkunde nooit gestudeerd.', 'Ich habe Linguistik nie studiert.'],
+    ['In plaats daarvan heb ik computational science gestudeerd.', 'Stattdessen habe ich Computational Science studiert.'],
+    ['Dat is wetenschappelijk rekenen met computers.', 'Das ist wissenschaftliches Rechnen mit Computern.'],
+    ['Ik werk als tolk en vertaler.', 'Ich arbeite als Dolmetscherin und Übersetzerin.'],
+    ['Ik ben beëdigd tolk.', 'Ich bin vereidigte Dolmetscherin.'],
+    ['Tolken is mondeling, vertalen is schriftelijk.', 'Dolmetschen ist mündlich, Übersetzen ist schriftlich.'],
+    ['Bij de rechtbank tolk ik meestal consecutief.', 'Bei Gericht dolmetsche ich meistens konsekutiv.'],
+    ['Ik ben de tolk. Ik vertaal alles wat er gezegd wordt.', 'Ich bin die Dolmetscherin. Ich übersetze alles, was gesagt wird.'],
+    ['Ik tolk in de eerste persoon.', 'Ich dolmetsche in der Ich-Form.'],
+    ['Ik ben onpartijdig en heb geheimhoudingsplicht.', 'Ich bin unparteiisch und habe Schweigepflicht.'],
+    ['Mag ik even iets navragen?', 'Darf ich kurz etwas nachfragen?'],
+    ['Kunt u kortere zinnen gebruiken, alstublieft?', 'Können Sie bitte kürzere Sätze benutzen?'],
+    ['Dat woord ken ik niet – kunt u het uitleggen?', 'Das Wort kenne ich nicht – können Sie es erklären?'],
+    ['Ik maak even aantekeningen.', 'Ich mache mir kurz Notizen.'],
+    ['Mijn doeltaal is bijna altijd Duits.', 'Meine Zielsprache ist fast immer Deutsch.'],
+    ['Ik leer elke dag een beetje Nederlands.', 'Ich lerne jeden Tag ein bisschen Niederländisch.']
   ] }
 ];
