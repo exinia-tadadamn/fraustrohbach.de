@@ -24,7 +24,7 @@ for (const [w, v] of F) {
   let { x, a } = v; const s = Z.get(w) || z(w), m = s.mit + s.vmit, b = s.bar + s.vbar, gs = s.g[0] + s.g[1] + s.g[2];
   // Seltene Zweitgeschlechter streichen, wenn die Sätze eindeutig sind
   if (gs >= 40) for (let g = 0; g < 3; g++) if (s.g[g] / gs < .01) x &= ~(15 << 4 * g);
-  let marke = a.includes('e') && m < 40 ? 'e' : '';
+  let marke = a.includes('e') && (m < 40 || !(x & 0xfff)) ? 'e' : '';
   if (a.includes('j')) marke += 'j';
   if (a === 'n') { if (m / (m + b || 1) < .05 && m + b >= 15) out.push(`${w} 0 o`), o++; continue; }
   const einzahl = x & 0xddd, mehr = x & 0xd000;

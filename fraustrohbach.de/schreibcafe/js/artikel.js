@@ -11,10 +11,10 @@ const ENDUNG = { '': m(N) | s(N | A), e: w(N | A) | p(N | A), en: m(A) | p(D), e
 for (const [st, plural] of [['ein', 0], ['kein', 1], ['mein', 1], ['dein', 1], ['sein', 1], ['ihr', 1], ['unser', 1], ['euer', 1]])
   for (const [e, x] of Object.entries(ENDUNG)) BEGLEITER.set(st === 'euer' && e ? 'eur' + e : st + e, plural ? x : x & 0xfff);
 for (const st of ['dies', 'jen', 'jed', 'welch']) for (const [e, x] of Object.entries({ e: ENDUNG.e, en: ENDUNG.en, em: ENDUNG.em, er: BEGLEITER.get('der'), es: s(N | A) | m(G) | s(G) })) BEGLEITER.set(st + e, st === 'jed' ? x & 0xfff : x);
-const VERSCHMOLZEN = { im: 'dem', am: 'dem', zum: 'dem', vom: 'dem', beim: 'dem', zur: 'der', ins: 'das', ans: 'das', aufs: 'das', fürs: 'das', durchs: 'das', ums: 'das', unterm: 'dem', überm: 'dem', hinterm: 'dem', vorm: 'dem' };
-const PROSA = { im: 'in', am: 'an', zum: 'zu', vom: 'von', beim: 'bei', zur: 'zu', ins: 'in', ans: 'an', aufs: 'auf', fürs: 'für', durchs: 'durch', ums: 'um', unterm: 'unter', überm: 'über', hinterm: 'hinter', vorm: 'vor' };
-const FALL = {}; for (const [x, f] of [['durch für gegen ohne um', A], ['aus bei mit nach seit von zu', D], ['an auf hinter in neben über unter vor zwischen', D | A]]) for (const v of x.split(' ')) FALL[v] = f;
-const PRAEP = new Set([...Object.keys(FALL), ...Object.keys(VERSCHMOLZEN), 'wegen', 'trotz', 'während', 'statt', 'gegenüber', 'bis', 'ab', 'außer', 'pro', 'per', 'je', 'laut', 'dank', 'entlang', 'innerhalb', 'außerhalb', 'gemäß', 'samt', 'nebst', 'binnen']);
+export const VERSCHMOLZEN = { im: 'dem', am: 'dem', zum: 'dem', vom: 'dem', beim: 'dem', zur: 'der', ins: 'das', ans: 'das', aufs: 'das', fürs: 'das', durchs: 'das', ums: 'das', unterm: 'dem', überm: 'dem', hinterm: 'dem', vorm: 'dem' };
+export const PROSA = { im: 'in', am: 'an', zum: 'zu', vom: 'von', beim: 'bei', zur: 'zu', ins: 'in', ans: 'an', aufs: 'auf', fürs: 'für', durchs: 'durch', ums: 'um', unterm: 'unter', überm: 'über', hinterm: 'hinter', vorm: 'vor' };
+export const FALL = {}; for (const [x, f] of [['durch für gegen ohne um', A], ['aus bei mit nach seit von zu', D], ['an auf hinter in neben über unter vor zwischen', D | A]]) for (const v of x.split(' ')) FALL[v] = f;
+export const PRAEP = new Set([...Object.keys(FALL), ...Object.keys(VERSCHMOLZEN), 'wegen', 'trotz', 'während', 'statt', 'gegenüber', 'bis', 'ab', 'außer', 'pro', 'per', 'je', 'laut', 'dank', 'entlang', 'innerhalb', 'außerhalb', 'gemäß', 'samt', 'nebst', 'binnen']);
 const ART = ['der', 'die', 'das'], GESCHLECHT = ['männlich', 'weiblich', 'sächlich', 'Mehrzahl'];
 const FAELLE = [['Nominativ', 'wer oder was?'], ['Genitiv', 'wessen?'], ['Dativ', 'wem oder wo?'], ['Akkusativ', 'wen, was oder wohin?']];
 const BESTIMMT = [['der', 'des', 'dem', 'den'], ['die', 'der', 'der', 'die'], ['das', 'des', 'dem', 'das'], ['die', 'der', 'den', 'die']];
@@ -38,12 +38,12 @@ export class Woerter {
   }
   // Zusammengesetzte Wörter richten sich nach dem letzten Teil: Mondkatze wie Katze
   hole(f) {
-    const da = this.k.get(f); if (da) return da;
+    const da = this.k.get(f) || /ss/.test(f) && this.k.get(f.replace('ss', 'ß')); if (da) return da;
     if (this.merk.has(f)) return this.merk.get(f);
     let r = null; const t = f.split('-').pop();
     if (/.(isch|ig|lich)(e|en|er|es|em)$/.test(t)) { this.merk.set(f, r); return r; }          // das Englische: wie ein Adjektiv gebeugt
     if (t !== f && this.k.get(t)) r = { x: this.k.get(t).x, a: this.k.get(t).a.replace(/[^j]/g, ''), kopf: t };
-    for (let i = 3; !r && i <= t.length - 4; i++) { const c = t[i].toUpperCase() + t.slice(i + 1), k = this.k.get(c); if (k && !k.a.includes('o') && !/^(Enden?|Erin|Inge|Eins?|Rin|Tion|Heit|Eise?|Esel|Ente|Ehre|Erben?|Alter|Ache|Eber|Isten?|Ungen|Ecken?|Eile|Elle|Engen?|Logen?|Heims?|Loge|Hoffs?|Bergs?|Burgs?|Manns?|Steins?|Manne)$/.test(c)) r = { x: k.x, a: k.a.replace(/[^fj]/g, ''), kopf: c }; }
+    for (let i = 3; !r && i <= t.length - 4; i++) { const c = t[i].toUpperCase() + t.slice(i + 1), k = this.k.get(c); if (k && !k.a.includes('o') && !/^(Enden?|Erin|Inge|Eins?|Rin|Tion|Heit|Eise?|Esel|Ente|Ehre|Erben?|Alter|Ache|Eber|Isten?|Ungen|Ecken?|Eile|Elle|Engen?|Logen?|Heims?|Loge|Hoffs?|Zier|Bergs?|Burgs?|Manns?|Steins?|Manne)$/.test(c)) { const o = t[i] === 's' && this.k.get(t[i + 1]?.toUpperCase() + t.slice(i + 2)); r = { x: k.x | (o ? o.x : 0), a: k.a.replace(/[^fj]/g, ''), kopf: c }; } }          // Festung-s-tore
     if (/..(ung|schaft|heit|keit|tion|ität)$/.test(t) && !(r && r.kopf.length > 6)) r = { x: 0xf0, a: '', kopf: t };
     if (/..(chen|lein)$/.test(t)) r = { x: 0xfd00, a: '', kopf: t };
     else if (r && /en$/.test(t) && !(r.x & 0x0fff)) r.x |= 0xd00;                              // das Anmischen
@@ -124,7 +124,7 @@ export function pruefen(text, W, darf = () => false) {
       if (n.x && !n.a.includes('j') && !nurName && !bezug && !bezug2 && !umZu && !alt && n.x & ~0x0202 && !(nach && (gross(nach.t) || nach.t === '-' || nach.t === '.' && T[i + 2] && (!T[i + 2].wort || !gross(T[i + 2].t)) && T[i + 2].t !== '\n'))
         && !(b.k === 'ihr' && !adj && vor && /[td]$/.test(vor.k))) {
         if (!(maske & n.x & alle(faelle))) {
-          const genus = !(maske & n.x), einzeln = !(b.k === 'das' && adj && (b.satz || vor && SEIN.has(vor.k))) && !(b.k === 'am' && adj && /sten$/.test(T[d + 1].k)) && !(b.k === 'des' && n.x & 1 && !n.a.includes('f'))
+          const genus = !(maske & n.x), einzeln = !(b.k === 'das' && adj && !(b.satz && adj === 1 && /e$/.test(T[d + 1].k) && !(n.x & 0xf0f0)) && (b.satz || vor && SEIN.has(vor.k))) && !(b.k === 'am' && adj && /sten$/.test(T[d + 1].k)) && !(b.k === 'des' && n.x & 1 && !n.a.includes('f'))
             && !(/^eine[nr]?$/.test(b.k) && vor && BESTIMMTER.has(vor.k)) && !(v === 'für' && T.slice(satzteil(T, i)[0], d).some(q => q.k === 'was')) && !(b.k === 'ihr' && v && adj);
           // „das“, „die“ … allein stehend: „Das Kindern zu erklären“
           const fuerwort = genus && /^(das|die|der|dem|den|dies|dieses|diese|dieser|einer|eine|eines|keiner|ihr|sein|ihnen|ihre|seine|unser)$/.test(b.k) && (n.x & 0xfff) === 0 && adj === 0 && !(b.k === 'das' && false);
