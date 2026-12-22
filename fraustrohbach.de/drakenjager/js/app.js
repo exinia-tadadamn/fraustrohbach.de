@@ -651,13 +651,17 @@ function kitView() {
     <header class="lv-head"><p class="eyebrow">Überlebens-Kit</p><h1>Sätze für den Besuch</h1>
     <p class="muted">Immer verfügbar. ${ICON.play} normal, ${ICON.slow} langsam, Wort antippen = Lese-Lupe.</p></header>
     <input class="search" id="kit-q" type="search" placeholder="Suchen (deutsch oder niederländisch) …" aria-label="Sätze durchsuchen">
-    <div id="kit">${PHRASES.map(c => `<section class="kit-cat"><h2>${esc(c.cat)}</h2>${c.items.map(([nl, de]) => `
+    <div class="kit-chips" role="tablist"><button class="chip-btn on" data-cat="">Alle</button>${PHRASES.map((k, i) => `<button class="chip-btn" data-cat="${i}">${esc(k.cat)}</button>`).join('')}</div>
+    <div id="kit">${PHRASES.map((c, i) => `<section class="kit-cat" data-cat="${i}"><h2>${esc(c.cat)}</h2>${c.items.map(([nl, de]) => `
       <div class="kit-row" data-s="${attr((nl + ' ' + de).toLowerCase())}">${nlBlock(nl, { cls: 'sm' })}<p class="de">${esc(de)}</p></div>`).join('')}</section>`).join('')}</div>`;
-  $('#kit-q').oninput = e => {
-    const q = e.target.value.toLowerCase().trim();
+  let cat = '';
+  const filter = () => {
+    const q = $('#kit-q').value.toLowerCase().trim();
     $$('.kit-row').forEach(r => r.hidden = q && !r.dataset.s.includes(q));
-    $$('.kit-cat').forEach(c => c.hidden = !$$('.kit-row', c).some(r => !r.hidden));
+    $$('.kit-cat').forEach(c => c.hidden = (cat !== '' && c.dataset.cat !== cat) || !$$('.kit-row', c).some(r => !r.hidden));
   };
+  $('#kit-q').oninput = filter;
+  $$('.kit-chips .chip-btn').forEach(b => b.onclick = () => { cat = b.dataset.cat; $$('.kit-chips .chip-btn').forEach(x => x.classList.toggle('on', x === b)); filter(); });
 }
 
 // ---------- Shop ----------

@@ -509,3 +509,6 @@ body.has-buddy .view { padding-bottom: 110px; }
 .hz-t td b.hl { color: var(--amber); }
 .pl-x { fill: #f5b84b; font: 700 10px/1 "Space Grotesk", sans-serif; letter-spacing: .12em; }
 .extra-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .extra-line small { opacity: .6; margin-left: 3px; }
+.kit-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; }
+.kit-chips .chip-btn { border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.kit-chips .chip-btn.on { background: var(--accent, #22d3ee); color: #020617; border-color: transparent; font-weight: 700; }
