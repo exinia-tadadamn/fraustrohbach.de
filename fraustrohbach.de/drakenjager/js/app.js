@@ -998,5 +998,21 @@ startBuddy();
 if (speech.supported) speech.onChange(() => { if ((location.hash || '#/karte').startsWith('#/karte') || location.hash === '') { /* Hinweis aktualisieren */ const n = document.querySelector('.notice.warn'); if (n && speech.hasDutch()) n.remove(); } });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW', err));
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    // beim Zurückkehren in die App nach einer neuen Version schauen
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+  }).catch(err => console.warn('SW', err));
+  // Neue Version aktiv → einmal neu laden, damit alle Dateien zusammenpassen
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    if (performance.now() < 15000) return location.reload(); // gerade erst geöffnet → sofort
+    // mitten in einer Übung nicht unterbrechen: Hinweis zum Antippen
+    const bar = document.createElement('button');
+    bar.className = 'btn primary update-bar'; bar.textContent = 'Neue Version da – tippen zum Laden';
+    bar.onclick = () => location.reload();
+    document.body.appendChild(bar);
+  });
 }

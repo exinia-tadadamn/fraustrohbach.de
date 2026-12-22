@@ -551,3 +551,5 @@ body.has-buddy .view { padding-bottom: 110px; }
 .mine-list { list-style: none; padding: 0; margin: 12px 0 0; }
 .mine-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
 .field input:not([type]) { width: 100%; padding: 10px; background: var(--void); border: 1px solid var(--line-strong); color: var(--ink-bright); font: inherit; }
+
+.update-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 60; box-shadow: 0 8px 30px #000a; }
