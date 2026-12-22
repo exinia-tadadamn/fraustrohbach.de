@@ -238,4 +238,37 @@ test.describe('Skizzonaut', () => {
     });
     expect(r.falsch).toEqual([]); expect(r.n).toBeGreaterThan(100);
   });
+
+  test('iPad: Übung passt auf den Bildschirm, Finger scrollt, nach dem Stift ruht die Hand', async ({ browser }) => {
+    const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 1180, height: 740 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.classList.add('ex-ok'); document.getElementById('ex-gate')?.remove(); }));
+    await page.route(/gstatic\.com\/firebasejs|admin-nav\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await page.goto('http://localhost:3000/skizzonaut/#labor');
+    await page.locator('a[href="#labor-gerade"]').click();
+    const navOben = (await page.locator('#nav').boundingBox())!.y, kopf = (await page.locator('.kopf').boundingBox())!;
+    for (const q of ['.lkopf', '#lwas', '#cv', '#lnext']) {
+      const b = (await page.locator(q).boundingBox())!;
+      expect(b.y, q).toBeGreaterThanOrEqual(kopf.y + kopf.height); expect(b.y + b.height, q).toBeLessThanOrEqual(navOben);
+    }
+    const cdp = await ctx.newCDPSession(page);
+    const b = (await page.locator('#cv').boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+    const wisch = async () => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i < 9; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i * 12 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(200);
+    };
+    const s0 = await page.evaluate(() => scrollY); expect(s0).toBeGreaterThan(20);
+    await wisch();
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(s0);
+    await expect(page.locator('#lp')).toBeEmpty();
+    const s1 = await page.evaluate(() => { scrollTo(0, 40); return scrollY; });
+    const stift = (type: string, dx: number) => cdp.send('Input.dispatchMouseEvent', { type: type as any, x: x + dx, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' });
+    await stift('mousePressed', 0); for (let i = 1; i < 9; i++) await stift('mouseMoved', i * 20); await stift('mouseReleased', 160);
+    await expect(page.locator('#lp')).not.toBeEmpty();
+    await wisch();
+    expect(await page.evaluate(() => scrollY)).toBe(s1);
+    await ctx.close();
+  });
 });

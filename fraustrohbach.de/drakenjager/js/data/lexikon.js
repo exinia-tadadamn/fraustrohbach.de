@@ -569,4 +569,68 @@ geheimtaal|Geheimsprache|
 plichten|Pflichten|
 erbij|dazu|
 lol|Spaß|voor de lol = zum Spaß
+teken|zeichne|von tekenen
+tekenen|zeichnen|
+stiften|Marker, Filzstifte|de stift
+stift|Marker, Stift|
+tijdmachine|Zeitmaschine|
+tijdmachineproject|Zeitmaschinen-Projekt|
+video|Video|
+video's|Videos|
+recursieve|rekursive|
+optiek|Optik|
+volledig|vollständig, komplett|
+analoog|analog|
+digitaal|digital|
+patronen|Muster|het patroon
+fractals|Fraktale|
+audio|Audio, Tonaufnahme|
+hoofdproject|Hauptprojekt|
+youtube|YouTube|
+youtube-kanaal|YouTube-Kanal|
+tentoongesteld|ausgestellt|von tentoonstellen
+passie|Leidenschaft|
+sieraden|Schmuck|het sieraad
+edelstenen|Edelsteine|de edelsteen
+fotografeer|fotografiere|von fotograferen
+mondharp|Maultrommel|
+instrument|Instrument|
+vargan|Vargan (Maultrommel)|russischer Name
+haak|häkle|von haken
+geometrische|geometrische|
+sculpturen|Skulpturen|de sculptuur
+gips|Gips|
+workshop|Workshop|
+talloze|unzählige|
+festivals|Festivals|
+polymeerklei|Polymerton|
+bordspellen|Brettspiele|het bordspel
+kaartspellen|Kartenspiele|het kaartspel
+beurt|Reihe, Zug|aan de beurt zijn = dran sein
+gewonnen|gewonnen|von winnen
+potje|Runde (Spiel)|nog een potje? = noch eine Runde?
+blogposts|Blogposts|de blogpost
+blog|Blog|
+tekstblog|Text-Blog|
+beheer|Verwaltung|in eigen beheer uitgeven = im Selbstverlag veröffentlichen
+uitgegeven|herausgegeben, veröffentlicht|von uitgeven
+uitgeven|herausgeben, veröffentlichen|
+uitgever|Verleger(in)|
+gedichtenbundel|Gedichtsammlung, Gedichtband|
+bestaat|besteht|von bestaan
+viraal|viral|
+bewerkt|bearbeitet, umgearbeitet|von bewerken
+tweeduizend|zweitausend|
+volgers|Follower|de volger
+exemplaar|Exemplar|
+online|online|
+signeer|signiere|von signeren
+gepubliceerd|veröffentlicht|von publiceren
+bewust|bewusst|
+vorm|Form|
+geldt|gilt|von gelden
+religie|Religion|
+respecteer|respektiere|von respecteren
+jezelf|dich selbst|
+innerlijke|innere|
 `.trim().split('\n');

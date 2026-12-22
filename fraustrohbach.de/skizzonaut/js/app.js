@@ -254,10 +254,10 @@ function vUebung(d) {
   const u = UEBUNGEN[d]; if (!u) return vLabor();
   serie = 0; booster = 0;
   if (u.timer) return vBlitz(u, d);
-  view.innerHTML = `<p class="zurueck"><a href="#labor">← Handlabor</a></p><div class="lkopf"><h1>${u.name}</h1><span id="lstand"></span></div><p id="lwas" class="lead">${u.was}</p>
-    ${u.regler ? '' : `<label class="schalter"><input type="checkbox" id="fingerok" ${fingerMalt ? 'checked' : ''}><i></i>Auch mit dem Finger zeichnen</label>`}
+  view.innerHTML = `<div class="lkopf"><p class="zurueck"><a href="#labor">← Handlabor</a></p><h1>${u.name}</h1><span id="lstand"></span></div><p id="lwas" class="lead">${u.was}</p>
     <div class="brett">${u.regler ? '<div class="farben"><div id="soll"><span>Ziel</span></div><div id="ist"><span>Deine</span></div></div><div id="regler"></div>' : `<canvas id="cv" width="${GROESSE[0] * 2}" height="${GROESSE[1] * 2}" aria-label="Zeichenfläche"></canvas>`}
-    <div class="ergebnis" aria-live="polite"><b id="lp"></b><span id="lt"></span><button class="btn p" id="lnext">${u.regler ? 'Vergleichen' : 'Los'}</button></div><div id="lpunkte" class="lpunkte"></div></div>`;
+    <div class="ergebnis" aria-live="polite"><b id="lp"></b><span id="lt"></span><button class="btn p" id="lnext">${u.regler ? 'Vergleichen' : 'Los'}</button></div><div id="lpunkte" class="lpunkte"></div></div>
+    ${u.regler ? '' : `<label class="schalter"><input type="checkbox" id="fingerok" ${fingerMalt ? 'checked' : ''}><i></i>Auch mit dem Finger zeichnen</label>`}`;
   const werte = []; let A, strich = [], phase = 'aus', zeit = null;
   const cv = $('#cv'), c = cv?.getContext('2d'), next = $('#lnext');
   raeumAuf.push(() => clearTimeout(zeit));
@@ -295,11 +295,19 @@ function vUebung(d) {
   next.onclick = () => phase === 'regler' ? urteil(A()) : start();
   if (cv) {
     const ort = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GROESSE[0], (e.clientY - r.top) / r.height * GROESSE[1]]; };
-    let finger = null;
-    $('#fingerok').onchange = e => { fingerMalt = e.target.checked; try { localStorage.setItem(FKEY, fingerMalt ? '1' : '0'); } catch (_) { /* gesperrt */ } };
-    // Safari: kein Scrollen, keine Lupe und keine Textauswahl durch die aufliegende Hand
-    for (const art of ['touchstart', 'touchmove']) cv.addEventListener(art, e => e.preventDefault(), { passive: false });
-    cv.onpointerdown = e => { if (e.pointerType === 'touch' && !fingerMalt) return; if (phase !== 'bereit' || finger !== null) return; e.preventDefault(); finger = e.pointerId; cv.setPointerCapture(finger); strich = [ort(e)]; };
+    let finger = null, gemalt = -1e9, stift = false;
+    // Der Finger darf die Seite schieben, solange nicht gezeichnet wird. Sonst kommt man auf dem iPad nicht an der großen Fläche vorbei.
+    // Sobald der Stift aufsetzt und bis 15 Sekunden danach gilt jede Berührung als aufliegende Hand.
+    const ruht = () => fingerMalt || stift || performance.now() - gemalt < 15000;
+    const flaeche = () => cv.classList.toggle('finger', fingerMalt); flaeche();
+    $('#fingerok').onchange = e => { fingerMalt = e.target.checked; flaeche(); try { localStorage.setItem(FKEY, fingerMalt ? '1' : '0'); } catch (_) { /* gesperrt */ } };
+    // pointerdown kommt vor touchstart; Safari nennt den Stift zusätzlich im Touch-Ereignis
+    const halte = e => { if (e.cancelable && (ruht() || [...e.changedTouches].some(t => t.touchType === 'stylus'))) e.preventDefault(); };
+    cv.addEventListener('touchstart', halte, { passive: false });
+    $('.brett').addEventListener('touchmove', halte, { passive: false });
+    const stiftWeg = e => { if (e.pointerType === 'pen') { stift = false; gemalt = performance.now(); } };
+    cv.addEventListener('pointerup', stiftWeg); cv.addEventListener('pointercancel', stiftWeg);
+    cv.onpointerdown = e => { if (e.pointerType === 'pen') stift = true; if (e.pointerType === 'touch' && !fingerMalt) return; if (phase !== 'bereit' || finger !== null) return; e.preventDefault(); finger = e.pointerId; cv.setPointerCapture(finger); strich = [ort(e)]; };
     cv.onpointermove = e => { if (e.pointerId !== finger) return; (e.getCoalescedEvents?.() || []).concat(e).forEach(x => strich.push(ort(x))); mal('vor'); };
     const ende = e => {
       if (e.pointerId !== finger) return; finger = null;
@@ -555,8 +563,12 @@ function zeichne() {
   $$('#nav a').forEach(x => x.getAttribute('href') === '#' + haupt ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   hud(); kater();
 }
-addEventListener('hashchange', () => { $('#dlg').close(); zeichne(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { $('#dlg').close(); zeichne(); anfang(); });
+// Eine Übung passt ab der Überschrift ganz auf den Bildschirm, alles andere beginnt oben
+function anfang() { const l = imLabor() && $('.lkopf'); scrollTo(0, l ? Math.max(0, l.getBoundingClientRect().top + scrollY - $('.kopf').offsetHeight - 8) : 0); }
 St.beiAenderung(() => { hud(); if (!beschaeftigt && !$('#dlg').open && document.activeElement?.id !== 'fs' && !/^#(labor-|mission|kapsel|frei)/.test(location.hash)) { const y = scrollY; zeichne(); scrollTo(0, y); } });
 $('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-zeichne();
+zeichne(); if (imLabor()) anfang();
+// Auf der Website ist die Seite bis zur Anmeldung verborgen und hat vorher keine Maße
+if (!document.documentElement.classList.contains('ex-ok')) new MutationObserver((_, o) => { if (document.documentElement.classList.contains('ex-ok')) { o.disconnect(); if (imLabor()) anfang(); } }).observe(document.documentElement, { attributeFilter: ['class'] });
 St.verbinde();
