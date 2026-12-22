@@ -1,4 +1,4 @@
-// Schnurrversum service worker: hält die App offline verfügbar.
+// Café Katzmos service worker: hält die App offline verfügbar.
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften und Firebase-Skripte: Cache zuerst.
 const CACHE = 'schreibcafe-v1';
 const SHELL = ['./', 'index.html', 'baum.html', 'manifest.webmanifest', 'css/cafe.css', 'js/app.js', 'js/baum.js', 'js/katzen.js', 'js/prompts.js', 'js/speicher.js', 'js/tipps.js', 'js/woerter.js', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', '../js/admin-nav.js', '../js/ex-login.js'];

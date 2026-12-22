@@ -1,12 +1,12 @@
 import { test, expect, Page } from '@playwright/test';
 
-// Smoke-Tests für das Schnurrversum unter /schreibcafe/ (ohne Konto, nur Gerätespeicher)
+// Smoke-Tests für das Café Katzmos unter /schreibcafe/ (ohne Konto, nur Gerätespeicher)
 const auf = async (page: Page) => {
   await page.waitForLoadState();
   await page.evaluate(() => { document.documentElement.classList.add('ex-ok'); document.getElementById('ex-gate')?.remove(); });
 };
 
-test.describe('Schnurrversum', () => {
+test.describe('Café Katzmos', () => {
   let errors: string[];
   test.beforeEach(async ({ page, context }) => {
     errors = [];
