@@ -232,17 +232,30 @@ function verlauf(l) {
   return `<div class="verlauf"><svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${q.map((v, i) => `${x(i)},${28 - v[1] * .26}`).join(' ')}"/></svg><em>zuletzt ${schnitt(l)}</em></div>`;
 }
 function vLabor() {
-  view.innerHTML = `<h1>Handlabor</h1><p class="lead">Kurze Übungen mit Finger, Stift oder Maus. Das Labor misst, wie genau du triffst. Zwei bis drei Minuten vor dem Zeichnen reichen.</p>
+  view.innerHTML = `<h1>Handlabor</h1><p class="lead">Kurze Übungen mit Stift oder Maus. Deine Hand darf beim Zeichnen aufliegen. Das Labor misst, wie genau du triffst. Zwei bis drei Minuten vor dem Zeichnen reichen.</p>
     <p class="leise">Drei gute Züge hintereinander zünden den Booster: Die nächsten drei zählen doppelt.</p><div class="uebungen gross">${Object.keys(UEBUNGEN).map(uebKarte).join('')}</div>`;
 }
+// Standard: nur Stift (und Maus) zeichnen, die Hand darf aufliegen. Gilt je Gerät, damit das Handy anders stehen kann als das iPad.
+const FKEY = 'skizzonaut.finger';
+let fingerMalt = false; try { fingerMalt = localStorage.getItem(FKEY) === '1'; } catch (_) { /* gesperrt */ }
+let stiftZuletzt = -1e9; const auflage = new Map();
+const imLabor = () => location.hash.startsWith('#labor-');
+for (const art of ['pointerdown', 'pointermove', 'pointerup']) document.addEventListener(art, e => { if (e.pointerType === 'pen') stiftZuletzt = performance.now(); }, true);
+document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') auflage.set(e.pointerId, performance.now()); }, true);
+// Handballen auf einem Knopf: Antippen zählt nicht, wenn der Stift währenddessen oder kurz davor gezeichnet hat
+document.addEventListener('click', e => {
+  const seit = auflage.get(e.pointerId); auflage.delete(e.pointerId);
+  if (seit !== undefined && !fingerMalt && imLabor() && stiftZuletzt > seit - 400) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 const RUNDE = 6;
 function vUebung(d) {
   const u = UEBUNGEN[d]; if (!u) return vLabor();
   serie = 0; booster = 0;
   if (u.timer) return vBlitz(u, d);
   view.innerHTML = `<p class="zurueck"><a href="#labor">← Handlabor</a></p><div class="lkopf"><h1>${u.name}</h1><span id="lstand"></span></div><p id="lwas" class="lead">${u.was}</p>
-    ${u.regler ? '<div class="farben"><div id="soll"><span>Ziel</span></div><div id="ist"><span>Deine</span></div></div><div id="regler"></div>' : `<canvas id="cv" width="${GROESSE[0] * 2}" height="${GROESSE[1] * 2}" aria-label="Zeichenfläche"></canvas>`}
-    <div class="ergebnis" aria-live="polite"><b id="lp"></b><span id="lt"></span><button class="btn p" id="lnext">${u.regler ? 'Vergleichen' : 'Los'}</button></div><div id="lpunkte" class="lpunkte"></div>`;
+    ${u.regler ? '' : `<label class="schalter"><input type="checkbox" id="fingerok" ${fingerMalt ? 'checked' : ''}><i></i>Auch mit dem Finger zeichnen</label>`}
+    <div class="brett">${u.regler ? '<div class="farben"><div id="soll"><span>Ziel</span></div><div id="ist"><span>Deine</span></div></div><div id="regler"></div>' : `<canvas id="cv" width="${GROESSE[0] * 2}" height="${GROESSE[1] * 2}" aria-label="Zeichenfläche"></canvas>`}
+    <div class="ergebnis" aria-live="polite"><b id="lp"></b><span id="lt"></span><button class="btn p" id="lnext">${u.regler ? 'Vergleichen' : 'Los'}</button></div><div id="lpunkte" class="lpunkte"></div></div>`;
   const werte = []; let A, strich = [], phase = 'aus', zeit = null;
   const cv = $('#cv'), c = cv?.getContext('2d'), next = $('#lnext');
   raeumAuf.push(() => clearTimeout(zeit));
@@ -281,7 +294,10 @@ function vUebung(d) {
   if (cv) {
     const ort = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GROESSE[0], (e.clientY - r.top) / r.height * GROESSE[1]]; };
     let finger = null;
-    cv.onpointerdown = e => { if (phase !== 'bereit' || finger !== null) return; e.preventDefault(); finger = e.pointerId; cv.setPointerCapture(finger); strich = [ort(e)]; };
+    $('#fingerok').onchange = e => { fingerMalt = e.target.checked; try { localStorage.setItem(FKEY, fingerMalt ? '1' : '0'); } catch (_) { /* gesperrt */ } };
+    // Safari: kein Scrollen, keine Lupe und keine Textauswahl durch die aufliegende Hand
+    for (const art of ['touchstart', 'touchmove']) cv.addEventListener(art, e => e.preventDefault(), { passive: false });
+    cv.onpointerdown = e => { if (e.pointerType === 'touch' && !fingerMalt) return; if (phase !== 'bereit' || finger !== null) return; e.preventDefault(); finger = e.pointerId; cv.setPointerCapture(finger); strich = [ort(e)]; };
     cv.onpointermove = e => { if (e.pointerId !== finger) return; (e.getCoalescedEvents?.() || []).concat(e).forEach(x => strich.push(ort(x))); mal('vor'); };
     const ende = e => {
       if (e.pointerId !== finger) return; finger = null;

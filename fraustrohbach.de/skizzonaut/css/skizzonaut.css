@@ -62,6 +62,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;color:var(--hell);pa
 .feld{display:grid;gap:6px;font-size:15px;color:var(--leise)}textarea,select,input[type=date]{width:100%;min-height:46px;padding:10px 12px;background:var(--void);border:1px solid var(--line2);border-radius:0;font-size:16px;color:var(--ink)}#meldung{margin:0;color:#f9a8d4}#meldung:empty{display:none}
 .wuerfel{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:12px}.wuerfel button{text-align:left;background:var(--s1);border:1px solid var(--line);padding:14px;cursor:pointer}.wuerfel button:hover{border-color:var(--teal2)}.wuerfel small{display:block;color:var(--violett);font-size:14px}.wuerfel b{color:var(--hell);line-height:1.35;display:block}
 /* Labor */
+.brett{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.brett input{touch-action:auto}
 .lkopf{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}#lstand{color:var(--pink);font:15px var(--m)}
 #cv{width:100%;max-height:62vh;aspect-ratio:640/420;object-fit:contain;background:#0a1122;border:1px solid var(--line);touch-action:none;cursor:crosshair;display:block;max-width:calc(62vh*640/420);margin:auto}
 .ergebnis{display:flex;align-items:center;gap:18px;min-height:76px}.ergebnis b{font:700 44px/1 var(--d);color:var(--teal2);min-width:1.3em}.ergebnis b:empty{display:none}.ergebnis span{flex:1}
