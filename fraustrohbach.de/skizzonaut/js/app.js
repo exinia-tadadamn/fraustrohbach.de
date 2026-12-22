@@ -360,14 +360,42 @@ function vGalerie() {
 }
 document.addEventListener('click', e => { const k = e.target.closest('[data-werk]'); if (k) { const w = St.werke.find(x => x.id === k.dataset.werk); if (w) oeffne(w); } });
 
+// Eigene Einschätzung (check: 0 bis 2) und Sterne vom Kater (sterne: 1 bis 3, 0 = auf dem Bild nicht zu erkennen) je Ziel
+const WORT = ['noch nicht', 'fast', 'sitzt'];
+const SBILD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>';
+function zieleHTML(w) {
+  const da = !!w.sterne?.length, selbst = w.check?.some(c => c !== null);
+  if (!w.fragen?.length || (!da && !selbst)) return '';
+  if (!da) return `<ul class="checks">${w.fragen.map((f, i) => w.check[i] === null ? '' : `<li class="c${+w.check[i]}"><span>${esc(f)}</span><b>${WORT[w.check[i]]}</b></li>`).join('')}</ul>`;
+  const paare = w.fragen.map((_, i) => [w.check?.[i], w.sterne[i]?.n]).filter(([c, n]) => c != null && n > 0);
+  const diff = paare.reduce((x, [c, n]) => x + n - 1 - c, 0);
+  const fazit = !paare.length ? '' : paare.every(([c, n]) => c === n - 1) ? 'Du und der Kater seht das Bild gleich.' : diff > 0 ? 'Du warst strenger mit dir als der Kater.' : diff < 0 ? 'Der Kater war strenger als du.' : 'Ihr seht einzelne Ziele verschieden, insgesamt aber ähnlich.';
+  return `<ul class="checks mit">${w.fragen.map((f, i) => {
+    const { n = 0, grund = '' } = w.sterne[i] || {}, c = w.check?.[i];
+    return `<li><span>${esc(f)}${grund ? `<small>${esc(grund)}</small>` : ''}</span><div>${n ? `<i class="sterne" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(k => `<u class="${k <= n ? 'an' : ''}">${SBILD}</u>`).join('')}</i>` : '<b>nicht zu erkennen</b>'}${c != null ? `<small>Du: ${WORT[c]}</small>` : ''}</div></li>`;
+  }).join('')}</ul>${fazit ? `<p class="leise">${fazit}</p>` : ''}`;
+}
+// Antwort mit Sternen: erst je Ziel eine Zeile „1 | 2 | Grund“, dann ---, dann die Kritik
+function trenne(text, anzahl) {
+  const m = /^[ \t]*-{3,}[ \t]*$/m.exec(text);
+  if (!m) return { sterne: null, rest: '' };
+  const sterne = [];
+  for (const z of text.slice(0, m.index).split('\n')) {
+    const t = /^\W*(\d+)\s*\|\s*([0-3])\s*\|\s*(.*)$/.exec(z);
+    if (t && +t[1] >= 1 && +t[1] <= anzahl) sterne[t[1] - 1] = { n: +t[2], grund: t[3].trim().slice(0, 200) };
+  }
+  const alle = Array.from({ length: anzahl }, (_, i) => sterne[i]);
+  return { sterne: alle.every(Boolean) ? alle : null, rest: text.slice(m.index + m[0].length).trim() };
+}
+
 function oeffne(w) {
-  const d = $('#dlg'), wort = ['noch nicht', 'fast', 'sitzt'];
+  const d = $('#dlg');
   d.innerHTML = `<button class="zu" aria-label="Schließen">×</button><div class="bildplatz gross" data-bild="${esc(w.id)}"></div><h2>${esc(w.titel)}</h2><p class="leise">${datum(w.zeit)}${w.typ === 'frei' ? ', Freiflug' : w.typ === 'kapsel' ? ', Zeitkapsel' : `, Sektor ${esc(w.sektor)}`}</p>
     ${w.impuls ? `<p>${esc(w.impuls)}</p>` : ''}
-    ${w.check?.some(c => c !== null) ? `<ul class="checks">${w.fragen.map((f, i) => w.check[i] === null ? '' : `<li class="c${+w.check[i]}"><span>${esc(f)}</span><b>${wort[w.check[i]]}</b></li>`).join('')}</ul>` : ''}
+    <div id="ziele">${zieleHTML(w)}</div>
     <label class="feld" for="dn">Notiz<textarea id="dn" rows="2" maxlength="600">${esc(w.notiz)}</textarea></label>
     <div id="kritik" class="kritik" ${w.kritik ? '' : 'hidden'}></div>
-    <div class="reihe">${cloud.sample ? `<button class="btn p" id="frag">${w.kritik ? 'Noch einmal fragen' : 'Kater um Rat fragen'}</button>` : ''}<button class="btn" id="weg">Löschen</button></div>`;
+    <div class="reihe">${cloud.sample ? `<button class="btn p" id="frag">${fragText(w)}</button>` : ''}<button class="btn" id="weg">Löschen</button></div>`;
   if (w.kritik) $('#kritik').textContent = w.kritik;
   ladeBilder(d);
   $('.zu', d).onclick = () => d.close();
@@ -380,23 +408,34 @@ function oeffne(w) {
   $('#frag')?.addEventListener('click', () => kritik(w));
   if (!d.open) d.showModal();
 }
+const mitSternen = w => w.typ !== 'frei' && w.fragen?.length > 0;
+const fragText = w => mitSternen(w) ? (w.sterne ? 'Neu bewerten lassen' : 'Vom Kater bewerten lassen') : w.kritik ? 'Noch einmal fragen' : 'Kater um Rat fragen';
 async function kritik(w) {
-  const k = $('#kritik'), b = $('#frag'), s = SEKTOR(w.sektor);
+  const k = $('#kritik'), b = $('#frag'), z = $('#ziele'), s = SEKTOR(w.sektor), anzahl = mitSternen(w) ? w.fragen.length : 0;
   k.hidden = false; k.textContent = 'Der Kater setzt seine Brille auf …'; b.disabled = true;
   try {
     const { blob } = await St.verkleinere(await St.bildBlob(w), 1100);
     const gr = await cloud.sample.limits(); if (!gr.images) throw { code: 'keine_bilder' };
-    const aufgabe = w.typ === 'frei' ? `Freies Zeichnen ohne Lernziel. Impuls war: ${w.impuls}` : `Aufgabe „${w.titel}“ aus dem Sektor „${s.name}“ (${s.theorie}). Regeln des Sektors: ${s.regeln.join(' ')} Prüffragen: ${(w.fragen || []).map((f, i) => `${f} (eigene Einschätzung: ${['noch nicht', 'fast', 'sitzt'][w.check?.[i]] || 'keine'})`).join(' ')}`;
+    const aufgabe = w.typ === 'frei' ? `Freies Zeichnen ohne Lernziel. Impuls war: ${w.impuls}` : `Aufgabe „${w.titel}“ aus dem Sektor „${s.name}“ (${s.theorie}). Regeln des Sektors: ${s.regeln.join(' ')}`;
     const r = await cloud.sample(`Du bist ein erfahrener Zeichenlehrer für Science-Fiction-Kunst und sprichst als freundlicher, ehrlicher Weltraumkater. Schau dir das Bild genau an. Die Person will fantasievolle Sci-Fi-Bilder zeichnen und kein akademisches Zeichnen. Sie zeichnet schon lange dichte Tuschemuster und kann das gut.
 ${aufgabe}
-Antworte auf Deutsch, per du, ohne Anrede und ohne Geschlecht zu unterstellen, in genau drei kurzen Absätzen ohne Überschriften, Listen oder Sternchen:
+Antworte auf Deutsch, per du, ohne Anrede und ohne Geschlecht zu unterstellen, ${anzahl ? `in zwei Teilen.
+Teil 1: Bewerte jedes Ziel für sich, nur danach, was auf dem Bild zu sehen ist, und gemessen an jemandem, der diesen Kurs gerade macht.
+${w.fragen.map((f, i) => `Ziel ${i + 1}: ${f}`).join('\n')}
+3 = sitzt, 2 = fast, 1 = noch nicht, 0 = auf dem Bild nicht zu erkennen, auch wenn ein Ziel nur den Arbeitsweg beschreibt und das Bild ihn nicht verrät. Sei ehrlich, nicht nett: 3 nur, wenn das Ziel klar erreicht ist. Schreibe je Ziel genau eine Zeile in der Form Nummer | Sterne | kurzer Grund mit Stelle im Bild, höchstens zwölf Wörter. Beispiel: 1 | 2 | Das Ohr rechts ist klar, das linke verschwindet im Fell.
+Danach eine Zeile nur mit ---
+Teil 2: Eine Kritik ` : ''}in genau drei kurzen Absätzen ohne Überschriften, Listen oder Sternchen:
 1. Was in diesem Bild konkret funktioniert, mit genauer Stelle im Bild.
 2. Der eine Punkt, der am meisten bringen würde, mit Stelle und Grund.
 3. Eine Fünf-Minuten-Übung genau dafür.
-Lobe nichts, was du nicht siehst. Wenn das Bild nichts Gezeichnetes zeigt, sag das einfach.`, { images: [blob], onText: ({ text }) => { k.textContent = text; } });
-    k.textContent = r.text; St.aendereWerk(w, { kritik: r.text });
+Lobe nichts, was du nicht siehst. Wenn das Bild nichts Gezeichnetes zeigt, sag das einfach.`, { images: [blob], cache: !w.kritik, onText: ({ text }) => { const t = anzahl ? trenne(text, anzahl).rest : text; if (t) k.textContent = t; } });
+    if (r.truncated) throw { code: 'abgeschnitten' };
+    const { sterne, rest } = anzahl ? trenne(r.text, anzahl) : { sterne: null, rest: r.text };
+    if (anzahl && (!sterne || !rest)) throw { code: 'format', text: r.text };
+    k.textContent = rest; St.aendereWerk(w, { kritik: rest, ...(sterne ? { sterne } : {}) });
+    z.innerHTML = zieleHTML(w); b.textContent = fragText(w);
   } catch (e) {
-    console.warn(e); k.textContent = w.kritik || (e?.code === 'rate_limited' ? 'Der Kater braucht eine Pause. Versuch es später noch einmal.' : 'Der Kater kann das Bild gerade nicht ansehen. Deine Selbstkritik zählt trotzdem.');
+    console.warn(e); k.textContent = w.kritik ? 'Die neue Antwort hat nicht geklappt. Hier ist die letzte:\n\n' + w.kritik : (e?.code === 'rate_limited' ? 'Der Kater braucht eine Pause. Versuch es später noch einmal.' : 'Der Kater kann das Bild gerade nicht ansehen. Deine Selbstkritik zählt trotzdem.');
   } finally { if (b.isConnected) b.disabled = false; }
 }
 

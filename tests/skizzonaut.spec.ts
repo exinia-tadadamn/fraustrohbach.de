@@ -138,4 +138,47 @@ test.describe('Skizzonaut', () => {
     await expect(page.locator('#lp')).not.toBeEmpty();
     await ctx.close();
   });
+
+  test('Kater bewertet die Ziele mit Sternen, Unbrauchbares wird nicht gespeichert', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as any; w.fragen = [];
+      w.antwort = '1 | 3 | Links <b>klar</b>.\n2 | 1 | Unten fehlt es.\n3 | 0 | Verdeckt.\n---\nErster Absatz.\n\nZweiter Absatz.';
+      const sample = Object.assign(async (t: string, o: any) => { w.fragen.push([t, o.cache]); o.onText({ text: w.antwort.slice(0, 20) }); w.zwischen = document.querySelector('#kritik')!.textContent; return { text: w.antwort, truncated: false }; }, { limits: async () => ({ images: {} }) });
+      Object.defineProperty(w, 'claude', { value: { use: async (k: string) => k === 'sample' ? sample : null }, writable: false });
+    });
+    await page.goto('/skizzonaut/?k#mission-1-1');
+    await page.setInputFiles('#foto', FOTO);
+    await expect(page.locator('#vorschau img')).toBeVisible();
+    for (const [i, v] of [[1, 1], [2, 0]]) await page.locator(`.frage:nth-of-type(${i}) label`).nth(v).click();
+    await page.locator('#ab').click();
+    await page.locator('#frag').click();
+    await expect(page.locator('#dlg .sterne')).toHaveCount(2);
+    await expect(page.locator('#dlg .sterne .an')).toHaveCount(4);
+    await expect(page.locator('#ziele')).toContainText('nicht zu erkennen');
+    await expect(page.locator('#ziele')).toContainText('Links <b>klar</b>.');
+    await expect(page.locator('#ziele')).toContainText('strenger mit dir');
+    await expect(page.locator('#kritik')).toHaveText('Erster Absatz.\n\nZweiter Absatz.');
+    expect(await page.evaluate(() => (window as any).zwischen)).toContain('Brille');
+    const [prompt, cache] = await page.evaluate(() => (window as any).fragen[0]);
+    expect(prompt).toContain('Ziel 3: '); expect(prompt).not.toContain('Einschätzung'); expect(cache).toBe(true);
+
+    // Antwort ohne Sterne: die alte Bewertung bleibt
+    await page.evaluate(() => { (window as any).antwort = 'Nur Text.'; });
+    await page.locator('#frag').click();
+    await expect(page.locator('#kritik')).toHaveText('Die neue Antwort hat nicht geklappt. Hier ist die letzte:\n\nErster Absatz.\n\nZweiter Absatz.');
+    expect(await page.evaluate(() => (window as any).fragen[1][1])).toBe(false);
+    await page.reload(); await page.goto('/skizzonaut/?k#galerie');
+    await page.locator('.kachel').click();
+    await expect(page.locator('#dlg .sterne .an')).toHaveCount(4);
+
+    // Freiflug bleibt ohne Sterne
+    await page.goto('/skizzonaut/?k#frei');
+    await page.setInputFiles('#foto', FOTO);
+    await page.evaluate(() => { (window as any).antwort = 'Nur Text.'; });
+    await page.locator('#ab').click();
+    await expect(page.locator('#frag')).toHaveText('Kater um Rat fragen');
+    await page.locator('#frag').click();
+    await expect(page.locator('#kritik')).toHaveText('Nur Text.');
+    await expect(page.locator('#dlg .sterne')).toHaveCount(0);
+  });
 });
