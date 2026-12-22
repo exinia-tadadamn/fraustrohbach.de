@@ -19,22 +19,28 @@ function rng(seed) { // mulberry32
 
 /* ---------- Szenen ---------- */
 const LYD = [0, 2, 4, 6, 7, 9, 11], ION = [0, 2, 4, 5, 7, 9, 11], MIX = [0, 2, 4, 5, 7, 9, 10],
-      DOR = [0, 2, 3, 5, 7, 9, 10], AEO = [0, 2, 3, 5, 7, 8, 10], PHR = [0, 1, 3, 5, 7, 8, 10];
+      DOR = [0, 2, 3, 5, 7, 9, 10], AEO = [0, 2, 3, 5, 7, 8, 10], PHR = [0, 1, 3, 5, 7, 8, 10], LDO = [0, 2, 4, 6, 7, 9, 10];
 /* pad: [dunkel, hell] · degs: Stufen, aus denen Akkordfolgen entstehen · tex: Hintergrundtextur
-   m: Grundpegel je Ebene · lead: Häufigkeit der langen Synth-Rufe · gain: Lautheitsausgleich */
+   voc: Klangfarbe der Melodie · bell: FM-Glocke · lead: Häufigkeit langer Synth-Rufe
+   shots: Laser-Salven je Minute · jump: Wahrscheinlichkeit eines Zeitsprungs am Abschnittsende
+   whirl: Zeitstrudel (endlos steigender Ton) · eng: Maschinenraum · m: Grundpegel je Ebene */
+const M = { pad: 1, bass: 1, mel: .8, bell: .6, pulse: 1, air: .8, ship: .8, sig: .7, laser: .8, time: .8 };
 const SCENES = {
-  orbit:     { root: 38, scale: LYD, degs: [0, 1, 4, 5, 2], pad: ['warm', 'saw'],     bell: [2, 1.6],   tex: 'hum',    cut: 1500, lead: .25, bpm: 58, energy: .25, gain: 1, m: { pad: 1, bass: .9, mel: .9, pulse: .8, air: .8, sig: .7 } },
-  pulsar:    { root: 40, scale: DOR, degs: [0, 3, 6, 2, 4], pad: ['hollow', 'saw'],   bell: [3.01, 2],  tex: 'tick',   cut: 1300, lead: .15, bpm: 76, energy: .8,  gain: 1, m: { pad: .8, bass: 1, mel: .7, pulse: 1.1, air: .6, sig: .8 } },
-  neon:      { root: 36, scale: AEO, degs: [0, 5, 2, 6, 3], pad: ['warm', 'saw'],     bell: [1, 2.2],   tex: 'rain',   cut: 1700, lead: .85, bpm: 64, energy: .5,  gain: 1, m: { pad: 1, bass: 1, mel: .6, pulse: .8, air: 1, sig: .4 } },
-  moos:      { root: 41, scale: ION, degs: [0, 3, 5, 4, 1], pad: ['warm', 'organ'],   bell: [4, .9],    tex: 'drops',  cut: 1100, lead: .05, bpm: 66, energy: .45, gain: 1, m: { pad: .8, bass: .7, mel: 1.2, pulse: .8, air: .8, sig: .35 } },
-  resonator: { root: 45, scale: MIX, degs: [0, 6, 3, 4],    pad: ['ooh', 'aah'],      bell: [1.003, .5], tex: 'beat',  cut: 2600, lead: .1,  bpm: 78, energy: .3,  gain: 1, m: { pad: 1.1, bass: .8, mel: .6, pulse: .6, air: .5, sig: .2 } },
-  archiv:    { root: 43, scale: DOR, degs: [0, 3, 1, 5, 6], pad: ['organ', 'hollow'], bell: [1, 1.1],   tex: 'crackle', cut: 1200, lead: .1, bpm: 70, energy: .55, gain: 1, m: { pad: .75, bass: .8, mel: 1, pulse: .9, air: .7, sig: 1.2 } },
-  void:      { root: 33, scale: PHR, degs: [0, 1, 5, 6],    pad: ['hollow', 'ooh'],   bell: [1.41, 2.4], tex: 'hull',  cut: 750,  lead: .2,  bpm: 46, energy: .1,  gain: 1, m: { pad: .9, bass: 1.2, mel: .6, pulse: .6, air: 1.3, sig: .8 } },
-  kryo:      { root: 37, scale: ION, degs: [0, 3, 5],       pad: ['warm', 'ooh'],     bell: [2, .5],    tex: 'breath', cut: 800,  lead: 0,   bpm: 44, energy: .05, gain: 1, m: { pad: 1, bass: .9, mel: .55, pulse: .4, air: 1.1, sig: .12 } }
+  bruecke:   { root: 36, scale: LYD, degs: [0, 1, 4, 5, 2], pad: ['warm', 'saw'],     voc: ['warm', 'saw'],   bell: [2, 1.2],    tex: 'hum',    cut: 1300, lead: .3,  bpm: 56, energy: .3,  gain: .95, shots: 1.2, jump: .2, hop: 'warp', whirl: 0,  eng: 1,   m: { ...M, ship: 1.2, sig: 1, mel: .7 } },
+  zeit:      { root: 38, scale: LDO, degs: [0, 1, 4, 6, 2], pad: ['hollow', 'saw'],   voc: ['ooh', 'saw'],    bell: [1.41, 2],   tex: 'clock',  cut: 1500, lead: .35, bpm: 60, energy: .4,  gain: .95, shots: .5,  jump: 1,  whirl: 1,  eng: .4,  m: { ...M, time: 1.2, ship: .6 } },
+  warp:      { root: 40, scale: DOR, degs: [0, 3, 6, 2, 4], pad: ['warm', 'saw'],     voc: ['hollow', 'saw'], bell: [3.01, 2],   tex: 'hum',    cut: 1500, lead: .3,  bpm: 72, energy: .65, gain: .85, shots: 1,   jump: .8, hop: 'warp', whirl: .35, eng: 1.3, m: { ...M, ship: 1.1, bell: .3 } },
+  gefecht:   { root: 38, scale: PHR, degs: [0, 1, 5, 3],    pad: ['hollow', 'saw'],   voc: ['warm', 'saw'],   bell: [1.41, 2.4], tex: 'hull',   cut: 1200, lead: .6,  bpm: 70, energy: .75, gain: .85, shots: 9,   jump: .1, whirl: 0,  eng: .8,  m: { ...M, laser: 1.2, bell: .2, mel: .6 } },
+  orbit:     { root: 38, scale: LYD, degs: [0, 1, 4, 5, 2], pad: ['warm', 'saw'],     voc: ['ooh', 'aah'],    bell: [2, 1.6],    tex: 'hum',    cut: 1500, lead: .25, bpm: 58, energy: .25, gain: 1, shots: .7,  jump: .15, whirl: 0, eng: .3,  m: { ...M } },
+  pulsar:    { root: 40, scale: DOR, degs: [0, 3, 6, 2, 4], pad: ['hollow', 'saw'],   voc: ['hollow', 'saw'], bell: [3.01, 2],   tex: 'tick',   cut: 1300, lead: .15, bpm: 76, energy: .8,  gain: .9, shots: 1.5, jump: .1, whirl: 0,  eng: .3,  m: { ...M, pad: .8, bell: .4, pulse: 1.1 } },
+  neon:      { root: 36, scale: AEO, degs: [0, 5, 2, 6, 3], pad: ['warm', 'saw'],     voc: ['warm', 'saw'],   bell: [1, 2.2],    tex: 'rain',   cut: 1700, lead: .85, bpm: 64, energy: .5,  gain: .95, shots: 1,   jump: .1, whirl: 0,  eng: .3,  m: { ...M, bell: .4, air: 1, mel: .6 } },
+  moos:      { root: 41, scale: ION, degs: [0, 3, 5, 4, 1], pad: ['warm', 'organ'],   voc: ['warm', 'organ'], bell: [4, .9],     tex: 'drops',  cut: 1100, lead: .05, bpm: 66, energy: .45, gain: 1.1, shots: .3,  jump: 0,  whirl: 0,  eng: .1,  m: { ...M, pad: .8, bell: 1, sig: .35, laser: .5, ship: .5 } },
+  resonator: { root: 45, scale: MIX, degs: [0, 6, 3, 4],    pad: ['ooh', 'aah'],      voc: ['ooh', 'aah'],    bell: [1.003, .5], tex: 'beat',   cut: 2600, lead: .1,  bpm: 78, energy: .3,  gain: 1, shots: .3,  jump: .1, whirl: .15, eng: .1, m: { ...M, pad: 1.1, bass: .8, bell: .4, sig: .2, ship: .5 } },
+  archiv:    { root: 43, scale: DOR, degs: [0, 3, 1, 5, 6], pad: ['organ', 'hollow'], voc: ['organ', 'saw'],  bell: [1, 1.1],    tex: 'crackle', cut: 1200, lead: .1, bpm: 70, energy: .55, gain: 1.05, shots: .4, jump: .3, whirl: 0,  eng: .3,  m: { ...M, pad: .8, sig: 1.2 } },
+  void:      { root: 33, scale: PHR, degs: [0, 1, 5, 6],    pad: ['hollow', 'ooh'],   voc: ['ooh', 'hollow'], bell: [1.41, 2.4], tex: 'hull',   cut: 750,  lead: .2,  bpm: 46, energy: .1,  gain: 1, shots: .4,  jump: .15, whirl: .2, eng: .6, m: { ...M, bass: 1.2, bell: .4, mel: .6, air: 1.2 } },
+  kryo:      { root: 37, scale: ION, degs: [0, 3, 5],       pad: ['warm', 'ooh'],     voc: ['warm', 'ooh'],   bell: [2, .5],     tex: 'breath', cut: 800,  lead: 0,   bpm: 44, energy: .05, gain: 1.05, shots: 0, jump: 0,  whirl: 0,  eng: .5,  m: { ...M, bell: .5, sig: .1, laser: .3, time: .4, ship: .5 } }
 };
-
 // Balance der Ebenen zueinander: Die Tiefe trägt, verdeckt aber nichts
-const BAL = { pad: 1.25, bass: .5, mel: 2, pulse: 1.55, air: 2.4, sig: 2.6 };
+const BAL = { pad: 1.25, bass: .5, mel: 3.4, bell: .75, pulse: 1.55, air: 2.3, ship: 3.2, sig: 3, laser: 2.6, time: 1.6 };
 
 /* ---------- Wellentabellen ---------- */
 const TS = 2048, tables = new Map();
@@ -109,7 +115,7 @@ class Bell { // FM-Glocke
   }
   render(e, n) {
     let s = 0; if (this.w > 0) { s = Math.min(n, this.w); this.w -= s; }
-    const { L, R, rL, rR, dL, dR } = e, v = e.lv.mel * this.v, { d, di, c, f, m, l: pl, rr: pr } = this; let { k, ix, a, p, q } = this;
+    const { L, R, rL, rR, dL, dR } = e, v = e.lv.bell * this.v, { d, di, c, f, m, l: pl, rr: pr } = this; let { k, ix, a, p, q } = this;
     for (; s < n; s++) {
       k *= d; ix *= di; a += (k - a) * c; p += f; q += m;
       const x = v * a * (sin(p + ix * sin(q)) + .3 * sin(p * .5)), l = x * pl, r = x * pr;
@@ -140,13 +146,14 @@ class Pluck { // Arpeggio und Bass-Puls: Helligkeit fällt mit der Hüllkurve
     return env > 2e-3;
   }
 }
-class Lead { // langer, blecherner Synth-Ruf mit Gleiten und spätem Vibrato
-  constructor(e, midi, from, life, vel, pan) {
-    this.f0 = hz(from); this.f1 = hz(midi); this.a = table('warm', this.f1); this.b = table('saw', this.f1); this.p = 0; this.p2 = TS / 2; this.t = 0; this.life = life; this.v = vel; this.env = 0; this.mx = 0; this.pan = pan;
+class Lead { // auch Melodiestimme: langer, blecherner Synth-Ruf mit Gleiten und spätem Vibrato
+  constructor(e, midi, from, life, vel, pan, rel) {
+    this.rel = rel || 3;
+    this.f0 = hz(from); this.f1 = hz(midi); this.a = table(e.S.voc[0], this.f1); this.b = table(e.S.voc[1], this.f1); this.p = 0; this.p2 = TS / 2; this.t = 0; this.life = life; this.v = vel; this.env = 0; this.mx = 0; this.pan = pan;
   }
   render(e, n) {
-    const T = this.t / e.sr, L = this.life; if (T > L + 3) return false;
-    const up = step(T, 0, L * .45), dn = 1 - step(T, L * .6, L + 3), tgt = this.v * e.lv.mel * up * dn, mt = clamp(up * dn * (.35 + .6 * e.bright), 0, 1);
+    const T = this.t / e.sr, L = this.life; if (T > L + this.rel) return false;
+    const up = step(T, 0, L * .45), dn = 1 - step(T, L * .6, L + this.rel), tgt = this.v * e.lv.mel * up * dn, mt = clamp(up * dn * (.35 + .6 * e.bright), 0, 1);
     const vib = 1 + .0045 * step(T, L * .3, L * .7) * Math.sin(TAU * 4.6 * T), f = this.f0 * Math.pow(this.f1 / this.f0, step(T, .05, .5)) * vib * TS / e.sr;
     let g = this.env, m = this.mx; const dg = (tgt - g) / n, dm = (mt - m) / n, { a, b } = this;
     const pl = .5 - .3 * this.pan, pr = .5 + .3 * this.pan;
@@ -184,11 +191,36 @@ class Sig { // Funk: Sinus mit Gleiten, optional Ringmodulation
     const lv = e.lv[this.bus] * this.v, K = Math.log(this.f1 / this.f0);
     for (; s < n && this.t < this.n; s++) {
       const x = this.t++ / this.n; this.p += TAU * this.f0 * Math.exp(K * x) / e.sr; this.q += TAU * this.ring / e.sr;
-      const env = this.shape === 'ping' ? Math.min(1, x * 60) * Math.exp(-6 * x) * (1 - x) : Math.sin(Math.PI * x) ** (this.shape === 'blip' ? .5 : 2);
+      const env = this.shape === 'ping' ? Math.min(1, x * 60) * Math.exp(-6 * x) * (1 - x) : this.shape === 'rev' ? x * x * x * Math.min(1, (1 - x) * 40) : Math.sin(Math.PI * x) ** (this.shape === 'blip' ? .5 : 2);
       const y = lv * env * Math.sin(this.p) * (this.ring ? Math.sin(this.q) : 1), l = y * this.l, r = y * this.r;
       e.L[s] += l * .5; e.R[s] += r * .5; e.rL[s] += l * .8; e.rR[s] += r * .8; e.dL[s] += l * .35; e.dR[s] += r * .35;
     }
     return this.t < this.n;
+  }
+}
+
+class Zap { // Laser: Ton stürzt (oder steigt) exponentiell von f0 nach f1; dist 0 nah … 1 fern
+  constructor(e, f0, f1, k, dec, vel, pan, dist, fm, wait, bus) { Object.assign(this, { f0, f1, k, dec, v: vel, dist, fm, bus: bus || 'laser' }); this.w = wait | 0; this.t = 0; this.p = 0; this.y = 0; this.l = Math.cos((pan + 1) * Math.PI / 4); this.r = Math.sin((pan + 1) * Math.PI / 4); }
+  render(e, n) {
+    let s = 0; if (this.w > 0) { s = Math.min(n, this.w); this.w -= s; }
+    const { L, R, rL, rR, dL, dR, sr } = e, lv = e.lv[this.bus] * this.v, dry = 1 - .75 * this.dist, wet = .25 + .6 * this.dist, c = 1 - Math.exp(-TAU * (7000 - 5400 * this.dist) / sr);
+    for (; s < n; s++) {
+      const T = this.t++ / sr; this.p += TAU * (this.f1 + (this.f0 - this.f1) * Math.exp(-this.k * T)) / sr;
+      const x = Math.tanh(1.8 * sin(this.p + this.fm * sin(this.p * 1.503))) * Math.min(1, T * 500) * Math.exp(-this.dec * T) * lv; this.y += (x - this.y) * c;
+      const l = this.y * this.l, r = this.y * this.r; L[s] += l * dry; R[s] += r * dry; rL[s] += l * wet; rR[s] += r * wet; dL[s] += l * .4; dR[s] += r * .4;
+    }
+    return this.t / sr * this.dec < 7;
+  }
+}
+class Whoosh { // gefiltertes Rauschen, das wandert: Schleusen, Warp, Explosionen
+  constructor(e, f0, f1, dur, peak, vel, pan0, pan1, wait, bus, send) { Object.assign(this, { f0, f1, peak, v: vel, pan0, pan1, bus, send }); this.w = wait | 0; this.n = dur * e.sr; this.t = 0; this.z = [0, 0]; this.g = 0; }
+  render(e, n) {
+    let s = 0; if (this.w > 0) { s = Math.min(n, this.w); this.w -= s; if (s === n) return true; }
+    const x = Math.min(1, this.t / this.n), f = 2 * Math.sin(Math.PI * Math.min(.15, this.f0 * Math.pow(this.f1 / this.f0, x) / e.sr)), env = x < this.peak ? (x / this.peak) ** 2 : ((1 - x) / (1 - this.peak)) ** 2;
+    const g1 = env * this.v * e.lv[this.bus], dg = (g1 - this.g) / (n - s), pan = this.pan0 + (this.pan1 - this.pan0) * x, pl = Math.cos((pan + 1) * Math.PI / 4), pr = Math.sin((pan + 1) * Math.PI / 4); let [a, b] = this.z; const { L, R, rL, rR } = e, q = this.send;
+    this.t += n - s;
+    for (; s < n; s++) { a += f * b; b += f * (e.noise() - a - .6 * b); this.g += dg; const y = b * this.g, l = y * pl, r = y * pr; L[s] += l; R[s] += r; rL[s] += l * q; rR[s] += r * q; }
+    this.z[0] = a; this.z[1] = b; return this.t < this.n;
   }
 }
 
@@ -222,14 +254,16 @@ class Space {
 }
 
 /* ---------- Maschine ---------- */
-const DEFAULTS = { scene: 'orbit', seed: 'EXINIA', energy: .25, bright: .45, room: .65, bpm: 58, mix: { pad: .8, bass: .8, mel: .8, pulse: .8, air: .8, sig: .8 } };
+const DEFAULTS = { scene: 'bruecke', seed: 'EXINIA', energy: .3, bright: .45, room: .65, bpm: 56, mix: Object.fromEntries(Object.keys(BAL).map(k => [k, .8])) };
+const FXLEN = { laser: 3, salve: 4, strahl: 5, boom: 7, warp: 10, sprung: 11, schleuse: 5, funk: 4, scan: 6, alarm: 6 };
 class Engine {
-  constructor(sr, settings) {
-    this.sr = sr; for (const k of ['L', 'R', 'padL', 'padR', 'rL', 'rR', 'dL', 'dR']) this[k] = new Float32Array(BLK);
+  constructor(sr, settings, fx) { // fx: spielt nur diesen einen Effekt
+    this.sr = sr; this.only = fx; for (const k of ['L', 'R', 'padL', 'padR', 'rL', 'rR', 'dL', 'dR']) this[k] = new Float32Array(BLK);
     this.space = new Space(sr); this.dl = new Float32Array(sr * 3); this.dr = new Float32Array(sr * 3); this.dp = 0; this.dt = 0; this.dfl = this.dfr = 0;
-    this.f = new Float64Array(4); this.n = new Float64Array(12); this.hp = new Float64Array(4);
-    this.voices = []; this.time = 0; this.next = 0; this.events = []; this.lv = { pad: 0, bass: 0, mel: 0, pulse: 0, air: 0, sig: 0 }; this.arr = {}; this.gain = 0;
+    this.f = new Float64Array(4); this.n = new Float64Array(12); this.wh = Array.from({ length: 6 }, () => 0); this.wp = 0; this.throb = 0; this.hp = new Float64Array(4);
+    this.voices = []; this.time = 0; this.next = 0; this.events = []; this.lv = Object.fromEntries(Object.keys(BAL).map(k => [k, 0])); this.arr = {}; this.gain = 0;
     this.ns = 0x1234567; this.wander = .5; this.wt = .5; this.set(settings || {}); this.bright = this.o.bright;
+    if (fx) { this.begin(); this.voices = []; this.stepLen = Math.round(sr * 60 / this.o.bpm / 4); this.deg = 0; this.lv = { ...BAL, ship: 1.9, laser: 2.2 }; this.fx(fx, 0); }
   }
   noise() { let x = this.ns; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.ns = x; return x / 2147483648; }
   set(o) {
@@ -239,23 +273,23 @@ class Engine {
   }
   begin() { // neues Signal: Zufallsströme je Ebene, damit Regler einander nicht verstellen
     this.S = SCENES[this.o.scene]; const h = hash(this.o.seed); this.r = {};
-    for (const k of ['har', 'mel', 'arp', 'sig', 'tex', 'tim', 'sec']) this.r[k] = rng(h ^ hash(k)); // Szene steckt in Skala und Klangfarbe
+    for (const k of ['har', 'mel', 'arp', 'sig', 'tex', 'tim', 'sec', 'ship', 'laser', 'time', 'bell']) this.r[k] = rng(h ^ hash(k)); // Szene steckt in Skala und Klangfarbe
     for (const v of this.voices) if (v.stop) v.stop(2.2, this.sr);
     this.key = this.S.root + Math.floor(this.r.har() * 5) - 2; this.sect = -1; this.cho = 0; this.st = 0; this.barsLeft = 0; this.voic = null; this.fresh = false; this.next = this.time;
-    this.sigAt = this.time + this.r.sig.range(5, 12) * this.sr; this.leadAt = 1;
+    this.sigAt = this.time + this.r.sig.range(5, 12) * this.sr; this.leadAt = 1; this.shipAt = this.time + this.r.ship.range(3, 9) * this.sr; this.shotAt = this.time + this.r.laser.range(6, 16) * this.sr; this.clockAt = this.time; this.last = 0;
     this.section();
   }
   section() {
     const r = this.r.sec, e = this.o.energy, first = ++this.sect === 0;
-    if (!first && this.sect % 3 === 0) { let k = this.key + this.r.har.pick([5, -5, 3, -3, 2, -2]); while (k > this.S.root + 5) k -= 12; while (k < this.S.root - 6) k += 12; this.key = k; }
+    if (!first && this.sect % (this.S.jump > .4 ? 1 : 3) === 0) { let k = this.key + this.r.har.pick([5, -5, 3, -3, 2, -2]); while (k > this.S.root + 5) k -= 12; while (k < this.S.root - 6) k += 12; this.key = k; }
     const D = this.S.degs, h = this.r.har, pr = [first ? 0 : h.pick(D)];
     while (pr.length < 4) { const d = h.pick(D); if (d !== pr[pr.length - 1]) pr.push(d); }
     if (pr[3] === pr[0]) pr[3] = D[(D.indexOf(pr[0]) + 1) % D.length];
     this.prog = pr; const a = r(), b = r(), c = r(), d = r(), f = r();
     this.arr = { pad: .8 + .2 * a, bass: first || b > .12 ? 1 : .35, mel: first || c < .78 ? 1 : .25, arp: first || d < .7 + .3 * e ? 1 : .15, beat: first || f < .72 + .28 * e ? 1 : 0 };
     // Motiv: wenige Töne über 16 Achtel, kehrt innerhalb des Abschnitts wieder
-    const m = this.r.mel, cnt = 3 + Math.floor(m() * 3); this.motif = []; let deg = m.pick([0, 2, 4]), pos = Math.floor(m() * 3);
-    for (let i = 0; i < cnt && pos < 16; i++) { this.motif.push({ pos, deg, v: m.range(.6, 1) }); pos += m.pick([1, 2, 2, 3, 4]); deg += m.pick([-2, -1, 1, 1, 2, 3]); if (deg > 9) deg -= 5; if (deg < -2) deg += 4; }
+    const m = this.r.mel, cnt = 2 + Math.floor(m() * 3); this.motif = []; let deg = m.pick([0, 2, 4]), pos = Math.floor(m() * 3);
+    for (let i = 0; i < cnt && pos < 16; i++) { this.motif.push({ pos, deg, v: m.range(.6, 1) }); pos += m.pick([2, 3, 4, 4, 6]); deg += m.pick([-2, -1, 1, 1, 2, 3]); if (deg > 9) deg -= 5; if (deg < -2) deg += 4; }
     const p = this.r.arp; this.pat = Array.from({ length: 16 }, () => ({ on: p(), n: Math.floor(p() * 5), o: p() < .22 ? 12 : 0, v: p.range(.55, 1) })); this.up = p() < .5;
   }
   note(deg) { const s = this.S.scale, n = s.length, o = Math.floor(deg / n); return this.key + s[deg - o * n] + 12 * o; }
@@ -271,9 +305,10 @@ class Engine {
     let b = this.note(deg); while (b > this.S.root + 5) b -= 12; while (b < 28) b += 12; this.bassN = b;
     this.voices.push(new Bass(this, b, len, Math.min(2.5, atk), 3, .15));
     if (this.leadAt-- <= 0) { if (h() < this.S.lead) { const t = this.voic[3 + Math.floor(h() * 2)] + (this.S.root < 40 ? 12 : 0); this.voices.push(new Lead(this, t, t - h.pick([2, 5, 7, 12]), len * .6, .075, h.range(-1, 1))); this.ev('lead', t, len * .6); } else h(); this.leadAt = e > .5 ? 1 : 0; }
+    if (this.cho === 7) { const kind = this.S.hop || 'sprung', lead = kind === 'warp' ? 3.4 : 4.5, wait = bars * 16 * this.stepLen / this.sr - lead, t = this.r.time(); if (t < this.S.jump && wait > 0) this.fx(kind, wait * this.sr); } // Sprung schlägt genau zum neuen Abschnitt ein
     this.cho++;
   }
-  ev(k, p, v) { this.events.push({ t: this.time, k, p, v }); }
+  ev(k, p, v, wait) { this.events.push({ t: this.time + (wait | 0), k, p, v }); }
   onStep() {
     if (this.fresh) this.begin();
     const e = this.o.energy; this.stepLen = Math.round(this.sr * 60 / this.o.bpm / 4);
@@ -281,10 +316,12 @@ class Engine {
     if (s16 === 0) { if (this.barsLeft <= 0) { if (this.cho >= 8) { this.cho = 0; this.section(); } this.chord(); } this.barsLeft--; }
     // Melodie: Motiv über zwei Takte, mal ausgelassen, mal variiert
     const m = this.r.mel, s32 = st % 32;
-    if (s32 === 0) { this.play = m() < .5 + .45 * e; this.sh = m() < .3 ? m.pick([-2, 2, 4]) : 0; }
-    if (st % 2 === 0) for (const q of this.motif) if (q.pos === s32 / 2) {
-      const x = m(), hum = m() * .03 * this.sr, pan = m.range(-.7, .7), oct = m() < .16 ? 12 : 0;
-      if (this.play && x < .72 + .25 * e) { let n = this.note(this.deg + q.deg + this.sh) + 24; while (n < 60) n += 12; while (n > 88) n -= 12; this.voices.push(new Bell(this, n + oct, .1 * q.v * this.arr.mel, pan, 1.1 + 1.6 * (1 - e), hum)); this.ev('mel', n + oct, q.v); }
+    if (s32 === 0) { this.play = m() < .4 + .4 * e; this.sh = m() < .3 ? m.pick([-2, 2, 4]) : 0; const b = this.r.bell, on = b() < .3, at = Math.floor(b() * 10) * 1.5 * this.stepLen, d = b.pick([0, 2, 4, 6]), pan = b.range(-.7, .7); // Glocken: selten, einzeln
+      if (on) { let n = this.note(this.deg + d) + 36; while (n > 86) n -= 12; this.voices.push(new Bell(this, n, .11, pan, 2.6, at)); this.ev('bell', n, 1, at); } }
+    if (st % 2 === 0) for (let i = 0; i < this.motif.length; i++) { const q = this.motif[i]; if (q.pos !== s32 / 2) continue;
+      const x = m(), pan = m.range(-.6, .6);
+      if (this.play && x < .7 + .25 * e) { let n = this.note(this.deg + q.deg + this.sh) + 24; while (n < 57) n += 12; while (n > 79) n -= 12;
+        const gap = ((this.motif[i + 1]?.pos ?? 16) - q.pos) * 2 * this.stepLen / this.sr; this.voices.push(new Lead(this, n, this.last && Math.abs(this.last - n) < 13 ? this.last : n - 5, gap * .8, .06 * q.v * this.arr.mel, pan, 1.2 + 1.2 * (1 - e))); this.last = n; this.ev('mel', n, q.v); }
     }
     // Puls
     const p = this.pat[s16], ag = step(e, .12, .5) * this.arr.arp, dens = .15 + .75 * e;
@@ -299,6 +336,8 @@ class Engine {
       if (s16 === 4 || s16 === 12) this.voices.push(new Tick(this, .28 * bg * step(e, .6, .95), .09, -.2, 2200, 'pulse', 0, .6));
       if ([0, 3, 6, 10].includes(s16) && e > .5) this.voices.push(new Pluck(this, this.bassN + 12, .13 * bg * (s16 ? .75 : 1), 0, .22, 0, .05));
     }
+    // Laser als Schlagwerk: ferne Schüsse im Raster
+    if (bg > .02 && this.S.shots > 5 && (s16 === 6 || s16 === 14) && this.r.laser() < .6) this.shot(0, .035, this.r.laser.range(-.9, .9), .7);
     if (this.S.tex === 'beat' && (s16 === 0 || s16 === 3)) this.voices.push(new Kick(this, .12 * (s16 ? .6 : 1) * (1 - bg), 0)); // Herzschlag
     if (this.S.tex === 'tick' && st % 4 === 0) this.voices.push(new Sig(this, 1900, 1700, .03, .03, st % 8 ? .5 : -.5, 0, 0, 'sig', 'ping'));
     this.st++; this.next += this.stepLen;
@@ -310,6 +349,46 @@ class Engine {
     else if (k < .9) { const f = hz(top - 24), up = r() < .5; this.voices.push(new Sig(this, up ? f : f * 2, up ? f * 2 : f, r.range(3, 6), .035, pan, r.range(18, 70), 0, 'sig', 'arc')); }
     else { let w = 0; for (let i = 0; i < 9; i++) { this.voices.push(new Tick(this, .1, r.range(.02, .09), pan, r.range(900, 2400), 'sig', w * sr, .5)); w += r.range(.05, .22); } }
     this.ev('sig', top, 1); this.sigAt = this.time + r.range(7, 24) * (1.3 - .6 * this.o.energy) * sr;
+  }
+  shot(wait, vel, pan, dist) { const r = this.r.laser, f = hz(this.note(this.deg + r.pick([0, 2, 4])) + 48); this.voices.push(new Zap(this, f * r.range(1.6, 2.6), f * .12, r.range(11, 20), r.range(8, 13), vel, pan, dist, r.range(.2, 1.1), wait)); this.ev('laser', f, 1 - dist, wait); }
+  fx(kind, w) { // alle Effekte: automatisch aus der Musik oder von Hand ausgelöst
+    const r = this.r.time, sr = this.sr, V = this.voices, root = hz(this.key + 12), hand = this.only ? 1 : .55, z = x => w + x * sr;
+    if (kind === 'laser') this.shot(w, .2, r.range(-.5, .5), .15);
+    else if (kind === 'salve') { const p = r.range(-.8, .8), n = 5 + Math.floor(r() * 4); for (let i = 0; i < n; i++) this.shot(z(i * .13), .16, clamp(p + (i - n / 2) * .12 * (p > 0 ? -1 : 1), -1, 1), .25); }
+    else if (kind === 'strahl') { for (const d of [1, 1.007, 1.5]) V.push(new Sig(this, root * 8 * d, root * 7.6 * d, 1.8, .1 * hand, r.range(-.4, .4), 38, w, 'laser', 'blip')); V.push(new Whoosh(this, 2600, 1500, 1.9, .1, .12 * hand, -.3, .3, w, 'laser', .6)); this.ev('laser', 900, 1, w); }
+    else if (kind === 'boom') { V.push(new Whoosh(this, 420, 45, 4.5, .015, 1 * hand, -.2, .2, w, 'laser', .5)); V.push(new Zap(this, 120, 30, 9, 2.2, .3 * hand, 0, .3, .3, w)); this.ev('kick', 0, 1, w); }
+    else if (kind === 'warp') { const hand = this.only ? 1 : .32; // Aufladen, dann Sog
+      for (const d of [1, 1.5, 2.01, 3]) V.push(new Sig(this, root * d, root * d * 5, 3.4, .12 * hand / d, r.range(-.7, .7), 0, w, 'ship', 'rev'));
+      V.push(new Whoosh(this, 200, 5200, 3.5, .97, .35 * hand, -.8, .8, w, 'ship', .5)); V.push(new Whoosh(this, 5000, 90, 5, .02, .6 * hand, .8, -.6, z(3.4), 'ship', .7)); V.push(new Zap(this, 170, 32, 6, 2, .32 * hand, 0, .2, .2, z(3.4), 'ship')); this.ev('jump', 0, 3.4, w);
+    } else if (kind === 'sprung') { // Zeitsprung: Uhren beschleunigen, alles wird rückwärts eingesogen, Einschlag bei 4,5 s
+      for (let i = 0, t = 0, g = .5; t < 4.35 && i < 60; i++, t += g, g = Math.max(.045, g * .86)) V.push(new Tick(this, .32 * hand * (.4 + t / 7), .012, i & 1 ? .5 : -.5, i & 1 ? 2600 : 3400, 'time', z(t), .4));
+      for (const d of [.5, 1, 1.498, 2.52]) V.push(new Sig(this, root * d, root * d * 8, 4.5, .13 * hand / Math.max(1, d), r.range(-.8, .8), d === 2.52 ? 27 : 0, w, 'time', 'rev'));
+      V.push(new Whoosh(this, 160, 6500, 4.5, .98, .3 * hand, .9, -.9, w, 'time', .6)); V.push(new Whoosh(this, 900, 60, 5, .01, .7 * hand, 0, 0, z(4.5), 'time', .8)); V.push(new Zap(this, 210, 30, 7, 1.8, .34 * hand, 0, .2, .3, z(4.5), 'time'));
+      for (const d of [8, 6, 4]) V.push(new Sig(this, root * d, root * d * .25, 4.5, .05 * hand, r.range(-.8, .8), 11, z(4.5), 'time', 'ping')); this.ev('jump', 0, 4.5, w);
+    } else if (kind === 'schleuse') { V.push(new Whoosh(this, 5200, 2400, 1.5, .06, .16 * hand, -.3, .3, w, 'ship', .4)); V.push(new Sig(this, 95, 180, .9, .09 * hand, 0, 47, z(.35), 'ship', 'arc')); V.push(new Zap(this, 150, 55, 30, 12, .3 * hand, .2, .3, .5, z(1.4), 'ship')); V.push(new Whoosh(this, 3000, 6000, .7, .2, .08 * hand, .3, .3, z(1.45), 'ship', .4)); this.ev('sig', 70, 1, w); }
+    else if (kind === 'funk') { let t = 0; V.push(new Tick(this, .2 * hand, .05, 0, 2200, 'sig', w, .2)); for (let i = 0; i < 16; i++) { const d = r.range(.05, .16), f = r.range(350, 900); V.push(new Sig(this, f, f * r.range(.7, 1.4), d, .06 * hand, .2, r.range(60, 160), z(.12 + t), 'sig', 'blip')); t += d * r.range(.8, 1.5); } V.push(new Tick(this, .25 * hand, .07, 0, 1800, 'sig', z(.2 + t), .3)); this.ev('sig', 84, 1, w); }
+    else if (kind === 'scan') { for (let i = 0; i < 3; i++) { V.push(new Sig(this, root * 8, root * 16, .9, .06 * hand, i & 1 ? .6 : -.6, 33, z(i * 1.1), 'ship', 'arc')); V.push(new Sig(this, root * 16, root * 15.8, 1.4, .05 * hand, i & 1 ? .6 : -.6, 0, z(i * 1.1 + .85), 'ship', 'ping')); this.ev('sig', 80 + i * 4, 1, z(i * 1.1)); } }
+    else if (kind === 'alarm') for (let i = 0; i < 4; i++) { V.push(new Sig(this, root * 4, root * 6, .55, .1 * hand, 0, 0, z(i * .85), 'ship', 'blip')); V.push(new Sig(this, root * 4.03, root * 6.05, .55, .07 * hand, .3, 0, z(i * .85), 'ship', 'blip')); this.ev('kick', 0, .7, z(i * .85)); }
+  }
+  aboard() { // Leben an Bord: Konsole, Türen, Scanner, Rumpf; dazu Laser und Uhren
+    const S = this.S, sr = this.sr, V = this.voices;
+    if (this.time >= this.shipAt) { const r = this.r.ship, k = r(), pan = r.range(-.8, .8);
+      if (k < .5) { const n = 2 + Math.floor(r() * 3), f = hz(this.note(this.deg + r.pick([0, 2, 4])) + 36), up = r.pick([1, 1.25, 1.5, .75]); for (let i = 0; i < n; i++) V.push(new Sig(this, f * (i === n - 1 ? up : 1), f * (i === n - 1 ? up : 1), .09, .035, pan, 0, i * .14 * sr, 'ship', 'blip')); this.ev('sig', 72, .5); }
+      else if (k < .64) this.fx('schleuse', 0); else if (k < .76) this.fx('scan', 0); else if (k < .86) this.fx('funk', 0);
+      else { const f = r.range(55, 120); V.push(new Sig(this, f, f * r.range(.6, 1.4), r.range(2, 5), .1, pan, f * 1.41, 0, 'ship', 'arc')); }
+      this.shipAt = this.time + r.range(6, 20) / (.5 + Math.min(1.5, S.eng)) * sr; }
+    if (this.time >= this.shotAt) { const r = this.r.laser, n = 1 + Math.floor(r() * (S.shots > 5 ? 6 : 4)), pan = r.range(-.9, .9), dir = r() < .5 ? -.12 : .12, dist = S.shots > 5 ? r.range(.25, .8) : r.range(.5, .95), gap = r.pick([1, 1, 2]) * this.stepLen;
+      if (S.shots) { for (let i = 0; i < n; i++) this.shot(i * gap, .15, clamp(pan + dir * i, -1, 1), dist); const b = r(); if (S.shots > 5 && b < .4) this.fx('boom', (n * gap + .3 * sr) | 0); }
+      this.shotAt = this.time + 60 / Math.max(.2, S.shots) * r.range(.5, 1.5) * sr; }
+    if (S.tex === 'clock' && this.time >= this.clockAt) { const T = this.time / sr, a = this.tock = !this.tock; V.push(new Tick(this, .09, .01, a ? .35 : -.35, a ? 2500 : 3300, 'time', 0, .5)); this.clockAt = this.time + (.62 + .3 * Math.sin(T * .11) + .16 * Math.sin(T * .043)) * sr; } // die Uhr geht mal vor, mal nach
+  }
+  machine(n) { // Maschinenraum und Zeitstrudel (Shepard-Ton: steigt endlos, kommt nie an)
+    const { S, L, R, rL, rR, sr } = this, g = this.lv.ship * S.eng, w = this.lv.time * S.whirl;
+    if (g > .001) { const z = this.n, f = TAU * hz(this.key - (this.key > 38 ? 12 : 0)) / sr, rate = TAU * (.35 + 1.3 * this.o.energy) / sr, c = TAU * 160 / sr; let p = this.tp || 0, q = this.throb;
+      for (let s = 0; s < n; s++) { p += f; q += rate; const am = .62 + .38 * sin(q); z[6] += (this.noise() - z[6]) * c; z[7] += (z[6] - z[7]) * c; const x = g * am * (.2 * z[7] + .016 * sin(p * 2) + .012 * sin(p * 3.01) + .008 * sin(p * 4.98)); L[s] += x; R[s] += x; rL[s] += x * .1; rR[s] += x * .1; }
+      this.tp = p % (TAU * 1000); this.throb = q % TAU; }
+    if (w > .001) { const o = this.wp += n / sr / 26 * (.6 + this.o.energy); for (let i = 0; i < 6; i++) { const x = (i / 6 + o / 6) % 1, inc = TAU * 70 * Math.pow(2, x * 6) / sr, a = w * .035 * Math.sin(Math.PI * x) ** 2 / (1 + x), pl = .5 + .5 * Math.sin(o * 5 + i * 2.1), pr = 1 - pl; let p = this.wh[i];
+      for (let s = 0; s < n; s++) { p += inc; const y = a * sin(p + .5 * sin(p * .5)); L[s] += y * pl * .5; R[s] += y * pr * .5; rL[s] += y * pl; rR[s] += y * pr; } this.wh[i] = p % (TAU * 2); } }
   }
   texture(n) { // Grundrauschen plus Eigenheit der Szene
     const { S, f: _, n: z, sr } = this, r = this.r.tex, dt = n / sr, a = this.lv.air, T = this.time / sr, P = q => r() < q * dt;
@@ -333,9 +412,9 @@ class Engine {
   block(outL, outR, at, n) {
     const { L, R, padL, padR, rL, rR, dL, dR, sr, o, S } = this;
     for (const b of [L, R, padL, padR, rL, rR, dL, dR]) b.fill(0, 0, n);
-    const c = 1 - Math.exp(-n / (sr * .6)), lv = this.lv; for (const k in lv) { const u = o.mix[k]; lv[k] += (u * u * 1.5625 * BAL[k] * S.m[k] * (k === 'bass' ? this.arr.bass : 1) - lv[k]) * c; } // Regler 80 % = 1
+    const c = 1 - Math.exp(-n / (sr * .6)), lv = this.lv; if (!this.only) for (const k in lv) { const u = o.mix[k]; lv[k] += (u * u * 1.5625 * BAL[k] * S.m[k] * (k === 'bass' ? this.arr.bass : 1) - lv[k]) * c; } // Regler 80 % = 1
     const pad0 = this.pl || 0, pad1 = lv.pad * this.arr.pad; this.pl = pad0 + (pad1 - pad0) * c;
-    this.bright += (o.bright - this.bright) * c; this.signals(); this.texture(n);
+    this.bright += (o.bright - this.bright) * c; if (!this.only) { this.signals(); this.aboard(); this.texture(n); this.machine(n); }
     const v = this.voices; let j = 0; for (let i = 0; i < v.length; i++) if (v[i].render(this, n)) v[j++] = v[i]; v.length = j;
     // Flächenfilter
     const T = this.time / sr, cut = 1.35 * S.cut * Math.pow(2, (this.bright - .45) * 4 + .55 * Math.sin(T * .19) + .35 * Math.sin(T * .071 + 1)), f = 2 * Math.sin(Math.PI * Math.min(cut / sr, .15)), F = this.f, pg = this.pl;
@@ -356,11 +435,11 @@ class Engine {
     }
   }
   render(n) {
-    const L = new Float32Array(n), R = new Float32Array(n); this.events = []; let i = 0;
-    while (i < n) { if (this.fresh || this.time >= this.next) { if (this.fresh) this.next = this.time; this.onStep(); } const k = Math.min(BLK, n - i, this.next - this.time); this.block(L, R, i, k); i += k; this.time += k; }
-    return { L, R, events: this.events };
+    const L = new Float32Array(n), R = new Float32Array(n); let i = 0;
+    while (i < n) { if (!this.only && (this.fresh || this.time >= this.next)) { if (this.fresh) this.next = this.time; this.onStep(); } const k = this.only ? Math.min(BLK, n - i) : Math.min(BLK, n - i, this.next - this.time); this.block(L, R, i, k); i += k; this.time += k; }
+    const events = this.events.sort((a, b) => a.t - b.t); this.events = []; return { L, R, events };
   }
 }
 Pad.prototype.stop = Bass.prototype.stop;
-root.Klang = { Engine, SCENES, DEFAULTS };
+root.Klang = { Engine, SCENES, DEFAULTS, FXLEN };
 })(typeof self !== 'undefined' ? self : globalThis);

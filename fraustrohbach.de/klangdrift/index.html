@@ -54,6 +54,9 @@ html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
         <button class="ex-btn ex-btn-secondary" id="reseed" type="button"><i class="ph ph-shuffle" aria-hidden="true"></i>Neues Signal</button>
         <label class="vol"><i class="ph ph-speaker-high" aria-hidden="true"></i><span class="sr">Lautstärke</span><input type="range" id="vol" min="0" max="100" value="80"></label>
       </div>
+      <div class="fx" id="fx" role="group" aria-label="Schiffskommandos"></div>
+      <button class="lock" id="lock" type="button" role="switch" aria-checked="false"><i class="ph ph-lock-simple" aria-hidden="true"></i><span><b>Weiter bei gesperrtem Bildschirm</b><span id="lock-text"></span></span><span class="sw" aria-hidden="true"></span></button>
+      <audio id="bg" playsinline preload="auto"></audio>
       <div class="timer">
         <span class="lab" id="timer-lab">Ausblenden nach</span>
         <div class="seg" id="timer" role="radiogroup" aria-labelledby="timer-lab"></div>
@@ -78,10 +81,9 @@ html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
   </section>
 
   <section class="lower">
-    <div class="block">
+    <div class="block mixer">
       <h2>Mischpult</h2>
-      <p class="hint">Für Videos mit Sprache: Melodie und Signale etwas herunter.</p>
-      <div id="mix"></div>
+      <div class="two"><div><h3>Musik</h3><div id="mix"></div></div><div><h3>Schiff und Reise</h3><div id="noise"></div></div></div>
       <button class="ex-btn ex-btn-secondary ex-btn-sm" id="voice" type="button"><i class="ph ph-microphone" aria-hidden="true"></i>Platz für Stimme</button>
       <button class="ex-btn ex-btn-ghost ex-btn-sm" id="mix-reset" type="button">Zurücksetzen</button>
     </div>
@@ -111,7 +113,7 @@ html:not(.ex-ok) body > *:not(#ex-gate){display:none!important}
 
     <div class="block">
       <h2>Logbuch</h2>
-      <p class="hint">Jedes Stück hat einen Signal-Code. Gleicher Code, gleiche Welt und gleiche Regler ergeben dasselbe Stück.</p>
+      <p class="hint">Jedes Stück hat einen Signal-Code. Gleicher Code, gleiche Welt und gleiche Regler ergeben dasselbe Stück. Kommandos, die du von Hand auslöst, kommen nicht in den Export.</p>
       <label class="lab" for="code">Signal-Code</label>
       <div class="code"><input id="code" class="ex-input" maxlength="12" autocomplete="off" spellcheck="false"><button class="ex-btn ex-btn-secondary ex-btn-sm" id="keep" type="button"><i class="ph ph-bookmark-simple" aria-hidden="true"></i>Merken</button></div>
       <ul id="log"></ul>
