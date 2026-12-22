@@ -1,6 +1,6 @@
 // Café Katzmos service worker: hält die App offline verfügbar.
 // Eigene Dateien: erst Netz (max. 3 s), sonst Cache. Schriften und Firebase-Skripte: Cache zuerst.
-const CACHE = 'schreibcafe-v5';
+const CACHE = 'schreibcafe-v6';
 const SPELL = 'katzmos-spell-v1', LEXIKON = 'katzmos-lexikon-v1';   // bei neuen Daten hochzählen
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/cafe.css', 'js/app.js', 'js/artikel.js', 'js/baum.js', 'js/katzen.js', 'js/nachschlagen.js', 'js/prompts.js', 'js/rechtschreibung.js', 'js/spell-worker.js', 'js/speicher.js', 'js/tipps.js', 'js/woerter.js', 'js/woerterbuch.js', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', '../js/admin-nav.js', '../js/ex-login.js'];
 const FREMD = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
