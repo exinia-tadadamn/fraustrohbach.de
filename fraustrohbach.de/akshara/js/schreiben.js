@@ -49,6 +49,8 @@ export function writeTask(host, task, { done, strict = false } = {}) {
 }
 
 // ---------- Schreibwerkstatt: Folge von Aufgaben ----------
+// Bei diesen Zeichen hat die Prüfung der Aufnahme (tools/akshara/stimme.py) den Laut nicht erkannt
+const UNSICHER = new Set(["अ", "ई", "उ", "ऊ", "ऋ", "ॠ", "ऌ", "औ", "ङ", "ञ", "ट", "ड", "ढ", "ण", "म", "र", "ळ", "कू", "कृ"]);
 let job = null;
 // Angefangene Werkstatt merken (je Gerät), damit man Pausen machen kann
 const REST = 'akshara.werkstatt', rest = () => { try { return JSON.parse(localStorage.getItem(REST) || '{}'); } catch (_) { return {}; } };
@@ -84,7 +86,7 @@ export function schreibenView(view, arg) {
 }
 function signView(view, z) {
   const Z = G.Z_BY_(z); if (!Z) { location.hash = '#/schreiben'; return; } const i = ZEICHEN.indexOf(Z), nb = [ZEICHEN[i - 1], ZEICHEN[i + 1]]; let ph = 'zeigen', runde = 1; const R = G.reps();
-  const run = () => { view.innerHTML = `<button class="btn ghost back" data-go="#/schreiben">${ICON.back} Alle Zeichen</button><article class="card wcard"><div class="w-head"><div><p class="eyebrow">${esc(Z.g)}</p><h2>${esc(Z.t)} <span class="dv" style="font-size:1.5em">${esc(z)}</span></h2><p class="muted">${esc(Z.h)}</p></div>${sayBtn(Z.a, 'big')}</div><p class="merk">${esc(Z.m)}</p><div class="tabs">${[['zeigen', 'Zuschauen'], ['nachziehen', 'Nachziehen'], ['kopf', 'Aus dem Kopf']].map(([k, l]) => `<button class="tab ${k === ph ? 'on' : ''}" data-ph="${k}">${l}${k === ph && k !== 'zeigen' ? ` <small>${Math.min(runde, R)}/${R}</small>` : ''}</button>`).join('')}</div><div id="wt"></div></article>
+  const run = () => { view.innerHTML = `<button class="btn ghost back" data-go="#/schreiben">${ICON.back} Alle Zeichen</button><article class="card wcard"><div class="w-head"><div><p class="eyebrow">${esc(Z.g)}</p><h2>${esc(Z.t)} <span class="dv" style="font-size:1.5em">${esc(z)}</span></h2><p class="muted">${esc(Z.h)}</p></div>${sayBtn(Z.a, 'big')}</div><p class="merk">${esc(Z.m)}</p>${UNSICHER.has(z) ? `<p class="muted tiny">Diesen Laut trifft die künstliche Stimme allein nicht sicher. Verlass dich auf die Beschreibung: ${esc(Z.h)}</p>` : ''}<div class="tabs">${[['zeigen', 'Zuschauen'], ['nachziehen', 'Nachziehen'], ['kopf', 'Aus dem Kopf']].map(([k, l]) => `<button class="tab ${k === ph ? 'on' : ''}" data-ph="${k}">${l}${k === ph && k !== 'zeigen' ? ` <small>${Math.min(runde, R)}/${R}</small>` : ''}</button>`).join('')}</div><div id="wt"></div></article>
     <div class="folge">${signSVG(z, { size: 120, numbers: true, color: '#94a3b8' })}<p class="muted tiny">Zahlen = Reihenfolge und Startpunkt der Striche</p></div><div class="quick">${nb.map((n, k) => n ? `<button class="btn" data-go="#/schreiben/${encodeURIComponent(n.d)}">${k ? 'Nächstes' : 'Voriges'}: ${esc(n.t)}</button>` : '<span></span>').join('')}</div>`;
     $$('[data-ph]').forEach(b => b.onclick = () => { ph = b.dataset.ph; runde = 1; run(); });
     writeTask($('#wt'), { sign: z, phase: ph }, { done: r => { save(); if (r.shown) { ph = 'nachziehen'; return run(); } if (r.ok) G.gain(2, $('#wt')); G.hud(); const m = (S.signs[z] || {}).m || 0; const war = ph === 'zeigen' ? 'nachziehen' : ph; if (r.ok) runde++; if (runde > R && war === 'kopf') { toast(`${esc(Z.t)}: Stufe ${m} von 5, schon ${S.signs[z].n} Mal geschrieben`); runde = 1; } setTimeout(() => { if (!location.hash.includes(encodeURIComponent(z)) ) return; if (war === 'nachziehen' && runde > R) { ph = 'kopf'; runde = 1; } else ph = war; run(); }, 700); } }); };
