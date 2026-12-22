@@ -539,3 +539,6 @@ body.has-buddy .view { padding-bottom: 110px; }
 .gr-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 0 8px; } .gr-h h2 { margin: 0; }
 /* Beim Schreiben ruht der Sternenhimmel: sonst halbiert er die Bildrate */
 body:has(.pad) .starfield { animation: none; }
+
+/* Hinweis auf neue Version */
+.update-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 60; box-shadow: 0 8px 30px #000a; }

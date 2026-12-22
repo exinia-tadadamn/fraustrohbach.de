@@ -422,4 +422,23 @@ function intro() {
   modal(`<div class="center">${wesenSVG(S.inv.eq, { size: 150, level: 12 })}<p class="eyebrow">Am Anfang war der Klang</p><h2>${dv('namaste')}</h2><p>Das ist <b>Spanda</b>, ein Wesen aus Schleifen und Fraktalen. Gemeinsam reist ihr durch sieben Nebel: erst die <b>Schrift</b>, dann Klang und Grammatik, am Ende <b>Mantras und Bücher</b>.</p><p>Du schreibst viel von Hand, mit Finger, Stift oder Maus. So prägen sich die Zeichen ein.</p><button class="btn primary big" data-close data-say="namaste">Los geht’s</button></div>`, { onClose: () => { S.seenIntro = true; save(); } });
 }
 renderHud(); route(); intro(); startSync(); startBuddy();
-try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (_) { /* in abgeschotteten Rahmen nicht erlaubt */ }
+try {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+      // beim Zurückkehren in die App nach einer neuen Version schauen
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+    }).catch(() => {});
+    // Neue Version aktiv → einmal neu laden, damit alle Dateien zusammenpassen
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      if (performance.now() < 15000) return location.reload(); // gerade erst geöffnet → sofort
+      const bar = document.createElement('button');
+      bar.className = 'btn primary update-bar'; bar.textContent = 'Neue Version da – tippen zum Laden';
+      bar.onclick = () => location.reload();
+      document.body.appendChild(bar);
+    });
+  }
+} catch (_) { /* in abgeschotteten Rahmen nicht erlaubt */ }
