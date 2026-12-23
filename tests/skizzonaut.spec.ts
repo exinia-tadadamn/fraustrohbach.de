@@ -2,7 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 
 // Smoke-Tests für den Zeichenkurs unter /skizzonaut/ (ohne Konto, nur lokal)
 const stand = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('skizzonaut.v1') || '{}'));
-const FOTO = 'fraustrohbach.de/skizzonaut/muster/s1.jpg';
+const FOTO = 'fraustrohbach.de/skizzonaut/muster/s1.webp';
 
 test.describe('Skizzonaut', () => {
   let errors: string[];
@@ -133,7 +133,7 @@ test.describe('Skizzonaut', () => {
     await page.waitForTimeout(500);
     await page.locator('#lnext').tap();
     await expect(page.locator('#lp')).toBeEmpty();
-    await page.locator('.schalter').tap();
+    await page.locator('.schalter', { hasText: 'Finger' }).tap();
     await strichFinger();
     await expect(page.locator('#lp')).not.toBeEmpty();
     await ctx.close();
@@ -230,6 +230,13 @@ test.describe('Skizzonaut', () => {
         if (z.length !== soll || z.some((x: any) => !x.ids.length && !x.fragen.length)) falsch.push(`${s.n}-${k}`);
         z.forEach((x: any) => x.ids.forEach((i: string) => { benutzt.add(i); if (!K.FEHLER[i]) falsch.push(i); }));
       }
+      const F = await import('/skizzonaut/js/formen.js' as any);
+      for (const f of F.FORMEN) {
+        const z = K.zieleVon('form-' + f.id);
+        if (z.length !== f.c.length) falsch.push('form-' + f.id);
+        z.forEach((x: any) => x.ids.forEach((i: string) => { benutzt.add(i); if (!K.FEHLER[i]) falsch.push(i); }));
+        if (/NaN|undefined/.test(JSON.stringify(f))) falsch.push('Zeichnung ' + f.id);
+      }
       for (const i of Object.keys(B.BILDER)) if (!K.FEHLER[i] || /NaN|undefined/.test(B.BILDER[i].join(''))) falsch.push('Bild ' + i);
       const alle = Object.keys(K.FEHLER);
       for (const i of alle) if (!benutzt.has(i)) falsch.push('ungenutzt ' + i);
@@ -270,5 +277,61 @@ test.describe('Skizzonaut', () => {
     await wisch();
     expect(await page.evaluate(() => scrollY)).toBe(s1);
     await ctx.close();
+  });
+
+  test('Astronautenkater fliegt beim Skizzieren mit, sagt an und stört den Stift nicht', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 740 });
+    await page.route(/gstatic\.com\/firebasejs|admin-nav\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.classList.add('ex-ok'); document.getElementById('ex-gate')?.remove(); });
+      const w = window as any; w.gesagt = [];
+      Object.defineProperty(window, 'speechSynthesis', { value: { speaking: false, getVoices: () => [{ lang: 'de-DE', localService: true }], cancel() {}, speak: (u: any) => w.gesagt.push(u.text) } });
+      w.SpeechSynthesisUtterance = class { constructor(public text: string) {} };
+    });
+    await page.goto('http://localhost:3000/skizzonaut/#labor-gerade'); await page.reload();
+    const f = page.locator('#flieger'), blase = f.locator('p');
+    await expect(blase).toBeVisible();
+    const gesagt = () => page.evaluate(() => (window as any).gesagt.length);
+    expect(await gesagt()).toBe(1);
+    const c = (await page.locator('#cv').boundingBox())!;
+    await page.waitForTimeout(100);
+    const k = (await f.boundingBox())!;
+    expect(k.x + k.width <= c.x + 2 || k.x >= c.x + c.width - 2 || k.y >= c.y + c.height - 2).toBe(true);
+    await page.mouse.move(c.x + 60, c.y + 60); await page.mouse.down();
+    await expect(f).toHaveClass(/leise/);
+    await page.mouse.move(c.x + 300, c.y + 200, { steps: 8 }); await page.mouse.up();
+    await expect(f).not.toHaveClass(/leise/);
+    expect(await gesagt()).toBe(2);
+    // Stimme aus: Er zeigt den Text weiter, spricht aber nicht
+    await page.locator('.schalter', { hasText: 'spricht' }).click();
+    await page.locator('#lnext').click();
+    await page.mouse.move(c.x + 60, c.y + 60); await page.mouse.down(); await page.mouse.move(c.x + 300, c.y + 200, { steps: 8 }); await page.mouse.up();
+    await expect(blase).toBeVisible(); expect(await gesagt()).toBe(2);
+    // Auf Papier fliegt er, solange der Timer läuft
+    await page.goto('http://localhost:3000/skizzonaut/#mission-1-1');
+    await expect(f).toBeHidden();
+    await page.locator('#uhrstart').click(); await expect(blase).toContainText('Los geht');
+    await page.locator('#uhrstart').click(); await expect(f).toBeHidden();
+    await page.locator('#uhrstart').click(); await expect(f).toBeVisible();
+    await page.goto('http://localhost:3000/skizzonaut/#karte'); await expect(f).toBeHidden();
+  });
+
+  test('Formenlabor: Schritte, Vorlagen, Abgabe', async ({ page }) => {
+    await page.goto('/skizzonaut/#formen');
+    await expect(page.locator('.formen a')).toHaveCount(12);
+    for (const id of await page.locator('.formen a').evaluateAll(l => l.map(a => a.getAttribute('href')!.slice(6)))) {
+      await page.goto(`/skizzonaut/#form-${id}`);
+      await expect(page.locator('.teile figure')).toHaveCount(3);
+      const n = Number((await page.locator('#fno').textContent())!.split(' ')[2]);
+      for (let i = 1; i < n; i++) await page.locator('#vor').click();
+      await expect(page.locator('#ftx')).toContainText('Sci-Fi');
+      // Vorlage ist ein echtes PNG mit Linien, nicht nur weiß
+      await expect.poll(() => page.locator('[data-vl="ganz"]').evaluate((im: HTMLImageElement) => { if (!im.naturalWidth) return 0; const c = document.createElement('canvas'); c.width = 212; c.height = 150; const x = c.getContext('2d')!; x.drawImage(im, 0, 0, 212, 150); return [...x.getImageData(0, 0, 212, 150).data].filter((v, i) => i % 4 === 0 && v < 225).length; })).toBeGreaterThan(300);
+    }
+    await page.goto('/skizzonaut/#form-kleeblatt-los');
+    await page.setInputFiles('#foto', FOTO); await page.locator('#ab').click();
+    await expect(page.locator('#dlg')).toContainText('Kleeblattknoten');
+    await page.goto('/skizzonaut/#sektor-1');
+    await expect(page.locator('.missionen a[href="#form-kleeblatt"]')).toHaveClass(/ok/);
   });
 });

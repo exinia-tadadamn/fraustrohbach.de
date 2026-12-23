@@ -14,7 +14,7 @@ export function frisch() {
     wochen: {},                 // Wochenbonus schon bekommen
     besitz: ['fur:orange', 'outfit:suit', 'weapon:bleistift'],
     eq: { fur: 'orange', outfit: 'suit', weapon: 'bleistift' },
-    set: { ton: true, frei: false, kater: true }
+    set: { ton: true, frei: false, kater: true, stimme: true }
   };
 }
 const lies = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
