@@ -5,6 +5,7 @@ import { UEBUNGEN, GROESSE, strichMalen, farbWert, neueFarbe, POSEN } from './la
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, FUR } from './avatar.js';
 import { FEHLER, THEMEN, PRUEF, ZIELE, zieleVon, logbuch } from './katalog.js';
 import { vergleich } from './fehlerbilder.js';
+import { FORMEN, FORM, formSVG, formBild, teilSVG, vorlageSVG } from './formen.js';
 import { flieger } from './flieger.js';
 import * as St from './store.js';
 
@@ -102,11 +103,12 @@ function vKarte() {
       <p class="lead">${ende ? 'Alle zwölf Sektoren sind geschafft. Deine Galerie ist jetzt dein Lehrbuch.' : `Du bist in Sektor ${n}, ${s.name}. ${p.s > n ? `Der Jahresplan wäre schon bei Sektor ${p.s}. Kein Drama, die Sterne warten.` : p.s < n ? 'Du bist dem Jahresplan voraus.' : `Der Jahresplan sagt: Woche ${p.w} von 4.`}`}</p>${heute()}
       ${fertig('kapsel-1') ? '' : `<a class="hinweis" href="#kapsel-1"><b>Deine erste Zeitkapsel fehlt noch.</b> 15 Minuten, damit du in einem Jahr den Unterschied siehst.</a>`}`
     : `<h1>Zeichnen lernen, quer durch die Galaxie</h1>
-      <p class="lead">Zwölf Sektoren, ein Jahr. Jeden Monat eine andere Art zu denken, von der Linie bis zur eigenen Welt. Die Planeten auf der Karte sind aus deinen eigenen Zeichnungen und Bildern gebaut.</p>
+      <p class="lead">Zwölf Sektoren, ein Jahr. Jeden Monat eine andere Art zu denken, von der Linie bis zur eigenen Welt. Neun Planeten auf der Karte sind aus deinen eigenen Zeichnungen und Bildern gebaut.</p>
       <ul class="kurz"><li>Vier Tage pro Woche, etwa 20 Minuten</li><li>Zeichnen auf Papier oder Tablet, dann Foto hochladen</li><li>Nichts geht verloren, es gibt keine Strafen</li></ul>
       <button class="btn p" id="los">Reise heute starten</button>`}
     </div><div class="bild">${karteSVG()}</div></section>
-    <section><h2>Die zwölf Sektoren</h2><div class="sektoren">${SEKTOREN.map(x => `<a href="#sektor-${x.n}" class="${offen(x.n) ? '' : 'zu'}"><img src="muster/p${x.n}.webp" alt="" loading="lazy"><div><h3>${x.n}. ${x.name}</h3><p><b>${x.thema}.</b> ${x.kurz}</p>${hp(x.n)}</div></a>`).join('')}</div></section>`;
+    <section><h2>Die zwölf Sektoren</h2><div class="sektoren">${SEKTOREN.map(x => `<a href="#sektor-${x.n}" class="${offen(x.n) ? '' : 'zu'}"><img src="muster/p${x.n}.webp" alt="" loading="lazy"><div><h3>${x.n}. ${x.name}</h3><p><b>${x.thema}.</b> ${x.kurz}</p>${hp(x.n)}</div></a>`).join('')}</div></section>
+    <section><h2>Formenlabor</h2><p>Kleeblattknoten, unmögliche Körper und Katzenkacheln: Eschers Ideen, vereinfacht und in Bausteine zerlegt. Mit Vorlagen zum Nachzeichnen.</p><a class="btn" href="#formen">Zu den zwölf Formen</a></section>`;
   $('#los')?.addEventListener('click', () => { S.start = Date.now(); speichern(); klang([[392, .2], [523, .2], [784, .4]]); location.hash = '#kapsel-1'; });
 }
 const hp = n => `<span class="hp" aria-label="${treffer(n)} von 4 Aufgaben geschafft">${[0, 1, 2, 3].map(i => `<i class="${i < treffer(n) ? 'an' : ''}"></i>`).join('')}</span>`;
@@ -115,30 +117,67 @@ const hp = n => `<span class="hp" aria-label="${treffer(n)} von 4 Aufgaben gesch
 function vSektor(n) {
   const s = SEKTOR(n); if (!s) return vKarte();
   const f = FIGUREN[n], d = DRAGONS[n], besiegt = fertig(`${n}-boss`);
-  view.innerHTML = `<section class="skopf"><img src="muster/s${n}.webp" alt="Eines deiner eigenen Bilder"><div>
+  view.innerHTML = `<section class="skopf"><img src="muster/s${n}.webp" alt="${[9, 11, 12].includes(n) ? 'Zeichnung zum Sektor' : 'Eines deiner eigenen Bilder'}"><div>
       <h1>${n}. ${s.name}</h1><p class="lead">${s.theorie}</p><p>${s.idee}</p></div></section>
     ${offen(n) ? '' : `<div class="hinweis"><b>Dieser Sektor kommt später.</b> Schau dich gern um. Wenn du nicht warten willst: <button class="btn klein" id="frei">Alle Sektoren öffnen</button></div>`}
-    <section class="zwei"><div><h2>${f.t}, Schritt für Schritt</h2><div class="rahmen" id="fig"></div>
-      <div class="player"><button class="btn klein" id="zur" aria-label="Schritt zurück">Zurück</button><span id="fno"></span><button class="btn klein p" id="vor">Weiter</button></div><p id="ftx" class="ftx" aria-live="polite"></p></div>
+    <section class="zwei"><div><h2>${f.t}, Schritt für Schritt</h2>${PLAYER}</div>
       <div><h2>Drei Werkzeuge</h2><ul class="regeln">${s.regeln.map(r => `<li>${r}</li>`).join('')}</ul>
-      <h3>Das kannst du schon</h3><p>${s.muster}</p>${s.zweit ? `<figure class="zweit"><img src="muster/z${n}.webp" alt="" loading="lazy"><figcaption>${s.zweit}</figcaption></figure>` : ''}</div></section>
+      <h3>${[9, 11, 12].includes(n) ? 'Schau genau hin' : 'Das kannst du schon'}</h3><p>${s.muster}</p>${s.zweit ? `<figure class="zweit"><img src="muster/z${n}.webp" alt="" loading="lazy"><figcaption>${s.zweit}</figcaption></figure>` : ''}</div></section>
     <section class="drache"><div class="tier">${dragonSVG(n, { size: 190, hurt: besiegt })}</div><div><h2>${d.name}${besiegt ? ' ist besiegt' : ''}</h2><p>${s.drache}</p>${hp(n)}<p class="leise">${besiegt ? 'Er sitzt jetzt schnurrend auf deiner Schulter.' : 'Jede Mission ist ein Treffer. Das Bossbild besiegt ihn.'}</p></div></section>
     <section><h2>Vier Wochen, vier Aufgaben</h2><div class="missionen">
       ${s.missionen.map((m, i) => zeile(n, i + 1, `Woche ${i + 1}`, m)).join('')}${zeile(n, 'boss', 'Woche 4, Bossbild', s.boss)}
       ${zeile(n, 'mal', 'Malspur, freiwillig', { t: s.mal, min: 30 })}
+      ${FORMEN.filter(x => x.n === n).map(x => `<a href="#form-${x.id}" class="${fertig('form-' + x.id) ? 'ok' : ''}"><small>Form des Monats, freiwillig</small><b>${x.name}</b><em>${fertig('form-' + x.id) ? HAKEN : x.min + ' Min'}</em></a>`).join('')}
       ${s.kapsel ? `<a href="#kapsel-${n}" class="${fertig(`kapsel-${n}`) ? 'ok' : ''}"><small>Zeitkapsel</small><b>Dasselbe Motiv wie am ersten Tag</b><em>15 Min</em></a>` : ''}</div></section>
     <section><h2>Zum Aufwärmen</h2><div class="uebungen">${s.drills.map(uebKarte).join('')}</div></section>
     <nav class="weiter" aria-label="Sektoren">${n > 1 ? `<a href="#sektor-${n - 1}">← ${SEKTOR(n - 1).name}</a>` : '<span></span>'}${n < 12 ? `<a href="#sektor-${n + 1}">${SEKTOR(n + 1).name} →</a>` : ''}</nav>`;
-  let i = 0;
-  const zeig = () => { $('#fig').innerHTML = figurSVG(n, i); $('#fno').textContent = `${i + 1} von ${f.s.length}`; $('#ftx').textContent = f.s[i][0]; $('#zur').disabled = !i; $('#vor').textContent = i === f.s.length - 1 ? 'Von vorn' : 'Weiter'; };
-  $('#zur').onclick = () => { i--; zeig(); }; $('#vor').onclick = () => { i = (i + 1) % f.s.length; zeig(); };
+  player(f.s.length, i => figurSVG(n, i), i => f.s[i][0]);
   $('#frei')?.addEventListener('click', () => { S.set.frei = true; speichern(); zeichne(); });
-  zeig();
 }
 const zeile = (n, k, w, m) => `<a href="#mission-${n}-${k}" class="${fertig(`${n}-${k}`) ? 'ok' : ''} ${k === 'boss' ? 'boss' : ''}"><small>${w}</small><b>${m.t}</b><em>${fertig(`${n}-${k}`) ? HAKEN : m.min + ' Min'}</em></a>`;
 
+// Bilderfolge zum Durchklicken: braucht #fig, #fno, #ftx, #zur, #vor
+function player(anzahl, bild, text) {
+  let i = 0;
+  const zeig = () => { $('#fig').innerHTML = bild(i); $('#fno').textContent = `${i + 1} von ${anzahl}`; $('#ftx').textContent = text(i); $('#zur').disabled = !i; $('#vor').textContent = i === anzahl - 1 ? 'Von vorn' : 'Weiter'; };
+  $('#zur').onclick = () => { i--; zeig(); }; $('#vor').onclick = () => { i = (i + 1) % anzahl; zeig(); }; zeig();
+}
+const PLAYER = `<div class="rahmen" id="fig"></div>
+      <div class="player"><button class="btn klein" id="zur" aria-label="Schritt zurück">Zurück</button><span id="fno"></span><button class="btn klein p" id="vor">Weiter</button></div><p id="ftx" class="ftx" aria-live="polite"></p>`;
+
+// ---------- Formenlabor ----------
+function vFormen() {
+  view.innerHTML = `<h1>Formenlabor</h1><p class="lead">Knoten, unmögliche Körper, Kacheln und Schleifen. Viele kennst du von M. C. Escher. Hier sind sie vereinfacht und in Bausteine zerlegt, damit du sie selbst bauen kannst.</p>
+    ${[...new Set(FORMEN.map(f => f.gruppe))].map(g => `<section><h2>${g}</h2><div class="formen">${FORMEN.filter(f => f.gruppe === g).map(f => `<a href="#form-${f.id}" class="${fertig('form-' + f.id) ? 'ok' : ''}">${formBild(f)}<div><h3>${f.name}</h3><p>${f.auch}</p></div></a>`).join('')}</div></section>`).join('')}`;
+}
+const VORLAGEN = { hilfe: ['Hilfslinien', 'Du zeichnest den Rest selbst.'], ganz: ['Ganze Form', 'Zum Nachspuren und Ausfüllen.'] };
+function vForm(id, los) {
+  const f = FORM(id); if (!f) return vFormen();
+  if (los) return aufgabe({ zurueck: [`#form-${id}`, f.name], art: 'Formenlabor', m: { t: f.name, min: f.min, s: f.a, c: f.c }, typ: 'form', key: 'form-' + id, sektor: f.n, extra: `<div class="rahmen beispiel">${formBild(f)}</div>` });
+  const website = !!window.EX_APP;
+  view.innerHTML = `<p class="zurueck"><a href="#formen">← Formenlabor</a></p>
+    <section class="zwei"><div>${PLAYER}</div>
+      <div><h1>${f.name}</h1><p class="lead">${f.auch}</p><p>${f.idee}</p><h2>Die Bausteine</h2><div class="teile">${f.teile.map(t => `<figure>${teilSVG(t)}<figcaption>${t[0]}</figcaption></figure>`).join('')}</div>
+      <a class="btn p" href="#form-${id}-los">Aufgabe starten, ${f.min} Minuten</a></div></section>
+    <section><h2>Vorlagen</h2><p>Auf dem iPad: Halte den Finger auf der Vorlage und sichere sie in Fotos. In deiner Zeichen-App legst du sie als unterste Ebene hin und zeichnest darüber.</p>
+      <div class="vorlagen">${Object.entries(VORLAGEN).map(([k, [t, x]]) => `<figure><img data-vl="${k}" alt="Vorlage ${f.name}: ${t}"><figcaption><b>${t}.</b> ${x}</figcaption>${website ? `<button class="btn klein" data-druck="${k}">Drucken</button><a class="btn klein" data-lade="${k}" download="skizzonaut-${id}-${k}.png">Herunterladen</a>` : ''}</figure>`).join('')}</div></section>
+    <section><h2>Was hat Escher damit gemacht?</h2><p>${f.escher}</p><p class="leise">Alle Zeichnungen hier sind eigene, vereinfachte Konstruktionen und keine Kopien seiner Werke. Passt gut zu <a href="#sektor-${f.n}">Sektor ${f.n}, ${SEKTOR(f.n).name}</a>.</p></section>`;
+  player(f.s.length, i => formSVG(f, i), i => f.s[i][0]);
+  // Als PNG, damit Fotos und Zeichen-Apps die Vorlage annehmen
+  $$('[data-vl]').forEach(im => {
+    const k = im.dataset.vl, q = new Image();
+    q.onload = () => { const c = document.createElement('canvas'); c.width = 2120; c.height = 1500; c.getContext('2d').drawImage(q, 0, 0, 2120, 1500); im.src = c.toDataURL('image/png'); const l = $(`[data-lade="${k}"]`); if (l) l.href = im.src; };
+    q.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(vorlageSVG(f, k));
+  });
+  $$('[data-druck]').forEach(b => { b.onclick = async () => {
+    $('#druck')?.remove(); const d = new Image(); d.id = 'druck'; d.alt = ''; d.src = $(`[data-vl="${b.dataset.druck}"]`).src; document.body.append(d);
+    await d.decode().catch(() => {}); document.body.classList.add('druckt'); window.print();
+  }; });
+}
+addEventListener('afterprint', () => { document.body.classList.remove('druckt'); $('#druck')?.remove(); });
+
 // ---------- Mission ----------
-const LOHN = { mission: 60, boss: 200, mal: 60, kapsel: 60, frei: 30 };
+const LOHN = { mission: 60, boss: 200, mal: 60, form: 60, kapsel: 60, frei: 30 };
 function vMission(n, k) {
   const s = SEKTOR(n); if (!s || !(k === 'boss' || k === 'mal' || s.missionen[k - 1])) return vKarte();
   const m = k === 'boss' ? s.boss : k === 'mal' ? { t: 'Malspur: ' + s.thema, min: 30, s: [s.mal], c: ['Ich habe mich etwas getraut.', 'Hell und dunkel sind klar getrennt.', 'Es gibt eine Stelle, die ich mag.'] } : s.missionen[k - 1];
@@ -487,7 +526,7 @@ function vFehler(id) {
 }
 function vEinFehler(id) {
   const e = FEHLER[id], l = logbuch(St.werke).find(x => x.id === id);
-  const wo = Object.keys(ZIELE).filter(k => zieleVon(k).some(z => z.ids.includes(id))).map(k => { const [n, m] = k.split('-'), s = SEKTOR(+n); return `<a href="#mission-${k}" class="${fertig(k) ? 'ok' : ''}"><small>Sektor ${n}, ${s.name}</small><b>${m === 'boss' ? s.boss.t : s.missionen[m - 1].t}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; });
+  const wo = Object.keys(ZIELE).filter(k => zieleVon(k).some(z => z.ids.includes(id))).map(k => { const [n, m] = k.split('-'), s = SEKTOR(+n); if (n === 'form') return `<a href="#${k}" class="${fertig(k) ? 'ok' : ''}"><small>Formenlabor</small><b>${FORM(m).name}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; return `<a href="#mission-${k}" class="${fertig(k) ? 'ok' : ''}"><small>Sektor ${n}, ${s.name}</small><b>${m === 'boss' ? s.boss.t : s.missionen[m - 1].t}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; });
   view.innerHTML = `<p class="zurueck"><a href="#fehler">← Fehlerkatalog</a></p><p class="art">${THEMEN[e[0]]}</p><h1 class="kleiner">${e[1]}</h1><section class="einfehler">${hilfe(id, false)}</section>
     ${l ? `<section><h2>In deinen Bildern</h2><p>${{ true: 'Überwunden. In deinen letzten passenden Bildern kam er nicht mehr vor.', false: l.frei ? 'Im letzten passenden Bild kam er nicht mehr vor. Noch eins, dann gilt er als überwunden.' : 'Hier hast du ihn gefunden:' }[l.weg]}</p><div class="galerie">${[...l.werke].reverse().map(kachel).join('')}</div></section>` : ''}
     ${wo.length ? `<section><h2>Hier kannst du es üben</h2><div class="missionen">${wo.join('')}</div></section>` : ''}`;
@@ -556,7 +595,7 @@ function vKatze() {
 const bd = $('#begleiter'); let blase = null;
 function kater() {
   const r = location.hash.slice(1);
-  bd.hidden = !S.set.kater || /^(labor-|katze)/.test(r) || (innerWidth < 700 && /^(mission|frei|kapsel)/.test(r));
+  bd.hidden = !S.set.kater || /^(labor-|katze)/.test(r) || (innerWidth < 700 && /^(mission|frei|kapsel|form-)/.test(r));
   $('button', bd).innerHTML = avatarSVG({ ...S.eq, cape: 'jetpack', weapon: 'none' }, { size: 58 });
 }
 function sag(t, ms = 8000) { const p = $('p', bd); p.textContent = t; p.hidden = false; clearTimeout(blase); blase = setTimeout(() => { p.hidden = true; }, ms); }
@@ -573,15 +612,15 @@ function sag(t, ms = 8000) { const p = $('p', bd); p.textContent = t; p.hidden =
 function zeichne() {
   raeumAuf.forEach(f => f()); raeumAuf = []; beschaeftigt = false;
   const r = location.hash.slice(1) || 'karte', [a, b, c] = r.split('-');
-  ({ karte: vKarte, sektor: () => vSektor(+b), mission: () => vMission(+b, /^\d$/.test(c) ? +c : c), kapsel: () => [1, 4, 8, 12].includes(+b) ? vKapsel(+b) : vKarte(), frei: vFrei, labor: () => b ? vUebung(b) : vLabor(), galerie: vGalerie, fehler: () => vFehler(b), katze: vKatze }[a] || vKarte)();
-  const haupt = { sektor: 'karte', mission: 'karte', kapsel: 'karte' }[a] || a;
+  ({ karte: vKarte, sektor: () => vSektor(+b), mission: () => vMission(+b, /^\d$/.test(c) ? +c : c), kapsel: () => [1, 4, 8, 12].includes(+b) ? vKapsel(+b) : vKarte(), frei: vFrei, formen: vFormen, form: () => vForm(b, c === 'los'), labor: () => b ? vUebung(b) : vLabor(), galerie: vGalerie, fehler: () => vFehler(b), katze: vKatze }[a] || vKarte)();
+  const haupt = { sektor: 'karte', mission: 'karte', kapsel: 'karte', formen: 'karte', form: 'karte' }[a] || a;
   $$('#nav a').forEach(x => x.getAttribute('href') === '#' + haupt ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   hud(); kater();
 }
 addEventListener('hashchange', () => { $('#dlg').close(); zeichne(); anfang(); });
 // Eine Übung passt ab der Überschrift ganz auf den Bildschirm, alles andere beginnt oben
 function anfang() { const l = imLabor() && $('.lkopf'); scrollTo(0, l ? Math.max(0, l.getBoundingClientRect().top + scrollY - $('.kopf').offsetHeight - 8) : 0); }
-St.beiAenderung(() => { hud(); if (!beschaeftigt && !$('#dlg').open && document.activeElement?.id !== 'fs' && !/^#(labor-|mission|kapsel|frei)/.test(location.hash)) { const y = scrollY; zeichne(); scrollTo(0, y); } });
+St.beiAenderung(() => { hud(); if (!beschaeftigt && !$('#dlg').open && document.activeElement?.id !== 'fs' && !/^#(labor-|mission|kapsel|frei|form-)/.test(location.hash)) { const y = scrollY; zeichne(); scrollTo(0, y); } });
 $('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 zeichne(); if (imLabor()) anfang();
 // Auf der Website ist die Seite bis zur Anmeldung verborgen und hat vorher keine Maße

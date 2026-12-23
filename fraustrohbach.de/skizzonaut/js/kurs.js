@@ -141,7 +141,7 @@ export const SEKTOREN = [
     kurz: 'Paletten für Welten, die es nicht gibt.',
     idee: 'Eine Farbe allein sagt wenig. Josef Albers zeigte in „Interaction of Color“, dass dieselbe Farbe je nach Nachbarn völlig anders aussieht. Darum wählst du keine einzelnen Farben, du wählst eine kleine Familie mit klaren Rollen: eine herrscht, eine begleitet, eine stört.',
     regeln: ['Drei Rollen: viel Hauptfarbe, etwas Begleitfarbe, ein Tupfen Störfarbe.', 'Der Grauwert trägt das Bild, die Farbe gibt die Stimmung.', 'Schatten sind selten nur dunkler. Meist wechseln sie auch den Farbton.'],
-    muster: 'Dein Bild kommt fast nur mit Violett und Türkis aus. Die Brille leuchtet, weil alles um sie herum dunkel bleibt. Mit solchen Beziehungen arbeitest du jetzt.',
+    muster: 'Dieses Bild kommt fast nur mit Violett und Türkis aus. Der Stern leuchtet, weil alles um ihn herum dunkel bleibt. Mit solchen Beziehungen arbeitest du jetzt.',
     drache: 'Er mischt alles mit allem, bis es braun ist. Gegenmittel: höchstens drei Tuben auf dem Tisch, plus Weiß.',
     drills: ['farbe', 'grau', 'kreis'],
     missionen: [
@@ -173,7 +173,7 @@ export const SEKTOREN = [
     kurz: 'Maschinen und Wesen, denen man glaubt.',
     idee: 'Glaubwürdige Erfindungen mischen Bekanntes mit Fremdem. Wer weiß, wie sich ein Bagger oder ein Käfer bewegt, kann einen Mech bauen, der funktioniert. Details setzt man in Gruppen, sonst rauschen sie. Im Modellbau für Filme heißt dieses kleine technische Zeug „Greebles“.',
     regeln: ['Frag immer: Was tut es, was frisst es, wo geht es kaputt?', 'Große, mittlere und kleine Formen mischen. Kleine nur in Gruppen.', 'Nimm mindestens zwei echte Vorbilder, eins aus Natur, eins aus Technik.'],
-    muster: 'Die Brille in deinem Bild hat Skala, Zahnrad und Leiterbahnen. Kleine Details behaupten eine Funktion, und schon glaubt man die Technik.',
+    muster: 'Diese Brille hat Skala, Zahnrad und Leiterbahnen. Kleine Details behaupten eine Funktion, und schon glaubt man die Technik.',
     drache: 'Er streut überall Schrauben hin. Gegenmittel: Lass große Flächen glatt. Das Detail braucht Stille neben sich.',
     drills: ['ellipse', 'gerade', 'teilen'],
     missionen: [
@@ -189,7 +189,7 @@ export const SEKTOREN = [
     kurz: 'Aus Bildern wird deine Welt.',
     idee: 'Im Comic passiert das Wichtigste zwischen den Bildern. Scott McCloud nennt das „closure“: Unser Kopf schließt die Lücke. Und Stil ist kein Kostüm, das man anzieht. Er ist das, was übrig bleibt, wenn du ein Jahr lang entscheidest, was dir wichtig ist. Jetzt liest du deine eigene Galerie.',
     regeln: ['Jedes Bild beantwortet eine Frage und stellt eine neue.', 'Wechsle Nah, Mittel und Weit.', 'Stil finden heißt: sammeln, was in deinen Bildern immer wiederkommt, und es übertreiben.'],
-    muster: 'Ein Gesicht, viele Spiegelbilder und das Wort „immortals“: Sofort will man wissen, was davor und danach passiert. Darauf läuft das ganze Jahr hinaus.',
+    muster: 'Fünf Spiegel, vier Katzen, und einer ist leer: Sofort will man wissen, was davor und danach passiert. Darauf läuft das ganze Jahr hinaus.',
     drache: 'Er zeigt dir nur fremde Galerien. Gegenmittel: Öffne deine eigene und vergleiche die Zeitkapsel vom ersten Tag mit heute.',
     drills: ['blitz', 'geist', 'farbe'],
     missionen: [

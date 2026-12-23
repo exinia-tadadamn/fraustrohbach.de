@@ -2,6 +2,8 @@
 // FEHLER: Kürzel → [Thema, Was man sieht, Grund, Trick, Fünf-Minuten-Übung, { lab: Handlabor-Übung, p: Prüftrick }]
 // ZIELE:  Aufgabe → je Ziel die passenden Fehler; nach einem ? stehen Fragen zum Nachdenken.
 
+import { FORMEN } from './formen.js';
+
 export const THEMEN = {
   linie: 'Linie', form: 'Form und Umriss', muster: 'Muster und Wiederholung', koerper: 'Körper', raum: 'Raum',
   licht: 'Licht und Schatten', bewegung: 'Bewegung', farbe: 'Farbe', aufbau: 'Bildaufbau', idee: 'Idee und Erzählung'
@@ -17,6 +19,9 @@ export const PRUEF = {
 };
 
 export const FEHLER = {
+  // ---- Knoten und Kacheln (Formenlabor) ----
+  kreuzungfalsch: ['muster', 'An einer Kreuzung ist nicht klar, was oben liegt', 'Beide Bänder laufen durch, oder das obere und untere wurden unterwegs vertauscht.', 'Fahre das Band mit dem Finger ab und sage laut „oben, unten, oben, unten“. Das untere Band hört vor dem oberen ganz auf.', 'Zeichne ein Kreuz aus zwei Bändern sechsmal, abwechselnd liegt das eine oder das andere oben.', { p: 'klein' }],
+  kachelluecke: ['muster', 'Die Kacheln passen nicht lückenlos zusammen', 'Was auf einer Seite weggenommen wurde, ist gegenüber nicht genau gleich wieder angefügt.', 'Arbeite mit einer Schablone aus Karton: abschneiden, gerade hinüberschieben, ankleben. Nicht drehen, nicht spiegeln.', 'Schneide aus einem Quadrat links eine Zacke heraus, klebe sie rechts an und umfahre die Form sechsmal.', { p: 'raster' }],
   // ---- Linie ----
   zitter: ['linie', 'Die Linien zittern', 'Du ziehst zu langsam und schaust auf die Stiftspitze. So korrigierst du ständig nach, und jede Korrektur ist ein kleiner Wackler.', 'Schau auf den Punkt, an dem die Linie enden soll, und zieh in einem Atemzug dorthin. Lieber daneben als zittrig.', 'Setze zwanzig Punktpaare auf ein Blatt und verbinde jedes mit einem schnellen Zug. Vorher zweimal in der Luft üben.', { lab: 'gerade' }],
   stueckel: ['linie', 'Lange Linien sind aus vielen kurzen Strichen gestückelt', 'Deine Hand liegt fest und bewegt sich nur aus den Fingern. Nach ein paar Zentimetern ist deren Reichweite zu Ende.', 'Bewege den ganzen Arm aus Schulter und Ellenbogen. Die Hand gleitet dabei nur leicht über das Papier.', 'Fülle eine Seite mit Bögen von Rand zu Rand, jeder in einem Zug. Nichts verbinden, nichts ausbessern.', { lab: 'kreis' }],
@@ -217,6 +222,7 @@ export const ZIELE = {
   '12-3': ['originalweg skizzeverloren', 'aenderungzahm kopietreu', '?Leg beide Bilder nebeneinander. Welchen Unterschied siehst du zuerst?|Was kannst du heute, das dir damals nicht einmal gefehlt hat?'],
   '12-boss': ['weltbeliebig ?Was gibt es in diesem Bild, das nur du erfinden konntest?|Welcher Teil ist noch geliehen?', '?Was fehlt noch, damit du loslassen kannst?|Ist es unfertig, oder ist es nur nicht perfekt?', '?Welche Frage aus diesem Bild willst du als Nächstes zeichnen?|Welcher Sektor ruft dich zurück?']
 };
+for (const f of FORMEN) ZIELE['form-' + f.id] = f.z;
 
 // Ziele einer Aufgabe als [{ ids, fragen }], leer bei Freiflug und Zeitkapsel
 export function zieleVon(key) {

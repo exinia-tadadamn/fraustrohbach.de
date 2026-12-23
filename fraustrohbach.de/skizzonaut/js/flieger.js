@@ -62,7 +62,8 @@ export const flieger = {
   start(eq, spricht) {
     if (!el) baue(); laut = spricht; an = true; stift = false; ort = null; el.hidden = false; el.classList.remove('leise');
     el.querySelector('.kater').innerHTML = avatarSVG({ ...eq, cape: 'jetpack', weapon: 'none', hat: 'helmet', wig: null }, { size: innerWidth < 700 ? 52 : 78 });
-    fliege(); clearTimeout(flug); flug = setTimeout(() => { fliege(); naechster(); }, 1500);
+    el.style.visibility = 'hidden'; // erst nach dem Scrollen an die Übung ist klar, wo Platz ist
+    requestAnimationFrame(() => { if (!an) return; fliege(); el.style.visibility = ''; }); clearTimeout(flug); flug = setTimeout(() => { fliege(); naechster(); }, 1500);
   },
   stopp() {
     an = false; [flug, leerlauf, blase, warten].forEach(clearTimeout); if (!el) return;
