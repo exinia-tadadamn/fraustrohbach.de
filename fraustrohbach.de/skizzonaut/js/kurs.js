@@ -9,7 +9,7 @@ export const SEKTOREN = [
     kurz: 'Aus einem Strich wird ein Planet.',
     idee: 'Paul Klee nannte die Linie einen Punkt, der spazieren geht. Eine Linie ist also eine Bewegung, die Spuren hinterlässt. Wenn du langsam und ängstlich ziehst, sieht man genau das. Wenn du den Strich vorher in der Luft planst und dann in einem Zug fährst, wirkt er sicher, auch wenn er danebengeht.',
     regeln: ['Erst zielen, dann ziehen: Bewegung zweimal in der Luft üben, dann ein Zug.', 'Lange Linien kommen aus Schulter und Ellenbogen, kurze aus dem Handgelenk.', 'Dick heißt nah, schwer oder Schatten. Dünn heißt fern, leicht oder Licht.'],
-    muster: 'Deine Echo-Inseln: Hier folgt schon jede Linie der vorigen. Genau damit baust du jetzt Kugeln und Planeten.',
+    muster: 'Deine Kreise mit den Echolinien: Jede Linie folgt der vorigen und weicht den Kreisen aus. Genau damit baust du jetzt Kugeln und Planeten.',
     drache: 'Er flüstert: „Zittert ja.“ Gegenmittel: schneller ziehen und die schiefe Linie stehen lassen. Zwei Linien nebeneinander wirken lebendig, Radieren wirkt ängstlich.',
     drills: ['gerade', 'echo', 'kreis'],
     missionen: [
@@ -25,7 +25,7 @@ export const SEKTOREN = [
     kurz: 'Figuren, die man auch als Schatten erkennt.',
     idee: 'Im Figurendesign zählt zuerst der Umriss. Ist die Figur als schwarzer Fleck lesbar, funktioniert sie. Grundformen tragen dabei Stimmung: Kreise wirken freundlich, Quadrate stabil, spitze Dreiecke gefährlich. Der leere Raum um die Figur zeichnet genauso mit.',
     regeln: ['Vom Großen zum Kleinen: erst drei Grundformen, dann Umriss, zuletzt Details.', 'Teste als Fleck: Fülle die Figur schwarz. Erkennst du sie noch?', 'Schau auf die Löcher: Der Raum zwischen Schwanz und Körper ist auch eine Form.'],
-    muster: 'Deine großen Blüten auf dunklem Grund: Weiße Formen, die der schwarze Hintergrund herausschneidet. Das ist Silhouetten-Denken.',
+    muster: 'Deine Katze im Cockpit: Wir sehen sie nur von hinten, und trotzdem erkennt man sie sofort. Ohren, Pfoten, Schwanz, mehr braucht eine Silhouette nicht.',
     drache: 'Er will sofort Schnurrhaare und Knöpfe zeichnen. Gegenmittel: Erst wenn der Fleck stimmt, bekommt er Details zu fressen.',
     drills: ['kreis', 'geist', 'teilen'],
     missionen: [
@@ -41,7 +41,8 @@ export const SEKTOREN = [
     kurz: 'Eine Regel, die sich selbst aufruft, wächst zum Wald.',
     idee: 'Ein Fraktal braucht nur eine Regel: Ersetze jeden Teil durch eine kleinere Kopie des Ganzen. Farne, Blitze, Flüsse und Adern arbeiten ähnlich. Von Hand gezeichnet wird daraus etwas Eigenes, denn jede kleine Abweichung wächst mit. Benoît Mandelbrot hat diese raue Geometrie der Natur beschrieben.',
     regeln: ['Schreib die Regel zuerst als Satz auf, etwa „Jeder Ast teilt sich in zwei, jeder ist zwei Drittel so lang“.', 'Vier bis fünf Ebenen reichen. Danach ergänzt das Auge den Rest.', 'Brich die Regel an genau einer Stelle. Dort schaut man hin.'],
-    muster: 'Deine ineinander geschachtelten Quadrate: ein Motiv, das sich verkleinert selbst enthält. Du zeichnest längst rekursiv.',
+    muster: 'Dein Spiegeldreieck: Im Dreieck steckt ein Dreieck, und darin noch eins. Das ist Rekursion, und du hast sie schon fotografiert.',
+    zweit: 'Auch deine Rauten enthalten sich selbst: Raute in Raute.',
     drache: 'Er will auf Ebene zwei schon fertig sein. Gegenmittel: Stell den Timer auf 15 Minuten und zeichne nur bis er klingelt. Morgen wächst der Baum weiter.',
     drills: ['teilen', 'echo', 'gerade'],
     missionen: [
@@ -57,7 +58,7 @@ export const SEKTOREN = [
     kurz: 'Raumschiffe aus Kisten, Röhren und Kugeln.',
     idee: 'Fast alles lässt sich aus Kiste, Zylinder, Kugel und Kegel bauen. Industriedesigner denken so: erst die Achse, dann Querschnitte, dann die Haut. Du zeichnest durch die Form hindurch, als wäre sie aus Glas. Erst dadurch sitzen Fenster und Triebwerke richtig.',
     regeln: ['Zeichne auch die Kanten, die man nicht sieht. Ganz leicht.', 'Querschnitte sind Ellipsen. Je mehr du von oben schaust, desto runder werden sie.', 'Linien auf der Oberfläche folgen der Form und verraten sie.'],
-    muster: 'Deine Rautenfächer wirken gewölbt, weil sich die Linien an den Spitzen verdichten. Dieses Auge für Wölbung brauchst du jetzt.',
+    muster: 'Dein Kristall wirkt gewölbt, weil sich die Linien an den vier Spitzen verdichten. Dieses Auge für Wölbung brauchst du jetzt.',
     drache: 'Er drückt alles platt. Gegenmittel: Lege um jede Form ein Gummiband, also eine Linie, die sich herumwölbt.',
     drills: ['ellipse', 'gerade', 'kreis'],
     missionen: [
@@ -73,7 +74,7 @@ export const SEKTOREN = [
     kurz: 'Linien, die in die Tiefe stürzen.',
     idee: 'Perspektive ist ein Trick: Parallele Linien, die in die Tiefe laufen, treffen sich in einem Punkt auf Augenhöhe. Mehr brauchst du am Anfang nicht. Danach darfst du den Trick brechen, wie M. C. Escher, der mehrere Blickrichtungen in ein Bild baute.',
     regeln: ['Der Horizont ist immer deine Augenhöhe. Schau als Katze, und er liegt tief.', 'Alles, was in die Tiefe läuft, zielt auf den Fluchtpunkt.', 'Gleiche Abstände werden nach hinten immer enger.'],
-    muster: 'Dein Op-Art-Feld, in dem alles zu einem Punkt rast: Das ist ein Fluchtpunkt. Du hast ihn als Muster entdeckt.',
+    muster: 'Deine offenen Kästen: In der Mitte schaust du gerade hinein, am Rand siehst du die Wände. Das ist ein Fluchtpunkt, und du hast ihn als Muster gezeichnet.',
     drache: 'Er kippt dir Wände um und lacht. Gegenmittel: Markiere den Fluchtpunkt dick und zieh jede Tiefenlinie wirklich bis dorthin.',
     drills: ['flucht', 'gerade', 'ellipse'],
     missionen: [
@@ -90,6 +91,7 @@ export const SEKTOREN = [
     idee: 'In einer Rückkopplung wird das Ergebnis wieder zum Eingang. Eine Kamera filmt ihren Bildschirm, ein Mikrofon hört seinen Lautsprecher. Beim Zeichnen heißt das: Der letzte Strich bestimmt den nächsten. Prozesskunst legt die Regel fest und überlässt dem Ablauf das Bild.',
     regeln: ['Verstärken: Jede Runde übertreibt, was vorher schon da war.', 'Dämpfen: Jede Runde glättet und beruhigt.', 'Ein gutes System braucht beides, sonst explodiert es oder schläft ein.'],
     muster: 'Deine Paradox-Wirbel: Jede Gerade setzt dort an, wo die vorige endete, und plötzlich dreht sich alles. Das ist gezeichnete Rückkopplung.',
+    zweit: 'Spiegel im Spiegel: Das Bild füttert sich selbst.',
     drache: 'Er will, dass du vorher weißt, was herauskommt. Gegenmittel: Regel aufschreiben, loslegen, nicht eingreifen. Das System darf dich überraschen.',
     drills: ['echo', 'geist', 'teilen'],
     missionen: [
@@ -105,7 +107,8 @@ export const SEKTOREN = [
     kurz: 'Die Grenze zwischen Tag und Nacht auf jedem Planeten.',
     idee: 'Auf Planeten heißt die Grenze zwischen Tag und Nacht Terminator. Jede Form hat so eine Grenze. Licht verrät Form, Tageszeit und Stimmung in einem. Bevor du Farbe benutzt, müssen die Grauwerte stimmen, denn sie tragen das Bild.',
     regeln: ['Entscheide zuerst, woher das Licht kommt. Zeichne einen Pfeil an den Rand.', 'Drei Werte genügen: hell, mittel, dunkel. Einer davon soll überwiegen.', 'Schatten auf der Form ist weich, Schatten auf dem Boden hat eine Kante.'],
-    muster: 'Dein Schachfeld mit Schraffuren: Aus dichten Linien wird Grau. Du mischst also schon Tonwerte mit dem Fineliner.',
+    muster: 'Dein Planet mit der Katze: oben feine Linien, unten fast schwarz. So entsteht ein Schatten, und aus dem Kreis wird eine Kugel.',
+    zweit: 'Hier macht die Brille das Licht, und nur ihre Umgebung taucht aus dem Dunkel auf.',
     drache: 'Er legt über alles dasselbe mittlere Grau. Gegenmittel: Trau dich an echtes Schwarz und lass echtes Weiß stehen.',
     drills: ['grau', 'ellipse', 'echo'],
     missionen: [
@@ -121,7 +124,8 @@ export const SEKTOREN = [
     kurz: 'Katzen, die wirklich fliegen, fallen und jagen.',
     idee: 'Gestisches Zeichnen fängt mit einer einzigen Linie an, die durch den ganzen Körper läuft. Diese Aktionslinie entscheidet, ob eine Figur lebt. Knochen und Muskeln brauchst du nur so weit, dass du weißt, wo es knickt. Bei Katzen sind das zwei Ovale mit einer sehr biegsamen Brücke.',
     regeln: ['Erst die Aktionslinie, dann zwei Ovale für Brustkorb und Becken, dann der Rest.', 'Übertreibe die Kurve um ein Drittel. Auf Papier wirkt alles steifer als gedacht.', 'Lieber dreißig schnelle als eine perfekte.'],
-    muster: 'Deine Schlingen und Spulen haben Rhythmus: eng, weit, eng. Genau dieser Rhythmus steckt in einem springenden Körper.',
+    muster: 'Deine schwebenden Ovale kippen hin und her, und keines berührt das andere. Dieser Rhythmus steckt auch in einem springenden Körper.',
+    zweit: 'Dreiecke und Balken, alle in dieselbe Richtung gekippt: So entsteht Tempo.',
     drache: 'Er zeichnet Katzen wie Möbel. Gegenmittel: Timer auf 30 Sekunden. In der Zeit kann man gar nicht steif werden.',
     drills: ['blitz', 'geist', 'echo'],
     missionen: [
@@ -137,7 +141,7 @@ export const SEKTOREN = [
     kurz: 'Paletten für Welten, die es nicht gibt.',
     idee: 'Eine Farbe allein sagt wenig. Josef Albers zeigte in „Interaction of Color“, dass dieselbe Farbe je nach Nachbarn völlig anders aussieht. Darum wählst du keine einzelnen Farben, du wählst eine kleine Familie mit klaren Rollen: eine herrscht, eine begleitet, eine stört.',
     regeln: ['Drei Rollen: viel Hauptfarbe, etwas Begleitfarbe, ein Tupfen Störfarbe.', 'Der Grauwert trägt das Bild, die Farbe gibt die Stimmung.', 'Schatten sind selten nur dunkler. Meist wechseln sie auch den Farbton.'],
-    muster: 'Deine Blumenwellen kommen mit einem einzigen Blau aus. Du hältst Beschränkung schon aus. Jetzt kommt eine zweite und dritte Farbe dazu.',
+    muster: 'Dein Bild kommt fast nur mit Violett und Türkis aus. Die Brille leuchtet, weil alles um sie herum dunkel bleibt. Mit solchen Beziehungen arbeitest du jetzt.',
     drache: 'Er mischt alles mit allem, bis es braun ist. Gegenmittel: höchstens drei Tuben auf dem Tisch, plus Weiß.',
     drills: ['farbe', 'grau', 'kreis'],
     missionen: [
@@ -153,7 +157,7 @@ export const SEKTOREN = [
     kurz: 'Ganze Welten auf einem Blatt.',
     idee: 'Komposition heißt entscheiden, wohin jemand zuerst schaut. In der Konzeptkunst entstehen dafür viele winzige Skizzen, bevor eine groß wird. Tiefe entsteht durch Ebenen: vorne dunkel, scharf und detailreich, hinten hell, weich und einfach. So arbeitet auch Luft auf der Erde.',
     regeln: ['Mindestens sechs Daumenskizzen, bevor du groß anfängst.', 'Drei Ebenen: Vordergrund, Mitte, Ferne. Jede mit eigenem Grauwert.', 'Der stärkste Kontrast gehört dorthin, wo der Blick landen soll.'],
-    muster: 'Deine Echo-Sterne teilen das Blatt in große und kleine Zentren. Das ist Komposition: Gewichte verteilen.',
+    muster: 'Deine Strahlen teilen das Blatt an einem Horizont, und die dunklen Felder ziehen den Blick zu zwei Punkten. Das ist Komposition: Gewichte verteilen.',
     drache: 'Er zeigt dir das leere Blatt und sagt nichts. Gegenmittel: Zwölf winzige Rahmen aufs Papier, und schon ist es nicht mehr leer.',
     drills: ['teilen', 'flucht', 'grau'],
     missionen: [
@@ -169,7 +173,7 @@ export const SEKTOREN = [
     kurz: 'Maschinen und Wesen, denen man glaubt.',
     idee: 'Glaubwürdige Erfindungen mischen Bekanntes mit Fremdem. Wer weiß, wie sich ein Bagger oder ein Käfer bewegt, kann einen Mech bauen, der funktioniert. Details setzt man in Gruppen, sonst rauschen sie. Im Modellbau für Filme heißt dieses kleine technische Zeug „Greebles“.',
     regeln: ['Frag immer: Was tut es, was frisst es, wo geht es kaputt?', 'Große, mittlere und kleine Formen mischen. Kleine nur in Gruppen.', 'Nimm mindestens zwei echte Vorbilder, eins aus Natur, eins aus Technik.'],
-    muster: 'Deine Strahlenkonstruktion mit den zwei Rauten schaut zurück wie ein Gesicht. Linie, Achse, Auge: Das ist fast schon ein Mech.',
+    muster: 'Die Brille in deinem Bild hat Skala, Zahnrad und Leiterbahnen. Kleine Details behaupten eine Funktion, und schon glaubt man die Technik.',
     drache: 'Er streut überall Schrauben hin. Gegenmittel: Lass große Flächen glatt. Das Detail braucht Stille neben sich.',
     drills: ['ellipse', 'gerade', 'teilen'],
     missionen: [
@@ -185,7 +189,7 @@ export const SEKTOREN = [
     kurz: 'Aus Bildern wird deine Welt.',
     idee: 'Im Comic passiert das Wichtigste zwischen den Bildern. Scott McCloud nennt das „closure“: Unser Kopf schließt die Lücke. Und Stil ist kein Kostüm, das man anzieht. Er ist das, was übrig bleibt, wenn du ein Jahr lang entscheidest, was dir wichtig ist. Jetzt liest du deine eigene Galerie.',
     regeln: ['Jedes Bild beantwortet eine Frage und stellt eine neue.', 'Wechsle Nah, Mittel und Weit.', 'Stil finden heißt: sammeln, was in deinen Bildern immer wiederkommt, und es übertreiben.'],
-    muster: 'In dieses Blütenfeld hat sich ein Gesicht geschlichen. Muster wird Figur, Figur wird Geschichte. Darauf lief das ganze Jahr hinaus.',
+    muster: 'Ein Gesicht, viele Spiegelbilder und das Wort „immortals“: Sofort will man wissen, was davor und danach passiert. Darauf läuft das ganze Jahr hinaus.',
     drache: 'Er zeigt dir nur fremde Galerien. Gegenmittel: Öffne deine eigene und vergleiche die Zeitkapsel vom ersten Tag mit heute.',
     drills: ['blitz', 'geist', 'farbe'],
     missionen: [

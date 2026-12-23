@@ -70,6 +70,8 @@ const HAKEN = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M
 // ---------- Karte ----------
 const ORT = SEKTOREN.map((_, i) => { const w = -2.5 + i * .78, r = 72 * Math.exp(.12 * i); return { x: 322 + Math.cos(w) * r, y: 268 + Math.sin(w) * r, r: r * .155 + 10 }; });
 const FELD = (() => { const x0 = Math.min(...ORT.map(o => o.x - o.r)) - 12, y0 = Math.min(...ORT.map(o => o.y - o.r)) - 12, x1 = Math.max(...ORT.map(o => o.x + o.r)) + 12, y1 = Math.max(...ORT.map(o => o.y + o.r)) + 24; return [x0, y0, x1 - x0, y1 - y0].map(Math.round).join(' '); })();
+// Planet 7 ist freigestellt: Seine Katze sitzt auf dem Rand und ragt über den Kreis hinaus.
+const planetBild = (n, o) => { const r = n === 7 ? o.r * 600 / 470 : o.r; return `<image href="muster/p${n}.webp" x="${o.x - r}" y="${o.y - r}" width="${r * 2}" height="${r * 2}" ${n === 7 ? '' : `clip-path="url(#pl${n})"`}/>`; };
 function karteSVG() {
   const a = aktuell(), pfad = []; for (let i = -.6; i <= 11.4; i += .1) { const w = -2.5 + i * .78, r = 72 * Math.exp(.12 * i); pfad.push(`${(322 + Math.cos(w) * r).toFixed(1)} ${(268 + Math.sin(w) * r).toFixed(1)}`); }
   const p = ORT[a - 1], g = 58;
@@ -77,7 +79,7 @@ function karteSVG() {
     <defs><radialGradient id="kugel" cx=".34" cy=".3" r=".8"><stop offset=".25" stop-color="#22d3ee" stop-opacity="0"/><stop offset=".7" stop-color="#020617" stop-opacity=".4"/><stop offset="1" stop-color="#020617" stop-opacity=".95"/></radialGradient>
     ${ORT.map((o, i) => `<clipPath id="pl${i + 1}"><circle cx="${o.x}" cy="${o.y}" r="${o.r}"/></clipPath>`).join('')}</defs>
     <polyline points="${pfad.join(' ')}" class="bahn"/>
-    ${SEKTOREN.map((s, i) => { const o = ORT[i], z = fertig(`${s.n}-boss`) ? 'fertig' : s.n === a ? 'jetzt' : offen(s.n) ? '' : 'zu'; return `<a href="#sektor-${s.n}" class="planet ${z}" aria-label="Sektor ${s.n}: ${s.name}, ${s.thema}"><circle cx="${o.x}" cy="${o.y}" r="${o.r + 6}" class="ring"/><image href="muster/s${s.n}.jpg" x="${o.x - o.r}" y="${o.y - o.r}" width="${o.r * 2}" height="${o.r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pl${s.n})"/><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="url(#kugel)"/><circle cx="${o.x + o.r * .72}" cy="${o.y + o.r * .72}" r="12" class="nr"/><text x="${o.x + o.r * .72}" y="${o.y + o.r * .72 + 4.500}">${s.n}</text></a>`; }).join('')}
+    ${SEKTOREN.map((s, i) => { const o = ORT[i], z = fertig(`${s.n}-boss`) ? 'fertig' : s.n === a ? 'jetzt' : offen(s.n) ? '' : 'zu'; return `<a href="#sektor-${s.n}" class="planet ${z}" aria-label="Sektor ${s.n}: ${s.name}, ${s.thema}"><circle cx="${o.x}" cy="${o.y}" r="${o.r + 6}" class="ring"/>${planetBild(s.n, o)}<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="url(#kugel)"/><circle cx="${o.x + o.r * .72}" cy="${o.y + o.r * .72}" r="12" class="nr"/><text x="${o.x + o.r * .72}" y="${o.y + o.r * .72 + 4.500}">${s.n}</text></a>`; }).join('')}
     <g transform="translate(${p.x - g / 2} ${p.y - p.r - g * 1.08})" class="reiter">${avatarSVG({ ...S.eq, cape: S.eq.cape || 'jetpack' }, { size: g })}</g></svg>`;
 }
 
@@ -99,11 +101,11 @@ function vKarte() {
       <p class="lead">${ende ? 'Alle zwölf Sektoren sind geschafft. Deine Galerie ist jetzt dein Lehrbuch.' : `Du bist in Sektor ${n}, ${s.name}. ${p.s > n ? `Der Jahresplan wäre schon bei Sektor ${p.s}. Kein Drama, die Sterne warten.` : p.s < n ? 'Du bist dem Jahresplan voraus.' : `Der Jahresplan sagt: Woche ${p.w} von 4.`}`}</p>${heute()}
       ${fertig('kapsel-1') ? '' : `<a class="hinweis" href="#kapsel-1"><b>Deine erste Zeitkapsel fehlt noch.</b> 15 Minuten, damit du in einem Jahr den Unterschied siehst.</a>`}`
     : `<h1>Zeichnen lernen, quer durch die Galaxie</h1>
-      <p class="lead">Zwölf Sektoren, ein Jahr. Jeden Monat eine andere Art zu denken, von der Linie bis zur eigenen Welt. Die Planeten auf der Karte sind aus deinen eigenen Mustern gebaut.</p>
+      <p class="lead">Zwölf Sektoren, ein Jahr. Jeden Monat eine andere Art zu denken, von der Linie bis zur eigenen Welt. Die Planeten auf der Karte sind aus deinen eigenen Zeichnungen und Bildern gebaut.</p>
       <ul class="kurz"><li>Vier Tage pro Woche, etwa 20 Minuten</li><li>Zeichnen auf Papier oder Tablet, dann Foto hochladen</li><li>Nichts geht verloren, es gibt keine Strafen</li></ul>
       <button class="btn p" id="los">Reise heute starten</button>`}
     </div><div class="bild">${karteSVG()}</div></section>
-    <section><h2>Die zwölf Sektoren</h2><div class="sektoren">${SEKTOREN.map(x => `<a href="#sektor-${x.n}" class="${offen(x.n) ? '' : 'zu'}"><img src="muster/s${x.n}.jpg" alt="" loading="lazy"><div><h3>${x.n}. ${x.name}</h3><p><b>${x.thema}.</b> ${x.kurz}</p>${hp(x.n)}</div></a>`).join('')}</div></section>`;
+    <section><h2>Die zwölf Sektoren</h2><div class="sektoren">${SEKTOREN.map(x => `<a href="#sektor-${x.n}" class="${offen(x.n) ? '' : 'zu'}"><img src="muster/p${x.n}.webp" alt="" loading="lazy"><div><h3>${x.n}. ${x.name}</h3><p><b>${x.thema}.</b> ${x.kurz}</p>${hp(x.n)}</div></a>`).join('')}</div></section>`;
   $('#los')?.addEventListener('click', () => { S.start = Date.now(); speichern(); klang([[392, .2], [523, .2], [784, .4]]); location.hash = '#kapsel-1'; });
 }
 const hp = n => `<span class="hp" aria-label="${treffer(n)} von 4 Aufgaben geschafft">${[0, 1, 2, 3].map(i => `<i class="${i < treffer(n) ? 'an' : ''}"></i>`).join('')}</span>`;
@@ -112,13 +114,13 @@ const hp = n => `<span class="hp" aria-label="${treffer(n)} von 4 Aufgaben gesch
 function vSektor(n) {
   const s = SEKTOR(n); if (!s) return vKarte();
   const f = FIGUREN[n], d = DRAGONS[n], besiegt = fertig(`${n}-boss`);
-  view.innerHTML = `<section class="skopf"><img src="muster/s${n}.jpg" alt="Eines deiner eigenen Muster"><div>
+  view.innerHTML = `<section class="skopf"><img src="muster/s${n}.webp" alt="Eines deiner eigenen Bilder"><div>
       <h1>${n}. ${s.name}</h1><p class="lead">${s.theorie}</p><p>${s.idee}</p></div></section>
     ${offen(n) ? '' : `<div class="hinweis"><b>Dieser Sektor kommt später.</b> Schau dich gern um. Wenn du nicht warten willst: <button class="btn klein" id="frei">Alle Sektoren öffnen</button></div>`}
     <section class="zwei"><div><h2>${f.t}, Schritt für Schritt</h2><div class="rahmen" id="fig"></div>
       <div class="player"><button class="btn klein" id="zur" aria-label="Schritt zurück">Zurück</button><span id="fno"></span><button class="btn klein p" id="vor">Weiter</button></div><p id="ftx" class="ftx" aria-live="polite"></p></div>
       <div><h2>Drei Werkzeuge</h2><ul class="regeln">${s.regeln.map(r => `<li>${r}</li>`).join('')}</ul>
-      <h3>Das kannst du schon</h3><p>${s.muster}</p></div></section>
+      <h3>Das kannst du schon</h3><p>${s.muster}</p>${s.zweit ? `<figure class="zweit"><img src="muster/z${n}.webp" alt="" loading="lazy"><figcaption>${s.zweit}</figcaption></figure>` : ''}</div></section>
     <section class="drache"><div class="tier">${dragonSVG(n, { size: 190, hurt: besiegt })}</div><div><h2>${d.name}${besiegt ? ' ist besiegt' : ''}</h2><p>${s.drache}</p>${hp(n)}<p class="leise">${besiegt ? 'Er sitzt jetzt schnurrend auf deiner Schulter.' : 'Jede Mission ist ein Treffer. Das Bossbild besiegt ihn.'}</p></div></section>
     <section><h2>Vier Wochen, vier Aufgaben</h2><div class="missionen">
       ${s.missionen.map((m, i) => zeile(n, i + 1, `Woche ${i + 1}`, m)).join('')}${zeile(n, 'boss', 'Woche 4, Bossbild', s.boss)}
