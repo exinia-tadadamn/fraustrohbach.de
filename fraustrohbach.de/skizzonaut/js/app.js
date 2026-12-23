@@ -5,6 +5,7 @@ import { UEBUNGEN, GROESSE, strichMalen, farbWert, neueFarbe, POSEN } from './la
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, FUR } from './avatar.js';
 import { FEHLER, THEMEN, PRUEF, ZIELE, zieleVon, logbuch } from './katalog.js';
 import { vergleich } from './fehlerbilder.js';
+import { flieger } from './flieger.js';
 import * as St from './store.js';
 
 const { S, cloud, speichern } = St;
@@ -164,7 +165,7 @@ function vFrei() {
 function aufgabe({ zurueck, art, m, typ, key, sektor, extra = '', nachher }) {
   view.innerHTML = `<p class="zurueck"><a href="${zurueck[0]}">← ${zurueck[1]}</a></p>
     <section class="zwei auf"><div><p class="art">${art}</p><h1>${m.t}</h1><ol class="schritte ${m.s.length === 1 || typ === 'frei' ? 'lose' : ''}">${m.s.map(x => `<li>${x}</li>`).join('')}</ol>${extra}
-      <div class="uhr"><b id="zeit">${m.min}:00</b><button class="btn klein" id="uhrstart">Timer starten</button></div>
+      <div class="uhr"><b id="zeit">${m.min}:00</b><button class="btn klein" id="uhrstart">Timer starten</button></div>${stimmSchalter()}
       <p class="leise">${m.min > 30 ? 'Das passt gut auf mehrere Sitzungen verteilt.' : 'Hör auf, wenn der Timer klingelt. Unfertig ist erlaubt.'}</p></div>
     <form id="abgabe"><h2>In die Galerie legen</h2>
       <label class="ablage" id="ablage"><input type="file" id="foto" accept="image/*"><span id="vorschau"><b>Foto wählen</b><small>Aus deiner Galerie oder direkt mit der Kamera</small></span></label>
@@ -173,7 +174,7 @@ function aufgabe({ zurueck, art, m, typ, key, sektor, extra = '', nachher }) {
       <p id="meldung" role="status"></p><button class="btn p gross" id="ab" disabled>Abgeben</button></form></section>
     <section id="fruehere"></section>`;
   nachher?.();
-  uhr(m.min * 60);
+  uhr(m.min * 60, SEKTOR(sektor)?.regeln || [], typ === 'kapsel');
   const alt = St.werke.filter(w => w.key === key).slice(0, 12);
   if (alt.length) { $('#fruehere').innerHTML = `<h2>${typ === 'frei' ? 'Deine letzten Freiflüge' : 'Deine Fassungen'}</h2><div class="galerie">${alt.map(kachel).join('')}</div>`; ladeBilder(); }
   let bild = null, url = null;
@@ -214,17 +215,19 @@ function belohne(typ, key, n, check) {
   if (neu && typ === 'boss') { toast(`<b>${DRAGONS[n].name} ist besiegt!</b> ${n < 12 ? `Sektor ${n + 1}, ${SEKTOR(n + 1).name}, ist offen.` : 'Die ganze Galaxie gehört dir.'}`, 'stark'); klang([[392, .2], [494, .2], [587, .2], [784, .5]]); } else klang([[523, .15], [784, .3]]);
   aktiv();
 }
-function uhr(sek) {
+function uhr(sek, tipps, ohneTipps) {
+  let ansage = null;
   let rest = sek, ende = 0, t = null;
   const b = $('#uhrstart'), z = $('#zeit'), zeig = () => { z.textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`; };
   const halt = () => { clearInterval(t); t = null; };
   b.onclick = () => {
-    if (t) { halt(); b.textContent = 'Weiter'; return; }
-    if (!rest) rest = sek;
+    if (t) { halt(); b.textContent = 'Weiter'; flieger.stopp(); kater(); return; }
+    if (!rest) { rest = sek; ansage = null; }
+    hebAb(); bd.hidden = true; ansage = ansage || flieger.papier(sek, tipps, ohneTipps); ansage(rest);
     ende = Date.now() + rest * 1000; b.textContent = 'Pause';
-    t = setInterval(() => { rest = Math.max(0, Math.round((ende - Date.now()) / 1000)); zeig(); if (!rest) { halt(); b.textContent = 'Noch einmal'; klang([[784, .3], [659, .3], [784, .5]]); toast('Zeit ist um. Stift hinlegen, Foto machen.'); } }, 250);
+    t = setInterval(() => { rest = Math.max(0, Math.round((ende - Date.now()) / 1000)); zeig(); ansage(rest); if (!rest) { halt(); b.textContent = 'Noch einmal'; klang([[784, .3], [659, .3], [784, .5]]); toast('Zeit ist um. Stift hinlegen, Foto machen.'); } }, 250);
   };
-  raeumAuf.push(halt);
+  raeumAuf.push(() => { halt(); flieger.stopp(); });
 }
 
 // ---------- Handlabor ----------
@@ -251,6 +254,10 @@ document.addEventListener('click', e => {
   const seit = auflage.get(e.pointerId); auflage.delete(e.pointerId);
   if (seit !== undefined && !fingerMalt && imLabor() && stiftZuletzt > seit - 400) { e.preventDefault(); e.stopPropagation(); }
 }, true);
+// Astronautenkater fliegt beim Skizzieren mit (js/flieger.js). Der Schalter hier steuert nur die Stimme.
+const hebAb = () => { if (S.set.kater) flieger.start(S.eq, () => S.set.ton && S.set.stimme); return S.set.kater; };
+const stimmSchalter = () => S.set.kater ? `<label class="schalter"><input type="checkbox" id="stimme" ${S.set.stimme ? 'checked' : ''}><i></i>Kater spricht laut</label>` : '';
+document.addEventListener('change', e => { if (e.target.id !== 'stimme') return; S.set.stimme = e.target.checked; if (S.set.stimme) { S.set.ton = true; flieger.sag('Ich bin auf Sendung.'); } else flieger.stumm(); speichern(); });
 const RUNDE = 6;
 function vUebung(d) {
   const u = UEBUNGEN[d]; if (!u) return vLabor();
@@ -259,10 +266,11 @@ function vUebung(d) {
   view.innerHTML = `<div class="lkopf"><p class="zurueck"><a href="#labor">← Handlabor</a></p><h1>${u.name}</h1><span id="lstand"></span></div><p id="lwas" class="lead">${u.was}</p>
     <div class="brett">${u.regler ? '<div class="farben"><div id="soll"><span>Ziel</span></div><div id="ist"><span>Deine</span></div></div><div id="regler"></div>' : `<canvas id="cv" width="${GROESSE[0] * 2}" height="${GROESSE[1] * 2}" aria-label="Zeichenfläche"></canvas>`}
     <div class="ergebnis" aria-live="polite"><b id="lp"></b><span id="lt"></span><button class="btn p" id="lnext">${u.regler ? 'Vergleichen' : 'Los'}</button></div><div id="lpunkte" class="lpunkte"></div></div>
-    ${u.regler ? '' : `<label class="schalter"><input type="checkbox" id="fingerok" ${fingerMalt ? 'checked' : ''}><i></i>Auch mit dem Finger zeichnen</label>`}`;
+    ${u.regler ? '' : `<label class="schalter"><input type="checkbox" id="fingerok" ${fingerMalt ? 'checked' : ''}><i></i>Auch mit dem Finger zeichnen</label>`}${stimmSchalter()}`;
+  hebAb();
   const werte = []; let A, strich = [], phase = 'aus', zeit = null;
   const cv = $('#cv'), c = cv?.getContext('2d'), next = $('#lnext');
-  raeumAuf.push(() => clearTimeout(zeit));
+  raeumAuf.push(() => { clearTimeout(zeit); flieger.stopp(); });
   const mal = ph => { c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, ...GROESSE); u.zeichne(c, A, ph); if (strich.length > 1) strichMalen(c, strich); };
   const stand = () => { $('#lstand').textContent = booster ? `Booster: noch ${booster}× doppelt` : ''; $('#lpunkte').innerHTML = Array.from({ length: RUNDE }, (_, i) => `<i style="--h:${werte[i] ?? 0}%" class="${i < werte.length ? 'an' : ''}">${werte[i] ?? ''}</i>`).join(''); };
   const urteil = ({ p, text }) => {
@@ -272,10 +280,12 @@ function vUebung(d) {
     serie = p >= 75 ? serie + 1 : 0;
     if (serie && serie % 3 === 0) { booster = 3; toast('<b>Booster!</b> Drei gute Züge in Folge.', 'stark'); klang([[523, .1], [659, .1], [880, .3]]); } else klang(p >= 75 ? [[660, .15]] : [[300, .12]]);
     stand(); hud();
+    if (werte.length < RUNDE) flieger.strich(d, p, werte[werte.length - 2], serie);
     if (werte.length === RUNDE) {
       const m = Math.round(werte.reduce((a, b) => a + b) / RUNDE), l = S.labor[d] = S.labor[d] || [], best = Math.max(0, ...l.map(x => x[1]));
       l.push([Date.now(), m]); if (l.length > 200) l.shift();
       $('#lwas').textContent = `Runde fertig: Durchschnitt ${m}${best && m > best ? ', dein neuer Rekord' : best ? `, dein Rekord ist ${best}` : ''}.`;
+      flieger.runde(d, m, best && m > best);
       next.textContent = 'Neue Runde'; aktiv();
     } else { next.textContent = 'Nächster'; speichern(); }
   };
@@ -309,7 +319,9 @@ function vUebung(d) {
     $('.brett').addEventListener('touchmove', halte, { passive: false });
     const stiftWeg = e => { if (e.pointerType === 'pen') { stift = false; gemalt = performance.now(); } };
     cv.addEventListener('pointerup', stiftWeg); cv.addEventListener('pointercancel', stiftWeg);
-    cv.onpointerdown = e => { if (e.pointerType === 'pen') stift = true; if (e.pointerType === 'touch' && !fingerMalt) return; if (phase !== 'bereit' || finger !== null) return; e.preventDefault(); finger = e.pointerId; cv.setPointerCapture(finger); strich = [ort(e)]; };
+    const hoch = e => { if (e.pointerType !== 'touch' || fingerMalt) { flieger.stift(false); flieger.wach(d); } };
+    cv.addEventListener('pointerup', hoch); cv.addEventListener('pointercancel', hoch);
+    cv.onpointerdown = e => { if (e.pointerType === 'pen') stift = true; if (e.pointerType !== 'touch' || fingerMalt) flieger.stift(true); if (e.pointerType === 'touch' && !fingerMalt) return; if (phase !== 'bereit' || finger !== null) return; e.preventDefault(); finger = e.pointerId; cv.setPointerCapture(finger); strich = [ort(e)]; };
     cv.onpointermove = e => { if (e.pointerId !== finger) return; (e.getCoalescedEvents?.() || []).concat(e).forEach(x => strich.push(ort(x))); mal('vor'); };
     const ende = e => {
       if (e.pointerId !== finger) return; finger = null;
@@ -319,25 +331,26 @@ function vUebung(d) {
     };
     cv.onpointerup = ende; cv.onpointercancel = e => { if (e.pointerId === finger) { finger = null; strich = []; mal('vor'); } };
   }
-  start();
+  start(); flieger.tipp(d);
 }
 function vBlitz(u, d) {
   let sek = 30, t = null;
   view.innerHTML = `<p class="zurueck"><a href="#labor">← Handlabor</a></p><h1>${u.name}</h1><p class="lead">${u.was}</p>
     <div class="seg" role="group" aria-label="Dauer">${[30, 60, 120].map(s => `<button data-s="${s}" aria-pressed="${s === 30}">${s} Sekunden</button>`).join('')}</div>
     <div class="blitz"><p id="pose">${wahl(POSEN)}</p><b id="bz">30</b><div class="bar"><i id="bb" style="width:100%"></i></div></div>
-    <button class="btn p gross" id="bstart">Start</button><p class="leise">Beginne mit einer einzigen Schwunglinie. Heute gezeichnet: <span id="bn"></span></p>`;
+    <button class="btn p gross" id="bstart">Start</button><p class="leise">Beginne mit einer einzigen Schwunglinie. Heute gezeichnet: <span id="bn"></span></p>${stimmSchalter()}`;
+  let ansage = null; hebAb();
   const zahl = () => { $('#bn').textContent = (S.labor[d] || []).filter(x => tag(new Date(x[0])) === tag()).length; }; zahl();
   $$('[data-s]').forEach(b => { b.onclick = () => { if (t) return; sek = +b.dataset.s; $$('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#bz').textContent = sek; }; });
   $('#bstart').onclick = () => {
-    if (t) { clearInterval(t); t = null; $('#bstart').textContent = 'Start'; return; }
-    $('#pose').textContent = wahl(POSEN.filter(p => p !== $('#pose').textContent)); const ende = Date.now() + sek * 1000; $('#bstart').textContent = 'Abbrechen';
+    if (t) { clearInterval(t); t = null; $('#bstart').textContent = 'Start'; flieger.sag('Abgebrochen. Kein Problem, neue Pose?'); return; }
+    $('#pose').textContent = wahl(POSEN.filter(p => p !== $('#pose').textContent)); const ende = Date.now() + sek * 1000; $('#bstart').textContent = 'Abbrechen'; ansage = flieger.blitz(sek);
     t = setInterval(() => {
-      const r = Math.max(0, ende - Date.now()); $('#bz').textContent = Math.ceil(r / 1000); $('#bb').style.width = r / sek / 10 + '%';
+      const r = Math.max(0, ende - Date.now()); $('#bz').textContent = Math.ceil(r / 1000); $('#bb').style.width = r / sek / 10 + '%'; ansage(r / 1000);
       if (!r) { clearInterval(t); t = null; $('#bstart').textContent = 'Nächste Pose'; (S.labor[d] = S.labor[d] || []).push([Date.now(), 100]); if (S.labor[d].length > 200) S.labor[d].shift(); klang([[784, .3], [988, .4]]); gewinn(5, 'Blitz!'); aktiv(); zahl(); }
     }, 100);
   };
-  raeumAuf.push(() => clearInterval(t));
+  raeumAuf.push(() => { clearInterval(t); flieger.stopp(); });
 }
 
 // ---------- Galerie ----------
@@ -523,7 +536,7 @@ function vKatze() {
     <section><h2>Laden</h2><div class="seg" role="group" aria-label="Regal">${Object.entries(LADEN).map(([k, v]) => `<button data-r="${k}" aria-pressed="${k === regal}">${v.label}</button>`).join('')}</div>
       <div class="laden">${Object.entries(r.items).map(([id, it]) => { const k = `${regal}:${id}`, hat = !it.price || S.besitz.includes(k), an = S.eq[regal] === id; return `<button data-i="${id}" class="${an ? 'an' : ''}" ${!hat && punkte() < it.price ? 'disabled' : ''}>${avatarSVG({ ...S.eq, ...(regal === 'hat' ? { wig: null } : {}), [regal]: id }, { size: 84 })}<b>${it.name}</b><small>${an ? 'angelegt' : hat ? 'gehört dir' : it.price + ' Sternenstaub'}${it.pts ? `, +${it.pts} Bonus` : ''}</small></button>`; }).join('')}</div></section>
     <section class="einst"><h2>Einstellungen</h2>
-      ${[['kater', 'Kater fliegt mit und gibt Tipps'], ['ton', 'Töne'], ['frei', 'Alle Sektoren sofort öffnen']].map(([k, t]) => `<label class="schalter"><input type="checkbox" id="s-${k}" ${S.set[k] ? 'checked' : ''}><i></i>${t}</label>`).join('')}
+      ${[['kater', 'Kater fliegt mit und gibt Tipps'], ['stimme', 'Kater spricht beim Skizzieren laut'], ['ton', 'Töne'], ['frei', 'Alle Sektoren sofort öffnen']].map(([k, t]) => `<label class="schalter"><input type="checkbox" id="s-${k}" ${S.set[k] ? 'checked' : ''}><i></i>${t}</label>`).join('')}
       ${S.start ? `<label class="feld" for="startd">Start deiner Reise<input type="date" id="startd" value="${tag(new Date(S.start))}" max="${tag()}"></label>` : ''}
       <p class="leise">${{ konto: 'Spielstand und Bilder sind in deinem Konto gespeichert.', lokal: 'Spielstand und Bilder liegen nur in diesem Browser.', suche: 'Verbindung zum Konto wird gesucht …', fehler: 'Das Konto ist gerade nicht erreichbar. Dein Stand ist in diesem Browser gesichert.' }[cloud.status]}</p></section>`;
   $$('[data-r]').forEach(b => { b.onclick = () => { regal = b.dataset.r; vKatze(); }; });
@@ -535,7 +548,7 @@ function vKatze() {
       speichern(); hud(); vKatze(); kater();
     };
   });
-  ['kater', 'ton', 'frei'].forEach(k => { $('#s-' + k).onchange = e => { S.set[k] = e.target.checked; speichern(); kater(); }; });
+  ['kater', 'stimme', 'ton', 'frei'].forEach(k => { $('#s-' + k).onchange = e => { S.set[k] = e.target.checked; speichern(); kater(); }; });
   if ($('#startd')) $('#startd').onchange = e => { const [y, m, d] = e.target.value.split('-').map(Number); if (y) { S.start = new Date(y, m - 1, d).getTime(); speichern(); } };
 }
 

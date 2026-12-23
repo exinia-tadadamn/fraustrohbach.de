@@ -95,4 +95,9 @@ input[type=search]{width:100%;min-height:46px;padding:10px 12px;margin-bottom:12
 #toasts{position:fixed;z-index:60;inset:76px 16px auto auto;display:grid;gap:8px;width:min(330px,calc(100vw - 32px));pointer-events:none}.toast{background:#0b2a38;border:1px solid var(--teal);padding:12px 14px;font-size:15px;line-height:1.4;animation:rein .25s}.toast.stark{background:#3a1c46;border-color:var(--pink)}@keyframes rein{from{opacity:0;translate:0 -8px}}
 @media(max-width:820px){.held,.zwei,.skopf{grid-template-columns:minmax(0,1fr)}.held .bild{max-width:540px;margin:auto;width:100%}}
 @media(max-width:560px){.heute a{grid-template-columns:1fr auto}.heute span{grid-row:2;grid-column:1/-1}.missionen a{grid-template-columns:1fr auto;gap:2px 12px}.missionen small{grid-column:1/-1}.drache{grid-template-columns:1fr}.woche i{width:15px;font-size:13px}.woche{gap:2px}.wahl,.ghead{flex-direction:column;align-items:stretch}.zahlen{gap:18px}.ergebnis{flex-wrap:wrap}}
+/* Astronautenkater beim Skizzieren: fängt keine Berührung ab */
+#flieger{position:fixed;left:0;top:0;z-index:26;width:min(230px,58vw);height:196px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:none;transition:transform 3s cubic-bezier(.45,.05,.35,1),opacity .25s}#flieger[hidden]{display:none}#flieger.leise{opacity:.14}
+#flieger p{margin:0 0 6px;padding:10px 12px;background:var(--hell);color:#0f172a;font-size:15px;line-height:1.35}#flieger .kater{rotate:var(--neigung,0deg);transition:rotate 1s;animation:schweb 3s ease-in-out infinite}#flieger svg{display:block;overflow:visible}#flieger .salto svg{animation:salto .9s ease-in-out}
+@keyframes salto{to{rotate:360deg}}
+@media(max-width:699px){#flieger{height:160px}#flieger p{font-size:14px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
