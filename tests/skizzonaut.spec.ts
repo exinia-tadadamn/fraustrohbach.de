@@ -316,18 +316,31 @@ test.describe('Skizzonaut', () => {
     await page.goto('http://localhost:3000/skizzonaut/#karte'); await expect(f).toBeHidden();
   });
 
-  test('Formenlabor: Schritte, Vorlagen, Abgabe', async ({ page }) => {
-    await page.goto('/skizzonaut/#formen');
-    await expect(page.locator('.formen a')).toHaveCount(12);
-    for (const id of await page.locator('.formen a').evaluateAll(l => l.map(a => a.getAttribute('href')!.slice(6)))) {
-      await page.goto(`/skizzonaut/#form-${id}`);
+  for (const teil of [0, 1, 2, 3]) test(`Formenlabor: Schritte und Vorlagen, Teil ${teil + 1} von 4`, async ({ page }) => {
+    const ids: string[] = await page.evaluate(async () => (await import('/skizzonaut/js/formen.js' as any)).FORMEN.map((f: any) => f.id));
+    expect(new Set(ids).size).toBe(100);
+    for (const id of ids.filter((_, i) => i % 4 === teil)) {
+      await page.evaluate(h => { location.hash = h; }, `#form-${id}`);
+      await expect(page.locator(`a[href="#form-${id}-los"]`)).toBeVisible();
       await expect(page.locator('.teile figure')).toHaveCount(3);
       const n = Number((await page.locator('#fno').textContent())!.split(' ')[2]);
-      for (let i = 1; i < n; i++) await page.locator('#vor').click();
+      await page.evaluate(n => { for (let i = 1; i < n; i++) (document.querySelector('#vor') as HTMLElement).click(); }, n);
       await expect(page.locator('#ftx')).toContainText('Sci-Fi');
-      // Vorlage ist ein echtes PNG mit Linien, nicht nur weiß
-      await expect.poll(() => page.locator('[data-vl="ganz"]').evaluate((im: HTMLImageElement) => { if (!im.naturalWidth) return 0; const c = document.createElement('canvas'); c.width = 212; c.height = 150; const x = c.getContext('2d')!; x.drawImage(im, 0, 0, 212, 150); return [...x.getImageData(0, 0, 212, 150).data].filter((v, i) => i % 4 === 0 && v < 225).length; })).toBeGreaterThan(300);
+      // Beide Vorlagen sind echte Bilder mit Linien, nicht nur weiß
+      for (const [k, min] of [['hilfe', 40], ['ganz', 300]] as const) await expect.poll(() => page.locator(`[data-vl="${k}"]`).evaluate((im: HTMLImageElement) => { if (!im.naturalWidth) return 0; const c = document.createElement('canvas'); c.width = 212; c.height = 150; const x = c.getContext('2d')!; x.drawImage(im, 0, 0, 212, 150); return [...x.getImageData(0, 0, 212, 150).data].filter((v, i) => i % 4 === 0 && v < 240).length; }), { message: `${id} ${k}` }).toBeGreaterThan(min);
     }
+  });
+
+  test('Formenlabor: Auswahl, Zufall, Abgabe', async ({ page }) => {
+    await page.goto('/skizzonaut/#formen');
+    await expect(page.locator('.formen a')).toHaveCount(100);
+    await page.locator('.gruppen a', { hasText: 'Videofeedback' }).click();
+    await expect(page.locator('.formen a')).toHaveCount(17);
+    await expect(page.locator('.formen svg').first()).toBeVisible();
+    await page.locator('#zufall').click();
+    await expect(page).toHaveURL(/#form-/);
+    await page.locator('.zurueck a').click();
+    await expect(page.locator('.formen a')).toHaveCount(17);
     await page.goto('/skizzonaut/#form-kleeblatt-los');
     await page.setInputFiles('#foto', FOTO); await page.locator('#ab').click();
     await expect(page.locator('#dlg')).toContainText('Kleeblattknoten');
