@@ -5,7 +5,7 @@ import { UEBUNGEN, GROESSE, strichMalen, farbWert, neueFarbe, POSEN } from './la
 import { avatarSVG, dragonSVG, DRAGONS, SHOP, FUR } from './avatar.js';
 import { FEHLER, THEMEN, PRUEF, ZIELE, zieleVon, logbuch } from './katalog.js';
 import { vergleich } from './fehlerbilder.js';
-import { FORMEN, FORM, formSVG, formBild, teilSVG, vorlageSVG } from './formen.js';
+import { FORMEN, FORM, GRUPPEN, formSVG, formBild, teilSVG, vorlageSVG } from './formen.js';
 import { flieger } from './flieger.js';
 import * as St from './store.js';
 
@@ -108,7 +108,7 @@ function vKarte() {
       <button class="btn p" id="los">Reise heute starten</button>`}
     </div><div class="bild">${karteSVG()}</div></section>
     <section><h2>Die zwölf Sektoren</h2><div class="sektoren">${SEKTOREN.map(x => `<a href="#sektor-${x.n}" class="${offen(x.n) ? '' : 'zu'}"><img src="muster/p${x.n}.webp" alt="" loading="lazy"><div><h3>${x.n}. ${x.name}</h3><p><b>${x.thema}.</b> ${x.kurz}</p>${hp(x.n)}</div></a>`).join('')}</div></section>
-    <section><h2>Formenlabor</h2><p>Kleeblattknoten, unmögliche Körper und Katzenkacheln: Eschers Ideen, vereinfacht und in Bausteine zerlegt. Mit Vorlagen zum Nachzeichnen.</p><a class="btn" href="#formen">Zu den zwölf Formen</a></section>`;
+    <section><h2>Formenlabor</h2><p>Videofeedback, Zeitmaschine, Fraktale, Spiegel, Knoten und Eschers Ideen: jede Form Schritt für Schritt, mit Vorlagen zum Nachzeichnen.</p><a class="btn" href="#formen">Zu den ${FORMEN.length} Formen</a></section>`;
   $('#los')?.addEventListener('click', () => { S.start = Date.now(); speichern(); klang([[392, .2], [523, .2], [784, .4]]); location.hash = '#kapsel-1'; });
 }
 const hp = n => `<span class="hp" aria-label="${treffer(n)} von 4 Aufgaben geschafft">${[0, 1, 2, 3].map(i => `<i class="${i < treffer(n) ? 'an' : ''}"></i>`).join('')}</span>`;
@@ -127,7 +127,8 @@ function vSektor(n) {
     <section><h2>Vier Wochen, vier Aufgaben</h2><div class="missionen">
       ${s.missionen.map((m, i) => zeile(n, i + 1, `Woche ${i + 1}`, m)).join('')}${zeile(n, 'boss', 'Woche 4, Bossbild', s.boss)}
       ${zeile(n, 'mal', 'Malspur, freiwillig', { t: s.mal, min: 30 })}
-      ${FORMEN.filter(x => x.n === n).map(x => `<a href="#form-${x.id}" class="${fertig('form-' + x.id) ? 'ok' : ''}"><small>Form des Monats, freiwillig</small><b>${x.name}</b><em>${fertig('form-' + x.id) ? HAKEN : x.min + ' Min'}</em></a>`).join('')}
+      ${FORMEN.filter(x => x.n === n && !x.variante).map(x => `<a href="#form-${x.id}" class="${fertig('form-' + x.id) ? 'ok' : ''}"><small>Form des Monats, freiwillig</small><b>${x.name}</b><em>${fertig('form-' + x.id) ? HAKEN : x.min + ' Min'}</em></a>`).join('')}
+      ${GRUPPEN.map(([g, l], i) => l.some(x => x.n === n && x.variante) ? `<a href="#formen-${i + 1}"><small>Formenlabor, freiwillig</small><b>${g}</b><em>${l.length} Formen</em></a>` : '').join('')}
       ${s.kapsel ? `<a href="#kapsel-${n}" class="${fertig(`kapsel-${n}`) ? 'ok' : ''}"><small>Zeitkapsel</small><b>Dasselbe Motiv wie am ersten Tag</b><em>15 Min</em></a>` : ''}</div></section>
     <section><h2>Zum Aufwärmen</h2><div class="uebungen">${s.drills.map(uebKarte).join('')}</div></section>
     <nav class="weiter" aria-label="Sektoren">${n > 1 ? `<a href="#sektor-${n - 1}">← ${SEKTOR(n - 1).name}</a>` : '<span></span>'}${n < 12 ? `<a href="#sektor-${n + 1}">${SEKTOR(n + 1).name} →</a>` : ''}</nav>`;
@@ -146,22 +147,32 @@ const PLAYER = `<div class="rahmen" id="fig"></div>
       <div class="player"><button class="btn klein" id="zur" aria-label="Schritt zurück">Zurück</button><span id="fno"></span><button class="btn klein p" id="vor">Weiter</button></div><p id="ftx" class="ftx" aria-live="polite"></p>`;
 
 // ---------- Formenlabor ----------
-function vFormen() {
-  view.innerHTML = `<h1>Formenlabor</h1><p class="lead">Knoten, unmögliche Körper, Kacheln und Schleifen. Viele kennst du von M. C. Escher. Hier sind sie vereinfacht und in Bausteine zerlegt, damit du sie selbst bauen kannst.</p>
-    ${[...new Set(FORMEN.map(f => f.gruppe))].map(g => `<section><h2>${g}</h2><div class="formen">${FORMEN.filter(f => f.gruppe === g).map(f => `<a href="#form-${f.id}" class="${fertig('form-' + f.id) ? 'ok' : ''}">${formBild(f)}<div><h3>${f.name}</h3><p>${f.auch}</p></div></a>`).join('')}</div></section>`).join('')}`;
+let formenOrt = '#formen'; // dorthin führt der Rückweg, samt gewählter Gruppe
+function vFormen(nr) {
+  const g = GRUPPEN[nr - 1], zeigen = g ? [g] : GRUPPEN, geschafft = FORMEN.filter(f => fertig('form-' + f.id)).length;
+  formenOrt = g ? `#formen-${nr}` : '#formen';
+  view.innerHTML = `<h1>Formenlabor</h1><p class="lead">${FORMEN.length} Formen aus Videofeedback, Zeitmaschine, Spiegeln, Fraktalen und Knoten. Jede folgt einer einzigen Regel, und die kannst du verändern.</p>
+    <div class="reihe"><button class="btn p" id="zufall">Überrasch mich</button><span class="leise">${geschafft ? `${geschafft} von ${FORMEN.length} gezeichnet` : 'Fang an, wo du willst. Eine Reihenfolge gibt es nicht.'}</span></div>
+    <nav class="gruppen" aria-label="Gruppen"><a href="#formen" ${g ? '' : 'aria-current="true"'}>Alle <small>${FORMEN.length}</small></a>${GRUPPEN.map(([n, l], i) => `<a href="#formen-${i + 1}" ${g && i === nr - 1 ? 'aria-current="true"' : ''}>${n} <small>${l.length}</small></a>`).join('')}</nav>
+    ${zeigen.map(([n, l]) => `<section><h2>${n}</h2><div class="formen">${l.map(f => `<a href="#form-${f.id}" class="${fertig('form-' + f.id) ? 'ok' : ''}"><span class="platz" data-bild="${f.id}"></span><div><h3>${f.name}</h3><p>${f.auch}</p></div></a>`).join('')}</div></section>`).join('')}`;
+  // Bilder erst berechnen, wenn sie in die Nähe des Bildschirms kommen
+  const io = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.innerHTML = formBild(FORM(e.target.dataset.bild)); }), { rootMargin: '500px' });
+  $$('[data-bild]').forEach(p => io.observe(p));
+  $('#zufall').onclick = () => { const q = zeigen.flatMap(x => x[1]), neu = q.filter(f => !fertig('form-' + f.id)), l = neu.length ? neu : q; location.hash = '#form-' + l[Math.floor(Math.random() * l.length)].id; };
 }
 const VORLAGEN = { hilfe: ['Hilfslinien', 'Du zeichnest den Rest selbst.'], ganz: ['Ganze Form', 'Zum Nachspuren und Ausfüllen.'] };
 function vForm(id, los) {
   const f = FORM(id); if (!f) return vFormen();
   if (los) return aufgabe({ zurueck: [`#form-${id}`, f.name], art: 'Formenlabor', m: { t: f.name, min: f.min, s: f.a, c: f.c }, typ: 'form', key: 'form-' + id, sektor: f.n, extra: `<div class="rahmen beispiel">${formBild(f)}</div>` });
-  const website = !!window.EX_APP;
-  view.innerHTML = `<p class="zurueck"><a href="#formen">← Formenlabor</a></p>
+  const website = !!window.EX_APP, gr = GRUPPEN.find(g => g[0] === f.gruppe)[1], naechste = gr[(gr.indexOf(f) + 1) % gr.length];
+  view.innerHTML = `<p class="zurueck"><a href="${formenOrt}">← Formenlabor</a></p>
     <section class="zwei"><div>${PLAYER}</div>
-      <div><h1>${f.name}</h1><p class="lead">${f.auch}</p><p>${f.idee}</p><h2>Die Bausteine</h2><div class="teile">${f.teile.map(t => `<figure>${teilSVG(t)}<figcaption>${t[0]}</figcaption></figure>`).join('')}</div>
-      <a class="btn p" href="#form-${id}-los">Aufgabe starten, ${f.min} Minuten</a></div></section>
+      <div><h1>${f.name}</h1><p class="lead">${f.auch}</p><p>${f.idee}</p><h2>${f.variante ? 'Dreh an der Regel' : 'Die Bausteine'}</h2><div class="teile">${f.teile.map(t => `<figure>${teilSVG(t, f.variante)}<figcaption>${t[0]}</figcaption></figure>`).join('')}</div>
+      <a class="btn p" href="#form-${id}-los">Aufgabe starten, ${f.min} Minuten</a> <a class="btn" href="#form-${naechste.id}">Nächste: ${naechste.name}</a></div></section>
     <section><h2>Vorlagen</h2><p>Auf dem iPad: Halte den Finger auf der Vorlage und sichere sie in Fotos. In deiner Zeichen-App legst du sie als unterste Ebene hin und zeichnest darüber.</p>
       <div class="vorlagen">${Object.entries(VORLAGEN).map(([k, [t, x]]) => `<figure><img data-vl="${k}" alt="Vorlage ${f.name}: ${t}"><figcaption><b>${t}.</b> ${x}</figcaption>${website ? `<button class="btn klein" data-druck="${k}">Drucken</button><a class="btn klein" data-lade="${k}" download="skizzonaut-${id}-${k}.png">Herunterladen</a>` : ''}</figure>`).join('')}</div></section>
-    <section><h2>Was hat Escher damit gemacht?</h2><p>${f.escher}</p><p class="leise">Alle Zeichnungen hier sind eigene, vereinfachte Konstruktionen und keine Kopien seiner Werke. Passt gut zu <a href="#sektor-${f.n}">Sektor ${f.n}, ${SEKTOR(f.n).name}</a>.</p></section>`;
+    ${f.escher ? `<section><h2>Was hat Escher damit gemacht?</h2><p>${f.escher}</p><p class="leise">Alle Zeichnungen hier sind eigene, vereinfachte Konstruktionen und keine Kopien seiner Werke.</p></section>` : ''}
+    <p class="leise">Passt gut zu <a href="#sektor-${f.n}">Sektor ${f.n}, ${SEKTOR(f.n).name}</a>.</p>`;
   player(f.s.length, i => formSVG(f, i), i => f.s[i][0]);
   // Als PNG, damit Fotos und Zeichen-Apps die Vorlage annehmen
   $$('[data-vl]').forEach(im => {
@@ -526,7 +537,7 @@ function vFehler(id) {
 }
 function vEinFehler(id) {
   const e = FEHLER[id], l = logbuch(St.werke).find(x => x.id === id);
-  const wo = Object.keys(ZIELE).filter(k => zieleVon(k).some(z => z.ids.includes(id))).map(k => { const [n, m] = k.split('-'), s = SEKTOR(+n); if (n === 'form') return `<a href="#${k}" class="${fertig(k) ? 'ok' : ''}"><small>Formenlabor</small><b>${FORM(m).name}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; return `<a href="#mission-${k}" class="${fertig(k) ? 'ok' : ''}"><small>Sektor ${n}, ${s.name}</small><b>${m === 'boss' ? s.boss.t : s.missionen[m - 1].t}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; });
+  const wo = Object.keys(ZIELE).filter(k => zieleVon(k).some(z => z.ids.includes(id))).filter((k, i, l) => !k.startsWith('form-') || i < l.findIndex(x => x.startsWith('form-')) + 6).map(k => { const [n, m] = k.split('-'), s = SEKTOR(+n); if (n === 'form') return `<a href="#${k}" class="${fertig(k) ? 'ok' : ''}"><small>Formenlabor</small><b>${FORM(m).name}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; return `<a href="#mission-${k}" class="${fertig(k) ? 'ok' : ''}"><small>Sektor ${n}, ${s.name}</small><b>${m === 'boss' ? s.boss.t : s.missionen[m - 1].t}</b><em>${fertig(k) ? HAKEN : ''}</em></a>`; });
   view.innerHTML = `<p class="zurueck"><a href="#fehler">← Fehlerkatalog</a></p><p class="art">${THEMEN[e[0]]}</p><h1 class="kleiner">${e[1]}</h1><section class="einfehler">${hilfe(id, false)}</section>
     ${l ? `<section><h2>In deinen Bildern</h2><p>${{ true: 'Überwunden. In deinen letzten passenden Bildern kam er nicht mehr vor.', false: l.frei ? 'Im letzten passenden Bild kam er nicht mehr vor. Noch eins, dann gilt er als überwunden.' : 'Hier hast du ihn gefunden:' }[l.weg]}</p><div class="galerie">${[...l.werke].reverse().map(kachel).join('')}</div></section>` : ''}
     ${wo.length ? `<section><h2>Hier kannst du es üben</h2><div class="missionen">${wo.join('')}</div></section>` : ''}`;
@@ -612,7 +623,7 @@ function sag(t, ms = 8000) { const p = $('p', bd); p.textContent = t; p.hidden =
 function zeichne() {
   raeumAuf.forEach(f => f()); raeumAuf = []; beschaeftigt = false;
   const r = location.hash.slice(1) || 'karte', [a, b, c] = r.split('-');
-  ({ karte: vKarte, sektor: () => vSektor(+b), mission: () => vMission(+b, /^\d$/.test(c) ? +c : c), kapsel: () => [1, 4, 8, 12].includes(+b) ? vKapsel(+b) : vKarte(), frei: vFrei, formen: vFormen, form: () => vForm(b, c === 'los'), labor: () => b ? vUebung(b) : vLabor(), galerie: vGalerie, fehler: () => vFehler(b), katze: vKatze }[a] || vKarte)();
+  ({ karte: vKarte, sektor: () => vSektor(+b), mission: () => vMission(+b, /^\d$/.test(c) ? +c : c), kapsel: () => [1, 4, 8, 12].includes(+b) ? vKapsel(+b) : vKarte(), frei: vFrei, formen: () => vFormen(+b), form: () => vForm(b, c === 'los'), labor: () => b ? vUebung(b) : vLabor(), galerie: vGalerie, fehler: () => vFehler(b), katze: vKatze }[a] || vKarte)();
   const haupt = { sektor: 'karte', mission: 'karte', kapsel: 'karte', formen: 'karte', form: 'karte' }[a] || a;
   $$('#nav a').forEach(x => x.getAttribute('href') === '#' + haupt ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   hud(); kater();
